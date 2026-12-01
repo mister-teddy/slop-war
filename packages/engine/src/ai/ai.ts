@@ -546,7 +546,9 @@ export class AIController {
       const bank = p.minerals > 800 ? 1 + Math.floor((p.minerals - 800) / 600) : 0;
       for (const id of pr.producers) {
         if (!wanted.has(id)) continue;
-        const thresholds = id === pr.firstProd ? [0, 26, 40, 70, 110] : [0, 70, 120];
+        const thresholds = pr.producers.length === 1
+          ? [0, 18, 30, 46, 66, 90, 115, 140]
+          : id === pr.firstProd ? [0, 26, 40, 70, 110] : [0, 70, 120];
         const want = Math.max(1, Math.round(thresholds.filter((t) => p.supplyUsed >= t).length * this.cfg.prodScale)) + (id === pr.firstProd ? bank : 0);
         if (this.count(s, id) < Math.min(10, want) && this.g.techMet(p, DEFS[id]!.requires) && p.minerals >= DEFS[id]!.cost.m) {
           if (this.buildStructure(s, id)) return;

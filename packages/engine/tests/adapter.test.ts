@@ -25,8 +25,8 @@ describe('adapter', () => {
     expect(DEFS['fish:beacon']!.powerRadius).toBe(6.5);
     expect(DEFS['bugs:mantid-den']!.needsComb).toBe(true);
     expect(DEFS['bugs:hive-heart']!.spawnsCubs).toBe(true);
-    expect(DEFS['plants:seedbed']!.needsComb).toBe(true);
-    expect(DEFS['plants:sunflower']!.combRadius).toBe(6);
+    expect(DEFS['plants:potting-grove']!.needsComb).toBe(true);
+    expect(DEFS['plants:sunbulb']!.combRadius).toBe(7);
     expect(DEFS['fish:crab']!.shields).toBe(60);
     expect(DEFS['bears:grizzly']!.shields).toBeUndefined();
   });
