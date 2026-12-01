@@ -21,7 +21,7 @@ describe('transports', () => {
   it('a transport flies over cliffs to drop units where they could not walk', () => {
     const g = arena('plants', 'bears', true);
     const pod = spawn(g, 'plants:lotus-pod', 0, 24, 20, false);
-    const w = spawn(g, 'plants:thornspitter', 0, 22, 20, false);
+    const w = spawn(g, 'plants:cactus', 0, 22, 20, false);
     run(g, 60, [{ p: 0, c: { c: 'load', ids: [pod.id], t: w.id } }]);
     expect(w.inside).toBe(true);
     run(g, 300, [{ p: 0, c: { c: 'unload', ids: [pod.id], x: 36 * TILE, y: 9 * TILE } }]);

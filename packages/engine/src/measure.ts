@@ -44,7 +44,7 @@ interface RefArchetype {
 
 const REFERENCES: RefArchetype[] = [
   { id: 'ranged', race: 'bears', unit: 'ranger', air: false, hitsAir: true },
-  { id: 'swarm', race: 'plants', unit: 'briarling', air: false, hitsAir: false },
+  { id: 'swarm', race: 'plants', unit: 'snapling', air: false, hitsAir: false },
   { id: 'armored', race: 'fish', unit: 'crab', air: false, hitsAir: false },
   { id: 'archer', race: 'fish', unit: 'archer', air: false, hitsAir: true },
   { id: 'air', race: 'birds', unit: 'hawk', air: true, hitsAir: true },

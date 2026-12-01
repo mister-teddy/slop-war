@@ -100,9 +100,9 @@ describe('effect blocks', () => {
     g.players[0]!.upgrades['bears:grand-cannon'] = 1;
     const foe = spawn(g, 'plants:treant', 1, 26, 20);
     run(g, 1 * TICK_RATE, ability(m, 'grand-cannon', foe.x, foe.y, foe));
-    expect(foe.hp).toBe(1150);
+    expect(foe.hp).toBe(1100);
     run(g, 1 * TICK_RATE);
-    expect(foe.hp).toBeLessThan(1150 - 200);
+    expect(foe.hp).toBeLessThan(1100 - 200);
   });
 
   it('sequence with push: Hammer Ram damages and knocks back', () => {
@@ -144,7 +144,7 @@ describe('effect blocks', () => {
   it('stun: Waterspout stops a unit from moving and attacking', () => {
     const g = arena('fish', 'plants');
     const f = spawn(g, 'fish:flyingfish', 0, 20, 20);
-    const foe = spawn(g, 'plants:thornspitter', 1, 24, 20);
+    const foe = spawn(g, 'plants:cactus', 1, 24, 20);
     run(g, 2, ability(f, 'spout', foe.x, foe.y, foe));
     expect(foe.stunned).toBe(true);
     run(g, 3.2 * TICK_RATE);
@@ -243,14 +243,14 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
         fireWhileMoving: true,
       }],
     };
-    const f1 = spawn(g, 'plants:ironbark', 1, 21, 20);
-    const f2 = spawn(g, 'plants:ironbark', 1, 23, 20.5);
+    const f1 = spawn(g, 'plants:pitcher', 1, 21, 20);
+    const f2 = spawn(g, 'plants:pitcher', 1, 23, 20.5);
     const x0 = rider.x;
     // Issue a pure move order past the enemies: rider keeps moving AND fires + chains + shreds armor.
     run(g, 1.5 * TICK_RATE, [{ p: 0, c: { c: 'move', ids: [rider.id], x: 28 * TILE, y: 20 * TILE } }]);
     expect(rider.x).toBeGreaterThan(x0 + 2 * TILE);
-    expect(f1.hp).toBeLessThan(220);
-    expect(f2.hp).toBeLessThan(220);
+    expect(f1.hp).toBeLessThan(185);
+    expect(f2.hp).toBeLessThan(185);
     expect(f1.mArmor).toBe(-2);
 
     // Forward cone hits clustered targets in front and spares targets behind.
@@ -259,14 +259,14 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
       ...coner.def,
       weapons: [{ name: 'Flame Cone', dmg: 30, cd: 1, range: 4, targets: 'ground', fx: 'flame', cone: { halfRad: 0.7 } }],
     };
-    const frontA = spawn(g, 'plants:thornspitter', 1, 22.5, 29.5);
-    const frontB = spawn(g, 'plants:thornspitter', 1, 22.5, 30.5);
-    const behind = spawn(g, 'plants:thornspitter', 1, 17, 30);
+    const frontA = spawn(g, 'plants:cactus', 1, 22.5, 29.5);
+    const frontB = spawn(g, 'plants:cactus', 1, 22.5, 30.5);
+    const behind = spawn(g, 'plants:cactus', 1, 17, 30);
     coner.target = frontA.id;
     run(g, 15);
-    expect(frontA.hp).toBeLessThan(80);
-    expect(frontB.hp).toBeLessThan(80);
-    expect(behind.hp).toBe(80);
+    expect(frontA.hp).toBeLessThan(85);
+    expect(frontB.hp).toBeLessThan(85);
+    expect(behind.hp).toBe(85);
   });
 
   it('onDeath triggers on kill and continuous aura buffs nearby allies', () => {
