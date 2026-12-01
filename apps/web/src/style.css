@@ -22,8 +22,8 @@
   color-scheme: dark;
 }
 
-/* Faction-adaptive StarCraft II console skins driven by race.mechanics.sustain */
-.hud[data-skin='terran'] {
+/* Faction-adaptive console skins driven by race.mechanics.sustain */
+.hud[data-skin='repair'] {
   --panel-hi: #1c2633;
   --panel-lo: #0b1017;
   --line: rgba(110, 164, 214, 0.42);
@@ -32,7 +32,7 @@
   --gold: #ffb84a;
 }
 
-.hud[data-skin='protoss'] {
+.hud[data-skin='shields'] {
   --panel-hi: #152342;
   --panel-lo: #091124;
   --line: rgba(214, 174, 82, 0.5);
@@ -42,7 +42,7 @@
   --gold: #f4c860;
 }
 
-.hud[data-skin='zerg'] {
+.hud[data-skin='regenerate'] {
   --panel-hi: #26182c;
   --panel-lo: #110a15;
   --line: rgba(176, 108, 152, 0.45);
@@ -93,7 +93,7 @@ canvas.world.targeting {
   cursor: crosshair;
 }
 
-/* ---------------------------------------------------------------- SC2 HUD */
+/* ---------------------------------------------------------------- RTS HUD */
 
 .hud {
   position: absolute;
@@ -118,7 +118,7 @@ canvas.world.targeting {
     inset 0 -1px 0 rgba(0, 0, 0, 0.65);
 }
 
-.sc2-bezel {
+.rts-bezel {
   background: linear-gradient(180deg, var(--panel-hi), var(--panel-lo));
   border: 1px solid var(--line);
   box-shadow:
@@ -127,7 +127,7 @@ canvas.world.targeting {
     inset 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
 
-/* Top-right SC2 Resource Strip + F10 Menu */
+/* Top-right Resource Strip + F10 Menu */
 .hud-top-wrap {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 6px);
@@ -201,10 +201,10 @@ canvas.world.targeting {
 .res.blocked b {
   color: var(--bad) !important;
   text-shadow: 0 0 10px rgba(255, 65, 55, 0.65);
-  animation: sc2pulse 1.1s ease-in-out infinite;
+  animation: rtspulse 1.1s ease-in-out infinite;
 }
 
-@keyframes sc2pulse {
+@keyframes rtspulse {
   0%,
   100% {
     opacity: 1;
@@ -232,7 +232,7 @@ canvas.world.targeting {
   color: #fff;
 }
 
-/* Bottom 3-wing StarCraft II Console */
+/* Bottom 3-wing RTS Console */
 .hud-bottom {
   position: absolute;
   left: calc(env(safe-area-inset-left) + 6px);
@@ -250,7 +250,7 @@ canvas.world.targeting {
 }
 
 /* Left Wing: F1/F2 alerts + Minimap console */
-.sc2-left {
+.rts-left {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -259,11 +259,11 @@ canvas.world.targeting {
   pointer-events: none;
 }
 
-.sc2-left > * {
+.rts-left > * {
   pointer-events: auto;
 }
 
-.sc2-alerts {
+.rts-alerts {
   display: flex;
   gap: 4px;
 }
@@ -276,7 +276,7 @@ canvas.world.targeting {
   gap: 4px;
 }
 
-.sc2-mm-head {
+.rts-mm-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -285,7 +285,7 @@ canvas.world.targeting {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.sc2-mm-tag {
+.rts-mm-tag {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -310,7 +310,7 @@ canvas.world.targeting {
 }
 
 /* Center Console: Control Groups + Selection Deck + Live Portrait */
-.sc2-center {
+.rts-center {
   flex: 1;
   min-width: 0;
   max-width: 720px;
@@ -321,7 +321,7 @@ canvas.world.targeting {
   pointer-events: none;
 }
 
-.sc2-center > * {
+.rts-center > * {
   pointer-events: auto;
 }
 
@@ -385,22 +385,22 @@ canvas.world.targeting {
   opacity: 0.38;
 }
 
-.sc2-alert-btn {
+.rts-alert-btn {
   min-width: 44px;
   height: 36px;
 }
 
-.sc2-alert-btn.alert {
+.rts-alert-btn.alert {
   opacity: 1;
   border-color: var(--gold);
   box-shadow: 0 0 10px rgba(255, 190, 74, 0.45), inset 0 0 0 1px rgba(255, 190, 74, 0.4);
 }
 
-.sc2-alert-btn.alert .n {
+.rts-alert-btn.alert .n {
   color: var(--gold);
 }
 
-/* SC2 Control Group Tabs docked flush to top of selection deck */
+/* Control Group Tabs docked flush to top of selection deck */
 .cg-tab {
   min-width: 40px;
   height: 30px;
@@ -422,7 +422,7 @@ canvas.world.targeting {
   object-fit: contain;
 }
 
-.sc2-deck {
+.rts-deck {
   display: flex;
   align-items: stretch;
   gap: 8px;
@@ -559,7 +559,7 @@ canvas.world.targeting {
   background: linear-gradient(180deg, #ffdf80, #d89020);
 }
 
-/* SC2 Weapon / Armor / Kills Stat Badges */
+/* Weapon / Armor / Kills Stat Badges */
 .sel-badges {
   display: flex;
   gap: 5px;
@@ -691,8 +691,8 @@ canvas.world.targeting {
   background: var(--good);
 }
 
-/* Live Animated SC2 Holographic Portrait Well */
-.sc2-portrait {
+/* Live Animated Holographic Portrait Well */
+.rts-portrait {
   width: 112px;
   flex: none;
   display: flex;
@@ -702,7 +702,7 @@ canvas.world.targeting {
   padding-left: 8px;
 }
 
-.sc2-portrait.empty {
+.rts-portrait.empty {
   visibility: hidden;
 }
 
@@ -1007,7 +1007,7 @@ canvas.world.targeting {
 /* ---------------------------------------------------------------- touch / small screens */
 
 @media (max-height: 560px), (max-width: 820px) {
-  .sc2-portrait {
+  .rts-portrait {
     display: none;
   }
 }
@@ -1034,10 +1034,10 @@ canvas.world.targeting {
   .hud-menu span {
     display: none;
   }
-  .sc2-mm-tag {
+  .rts-mm-tag {
     display: none;
   }
-  .sc2-deck {
+  .rts-deck {
     min-height: 76px;
     padding: 5px 6px;
     gap: 6px;
@@ -1088,7 +1088,7 @@ canvas.world.targeting {
 }
 
 @media (max-height: 420px) {
-  .sc2-deck {
+  .rts-deck {
     min-height: 0;
     padding: 4px 6px;
   }
@@ -1129,7 +1129,7 @@ canvas.world.targeting {
   }
 }
 
-/* ---------------------------------------------------------------- SC2 Battle.net Menus & Lobby */
+/* ---------------------------------------------------------------- Menus & Lobby */
 
 .screen {
   position: fixed;

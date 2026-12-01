@@ -88,15 +88,15 @@ export class Hud {
     this.cb = cb;
     const root = (this.root = el('div', 'hud', parent));
     const sustain = RACES[g.players[ctl.player]?.race ?? '']?.mechanics.sustain;
-    root.dataset.skin = sustain === 'shields' ? 'protoss' : sustain === 'regenerate' ? 'zerg' : 'terran';
+    root.dataset.skin = sustain ?? 'repair';
     // keep keyboard focus off HUD buttons so hotkeys (and Space) always reach the game
     root.addEventListener('mousedown', (e) => {
       if ((e.target as HTMLElement).closest('button')) e.preventDefault();
     });
 
-    // Top-right SC2 resource bar + F10 menu button
+    // Top-right resource bar + F10 menu button
     const topWrap = el('div', 'hud-top-wrap', root);
-    const top = el('div', 'hud-top panel sc2-bezel', topWrap);
+    const top = el('div', 'hud-top panel rts-bezel', topWrap);
     const res = (cls: string, label: string) => {
       const w = el('div', 'res ' + cls, top);
       w.title = label;
@@ -109,7 +109,7 @@ export class Hud {
     this.elSup = sup.val;
     this.elSupWrap = sup.wrap;
 
-    const menu = el('button', 'hud-menu panel sc2-bezel', topWrap);
+    const menu = el('button', 'hud-menu panel rts-bezel', topWrap);
     menu.innerHTML = iconSvg('menu', 16) + '<span>F10</span>';
     menu.title = 'Menu (F10)';
     menu.addEventListener('click', () => cb.onMenu());
@@ -119,9 +119,9 @@ export class Hud {
       this.buildSpectatorBar(root);
     }
     this.elMsgs = el('div', 'hud-msgs', root);
-    this.elStatus = el('div', 'hud-status panel sc2-bezel', root);
-    this.elTip = el('div', 'hud-tip panel sc2-bezel', root);
-    this.elHint = el('div', 'hud-hint panel sc2-bezel', root);
+    this.elStatus = el('div', 'hud-status panel rts-bezel', root);
+    this.elTip = el('div', 'hud-tip panel rts-bezel', root);
+    this.elHint = el('div', 'hud-hint panel rts-bezel', root);
 
     this.elPlace = el('div', 'hud-place', root);
     const ok = el('button', 'ok', this.elPlace);
@@ -136,25 +136,25 @@ export class Hud {
       this.ctl.bump();
     });
 
-    // Classic SC2 3-wing bottom console: [Minimap] — [Groups + Selection + Portrait] — [Command Card]
+    // Classic 3-wing bottom console: [Minimap] — [Groups + Selection + Portrait] — [Command Card]
     const bottom = el('div', 'hud-bottom', root);
 
     // Left wing: F1/F2 alerts + Minimap console with integrated timer
-    const leftWing = el('div', 'sc2-left', bottom);
-    this.elAlerts = el('div', 'sc2-alerts', leftWing);
-    const mm = el('div', 'hud-minimap panel sc2-bezel', leftWing);
-    const mmHead = el('div', 'sc2-mm-head', mm);
-    el('span', 'sc2-mm-tag', mmHead).textContent = 'TACTICAL';
+    const leftWing = el('div', 'rts-left', bottom);
+    this.elAlerts = el('div', 'rts-alerts', leftWing);
+    const mm = el('div', 'hud-minimap panel rts-bezel', leftWing);
+    const mmHead = el('div', 'rts-mm-head', mm);
+    el('span', 'rts-mm-tag', mmHead).textContent = 'TACTICAL';
     this.elTime = el('div', 'clock', mmHead);
     this.minimapCanvas = el('canvas', '', mm);
 
     // Center console: Control group tabs + Selection deck + Live Portrait well
-    const center = el('div', 'sc2-center', bottom);
+    const center = el('div', 'rts-center', bottom);
     this.elGroups = el('div', 'hud-groups', center);
     this.buildGroups();
-    const deck = el('div', 'sc2-deck panel sc2-bezel', center);
+    const deck = el('div', 'rts-deck panel rts-bezel', center);
     this.elSel = el('div', 'hud-sel empty', deck);
-    this.elPortrait = el('div', 'sc2-portrait empty', deck);
+    this.elPortrait = el('div', 'rts-portrait empty', deck);
     const screen = el('div', 'portrait-screen', this.elPortrait);
     this.portraitCanvas = el('canvas', 'portrait-canvas', screen);
     this.portraitCanvas.width = 128;
@@ -162,7 +162,7 @@ export class Hud {
     this.portraitLabel = el('div', 'portrait-label', this.elPortrait);
 
     // Right wing: 4x3 Command Card console
-    this.elCard = el('div', 'hud-card panel sc2-bezel', bottom);
+    this.elCard = el('div', 'hud-card panel rts-bezel', bottom);
     for (let i = 0; i < 12; i++) {
       const b = el('button', 'cbtn empty', this.elCard);
       b.dataset.i = String(i);
@@ -239,7 +239,7 @@ export class Hud {
   // ------------------------------------------------------------------ quick buttons
 
   private buildGroups(): void {
-    const box = el('button', 'qbtn sc2-alert-btn', this.elAlerts);
+    const box = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     box.innerHTML = iconSvg('select', 16);
     box.title = 'Box select mode (touch)';
     box.addEventListener('click', () => {
@@ -248,20 +248,20 @@ export class Hud {
     });
     if (!this.cb.touch()) box.style.display = 'none';
 
-    const idle = el('button', 'qbtn sc2-alert-btn', this.elAlerts);
+    const idle = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     this.idleBtn = idle;
     idle.innerHTML = `<span class="hk">F1</span>${iconSvg('worker', 16)}<span class="n"></span>`;
     idle.title = 'Idle worker (F1). Long-press: all idle workers';
     this.longPress(idle, () => this.ctl.selectIdleWorker(false), () => this.ctl.selectIdleWorker(true));
 
-    const army = el('button', 'qbtn sc2-alert-btn', this.elAlerts);
+    const army = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     this.armyBtn = army;
     army.innerHTML = `<span class="hk">F2</span>${iconSvg('army', 16)}<span class="n"></span>`;
     army.title = 'Select all army (F2)';
     army.addEventListener('click', () => this.ctl.selectArmy());
 
     if (this.cb.chat) {
-      const cbtn = el('button', 'qbtn sc2-alert-btn', this.elAlerts);
+      const cbtn = el('button', 'qbtn rts-alert-btn', this.elAlerts);
       cbtn.textContent = '💬';
       cbtn.title = 'Chat (Enter)';
       cbtn.addEventListener('click', () => this.openChat());
@@ -482,7 +482,7 @@ export class Hud {
     let x: number;
     let y: number;
     if (!this.cb.touch() && window.innerWidth > 760) {
-      // Classic SC2 tooltip anchored cleanly above the command card
+      // Tooltip anchored cleanly above the command card
       x = Math.max(6, Math.min(window.innerWidth - tr.width - 8, cr.right - tr.width));
       y = Math.max(6, cr.top - tr.height - 10);
     } else {
@@ -572,7 +572,7 @@ export class Hud {
         this.armyBtn.classList.toggle('empty', army === 0);
       }
     }
-    // control group tabs: unit icon + count (classic SC2 tabs)
+    // control group tabs: unit icon + count
     this.groupBtns.forEach((b, i) => {
       const alive = ctl.sel.groups[i + 1].map((id) => g.get(id)).filter((e): e is Entity => !!e);
       const n = alive.length;
@@ -586,7 +586,7 @@ export class Hud {
         ico.innerHTML = lead ? `<img src="${this.iconUrl(lead.def, g.players[lead.owner]?.color ?? 0, 36)}" alt="">` : '';
       }
     });
-    // live animated SC2 portrait well
+    // live animated portrait well
     this.drawPortrait(dt);
     if (this.tipFor && !this.cb.touch()) {
       // keep tooltip text fresh (affordability), cheap enough
