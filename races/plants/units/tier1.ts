@@ -17,10 +17,10 @@ export const sproutling = b.unit({
 
 export const tumblepea = b.unit({
   name: 'Volley Sprout',
-  desc: 'A nimble potted double-shooter that fires twin seed-pods at ground and air, and loves firing safely from inside an Ironnut Bastion.',
+  desc: 'The longest-range and most fragile archer in the game. Fires twin seed-pods across 12 tiles from behind Shellnuts or inside an Ironnut Bastion, but wilts instantly if caught.',
   tier: 1, from: 'potting-grove', gas: 'low',
-  supply: 1, hp: 75, armor: 0, speed: 2.9, sight: 10, size: 'small', attributes: ['light', 'bio'],
-  weapons: [{ name: 'Twin Seed Pods', damage: 6, hits: 2, cooldown: 1.15, range: 5.5, targets: 'both', projectile: { speed: 15, look: 'orb' } }],
+  supply: 1, hp: 30, armor: 0, speed: 2.8, sight: 13, size: 'small', attributes: ['light', 'bio'],
+  weapons: [{ name: 'Twin Seed Pods', damage: 5, hits: 2, cooldown: 1.25, range: 12, targets: 'both', projectile: { speed: 18, look: 'orb' } }],
   abilities: {
     volley: b.ability({
       name: 'Rapid Volley', desc: 'Overdrives its stem for +40 % fire rate for 5 seconds.',
