@@ -1,0 +1,73 @@
+# Checker error codes
+
+Every message names the definition and field, says what's wrong with the actual value, and
+gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the same format.
+
+| Range | Area |
+|---|---|
+| SW0xxx | Loading: the module threw, has no default export, or wasn't made with `kit().race` |
+| SW1xxx | Structure: missing/unknown fields, wrong types, values out of range |
+| SW2xxx | References: ids that don't exist, cycles, unobtainable units, ability wiring |
+| SW3xxx | Balance: tiers, supply, sizes, ability limits, power budget, research caps |
+| SW4xxx | Art and sound |
+| SW5xxx | Race mechanics (shields, eggs, power fields, spreading ground) |
+
+| Code | Meaning |
+|---|---|
+| SW0001 | The race module threw while loading (syntax/runtime error, or file missing). |
+| SW0002 | The module has no default export. |
+| SW0003 | The default export wasn't made with `kit().race`, so locations are approximate. |
+| SW0006 | Cross-checks were skipped because of earlier errors. |
+| SW1001 | Missing required field. |
+| SW1002 | Wrong type (e.g. `'60'` instead of `60`). |
+| SW1003 | Number out of the allowed range (the range is quoted). |
+| SW1004 | Unknown field; suggests the intended one (including common synonyms like `hitpoints`). |
+| SW1005 | Value not in the allowed set; lists the allowed values. |
+| SW1006 | Empty string. |
+| SW1007 | Too few or too many items in a list. |
+| SW1008 | Field is computed by the engine (`cost`, `minerals`, `time`...). |
+| SW1009 | Weapon combines more than one area shape (`splash`, `line`, `cone`). |
+| SW2001 | Reference to a unit that doesn't exist in the race. |
+| SW2002 | Reference to a building that doesn't exist in the race. |
+| SW2003 | Ability requires research that doesn't exist. |
+| SW2004 | The race's `worker` unit doesn't have `worker: true`. |
+| SW2005 | More than one worker unit. |
+| SW2006 | The race's `townhall` doesn't have role `'townhall'`. |
+| SW2007 | Missing, duplicate or misdeclared tech-level building. |
+| SW2008 | Unit trained at a building that can't train units. |
+| SW2010 | Requirement cycle between buildings. |
+| SW2011 | Tech level 3 doesn't require tech level 2 (tiers must unlock in order). |
+| SW2012 | Research unlocks / mode switch refers to an ability or mode that doesn't exist or isn't wired back. |
+| SW2013 | Unit morphs from itself. |
+| SW2014 | Ability summons the unit itself. |
+| SW2015 | (warning) Unit's `from` building doesn't list it in `trains`. |
+| SW2016 | Unit can't be obtained (no `from`, no `morphFrom`, not summoned). |
+| SW2017 | Research at a building that can't research. |
+| SW2018 | Ability costs energy but the unit has no energy pool. |
+| SW2019 | (warning) A mode can never be entered, or a unit can enter a mode but never switch back. |
+| SW3001 | (info) The computed price, with its biggest parts. |
+| SW3002 | Declared tier doesn't match the tech gate of the production chain. |
+| SW3003 | Supply outside the tier's range. |
+| SW3004 | Size or `massive` attribute not allowed at this tier. |
+| SW3005 | Too many abilities for the tier. |
+| SW3006 | Effect not allowed at this tier (`summon`, `stun`, `wall` at tier 2+, `control` at tier 3; no `stun`/`control` on continuous auras). |
+| SW3007 | Unit too strong for its supply (value > 115 x supply). |
+| SW3008 | Research improves a unit by more than 20 %. |
+| SW3009 | Ability with neither energy nor cooldown. |
+| SW3010 | `limit` on a unit below tier 3. |
+| SW3011 | Weapons on a non-defense building. |
+| SW3012 | Research tier doesn't match its gate (building, requires, unit tier). |
+| SW3013 | Garrison (`cargo`) on a non-defense building. |
+| SW3014 | `aura` on a building whose role isn't `'defense'` or `'utility'`, or utility aura exceeds fixed-cost cap. |
+| SW4002 | Art reaches past 1.6 from the centre (after `scale`). |
+| SW4003 | Not a colour or gradient (`linearGradient` / `radialGradient`). |
+| SW4004 | Animation moves a part no shape is named. |
+| SW4005 | Keyframes not in increasing `t` order. |
+| SW4006 | (warning) No team colour used, so owners can't be told apart. |
+| SW4009 | Sound for an ability the unit doesn't have. |
+| SW5001 | Shields on a race that doesn't use `sustain: 'shields'`. |
+| SW5002 | (warning) Unit without shields in a shields race. |
+| SW5003 | Eggs race unit not hatched from the townhall. |
+| SW5004 | (warning) Power field / spread on a race that doesn't use it. |
+| SW5005 | Field placement without a supply building that has a field. |
+| SW5006 | Ground placement without a townhall that spreads ground. |
