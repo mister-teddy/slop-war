@@ -1,0 +1,21 @@
+{
+  "name": "@slopwars/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Slop Wars in the browser: skirmish any race against the computer (client ported from Bear War, MIT).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@slopwars/api": "workspace:*",
+    "@slopwars/engine": "workspace:*",
+    "@slopwars/render": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0"
+  }
+}
