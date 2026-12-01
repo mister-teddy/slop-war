@@ -42,8 +42,15 @@ if (q.has('join')) {
   app.ingameMenu = () => {};
   app.endScreen = () => location.reload();
   const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-  const players = [0, 1].map((i) => ({ name: 'AI', race: pick(RACE_IDS), color: i, team: i, ai: 'hard' as const }));
-  app.launch(new LocalSession(new Game({ map: loadMap(pick(MAPS).id), players, seed: (Math.random() * 2 ** 31) | 0 }), -1));
+  const r0 = (q.get('race') as RaceId) || pick(RACE_IDS);
+  const r1 = (q.get('vs') as RaceId) || pick(RACE_IDS);
+  const ai = (q.get('ai') ?? 'hard') as AIDifficulty;
+  const mapId = q.get('map') ?? pick(MAPS).id;
+  const players = [
+    { name: 'AI', race: r0, color: 0, team: 0, ai },
+    { name: 'AI', race: r1, color: 1, team: 1, ai },
+  ];
+  app.launch(new LocalSession(new Game({ map: loadMap(mapId), players, seed: (Math.random() * 2 ** 31) | 0 }), -1));
   const cam = app.game!.renderer.cam;
   let to = { x: cam.centerX, y: cam.centerY };
   let userUntil = 0;
