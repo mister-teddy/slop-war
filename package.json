@@ -1,0 +1,24 @@
+{
+  "name": "slop-wars",
+  "private": true,
+  "type": "module",
+  "description": "An RTS where players vibe code bots, units and races against a strongly typed API.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "node packages/check/src/cli.ts",
+    "prices": "node packages/check/src/cli.ts --prices",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/engine/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "dev": "pnpm --filter @slopwars/web dev",
+    "build": "pnpm --filter @slopwars/web build",
+    "sim": "node packages/engine/scripts/run.ts",
+    "measure": "node packages/engine/scripts/measure.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "@types/node": "^22.0.0"
+  }
+}
