@@ -1,0 +1,8 @@
+{
+  "name": "@slopwars/render",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Draws Slop Wars sprites on a 2D canvas and synthesizes their sounds with Web Audio. Browser-only, no dependencies.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@slopwars/api": "workspace:*" }
+}
