@@ -48,7 +48,7 @@ packages/engine  deterministic simulation (from Bear War): race adapter, effect 
                  maps, replays; scripts/run.ts is the headless runner
 packages/render  draws Sprite data on a canvas and synthesizes Sound data
 apps/web         the browser client (from Bear War): skirmish vs AI, replays, PWA
-races/           bears (Terran), fish (Protoss), bugs (Zerg), birds (all-flying + Ostrich), plants (PvZ lawn)
+races/           bears (industrial/siege), fish (shielded/field), bugs (swarming/eggs), birds (all-flying + Ostrich), plants (turret-garden/defensive)
 docs/            error catalog
 ```
 
