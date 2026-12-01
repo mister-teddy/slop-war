@@ -23,19 +23,21 @@ describe('adapter', () => {
   it('maps mechanics to flags, not race ids', () => {
     expect(DEFS['fish:grotto']!.needsPower).toBe(true);
     expect(DEFS['fish:beacon']!.powerRadius).toBe(6.5);
-    expect(DEFS['plants:bramble-bed']!.needsComb).toBe(true);
-    expect(DEFS['plants:heartroot']!.spawnsCubs).toBe(true);
+    expect(DEFS['bugs:mantid-den']!.needsComb).toBe(true);
+    expect(DEFS['bugs:hive-heart']!.spawnsCubs).toBe(true);
+    expect(DEFS['plants:seedbed']!.needsComb).toBe(true);
+    expect(DEFS['plants:sunflower']!.combRadius).toBe(6);
     expect(DEFS['fish:crab']!.shields).toBe(60);
     expect(DEFS['bears:grizzly']!.shields).toBeUndefined();
   });
 
   it('an upgraded building keeps what the old one did', () => {
-    const gr = DEFS['plants:great-root']!;
-    expect(gr.townHall && gr.depot && gr.spawnsCubs).toBe(true);
-    expect(gr.counts).toEqual(['plants:heartroot']);
-    expect(gr.produces).toEqual(DEFS['plants:heartroot']!.produces);
-    expect(DEFS['plants:heartroot']!.morphs).toEqual(['plants:great-root']);
-    expect(DEFS['plants:elder-tree']!.counts).toEqual(['plants:great-root', 'plants:heartroot']);
+    const bl = DEFS['bugs:brood-lair']!;
+    expect(bl.townHall && bl.depot && bl.spawnsCubs).toBe(true);
+    expect(bl.counts).toEqual(['bugs:hive-heart']);
+    expect(bl.produces).toEqual(DEFS['bugs:hive-heart']!.produces);
+    expect(DEFS['bugs:hive-heart']!.morphs).toEqual(['bugs:brood-lair']);
+    expect(DEFS['bugs:queen-hive']!.counts).toEqual(['bugs:brood-lair', 'bugs:hive-heart']);
   });
 
   it('birds are all-flying except the tier-3 ground Ostrich', () => {

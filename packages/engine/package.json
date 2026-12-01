@@ -15,6 +15,7 @@
     "@slopwars/check": "workspace:*",
     "@slopwars/race-bears": "workspace:*",
     "@slopwars/race-birds": "workspace:*",
+    "@slopwars/race-bugs": "workspace:*",
     "@slopwars/race-fish": "workspace:*",
     "@slopwars/race-plants": "workspace:*"
   }

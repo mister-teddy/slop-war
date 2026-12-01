@@ -72,6 +72,9 @@ importers:
       '@slopwars/race-birds':
         specifier: workspace:*
         version: link:../../races/birds
+      '@slopwars/race-bugs':
+        specifier: workspace:*
+        version: link:../../races/bugs
       '@slopwars/race-fish':
         specifier: workspace:*
         version: link:../../races/fish
@@ -92,6 +95,12 @@ importers:
         version: link:../../packages/api
 
   races/birds:
+    dependencies:
+      '@slopwars/api':
+        specifier: workspace:*
+        version: link:../../packages/api
+
+  races/bugs:
     dependencies:
       '@slopwars/api':
         specifier: workspace:*

@@ -15,7 +15,7 @@ describe('data', () => {
     expect(() => validateData()).not.toThrow();
   });
   it('registers the built-in races', () => {
-    expect(RACE_IDS).toEqual(['bears', 'fish', 'plants', 'birds']);
+    expect(RACE_IDS).toEqual(['bears', 'fish', 'bugs', 'birds', 'plants']);
   });
   it('every race has worker, town hall, supply and gas building', () => {
     for (const r of RACE_IDS) {
@@ -99,7 +99,7 @@ describe('simulation', () => {
   });
 
   it('egg races start with eggs, other races do not', () => {
-    const g = newGame('plants', 'fish');
+    const g = newGame('bugs', 'fish');
     expect(g.entities.filter((e) => e.owner === 0 && e.def.kind === 'cub').length).toBe(3);
     expect(g.entities.filter((e) => e.owner === 1 && e.def.kind === 'cub').length).toBe(0);
   });
