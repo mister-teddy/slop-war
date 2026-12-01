@@ -10,7 +10,7 @@ export type Buildings =
   | 'hive-heart' | 'brood-lair' | 'queen-hive'
   | 'larva-pod' | 'nectar-vat'
   | 'mantid-den' | 'acid-nest' | 'termite-mound' | 'sand-pit' | 'resin-chamber' | 'wasp-spire' | 'beetle-cavern' | 'royal-cocoon'
-  | 'spine-crawler' | 'spore-crawler';
+  | 'spike-stalk' | 'venom-chimney';
 
 export type Research = 'rapid-chitin' | 'grooved-fangs' | 'parasitic-web' | 'gale-wings' | 'plating-molt';
 

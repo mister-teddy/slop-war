@@ -66,7 +66,7 @@ export const grubArt: Sprite = {
   },
 };
 
-/** Scythe Mantid (Zergling): sleek praying-mantis runner with serrated raptorial scythes. */
+/** Scythe Mantid: sleek praying-mantis runner with serrated raptorial scythes. */
 export const mantidArt: Sprite = {
   parts: [
     ...legs6(0.76, C.chitin, 0.07),
@@ -89,7 +89,7 @@ export const mantidArt: Sprite = {
   },
 };
 
-/** Bombardier Beetle (Baneling): bloated rolling beetle with glowing volatile acid abdomen. */
+/** Bombardier Beetle: bloated rolling beetle with glowing volatile acid abdomen. */
 export const bombardierArt: Sprite = {
   parts: [
     ...legs6(0.74, C.chitinDark, 0.07),
@@ -107,7 +107,7 @@ export const bombardierArt: Sprite = {
   },
 };
 
-/** Acid Termite (Hydralisk): crested soldier termite with swollen venom-gland brow and pincers. */
+/** Acid Termite: crested soldier termite with swollen venom-gland brow and pincers. */
 export const spitterArt: Sprite = {
   parts: [
     ...legs6(0.76, C.chitin, 0.08),
@@ -130,7 +130,7 @@ export const spitterArt: Sprite = {
 // Tier 2 bugs
 // ---------------------------------------------------------------------------
 
-/** Armored Scarab (Roach): heavy plated beetle with curved horn and acid-spitting jaws. */
+/** Armored Scarab: heavy plated beetle with curved horn and acid-spitting jaws. */
 export const scarabArt: Sprite = {
   parts: [
     ...legs6(0.95, C.chitinDark, 0.11),
@@ -147,7 +147,7 @@ export const scarabArt: Sprite = {
   },
 };
 
-/** Burrowing Antlion (Lurker): flat armored sand-predator with giant serrated sickle mandibles. */
+/** Burrowing Antlion: flat armored sand-predator with giant serrated sickle mandibles. */
 export const antlionArt: Sprite = {
   parts: [
     ...legs6(0.95, C.chitin, 0.09),
@@ -178,7 +178,7 @@ export const antlionBurrowedArt: Sprite = {
   },
 };
 
-/** Brood Cicada (Infestor): wide-eyed sonic caster with veined gossamer wings & glowing spore sac. */
+/** Brood Cicada: wide-eyed sonic caster with veined gossamer wings & glowing spore sac. */
 export const cicadaArt: Sprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: -0.25, y: 0.56, rx: 0.82, ry: 0.3, rotate: 22, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -195,7 +195,7 @@ export const cicadaArt: Sprite = {
   },
 };
 
-/** Glaive Wasp (Mutalisk): banded yellow-and-team hornet with rapid buzzing wings and stinger tail. */
+/** Glaive Wasp: banded yellow-and-team hornet with rapid buzzing wings and stinger tail. */
 export const waspArt: Sprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: -0.05, y: 0.82, rx: 0.36, ry: 0.72, rotate: -18, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -216,7 +216,7 @@ export const waspArt: Sprite = {
   },
 };
 
-/** Balloon Beetle (Overlord Dropper): huge open-elytra flying beetle ferrying ground troops. */
+/** Balloon Beetle: huge open-elytra flying beetle ferrying ground troops. */
 export const juneBugArt: Sprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: -0.1, y: 0.92, rx: 0.68, ry: 0.46, rotate: -15, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -233,7 +233,7 @@ export const juneBugArt: Sprite = {
   },
 };
 
-/** Lantern Firefly (Overseer): glowing-abdomen night beetle detector. */
+/** Lantern Firefly: glowing-abdomen night beetle detector. */
 export const fireflyArt: Sprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: 0.02, y: 0.65, rx: 0.32, ry: 0.58, rotate: -15, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -253,7 +253,7 @@ export const fireflyArt: Sprite = {
 // Tier 3 bugs
 // ---------------------------------------------------------------------------
 
-/** Dread Dragonfly (Corruptor/Brood Lord): colossal four-winged hunter with long iridescent tail. */
+/** Dread Dragonfly: colossal four-winged hunter with long iridescent tail. */
 export const dragonflyArt: Sprite = {
   parts: [
     // Four long swept veined dragonfly wings
@@ -278,7 +278,7 @@ export const dragonflyArt: Sprite = {
   },
 };
 
-/** Goliath Rhino Beetle (Ultralisk): colossal armored tank with huge sweeping crescent horn! */
+/** Goliath Rhino Beetle: colossal armored tank with huge sweeping crescent horn! */
 export const rhinoArt: Sprite = {
   parts: [
     ...legs6(1.22, C.chitinDark, 0.16),

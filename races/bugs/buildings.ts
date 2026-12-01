@@ -196,11 +196,11 @@ export const royalCocoon = b.building({
   sound: buildingSounds(500),
 });
 
-export const spineCrawler = b.building({
-  name: 'Spine Crawler',
+export const spikeStalk = b.building({
+  name: 'Spike Stalk',
   desc: 'A rooted chitin tendril that impales ground attackers from afar.',
   role: 'defense', footprint: 'small', hp: 400, armor: 1, requires: ['mantid-den'],
-  weapons: [{ name: 'Impaler Tentacle', damage: 16, cooldown: 1.2, range: 7, targets: 'ground', bonus: { armored: 6 }, projectile: { speed: 15, look: 'spike' } }],
+  weapons: [{ name: 'Impaler Tendril', damage: 16, cooldown: 1.2, range: 7, targets: 'ground', bonus: { armored: 6 }, projectile: { speed: 15, look: 'spike' } }],
   art: {
     parts: [
       { part: 'body', shape: 'circle', x: 0, y: 0, r: 1.05, fill: '#342438', stroke: '#1c1220', width: 0.06 },
@@ -211,8 +211,8 @@ export const spineCrawler = b.building({
   sound: { attack: chitter(1400), ...buildingSounds(1000) },
 });
 
-export const sporeCrawler = b.building({
-  name: 'Spore Crawler',
+export const venomChimney = b.building({
+  name: 'Venom Chimney',
   desc: 'A bulbous hive launcher that detects cloaked foes and blasts air attackers with acid spores.',
   role: 'defense', footprint: 'small', hp: 400, armor: 0, detector: true, requires: ['mantid-den'],
   weapons: [{ name: 'Acid Spores', damage: 9, hits: 2, cooldown: 1.0, range: 7, targets: 'air', bonus: { light: 4 }, projectile: { speed: 18, look: 'spit' } }],

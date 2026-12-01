@@ -26,7 +26,7 @@ export const dragonfly = b.unit({
 
 export const rhino = b.unit({
   name: 'Goliath Rhino Beetle',
-  desc: 'An Ultralisk-scale horned colossus. Sweeps entire ranks with its crescent horn—and when killed, four furious Mantids burst from its shell.',
+  desc: 'A colossal horned juggernaut. Sweeps entire ranks with its crescent horn—and when killed, four furious Mantids burst from its shell.',
   tier: 3, requires: ['beetle-cavern'],
   supply: 6, hp: 1120, armor: 3, speed: 3.3, sight: 9, size: 'massive', attributes: ['armored', 'bio', 'massive'],
   weapons: [{ name: 'Horn Cleave', damage: 45, cooldown: 1.35, range: 1.3, targets: 'ground', cone: { arc: 110 }, bonus: { armored: 10 } }],

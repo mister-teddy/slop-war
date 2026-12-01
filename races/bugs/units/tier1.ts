@@ -1,4 +1,4 @@
-// Tier 1: the Worker Grub and the Zerg-style egg-hatched swarm.
+// Tier 1: the Worker Grub and the early egg-hatched swarm.
 import { b } from '../ids.ts';
 import { bombardierArt, chitter, grubArt, hiss, mantidArt, pop, spitterArt, squishDeath, voice } from '../art.ts';
 
