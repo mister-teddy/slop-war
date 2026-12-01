@@ -1,0 +1,100 @@
+// Engine-fixed rules every race plays by. Content can't change these; the checker enforces
+// them and quotes them in its errors.
+
+import type { BuildingRole, Size, Tier } from './types.ts';
+
+export interface Cost {
+  minerals: number;
+  gas: number;
+  /** Build/train time in seconds. */
+  time: number;
+}
+
+/** Per-tier limits on units (checked by SW3xxx). */
+export const TIER_LIMITS: Record<Tier, {
+  /** Allowed supply range. */
+  supply: [number, number];
+  sizes: Size[];
+  /** Efficiency premium: tier-N units may be this much stronger than their price
+   * (they're gated behind fixed tech cost and time). */
+  premium: number;
+  /** Maximum number of abilities. */
+  abilities: number;
+  /** Effects only available from this tier up. */
+  effects: { summon: boolean; control: boolean; stun: boolean; wall: boolean };
+  /** Earliest time the tier is available with a fast build (seconds), for docs. */
+  earliest: number;
+}> = {
+  1: { supply: [0.5, 2], sizes: ['small', 'medium'], premium: 0, abilities: 1,
+       effects: { summon: false, control: false, stun: false, wall: false }, earliest: 120 },
+  2: { supply: [1, 4], sizes: ['small', 'medium', 'large'], premium: 0.15, abilities: 2,
+       effects: { summon: true, control: false, stun: true, wall: true }, earliest: 300 },
+  3: { supply: [2, 8], sizes: ['medium', 'large', 'massive'], premium: 0.3, abilities: 3,
+       effects: { summon: true, control: true, stun: true, wall: true }, earliest: 540 },
+};
+
+/** Hard caps for any unit (SW1xxx). [min, max] */
+export const UNIT_BOUNDS = {
+  hp: [1, 1500],
+  armor: [0, 5],
+  shields: [0, 1000],
+  energyMax: [25, 250],
+  speed: [0, 6],
+  sight: [2, 14],
+  weaponRange: [0.1, 12],
+  weaponCooldown: [0.1, 30],
+  weaponDamage: [1, 300],
+  weaponHits: [1, 8],
+  splashRadius: [0.25, 3],
+  cargo: [1, 16],
+  limit: [1, 3],
+  abilityRange: [0, 14],
+  abilityEnergy: [0, 250],
+  abilityCooldown: [0, 300],
+  effectRadius: [0.25, 6],
+  effectDuration: [0.1, 60],
+} as const satisfies Record<string, readonly [number, number]>;
+
+/** Fixed cost of every building role except 'defense' (priced like a unit) and 'tech'
+ * (see TECH_COST). Same economy for every race. */
+export const BUILDING_COST: Record<Exclude<BuildingRole, 'defense' | 'tech'>, Cost & { supply?: number }> = {
+  townhall: { minerals: 400, gas: 0, time: 71, supply: 15 },
+  supply: { minerals: 100, gas: 0, time: 21, supply: 8 },
+  gas: { minerals: 75, gas: 0, time: 21 },
+  production: { minerals: 150, gas: 0, time: 46 },
+  research: { minerals: 125, gas: 0, time: 25 },
+  utility: { minerals: 100, gas: 50, time: 30 },
+};
+
+/** Fixed cost of the tech-level buildings that unlock tiers 2 and 3. */
+export const TECH_COST: Record<2 | 3, Cost> = {
+  2: { minerals: 150, gas: 100, time: 57 },
+  3: { minerals: 200, gas: 150, time: 71 },
+};
+
+/** Fixed cost of research, by tier. */
+export const RESEARCH_COST: Record<Tier, Cost> = {
+  1: { minerals: 100, gas: 100, time: 60 },
+  2: { minerals: 150, gas: 150, time: 80 },
+  3: { minerals: 200, gas: 200, time: 100 },
+};
+
+/** Footprint hp ranges for buildings (SW1xxx). */
+export const BUILDING_HP: Record<'small' | 'medium' | 'large', [number, number]> = {
+  small: [200, 800],
+  medium: [500, 1500],
+  large: [1000, 2500],
+};
+
+export const ART_LIMITS = {
+  parts: 64,
+  coordinate: 1.6,
+  tracksPerAnim: 8,
+  keysPerTrack: 12,
+} as const;
+
+export const SOUND_LIMITS = {
+  tones: 6,
+  duration: 2,
+  freq: [20, 8000],
+} as const;

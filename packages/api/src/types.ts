@@ -1,0 +1,391 @@
+// The Slop Wars content contract. Everything a race, unit or building can be is described
+// here. Costs are never written by content authors: the checker prices every unit from
+// its stats, abilities and tier (see @slopwars/check), so a "god unit" is legal but expensive.
+//
+// Units of measure (same everywhere):
+//   distances / ranges / radii: tiles        speeds: tiles per second
+//   times / cooldowns / durations: seconds   percentages: 0..1 (0.3 = 30 %)
+
+/** Tech tier. Tier 1 is available from the start; tiers 2 and 3 are unlocked by the
+ * race's tech-level buildings, whose cost and build time are fixed by the engine. */
+export type Tier = 1 | 2 | 3;
+
+export type Attribute = 'light' | 'armored' | 'bio' | 'mech' | 'massive' | 'psionic';
+export type TargetFilter = 'ground' | 'air' | 'both';
+/** Collision size. 'massive' is tier 3 only. */
+export type Size = 'small' | 'medium' | 'large' | 'massive';
+/** Footprint of a building, in tiles: small 2x2, medium 3x3, large 5x5. */
+export type Footprint = 'small' | 'medium' | 'large';
+
+// ---------------------------------------------------------------------------
+// Race mechanics: engine-provided rules a race picks from (each pick changes how the
+// engine runs that race). New options are added by the engine, never by content.
+// ---------------------------------------------------------------------------
+
+export interface RaceMechanics {
+  /** How workers make buildings.
+   *  'construct': the worker stays until the building is finished (can repair).
+   *  'summon': the worker starts it and is free immediately; it builds itself.
+   *  'morph': the worker is consumed and becomes the building. */
+  build: 'construct' | 'summon' | 'morph';
+  /** How units are produced.
+   *  'queue': buildings train units one after another from a queue.
+   *  'eggs': the townhall lays eggs over time; any egg can hatch into any unlocked unit. */
+  production: 'queue' | 'eggs';
+  /** Where buildings may be placed.
+   *  'anywhere': any buildable ground.
+   *  'field': inside the field of a building with `field` set (power-pylon style).
+   *  'ground': on the race's own spreading ground (created by buildings with `spread`). */
+  placement: 'anywhere' | 'field' | 'ground';
+  /** How the race recovers health.
+   *  'repair': workers repair mechanical units and buildings.
+   *  'shields': units and buildings may have regenerating shields.
+   *  'regenerate': everything slowly heals over time. */
+  sustain: 'repair' | 'shields' | 'regenerate';
+}
+
+// ---------------------------------------------------------------------------
+// Combat
+// ---------------------------------------------------------------------------
+
+export interface Weapon {
+  name: string;
+  /** Damage per hit, before armor. */
+  damage: number;
+  /** Hits per attack; armor applies to each hit. Default 1. */
+  hits?: number;
+  /** Seconds between attacks. */
+  cooldown: number;
+  /** Attack range in tiles. 1 or less is melee. */
+  range: number;
+  /** Can't hit targets closer than this (artillery). */
+  minRange?: number;
+  /** The attacker dies when it hits (suicide bomber). Priced as one burst, not damage over time. */
+  suicide?: boolean;
+  targets: TargetFilter;
+  /** Extra damage per hit against an attribute (or against buildings). */
+  bonus?: Partial<Record<Attribute | 'structure', number>>;
+  /** Damage also hits everything within `radius` of the target. */
+  splash?: { radius: number; falloff?: 'none' | 'linear'; /** Also hurts own units. */ friendly?: boolean };
+  /** Penetrates along a line from attacker to max `range`, hitting enemies within `width` tiles. */
+  line?: { width: number };
+  /** Cleaves or sprays a forward cone of `arc` degrees out to `range`. */
+  cone?: { arc: number; /** Also hurts own units. */ friendly?: boolean };
+  /** Chains to up to `count` additional enemies within `range` tiles; each jump multiplies damage by `decay` (default 0.7). */
+  bounce?: { count: number; range: number; decay?: number };
+  /** Each hit slows the target. */
+  slow?: { amount: number; duration: number };
+  /** Each hit applies a status effect to the primary target. */
+  onHit?: { status: Status; duration: number };
+  /** Fires while moving without stopping to turn and plant. */
+  fireWhileMoving?: boolean;
+  /** Drawn projectile; omitted = instant hit (beam, bite, bullet). */
+  projectile?: { speed: number; look: ProjectileLook };
+}
+
+export type ProjectileLook = 'bullet' | 'shell' | 'spit' | 'feather' | 'bubble' | 'spike' | 'orb' | 'beam';
+
+// ---------------------------------------------------------------------------
+// Abilities: built from typed effect blocks. The checker prices each block, so
+// abilities are part of the unit's cost. `U` = this race's unit ids (for summon).
+// ---------------------------------------------------------------------------
+
+export interface Status {
+  /** Movement speed change, e.g. -0.5 = 50 % slower, 0.3 = 30 % faster. */
+  speed?: number;
+  /** Attack speed change, same convention. */
+  attackSpeed?: number;
+  /** Damage dealt change, same convention. */
+  damage?: number;
+  /** Flat armor change. */
+  armor?: number;
+  /** Cannot move. */
+  root?: boolean;
+  /** Cannot move, attack or cast. */
+  stun?: boolean;
+  /** Attack range becomes melee. */
+  blind?: boolean;
+  /** Hidden unless detected. */
+  cloak?: boolean;
+  /** Damage per second. */
+  dot?: number;
+  /** Healing per second. */
+  hot?: number;
+  /** The caster controls the target (channeled). Tier 3 only. */
+  control?: boolean;
+}
+
+export type Effect<U extends string = never> =
+  | { kind: 'damage'; amount: number; bonus?: Partial<Record<Attribute | 'structure', number>> }
+  | { kind: 'heal'; amount: number }
+  | { kind: 'barrier'; amount: number; duration: number }
+  | { kind: 'energy'; amount: number }
+  | { kind: 'status'; status: Status; duration: number }
+  | { kind: 'area'; radius: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
+  | { kind: 'cone'; radius: number; arc: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
+  | { kind: 'line'; length: number; width: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
+  /** Persistent ground zone that pulses `effect` every `every` seconds (default 0.5) for `duration` seconds. */
+  | { kind: 'zone'; radius: number; duration: number; every?: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
+  /** Temporary impassable ground barrier (Force Field) of `radius` tiles for `duration` seconds. Tier 2+. */
+  | { kind: 'wall'; radius: number; duration: number }
+  | { kind: 'delay'; seconds: number; effect: Effect<U> }
+  | { kind: 'projectile'; speed: number; look: ProjectileLook; effect: Effect<U> }
+  | { kind: 'channel'; duration: number; every: number; effect: Effect<U>; /** Breaks if the target gets farther than this. */ leash?: number }
+  | { kind: 'sequence'; effects: Effect<U>[] }
+  | { kind: 'summon'; unit: U; count: number; duration?: number }
+  | { kind: 'pull'; distance: number }
+  | { kind: 'push'; distance: number }
+  | { kind: 'blink'; distance: number }
+  | { kind: 'reveal'; radius: number; duration: number }
+  /** Switch to one of the unit's `modes`, or back to its normal stats with 'base'. */
+  | { kind: 'mode'; to: string };
+
+export type AbilityTarget = 'self' | 'point' | 'unit' | 'ally' | 'enemy';
+
+export interface Ability<U extends string = never, R extends string = never> {
+  name: string;
+  desc: string;
+  target: AbilityTarget;
+  /** Cast range in tiles (not needed for 'self'). */
+  range?: number;
+  energy?: number;
+  cooldown?: number;
+  /** Health the caster pays per cast (e.g. a stim). */
+  hp?: number;
+  /** Restrict what it may target or affect (e.g. heal 'bio' only, a stun that only hits air). */
+  only?: { air?: boolean; ground?: boolean; attributes?: Attribute[]; units?: boolean };
+  effect: Effect<U>;
+  /** Research that unlocks this ability. */
+  research?: R;
+  /** Cast automatically when useful (heals, auras). */
+  autocast?: boolean;
+}
+
+/** Continuous status aura emitted around a unit or defense/utility building. */
+export interface Aura {
+  /** Radius in tiles. */
+  radius: number;
+  affects: 'allies' | 'enemies' | 'all';
+  status: Status;
+  only?: Ability['only'];
+}
+
+/** An alternate stat block the unit switches to with a `mode` effect (siege, burrow, land...).
+ * Only the fields given change; everything else stays. */
+export interface Mode {
+  name: string;
+  /** Seconds to switch. */
+  switchTime: number;
+  speed?: number;
+  armor?: number;
+  weapons?: Weapon[];
+  air?: boolean;
+  /** Hidden (burrowed / submerged). */
+  hidden?: boolean;
+  /** Optional sprite override while in this mode (e.g. deployed siege artillery or folded wings). */
+  art?: Sprite;
+}
+
+// ---------------------------------------------------------------------------
+// Art & sound: data, drawn and synthesized by the engine (SVG-like conventions).
+// Coordinates are normalized: for a unit, its collision circle is radius 1 and it faces +x;
+// for a building, its footprint spans -1..1 in x and y. Everything must stay within 1.6
+// (after `scale`). y points down, like SVG/canvas.
+// ---------------------------------------------------------------------------
+
+export type Color = `#${string}`;
+/** A literal colour, or one derived from the owning player's team colour. */
+export type PaintColor = Color | 'team' | 'team-dark' | 'team-light';
+/** Linear or radial two-stop gradient in sprite space. */
+export type GradientPaint =
+  | { kind: 'linear'; from: [number, number]; to: [number, number]; stops: [PaintColor, PaintColor] }
+  | { kind: 'radial'; x: number; y: number; r: number; stops: [PaintColor, PaintColor] };
+export type Paint = PaintColor | GradientPaint;
+
+interface PartBase {
+  /** Name, so animations can move it. */
+  part?: string;
+  fill?: Paint;
+  stroke?: Paint;
+  /** Stroke width in unit space. */
+  width?: number;
+}
+/** A quadratic (`cp1`, `to`) or cubic (`cp1`, `cp2`, `to`) Bezier curve segment. */
+export interface CurveSegment {
+  cp1: [number, number];
+  cp2?: [number, number];
+  to: [number, number];
+}
+export type Shape =
+  | (PartBase & { shape: 'circle'; x: number; y: number; r: number })
+  | (PartBase & { shape: 'ellipse'; x: number; y: number; rx: number; ry: number; rotate?: number })
+  /** x, y = top-left corner (like SVG); `rotate` turns it around its centre. */
+  | (PartBase & { shape: 'rect'; x: number; y: number; w: number; h: number; round?: number; rotate?: number })
+  | (PartBase & { shape: 'poly'; points: [number, number][] })
+  | (PartBase & { shape: 'line'; from: [number, number]; to: [number, number] })
+  | (PartBase & { shape: 'curve'; start: [number, number]; segments: CurveSegment[]; closed?: boolean });
+
+export interface Keyframe {
+  /** 0..1 position within the loop (or over the one-shot 'death' clip). */
+  t: number;
+  dx?: number;
+  dy?: number;
+  /** Degrees. */
+  rotate?: number;
+  scale?: number;
+  /** Opacity multiplier 0..1. */
+  alpha?: number;
+}
+export interface Track {
+  part: string;
+  /** Seconds per loop (for 'death', total duration of this track). */
+  period: number;
+  keys: Keyframe[];
+}
+export interface Sprite {
+  parts: Shape[];
+  /** Multiplies every coordinate and size (default 1): draw at any size, then fit it. */
+  scale?: number;
+  anim?: { idle?: Track[]; move?: Track[]; attack?: Track[]; death?: Track[] };
+}
+
+export interface Tone {
+  wave: 'sine' | 'square' | 'saw' | 'triangle' | 'noise';
+  /** Hz, or [start, end] for a sweep. Ignored for noise. */
+  freq?: number | [number, number];
+  /** Seconds. */
+  duration: number;
+  delay?: number;
+  attack?: number;
+  /** 0..1 */
+  gain?: number;
+  filter?: { type: 'lowpass' | 'highpass' | 'bandpass'; freq: number };
+}
+/** One sound = up to 6 tones played together. */
+export type Sound = Tone[];
+
+export interface Sounds {
+  attack?: Sound;
+  death?: Sound;
+  /** Played when the unit is created or selected. */
+  ready?: Sound;
+  /** Per ability id. */
+  ability?: Record<string, Sound>;
+}
+
+// ---------------------------------------------------------------------------
+// Units, buildings, research, race. Type parameters tie references together:
+//   U = unit ids, B = building ids, R = research ids of the same race.
+// ---------------------------------------------------------------------------
+
+export interface UnitDef<U extends string = string, B extends string = string, R extends string = string> {
+  name: string;
+  desc: string;
+  tier: Tier;
+  /** Building that trains it. Eggs races omit it (every unit hatches at the townhall and is
+   * unlocked by `requires`). Summon-only units omit it too: they cost no supply and are paid
+   * for by the ability that summons them. */
+  from?: B;
+  /** Grows from another unit of the race instead of being trained (costs the difference). */
+  morphFrom?: U;
+  /** Buildings that must exist first. */
+  requires?: B[];
+  supply: number;
+  hp: number;
+  armor: number;
+  /** Only for races with `sustain: 'shields'`. */
+  shields?: number;
+  energy?: { max: number; start: number };
+  speed: number;
+  /** Vision radius in tiles. */
+  sight: number;
+  size: Size;
+  air?: boolean;
+  attributes: Attribute[];
+  weapons?: Weapon[];
+  abilities?: Record<string, Ability<U, R>>;
+  modes?: Record<string, Mode>;
+  /** Effect triggered at the unit's position when it dies. */
+  onDeath?: Effect<U>;
+  /** Continuous status aura around this unit. */
+  aura?: Aura;
+  /** Transport capacity in slots (small 1, medium 2, large 4). */
+  cargo?: number;
+  detector?: boolean;
+  /** Permanently cloaked. */
+  cloaked?: boolean;
+  /** Gathers resources and builds. Exactly one worker per race. */
+  worker?: boolean;
+  /** Share of the price paid in gas. Default 'normal'. */
+  gas?: 'none' | 'low' | 'normal' | 'high';
+  /** Maximum number alive at once (flagships). */
+  limit?: number;
+  art: Sprite;
+  sound?: Sounds;
+}
+
+/** Building roles. Costs and build times of every role except 'defense' are fixed by the
+ * engine so every race has the same economy; defenses are priced like units. */
+export type BuildingRole = 'townhall' | 'supply' | 'gas' | 'production' | 'tech' | 'research' | 'defense' | 'utility';
+
+export interface BuildingDef<U extends string = string, B extends string = string, R extends string = string> {
+  name: string;
+  desc: string;
+  role: BuildingRole;
+  footprint: Footprint;
+  /** Tech level this building unlocks (role 'tech' only). Every race has exactly one
+   * level-2 and one level-3 tech building; their cost and build time are fixed. */
+  techLevel?: 2 | 3;
+  /** Built by upgrading another building in place (e.g. townhall -> tech townhall). The upgraded
+   * building keeps everything the old one did (a townhall upgrade still trains workers, lays
+   * eggs and spreads ground), plus its own role. */
+  upgradeOf?: B;
+  requires?: B[];
+  /** For production: 'queue' races train units here; listed for documentation and checks. */
+  trains?: U[];
+  hp: number;
+  armor: number;
+  shields?: number;
+  weapons?: Weapon[];
+  /** Continuous status aura around this building ('defense' or 'utility' roles only). */
+  aura?: Aura;
+  detector?: boolean;
+  /** Garrison slots (bunker): ground units inside shoot out with +1 range and can't be hit. */
+  cargo?: number;
+  /** Radius of the power field (placement: 'field'). */
+  field?: number;
+  /** Radius of the race's ground this building spreads (placement: 'ground'). */
+  spread?: number;
+  art: Sprite;
+  sound?: Sounds;
+}
+
+export interface ResearchDef<U extends string = string, B extends string = string> {
+  name: string;
+  desc: string;
+  /** Building that researches it. */
+  at: B;
+  /** Must match its tech gate: the highest tech level needed by `at`, `requires` and the unit.
+   * Cost and time are fixed per tier (see RESEARCH_COST). */
+  tier: Tier;
+  requires?: B[];
+  /** What it improves. Stat gains are limited to 20 % of the unit's price. */
+  unit: U;
+  stats?: Partial<Pick<UnitDef, 'hp' | 'armor' | 'shields' | 'speed' | 'sight'>> & { range?: number };
+  /** Makes an ability available (the ability must name this research in `research`). */
+  unlocks?: string;
+}
+
+export interface RaceDef<U extends string = string, B extends string = string, R extends string = string> {
+  id: string;
+  name: string;
+  desc: string;
+  /** Inspiration, for docs (e.g. "industrious, mechanical, defensive"). */
+  theme: string;
+  mechanics: RaceMechanics;
+  worker: U;
+  townhall: B;
+  units: Record<U, UnitDef<U, B, R>>;
+  buildings: Record<B, BuildingDef<U, B, R>>;
+  research: Record<R, ResearchDef<U, B>>;
+}
