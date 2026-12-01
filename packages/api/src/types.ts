@@ -278,6 +278,8 @@ export interface Sounds {
 //   U = unit ids, B = building ids, R = research ids of the same race.
 // ---------------------------------------------------------------------------
 
+export type GasShare = 'none' | 'low' | 'normal' | 'high' | 'only';
+
 export interface UnitDef<U extends string = string, B extends string = string, R extends string = string> {
   name: string;
   desc: string;
@@ -317,7 +319,7 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   /** Gathers resources and builds. Exactly one worker per race. */
   worker?: boolean;
   /** Share of the price paid in gas. Default 'normal'. */
-  gas?: 'none' | 'low' | 'normal' | 'high';
+  gas?: GasShare;
   /** Maximum number alive at once (flagships). */
   limit?: number;
   art: Sprite;
@@ -356,6 +358,8 @@ export interface BuildingDef<U extends string = string, B extends string = strin
   field?: number;
   /** Radius of the race's ground this building spreads (placement: 'ground'). */
   spread?: number;
+  /** Share of a defense building's price paid in gas (role 'defense' only). Default 'none'. */
+  gas?: GasShare;
   art: Sprite;
   sound?: Sounds;
 }

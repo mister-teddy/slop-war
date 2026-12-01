@@ -170,7 +170,7 @@ export const UNIT: Obj = obj({
   onDeath: EFFECT,
   aura: AURA,
   cargo: num(B.cargo[0], B.cargo[1], true), detector: bool, cloaked: bool, worker: bool,
-  gas: en('none', 'low', 'normal', 'high'), limit: num(B.limit[0], B.limit[1], true),
+  gas: en('none', 'low', 'normal', 'high', 'only'), limit: num(B.limit[0], B.limit[1], true),
   art: req(SPRITE), sound: SOUNDS,
 });
 
@@ -181,6 +181,7 @@ export const BUILDING: Obj = obj({
   techLevel: num(2, 3, true), upgradeOf: str, requires: arr(str), trains: arr(str),
   hp: req(num(1, 3000)), armor: req(bound(B.armor)), shields: bound(B.shields),
   weapons: arr(WEAPON, 0, 2), aura: AURA, detector: bool, cargo: num(1, 8, true), field: num(2, 10), spread: num(2, 14),
+  gas: en('none', 'low', 'normal', 'high', 'only'),
   art: req(SPRITE), sound: SOUNDS,
 });
 

@@ -218,11 +218,11 @@ export function priceDefense(b: BuildingDef): Price {
   if (b.detector) parts.detector = 25;
   if (b.cargo) parts.garrison = b.cargo * 12;
   const value = Math.max(75, Object.values(parts).reduce((a, x) => a + x, 0));
-  return { value, full: value, ...split(value, 'none', 1), parts };
+  return { value, full: value, ...split(value, b.gas ?? 'none', 1), parts };
 }
 
 function split(value: number, gas: NonNullable<UnitDef['gas']>, tier: number): Omit<Price, 'value' | 'full' | 'parts'> {
-  const share = { none: 0, low: 0.15, normal: [0, 0.3, 0.35, 0.4][tier] ?? 0.3, high: 0.55 }[gas];
+  const share = { none: 0, low: 0.15, normal: [0, 0.3, 0.35, 0.4][tier] ?? 0.3, high: 0.55, only: 1 }[gas];
   const minerals = round5(value * (1 - share));
   const gasAmt = round5((value * share) / K.gasWeight);
   return { minerals, gas: gasAmt, time: Math.round(clamp(value / 7 + 10, 12, 90)) };
