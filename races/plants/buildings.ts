@@ -1,215 +1,197 @@
-// Plants vs. Zombies buildings: Sunflowers spread the green Lawn across the map,
-// greenhouses train potted units, and a full defensive suite (Gatling Pea, Tall-nut Bunker,
-// Cactus Anti-Air, Spikeweed Traps, and flaming Torchwood Aura) fortifies every inch!
+// Plants buildings: a true living turret-garden!
+// Only 6 lean core structures (Sunbloom Heart -> Elder Sunbloom -> Solstice Crown, Sunbulb,
+// Nectar Well, and one Potting Grove), plus 9 expressive rooted plant defenders (Podspitter,
+// Frostpod, Snapmaw, Ironnut Bastion, Thornbed, Needle Cactus, Puffcap, Frostmelon Catapult,
+// and Emberstump aura) you plant anywhere across your spreading turf!
 import type { Shape } from '@slopwars/api';
 import { b } from './ids.ts';
-import { buildingSounds, chompSound, peaPlop, pulse, recoil, sunny, sway } from './art.ts';
+import {
+  buildingSounds, chompSound, frostmelonArt, frostpodArt, fumePuff, iceChime, podPlop,
+  podspitterArt, puffcapArt, pulse, snapmawArt, sunny, sway, turfBed,
+} from './art.ts';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-export const conservatory = b.building({
-  name: 'Garden Conservatory',
-  desc: 'The sunlit greenhouse heart of the lawn. Trains Mini Sunflowers and spreads lush green lawn around it.',
-  role: 'townhall', footprint: 'large', hp: 1500, armor: 1, spread: 11, trains: ['sun-sprout'],
+const sunPetals = (count: number, dist: number, rx: number, ry: number): Shape[] =>
+  Array.from({ length: count }, (_, i): Shape => {
+    const a = (i / count) * Math.PI * 2;
+    return {
+      part: 'petals', shape: 'ellipse',
+      x: r2(Math.cos(a) * dist), y: r2(Math.sin(a) * dist),
+      rx, ry, rotate: Math.round((a * 180) / Math.PI),
+      fill: i % 2 === 0 ? '#ffd838' : '#ffab1c', stroke: '#9c5c0c', width: 0.04,
+    };
+  });
+
+// ---------------------------------------------------------------------------
+// Core Living Garden Economy & Single Production Arbor (6 buildings)
+// ---------------------------------------------------------------------------
+
+export const sunbloomHeart = b.building({
+  name: 'Sunbloom Heart',
+  desc: 'A giant smiling golden blossom at the center of your garden. Trains Sun Sprouts and spreads living green turf around it.',
+  role: 'townhall', footprint: 'large', hp: 1500, armor: 1, spread: 11, trains: ['sproutling'],
   art: {
     parts: [
-      { part: 'base', shape: 'rect', x: -1.4, y: -1.4, w: 2.8, h: 2.8, round: 0.25, fill: '#3b9636', stroke: '#1d591b', width: 0.08 },
-      { part: 'glass', shape: 'rect', x: -1.05, y: -1.05, w: 2.1, h: 2.1, round: 0.2, fill: { kind: 'radial', x: 0, y: 0, r: 1.2, stops: ['#e6ffcf', '#7dd8a0'] }, stroke: 'team', width: 0.1 },
-      { part: 'ribs', shape: 'line', from: [-1.05, 0], to: [1.05, 0], stroke: '#ffffffaa', width: 0.07 },
-      { part: 'ribs', shape: 'line', from: [0, -1.05], to: [0, 1.05], stroke: '#ffffffaa', width: 0.07 },
-      { part: 'sun', shape: 'circle', x: 0, y: 0, r: 0.42, fill: '#ffd838', stroke: '#ff9e1c', width: 0.06 },
+      ...turfBed(1.38),
+      ...sunPetals(14, 0.96, 0.44, 0.2),
+      { part: 'face', shape: 'circle', x: 0, y: 0, r: 0.68, fill: { kind: 'radial', x: 0, y: -0.1, r: 0.68, stops: ['#a3622a', '#5c2e0e'] }, stroke: 'team', width: 0.1 },
+      { part: 'face', shape: 'circle', x: -0.22, y: -0.14, r: 0.13, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'face', shape: 'circle', x: 0.22, y: -0.14, r: 0.13, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'face', shape: 'circle', x: -0.2, y: -0.14, r: 0.06, fill: '#141418' },
+      { part: 'face', shape: 'circle', x: 0.24, y: -0.14, r: 0.06, fill: '#141418' },
+      { part: 'face', shape: 'curve', start: [-0.26, 0.18], segments: [{ cp1: [0, 0.42], to: [0.26, 0.18] }], stroke: '#141418', width: 0.06 },
     ],
-    anim: { idle: [pulse('sun', 2.4, 1.1)] },
+    anim: { idle: [sway('petals', 2.6, 8), pulse('face', 2.6, 1.05)] },
   },
   sound: buildingSounds(520),
 });
 
-export const glasshouse = b.building({
-  name: 'Grand Glasshouse',
-  desc: 'A gleaming sun-drenched conservatory. Unlocks tier 2 and spreads wider lawn.',
-  role: 'tech', techLevel: 2, upgradeOf: 'conservatory', footprint: 'large', hp: 2000, armor: 1, spread: 13,
+export const elderSunbloom = b.building({
+  name: 'Elder Sunbloom',
+  desc: 'A twin-ringed golden mother-flower spreading wider turf. Unlocks tier 2 units and Puffcap turrets.',
+  role: 'tech', techLevel: 2, upgradeOf: 'sunbloom-heart', footprint: 'large', hp: 2000, armor: 1, spread: 13,
   art: {
     parts: [
-      { part: 'base', shape: 'circle', x: 0, y: 0, r: 1.48, fill: '#3b9636', stroke: '#1d591b', width: 0.08 },
-      { part: 'glass', shape: 'circle', x: 0, y: 0, r: 1.18, fill: { kind: 'radial', x: 0, y: 0, r: 1.18, stops: ['#ffffff', '#8ee6b0'] }, stroke: 'team', width: 0.12 },
-      { part: 'sun', shape: 'circle', x: 0, y: 0, r: 0.52, fill: '#ffd838', stroke: '#ff9e1c', width: 0.08 },
+      ...turfBed(1.42),
+      ...sunPetals(16, 1.02, 0.46, 0.2),
+      { part: 'ring', shape: 'circle', x: 0, y: 0, r: 0.84, stroke: 'team', width: 0.12 },
+      { part: 'face', shape: 'circle', x: 0, y: 0, r: 0.68, fill: { kind: 'radial', x: 0, y: -0.1, r: 0.68, stops: ['#c27834', '#633210'] }, stroke: '#ffd838', width: 0.07 },
+      { part: 'face', shape: 'circle', x: -0.22, y: -0.14, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'face', shape: 'circle', x: 0.22, y: -0.14, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'face', shape: 'circle', x: -0.2, y: -0.14, r: 0.07, fill: '#141418' },
+      { part: 'face', shape: 'circle', x: 0.24, y: -0.14, r: 0.07, fill: '#141418' },
+      { part: 'face', shape: 'curve', start: [-0.28, 0.18], segments: [{ cp1: [0, 0.44], to: [0.28, 0.18] }], stroke: '#141418', width: 0.06 },
     ],
-    anim: { idle: [pulse('sun', 2.2, 1.12)] },
+    anim: { idle: [sway('petals', 2.4, 9), pulse('ring', 2.2, 1.06)] },
   },
   sound: buildingSounds(620),
 });
 
-export const botanicalDome = b.building({
-  name: 'Botanical Dome',
-  desc: 'A radiant crystal dome brimming with Plant Food energy. Unlocks tier 3.',
-  role: 'tech', techLevel: 3, upgradeOf: 'glasshouse', footprint: 'large', hp: 2500, armor: 2, spread: 14,
+export const solsticeCrown = b.building({
+  name: 'Solstice Crown',
+  desc: 'A blazing golden garden crown brimming with solar vigor. Unlocks tier 3 units and Frostmelon Catapults.',
+  role: 'tech', techLevel: 3, upgradeOf: 'elder-sunbloom', footprint: 'large', hp: 2500, armor: 2, spread: 14,
   art: {
     parts: [
-      { part: 'base', shape: 'circle', x: 0, y: 0, r: 1.5, fill: '#2c7a2a', stroke: '#ffd838', width: 0.1 },
-      { part: 'dome', shape: 'circle', x: 0, y: 0, r: 1.2, fill: { kind: 'radial', x: 0, y: 0, r: 1.2, stops: ['#fff6a8', '#52e078'] }, stroke: 'team', width: 0.12 },
-      { part: 'crown', shape: 'poly', points: [[0, 0.72], [0.22, 0.22], [0.72, 0], [0.22, -0.22], [0, -0.72], [-0.22, -0.22], [-0.72, 0], [-0.22, 0.22]], fill: '#ffd838', stroke: '#ffffff', width: 0.04 },
+      ...turfBed(1.45),
+      ...sunPetals(16, 1.06, 0.48, 0.22),
+      { part: 'ring', shape: 'circle', x: 0, y: 0, r: 0.88, fill: 'team', stroke: '#fff494', width: 0.1 },
+      { part: 'crown', shape: 'poly', points: [[0, 0.72], [0.22, 0.22], [0.72, 0], [0.22, -0.22], [0, -0.72], [-0.22, -0.22], [-0.72, 0], [-0.22, 0.22]], fill: '#fff494', stroke: '#ff9e1c', width: 0.05 },
+      { part: 'crown', shape: 'circle', x: 0, y: 0, r: 0.3, fill: '#ffffff' },
     ],
-    anim: { idle: [pulse('crown', 2.0, 1.15)] },
+    anim: { idle: [sway('petals', 2.2, 10), pulse('crown', 1.8, 1.15)] },
   },
   sound: buildingSounds(740),
 });
 
-export const sunflower = b.building({
-  name: 'Sunflower',
-  desc: 'Classic PvZ Sunflower! Provides supply AND spreads lush green lawn outward so you can plant defenses forward.',
-  role: 'supply', footprint: 'small', hp: 400, armor: 0, spread: 6,
+export const sunbulb = b.building({
+  name: 'Sunbulb',
+  desc: 'A cheerful smiling sun-flower that provides supply AND spreads lush green turf outward so you can plant turrets across the map!',
+  role: 'supply', footprint: 'small', hp: 400, armor: 0, spread: 7,
   art: {
     parts: [
-      { part: 'leaves', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#3b9636', stroke: 'team', width: 0.08 },
-      ...Array.from({ length: 12 }, (_, i): Shape => {
-        const a = (i / 12) * Math.PI * 2;
-        return {
-          part: 'petals', shape: 'ellipse',
-          x: r2(Math.cos(a) * 0.75), y: r2(Math.sin(a) * 0.75),
-          rx: 0.36, ry: 0.16, rotate: Math.round((a * 180) / Math.PI),
-          fill: i % 2 === 0 ? '#ffd838' : '#ffb020', stroke: '#9c5c0c', width: 0.03,
-        };
-      }),
-      { part: 'face', shape: 'circle', x: 0, y: 0, r: 0.55, fill: '#7a451c', stroke: '#4a2408', width: 0.05 },
-      { part: 'face', shape: 'circle', x: -0.18, y: -0.12, r: 0.1, fill: '#ffffff' },
-      { part: 'face', shape: 'circle', x: 0.18, y: -0.12, r: 0.1, fill: '#ffffff' },
-      { part: 'face', shape: 'circle', x: -0.16, y: -0.12, r: 0.05, fill: '#141418' },
-      { part: 'face', shape: 'circle', x: 0.2, y: -0.12, r: 0.05, fill: '#141418' },
-      { part: 'face', shape: 'curve', start: [-0.2, 0.14], segments: [{ cp1: [0, 0.32], to: [0.2, 0.14] }], stroke: '#141418', width: 0.05 },
+      ...turfBed(1.02),
+      ...sunPetals(10, 0.72, 0.34, 0.16),
+      { part: 'face', shape: 'circle', x: 0, y: 0, r: 0.52, fill: '#7a451c', stroke: '#4a2408', width: 0.05 },
+      { part: 'face', shape: 'circle', x: -0.17, y: -0.11, r: 0.1, fill: '#ffffff' },
+      { part: 'face', shape: 'circle', x: 0.17, y: -0.11, r: 0.1, fill: '#ffffff' },
+      { part: 'face', shape: 'circle', x: -0.15, y: -0.11, r: 0.05, fill: '#141418' },
+      { part: 'face', shape: 'circle', x: 0.19, y: -0.11, r: 0.05, fill: '#141418' },
+      { part: 'face', shape: 'curve', start: [-0.18, 0.14], segments: [{ cp1: [0, 0.3], to: [0.18, 0.14] }], stroke: '#141418', width: 0.05 },
     ],
     anim: { idle: [sway('petals', 2.2, 9), pulse('face', 2.2, 1.05)] },
   },
   sound: buildingSounds(680),
 });
 
-export const sunWell = b.building({
-  name: 'Twin Sun-Collector',
-  desc: 'A gleaming solar vat tapped over a gas vent to distill golden Plant Food gas.',
+export const nectarWell = b.building({
+  name: 'Nectar Cup',
+  desc: 'A wide blossoming golden flower cupped over a gas vent to harvest shimmering nectar.',
   role: 'gas', footprint: 'medium', hp: 600, armor: 1,
   art: {
     parts: [
-      { part: 'vat', shape: 'circle', x: 0, y: 0, r: 1.3, fill: '#c96b3b', stroke: '#7a3b1a', width: 0.07 },
-      { part: 'sun', shape: 'circle', x: 0, y: 0, r: 0.72, fill: { kind: 'radial', x: 0, y: 0, r: 0.72, stops: ['#fff8a0', '#ffaa1c'] }, stroke: 'team', width: 0.1 },
+      ...turfBed(1.18),
+      ...Array.from({ length: 6 }, (_, i): Shape => {
+        const a = (i / 6) * Math.PI * 2;
+        return {
+          part: 'petals', shape: 'ellipse',
+          x: r2(Math.cos(a) * 0.72), y: r2(Math.sin(a) * 0.72),
+          rx: 0.54, ry: 0.32, rotate: Math.round((a * 180) / Math.PI),
+          fill: 'team', stroke: '#5e2c14', width: 0.05,
+        };
+      }),
+      { part: 'nectar', shape: 'circle', x: 0, y: 0, r: 0.58, fill: { kind: 'radial', x: 0, y: 0, r: 0.58, stops: ['#fff8a0', '#ffaa1c'] }, stroke: '#c96b3b', width: 0.07 },
     ],
-    anim: { idle: [pulse('sun', 1.6, 1.15)] },
+    anim: { idle: [pulse('nectar', 1.6, 1.15), sway('petals', 3.0, 6)] },
   },
   sound: buildingSounds(600),
 });
 
-export const seedbed = b.building({
-  name: 'Garden Seedbed',
-  desc: 'Rows of terracotta flower pots. Trains Peashooters, Snow Peas, Cherry Bombs, and Chompers.',
-  role: 'production', footprint: 'medium', hp: 1000, armor: 1,
-  trains: ['peashooter', 'snow-pea', 'cherry-bomb', 'chomper'],
+export const pottingGrove = b.building({
+  name: 'Potting Grove',
+  desc: 'A bustling vine-draped arbor that pots all mobile Plants—from Volley Sprouts and Blastberries to Reedpaws, Duskcaps, and the Maize Mortar—and researches garden upgrades.',
+  role: 'production', footprint: 'medium', hp: 1100, armor: 1,
+  trains: ['tumblepea', 'blastberry', 'shellnut', 'cinderpod', 'reedpaw', 'dreamcap', 'glowgourd', 'duskcap', 'maize-mortar'],
   art: {
     parts: [
-      { part: 'bed', shape: 'rect', x: -1.35, y: -1.15, w: 2.7, h: 2.3, round: 0.2, fill: '#4a311c', stroke: '#c96b3b', width: 0.12 },
-      { part: 'pots', shape: 'circle', x: -0.62, y: -0.42, r: 0.36, fill: '#6bd138', stroke: 'team', width: 0.07 },
-      { part: 'pots', shape: 'circle', x: 0.62, y: -0.42, r: 0.36, fill: '#5cd6f5', stroke: 'team', width: 0.07 },
-      { part: 'pots', shape: 'circle', x: -0.62, y: 0.42, r: 0.36, fill: '#d91e36', stroke: 'team', width: 0.07 },
-      { part: 'pots', shape: 'circle', x: 0.62, y: 0.42, r: 0.36, fill: '#7c349c', stroke: 'team', width: 0.07 },
+      ...turfBed(1.26),
+      { part: 'pot', shape: 'circle', x: 0, y: 0, r: 0.96, fill: '#c96b3b', stroke: '#7a3b1a', width: 0.08 },
+      { part: 'soil', shape: 'circle', x: 0, y: 0, r: 0.74, fill: '#4a311c' },
+      { part: 'sprouts', shape: 'circle', x: -0.34, y: -0.26, r: 0.28, fill: '#6bd138', stroke: '#337a1a', width: 0.05 },
+      { part: 'sprouts', shape: 'circle', x: 0.34, y: -0.24, r: 0.26, fill: '#d91e36', stroke: '#750c19', width: 0.05 },
+      { part: 'sprouts', shape: 'circle', x: -0.28, y: 0.32, r: 0.26, fill: '#ff5eb8', stroke: '#4a1c6e', width: 0.05 },
+      { part: 'sprouts', shape: 'circle', x: 0.3, y: 0.3, r: 0.28, fill: '#ffe047', stroke: '#d49a16', width: 0.05 },
+      { part: 'rim', shape: 'circle', x: 0, y: 0, r: 0.96, stroke: 'team', width: 0.09 },
     ],
-    anim: { idle: [pulse('pots', 2.0, 1.08)] },
+    anim: { idle: [pulse('sprouts', 1.8, 1.12)] },
   },
   sound: buildingSounds(540),
 });
 
-export const nursery = b.building({
-  name: 'Zen Nursery',
-  desc: 'A fortified potting greenhouse. Trains Wall-nuts, Fume-shrooms, and (with a Mycelium Lab) Hypno-shrooms.',
-  role: 'production', footprint: 'medium', hp: 1100, armor: 1, requires: ['glasshouse'],
-  trains: ['wall-nut', 'fume-shroom', 'hypno-shroom'],
-  art: {
-    parts: [
-      { part: 'base', shape: 'rect', x: -1.3, y: -1.3, w: 2.6, h: 2.6, round: 0.25, fill: '#c98e4b', stroke: '#754c1e', width: 0.08 },
-      { part: 'roof', shape: 'circle', x: 0, y: 0, r: 0.92, fill: 'team-dark', stroke: 'team', width: 0.1 },
-      { part: 'sprouts', shape: 'circle', x: -0.35, y: 0, r: 0.28, fill: '#e6b775' },
-      { part: 'sprouts', shape: 'circle', x: 0.35, y: 0, r: 0.28, fill: '#8844b8' },
-    ],
-    anim: { idle: [pulse('sprouts', 2.2, 1.1)] },
-  },
-  sound: buildingSounds(480),
-});
-
-export const myceliumLab = b.building({
-  name: 'Mycelium Lab',
-  desc: 'A glowing midnight mushroom hut. Unlocks Hypno-shrooms and researches Psychedelic Spores & Deep Chill.',
-  role: 'research', footprint: 'medium', hp: 900, armor: 1, requires: ['glasshouse'],
-  art: {
-    parts: [
-      { part: 'cap', shape: 'circle', x: 0, y: 0, r: 1.3, fill: '#8844b8', stroke: '#4a1c6e', width: 0.08 },
-      { part: 'swirl', shape: 'circle', x: 0, y: 0, r: 0.78, stroke: '#ff5eb8', width: 0.1 },
-      { part: 'swirl', shape: 'circle', x: 0, y: 0, r: 0.4, fill: '#36f0d8', stroke: 'team', width: 0.08 },
-    ],
-    anim: { idle: [pulse('swirl', 1.6, 1.15)] },
-  },
-  sound: buildingSounds(780),
-});
-
-export const lilyPond = b.building({
-  name: 'Lily Pond',
-  desc: 'A sparkling backyard pool lined with giant pads. Trains floating Cattails and Planterns.',
-  role: 'production', footprint: 'medium', hp: 1000, armor: 1, requires: ['glasshouse'],
-  trains: ['cattail', 'plantern'],
-  art: {
-    parts: [
-      { part: 'pool', shape: 'ellipse', x: 0, y: 0, rx: 1.4, ry: 1.18, fill: '#3aa8d8', stroke: '#c96b3b', width: 0.1 },
-      { part: 'pads', shape: 'circle', x: -0.45, y: -0.2, r: 0.45, fill: '#3b9636', stroke: 'team', width: 0.06 },
-      { part: 'pads', shape: 'circle', x: 0.48, y: 0.22, r: 0.42, fill: '#6bd138', stroke: 'team', width: 0.06 },
-    ],
-    anim: { idle: [sway('pads', 2.8, 6)] },
-  },
-  sound: buildingSounds(640),
-});
-
-export const orchard = b.building({
-  name: 'Super Orchard',
-  desc: 'Crazy Dave\'s heavy-ordnance orchard. Trains Winter Melon-pults and the Cob Cannon, and unlocks Gloom-shrooms.',
-  role: 'production', footprint: 'large', hp: 1700, armor: 2, requires: ['botanical-dome'],
-  trains: ['winter-melon', 'cob-cannon'],
-  art: {
-    parts: [
-      { part: 'earth', shape: 'circle', x: 0, y: 0, r: 1.46, fill: '#4a311c', stroke: 'team', width: 0.12 },
-      { part: 'melon', shape: 'circle', x: -0.5, y: 0.32, r: 0.44, fill: '#5cd6f5', stroke: '#1c789c', width: 0.06 },
-      { part: 'cob', shape: 'ellipse', x: 0.45, y: -0.25, rx: 0.58, ry: 0.32, rotate: -25, fill: '#ffe047', stroke: '#d49a16', width: 0.06 },
-    ],
-    anim: { idle: [pulse('cob', 2.0, 1.08), pulse('melon', 2.2, 1.08)] },
-  },
-  sound: buildingSounds(420),
-});
-
 // ---------------------------------------------------------------------------
-// Iconic PvZ Defensive Lawn Structures!
+// 9 Living Attacking & Fortifying Garden Turrets!
 // ---------------------------------------------------------------------------
 
-export const gatlingPea = b.building({
-  name: 'Gatling Pea',
-  desc: 'A helmeted rooted pea-turret firing rapid 3-pea bursts at ground and air attackers.',
-  role: 'defense', footprint: 'small', hp: 460, armor: 1, requires: ['seedbed'],
-  weapons: [{ name: 'Gatling Peas', damage: 6, hits: 3, cooldown: 1.15, range: 7.5, targets: 'both', projectile: { speed: 17, look: 'orb' } }],
-  art: {
-    parts: [
-      { part: 'base', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#3b9636', stroke: '#1d591b', width: 0.07 },
-      { part: 'barrel', shape: 'rect', x: 0.25, y: -0.34, w: 0.95, h: 0.68, round: 0.2, fill: '#337a1a', stroke: '#141418', width: 0.05 },
-      { part: 'barrel', shape: 'circle', x: 1.2, y: -0.15, r: 0.14, fill: '#141418' },
-      { part: 'barrel', shape: 'circle', x: 1.2, y: 0.15, r: 0.14, fill: '#141418' },
-      { part: 'helmet', shape: 'circle', x: -0.05, y: 0, r: 0.72, fill: '#4a6834', stroke: 'team', width: 0.1 },
-      { part: 'helmet', shape: 'line', from: [-0.5, 0], to: [0.4, 0], stroke: '#ffd838', width: 0.08 },
-    ],
-    anim: { idle: [pulse('helmet', 2.4, 1.04)], attack: [recoil('barrel', 0.28, -0.22)] },
-  },
-  sound: { attack: peaPlop(420), ...buildingSounds(520) },
+export const podspitter = b.building({
+  name: 'Podspitter',
+  desc: 'A cheerful green rooted turret firing rapid 2-pod bursts at ground and air attackers.',
+  role: 'defense', footprint: 'small', hp: 420, armor: 1,
+  weapons: [{ name: 'Twin Seed Pods', damage: 8, hits: 2, cooldown: 1.15, range: 7.5, targets: 'both', projectile: { speed: 17, look: 'orb' } }],
+  art: podspitterArt,
+  sound: { attack: podPlop(400), ...buildingSounds(520) },
 });
 
-export const tallNut = b.building({
-  name: 'Tall-nut Bunker',
-  desc: 'An immensely tough rooted Tall-nut barricade that garrisons up to 4 potted plants inside to fire safely from behind its shell!',
-  role: 'defense', footprint: 'small', hp: 780, armor: 3, cargo: 4, requires: ['seedbed'],
+export const frostpod = b.building({
+  name: 'Frostpod',
+  desc: 'A frosty crystal-blue turret whose chilled pods slow ground and air attackers to a crawl.',
+  role: 'defense', footprint: 'small', hp: 420, armor: 1,
+  weapons: [{
+    name: 'Chilled Pod', damage: 11, cooldown: 1.2, range: 7.5, targets: 'both',
+    slow: { amount: 0.35, duration: 2.5 }, projectile: { speed: 16, look: 'bubble' },
+  }],
+  art: frostpodArt,
+  sound: { attack: iceChime(860), ...buildingSounds(780) },
+});
+
+export const snapmaw = b.building({
+  name: 'Snapmaw',
+  desc: 'A huge purple toothed flytrap rooted in the front row. Devastates heavy armor and melee rushers up close.',
+  role: 'defense', footprint: 'small', hp: 620, armor: 2,
+  weapons: [{ name: 'Crushing Bite', damage: 38, cooldown: 1.35, range: 2.4, targets: 'ground', bonus: { armored: 20 } }],
+  art: snapmawArt,
+  sound: { attack: chompSound(240), ...buildingSounds(380) },
+});
+
+export const ironnut = b.building({
+  name: 'Ironnut Bastion',
+  desc: 'A towering armored nut-barricade that holds the front row and garrisons up to 4 mobile plants inside to fire safely!',
+  role: 'defense', footprint: 'small', hp: 780, armor: 3, cargo: 4,
   art: {
     parts: [
-      { part: 'base', shape: 'circle', x: 0, y: 0, r: 1.18, fill: '#3b9636', stroke: '#1d591b', width: 0.06 },
-      { part: 'shell', shape: 'ellipse', x: 0, y: 0, rx: 0.9, ry: 1.12, fill: { kind: 'radial', x: 0.15, y: -0.15, r: 1.1, stops: ['#e6b775', '#a66d2e'] }, stroke: '#5e3b14', width: 0.1 },
-      { part: 'shell', shape: 'rect', x: -0.78, y: -0.25, w: 1.56, h: 0.28, round: 0.3, fill: 'team', stroke: '#5e3b14', width: 0.04 },
+      ...turfBed(1.06),
+      { part: 'shell', shape: 'ellipse', x: 0, y: 0, rx: 0.88, ry: 1.08, fill: { kind: 'radial', x: 0.15, y: -0.15, r: 1.08, stops: ['#e6b775', '#a66d2e'] }, stroke: '#5e3b14', width: 0.1 },
+      { part: 'shell', shape: 'rect', x: -0.76, y: -0.24, w: 1.52, h: 0.26, round: 0.3, fill: 'team', stroke: '#5e3b14', width: 0.04 },
       { part: 'shell', shape: 'circle', x: -0.28, y: 0.24, r: 0.18, fill: '#ffffff', stroke: '#141418', width: 0.04 },
       { part: 'shell', shape: 'circle', x: 0.28, y: 0.24, r: 0.18, fill: '#ffffff', stroke: '#141418', width: 0.04 },
       { part: 'shell', shape: 'circle', x: -0.24, y: 0.24, r: 0.08, fill: '#141418' },
@@ -220,26 +202,10 @@ export const tallNut = b.building({
   sound: buildingSounds(320),
 });
 
-export const cactusTower = b.building({
-  name: 'Cactus Spire',
-  desc: 'A tall balloon-popping PvZ Cactus turret. Detects cloaked enemies and snipes flyers out of the sky from 8.5 tiles.',
-  role: 'defense', footprint: 'small', hp: 420, armor: 1, detector: true, requires: ['seedbed'],
-  weapons: [{ name: 'Balloon Spine', damage: 12, hits: 2, cooldown: 1.05, range: 8.5, targets: 'air', bonus: { light: 6 }, projectile: { speed: 20, look: 'spike' } }],
-  art: {
-    parts: [
-      { part: 'arms', shape: 'rect', x: -1.18, y: -0.26, w: 2.36, h: 0.52, round: 0.4, fill: '#3b9636', stroke: '#1d591b', width: 0.06 },
-      { part: 'body', shape: 'circle', x: 0, y: 0, r: 0.85, fill: '#6bd138', stroke: '#1d591b', width: 0.07 },
-      { part: 'flower', shape: 'circle', x: 0, y: 0, r: 0.4, fill: 'team', stroke: '#ffd838', width: 0.06 },
-    ],
-    anim: { idle: [sway('arms', 2.8, 5)], attack: [pulse('flower', 0.3, 1.25)] },
-  },
-  sound: { attack: peaPlop(780), ...buildingSounds(620) },
-});
-
-export const spikeweed = b.building({
-  name: 'Spikerock Patch',
-  desc: 'Razor-sharp rooted bramble spikes that shred and slow ground enemies marching across your lawn.',
-  role: 'defense', footprint: 'small', hp: 520, armor: 2, requires: ['seedbed'],
+export const thornbed = b.building({
+  name: 'Thornbed',
+  desc: 'A bristling steel-spiked bramble patch that shreds and slows ground enemies marching across your turf.',
+  role: 'defense', footprint: 'small', hp: 520, armor: 2,
   weapons: [{ name: 'Ground Spikes', damage: 13, cooldown: 1.0, range: 3.8, targets: 'ground', splash: { radius: 1.4, falloff: 'linear' }, slow: { amount: 0.35, duration: 2 } }],
   art: {
     parts: [
@@ -253,18 +219,65 @@ export const spikeweed = b.building({
   sound: { attack: chompSound(420), ...buildingSounds(460) },
 });
 
-export const torchwood = b.building({
-  name: 'Torchwood',
-  desc: 'Classic flaming PvZ stump! Ignites the attacks of all nearby allied plants, granting +20 % damage.',
-  role: 'utility', footprint: 'small', hp: 550, armor: 1, requires: ['seedbed'],
+export const needleCactus = b.building({
+  name: 'Needle Cactus',
+  desc: 'A tall grinning cactus spire. Detects cloaked enemies and snipes flyers out of the sky from 8.5 tiles.',
+  role: 'defense', footprint: 'small', hp: 420, armor: 1, detector: true,
+  weapons: [{ name: 'Sky Needles', damage: 12, hits: 2, cooldown: 1.05, range: 8.5, targets: 'air', bonus: { light: 6 }, projectile: { speed: 20, look: 'spike' } }],
+  art: {
+    parts: [
+      ...turfBed(0.95),
+      { part: 'arms', shape: 'rect', x: -1.18, y: -0.26, w: 2.36, h: 0.52, round: 0.4, fill: '#3b9636', stroke: '#1d591b', width: 0.06 },
+      { part: 'body', shape: 'circle', x: 0, y: 0, r: 0.82, fill: '#6bd138', stroke: '#1d591b', width: 0.07 },
+      { part: 'flower', shape: 'circle', x: 0, y: -0.35, r: 0.34, fill: 'team', stroke: '#ffd838', width: 0.06 },
+      { part: 'body', shape: 'circle', x: -0.24, y: 0.16, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'body', shape: 'circle', x: 0.24, y: 0.16, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'body', shape: 'circle', x: -0.22, y: 0.16, r: 0.06, fill: '#141418' },
+      { part: 'body', shape: 'circle', x: 0.26, y: 0.16, r: 0.06, fill: '#141418' },
+    ],
+    anim: { idle: [sway('arms', 2.8, 5)], attack: [pulse('flower', 0.3, 1.25)] },
+  },
+  sound: { attack: podPlop(780), ...buildingSounds(620) },
+});
+
+export const puffcap = b.building({
+  name: 'Puffcap',
+  desc: 'A grumpy violet mushroom turret that blasts wide piercing lines of purple spores straight through dense ground armies.',
+  role: 'defense', footprint: 'small', hp: 540, armor: 2, requires: ['elder-sunbloom'],
+  weapons: [{ name: 'Piercing Fumes', damage: 24, cooldown: 1.4, range: 6.5, targets: 'ground', line: { width: 1.2 }, bonus: { armored: 8 } }],
+  art: puffcapArt,
+  sound: { attack: fumePuff(640), ...buildingSounds(480) },
+});
+
+export const frostmelon = b.building({
+  name: 'Frostmelon Catapult',
+  desc: 'A massive striped icy melon rooted into a leafy sling. Lobs freezing splash artillery 10 tiles across the battlefield!',
+  role: 'defense', footprint: 'medium', hp: 820, armor: 2, requires: ['solstice-crown'],
+  weapons: [{
+    name: 'Frostmelon Lob', damage: 46, cooldown: 2.2, range: 10, minRange: 2, targets: 'ground',
+    bonus: { armored: 14 }, splash: { radius: 1.8, falloff: 'linear' }, slow: { amount: 0.45, duration: 3 },
+    projectile: { speed: 11, look: 'shell' },
+  }],
+  art: frostmelonArt,
+  sound: { attack: iceChime(500), ...buildingSounds(420) },
+});
+
+export const emberstump = b.building({
+  name: 'Emberstump',
+  desc: 'A grinning flaming stump! Ignites the shots of all nearby allied plants, granting +20 % damage.',
+  role: 'utility', footprint: 'small', hp: 550, armor: 1,
   aura: { radius: 4, affects: 'allies', status: { damage: 0.2 }, only: { attributes: ['bio'] } },
   art: {
     parts: [
-      { part: 'stump', shape: 'circle', x: 0, y: 0, r: 1.1, fill: '#754c1e', stroke: '#4a2e0e', width: 0.08 },
-      { part: 'flame', shape: 'circle', x: 0, y: 0, r: 0.82, fill: { kind: 'radial', x: 0, y: 0, r: 0.82, stops: ['#fff066', '#ff701c'] }, stroke: 'team', width: 0.08 },
-      { part: 'flame', shape: 'circle', x: 0, y: 0, r: 0.38, fill: '#ffffff' },
+      ...turfBed(1.0),
+      { part: 'stump', shape: 'circle', x: 0, y: 0, r: 0.98, fill: '#754c1e', stroke: '#4a2e0e', width: 0.08 },
+      { part: 'flame', shape: 'circle', x: 0, y: 0, r: 0.78, fill: { kind: 'radial', x: 0, y: 0, r: 0.78, stops: ['#fff066', '#ff701c'] }, stroke: 'team', width: 0.08 },
+      { part: 'flame', shape: 'circle', x: -0.22, y: -0.1, r: 0.13, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'flame', shape: 'circle', x: 0.22, y: -0.1, r: 0.13, fill: '#ffffff', stroke: '#141418', width: 0.03 },
+      { part: 'flame', shape: 'circle', x: -0.2, y: -0.1, r: 0.06, fill: '#141418' },
+      { part: 'flame', shape: 'circle', x: 0.24, y: -0.1, r: 0.06, fill: '#141418' },
     ],
-    anim: { idle: [pulse('flame', 0.7, 1.18)] },
+    anim: { idle: [pulse('flame', 0.7, 1.16)] },
   },
   sound: { ready: sunny(500), death: buildingSounds(400).death! },
 });
