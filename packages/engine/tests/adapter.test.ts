@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwars/api';
+import { priceRace } from '../../check/src/pricing.ts';
+import bearsData from '../../../races/bears/index.ts';
+import mini from '../../check/tests/fixtures/mini/index.ts';
+import { Game } from '../src/game.ts';
+import { loadMap } from '../src/map/maps.ts';
+import { ABILITY_DEFS, DEFS, RACES, RESEARCH_DEFS, registerRace } from '../src/data/index.ts';
+import './helpers.ts';
+
+describe('adapter', () => {
+  it('prices units with the checker and buildings with the engine tables', () => {
+    const prices = priceRace(bearsData);
+    const ranger = prices.get('ranger')!;
+    expect(DEFS['bears:ranger']!.cost).toEqual({ m: ranger.minerals, g: ranger.gas });
+    expect(DEFS['bears:ranger']!.time).toBe(ranger.time);
+    expect(DEFS['bears:larder']!.cost.m).toBe(BUILDING_COST.supply.minerals);
+    expect(DEFS['bears:larder']!.provides).toBe(BUILDING_COST.supply.supply);
+    expect(DEFS['bears:armory']!.cost).toEqual({ m: TECH_COST[2].minerals, g: TECH_COST[2].gas });
+    expect(RESEARCH_DEFS['bears:thick-fur']!.costs[0]).toEqual({ m: RESEARCH_COST[2].minerals, g: RESEARCH_COST[2].gas });
+  });
+
+  it('maps mechanics to flags, not race ids', () => {
+    expect(DEFS['fish:grotto']!.needsPower).toBe(true);
+    expect(DEFS['fish:beacon']!.powerRadius).toBe(6.5);
+    expect(DEFS['plants:bramble-bed']!.needsComb).toBe(true);
+    expect(DEFS['plants:heartroot']!.spawnsCubs).toBe(true);
+    expect(DEFS['fish:crab']!.shields).toBe(60);
+    expect(DEFS['bears:grizzly']!.shields).toBeUndefined();
+  });
+
+  it('an upgraded building keeps what the old one did', () => {
+    const gr = DEFS['plants:great-root']!;
+    expect(gr.townHall && gr.depot && gr.spawnsCubs).toBe(true);
+    expect(gr.counts).toEqual(['plants:heartroot']);
+    expect(gr.produces).toEqual(DEFS['plants:heartroot']!.produces);
+    expect(DEFS['plants:heartroot']!.morphs).toEqual(['plants:great-root']);
+    expect(DEFS['plants:elder-tree']!.counts).toEqual(['plants:great-root', 'plants:heartroot']);
+  });
+
+  it('birds are all-flying except the tier-3 ground Ostrich', () => {
+    const birdUnits = Object.values(DEFS).filter((d) => d.race === 'birds' && d.kind === 'unit' && !d.base);
+    const groundBirds = birdUnits.filter((d) => !d.air).map((d) => d.id);
+    expect(groundBirds).toEqual(['birds:ostrich']);
+    expect(DEFS['birds:ostrich']!.tier).toBe(3);
+  });
+
+  it('builds mode defs and mode-switch abilities', () => {
+    expect(DEFS['bears:kodiak@braced']!.base).toBe('bears:kodiak');
+    expect(ABILITY_DEFS['bears:kodiak#brace']!.mode).toEqual({ to: 'bears:kodiak@braced', time: 2.7 });
+    // a mode that changes no stat is the base form
+    expect(DEFS['bears:kodiak@mobile']).toBeUndefined();
+    expect(ABILITY_DEFS['bears:kodiak#unbrace']!.mode!.to).toBe('bears:kodiak');
+  });
+
+  it('summon-only and evolution units are not trainable', () => {
+    expect(DEFS['fish:minnow']!.trainable).toBe(false);
+    expect(DEFS['fish:minnow']!.supply).toBe(0);
+    expect(DEFS['birds:eagle']!.trainable).toBe(false);
+    expect(DEFS['birds:hawk']!.unitMorphs).toEqual(['birds:eagle']);
+  });
+
+  it('any race is data: registering another race makes it playable', () => {
+    const r = registerRace(mini);
+    expect(RACES.mini).toBe(r);
+    const g = new Game({
+      map: loadMap('twin-craters'), seed: 3,
+      players: [{ name: 'A', race: 'mini', color: 0, team: 0, ai: 'hard' }, { name: 'B', race: 'bears', color: 1, team: 1, ai: 'hard' }],
+    });
+    for (let i = 0; i < 20 * 60 * 6 && !g.over; i++) g.step([]);
+    expect(g.players[0]!.stats.unitsProduced).toBeGreaterThan(10);
+  }, 60000);
+});
