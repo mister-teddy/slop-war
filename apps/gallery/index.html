@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Slop Wars Gallery</title>
+    <meta name="description" content="Every Slop Wars race's units and buildings: sprites, animations, sounds, stats and computed prices." />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="bar">
+        <h1>Slop Wars <span>gallery</span></h1>
+        <div class="controls">
+          <label class="team" title="Team colour">
+            <input id="team" type="color" value="#3b82f6" aria-label="Team colour" />
+            <span class="swatches" id="swatches"></span>
+          </label>
+          <button id="spin" class="toggle" aria-pressed="true" title="Rotate units slowly, or face them right">Rotate</button>
+          <button id="guides" class="toggle" aria-pressed="true" title="Collision circle / footprint guide">Guides</button>
+          <button id="pause" class="toggle" aria-pressed="false" title="Pause animations">Pause</button>
+        </div>
+      </div>
+      <nav id="tabs" class="tabs" role="tablist" aria-label="Races"></nav>
+    </header>
+    <main id="main"></main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
