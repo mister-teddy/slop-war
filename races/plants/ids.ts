@@ -1,17 +1,17 @@
-// Ids of every unit, building and research of the Plants race, tied together by kit().
+// Ids of every unit, building and research of the Plants (PvZ-style defensive lawn) race.
 import { kit } from '@slopwars/api';
 
 export type Units =
-  | 'seedling' | 'snapling' | 'puffball' | 'cactus'
-  | 'pitcher' | 'strangler' | 'mandrake' | 'thistlewing' | 'lotus-pod' | 'glowcap'
-  | 'snapdragon' | 'treant' | 'worldbloom';
+  | 'sun-sprout' | 'peashooter' | 'snow-pea' | 'cherry-bomb' | 'chomper'
+  | 'wall-nut' | 'fume-shroom' | 'hypno-shroom' | 'cattail' | 'plantern'
+  | 'winter-melon' | 'gloom-shroom' | 'cob-cannon';
 
 export type Buildings =
-  | 'heartroot' | 'great-root' | 'elder-tree'
-  | 'moss-pod' | 'sap-tap'
-  | 'bramble-bed' | 'spore-mound' | 'thorn-patch' | 'bog-pit' | 'bloom-glade' | 'wind-canopy' | 'ancient-grove' | 'sun-crown'
-  | 'spine-cactus' | 'burr-stalk';
+  | 'conservatory' | 'glasshouse' | 'botanical-dome'
+  | 'sunflower' | 'sun-well'
+  | 'seedbed' | 'nursery' | 'mycelium-lab' | 'lily-pond' | 'orchard'
+  | 'gatling-pea' | 'tall-nut' | 'cactus-tower' | 'spikeweed' | 'torchwood';
 
-export type Research = 'creeping-vines' | 'barbed-needles' | 'shriek-bloom' | 'updraft-spores' | 'heartwood';
+export type Research = 'fertilizer' | 'deep-chill' | 'psychedelic-spores' | 'lily-turbo' | 'buttered-cobs';
 
 export const b = kit<Units, Buildings, Research>();

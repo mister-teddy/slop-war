@@ -1,125 +1,104 @@
-// Tier 2 (Great Root): carnivorous, fungal and vine specialists.
-// Acid Pitchers melt armies with corrosive ground zones; Strangler Vines yank targets or
-// burrow to pierce whole lines; Mandrakes raise thorn walls and unleash sonic shrieks;
-// Thistlewings ricochet razor-seeds on the move; Lotus Airships ferry & mend; Glowcaps detect.
-import { cone, damage, mode, reveal, sequence, status, wall, zone } from '@slopwars/api';
+// Tier 2 PvZ Plants (Glasshouse): Rootable defensive specialists!
+// Wall-nuts plant into armored barricades that shield nearby plants; Fume-shrooms plant to
+// blast piercing spore lines; Hypno-shrooms raise pumpkin walls & blind enemies; Cattails
+// glide on lily pads firing homing spikes; Planterns banish fog and reveal cloaked foes.
+import { area, mode, reveal, status, wall } from '@slopwars/api';
 import { b } from '../ids.ts';
 import {
-  chime, glowcapArt, hiss, lotusPodArt, mandrakeArt, pitcherArt, pop, rustle, shriek, snap,
-  stranglerArt, stranglerRootedArt, thistlewingArt, voice, witherDeath,
+  cattailArt, chompSound, fumePuff, fumeShroomArt, fumeShroomPlantedArt, hypnoShroomArt,
+  peaPlop, planternArt, sunny, voice, wallNutArt, wallNutPlantedArt, wiltDeath,
 } from '../art.ts';
 
-export const pitcher = b.unit({
-  name: 'Acid Pitcher',
-  desc: 'A slithering Nepenthes jug that lobs corrosive acid globs and floods choke points with bubbling digestive pools.',
-  tier: 2, requires: ['bog-pit'],
-  supply: 2, hp: 185, armor: 1, speed: 2.7, sight: 10, size: 'medium', attributes: ['armored', 'bio'],
-  weapons: [{
-    name: 'Acid Lob', damage: 15, cooldown: 1.7, range: 6.5, targets: 'ground',
-    bonus: { armored: 8, structure: 10 }, splash: { radius: 0.9, falloff: 'linear' },
-    projectile: { speed: 11, look: 'spit' },
-  }],
-  abilities: {
-    pool: b.ability({
-      name: 'Digestive Pool', desc: 'Spits a persistent pool of sizzling acid that damages enemies standing in it for 5 seconds.',
-      target: 'point', range: 7, cooldown: 22,
-      effect: zone(2.0, 5, 'enemies', damage(7), 0.5),
-    }),
-  },
-  art: pitcherArt,
-  sound: voice(hiss(1200), witherDeath(750), pop(340), { pool: hiss(900) }),
-});
-
-export const strangler = b.unit({
-  name: 'Strangler Vine',
-  desc: 'A coiled vine-serpent whose barbed lashes slow fleeing prey, or roots unseen in the moss to slice straight through whole enemy lines.',
-  tier: 2, requires: ['thorn-patch', 'great-root'],
-  supply: 2, hp: 170, armor: 0, speed: 3.3, sight: 10, size: 'medium', attributes: ['light', 'bio'],
-  weapons: [{ name: 'Thorn Lash', damage: 13, cooldown: 1.25, range: 2.2, targets: 'ground', onHit: { status: { speed: -0.35 }, duration: 2 } }],
+export const wallNut = b.unit({
+  name: 'Wall-nut',
+  desc: 'Sturdy armored shield-plant whose protective aura grants +1 armor to nearby allies. Roots itself into the lawn for heavy armor.',
+  tier: 2, from: 'nursery',
+  supply: 2, hp: 360, armor: 2, speed: 2.1, sight: 9, size: 'medium', attributes: ['armored', 'bio'],
+  aura: { radius: 3.5, affects: 'allies', status: { armor: 1 }, only: { attributes: ['bio'] } },
+  weapons: [{ name: 'Nut Bowl', damage: 11, cooldown: 1.4, range: 0.5, targets: 'ground' }],
   modes: {
-    rooted: {
-      name: 'Rooted', switchTime: 1.4, speed: 0, hidden: true,
-      weapons: [{ name: 'Piercing Whip', damage: 22, cooldown: 1.6, range: 5.5, targets: 'ground', line: { width: 0.65 }, bonus: { light: 6 } }],
-      art: stranglerRootedArt,
+    planted: {
+      name: 'Planted', switchTime: 1.2, speed: 0, armor: 4,
+      weapons: [{ name: 'Rooted Bash', damage: 14, cooldown: 1.3, range: 1.0, targets: 'ground' }],
+      art: wallNutPlantedArt,
     },
-    uprooted: { name: 'Uprooted', switchTime: 1 },
+    potted: { name: 'Potted', switchTime: 1.0 },
   },
   abilities: {
-    root: b.ability({ name: 'Take Root', desc: 'Coil unseen into the moss: hidden, stationary, and whipping straight through enemy lines.', target: 'self', effect: mode('rooted') }),
-    uproot: b.ability({ name: 'Uproot', desc: 'Uncoil from the moss and slither again.', target: 'self', effect: mode('uprooted') }),
+    plant: b.ability({ name: 'Plant in Lawn', desc: 'Root firmly into the soil: immobile, +2 armor, holding the line.', target: 'self', effect: mode('planted') }),
+    pot: b.ability({ name: 'Pot Up', desc: 'Hop back into a flower pot to advance.', target: 'self', effect: mode('potted') }),
   },
-  art: stranglerArt,
-  sound: voice(snap(1150), witherDeath(700), rustle(950), {
-    root: [{ wave: 'noise', duration: 0.45, gain: 0.2, filter: { type: 'lowpass', freq: 650 } }],
-    uproot: [{ wave: 'noise', duration: 0.3, gain: 0.25, filter: { type: 'bandpass', freq: 900 } }],
-  }),
+  art: wallNutArt,
+  sound: voice(chompSound(180), wiltDeath(280), sunny(360), { plant: fumePuff(450), pot: peaPlop(420) }),
 });
 
-export const mandrake = b.unit({
-  name: 'Screaming Mandrake',
-  desc: 'A gnarled root-mage. Raises impassable walls of living briars to trap armies and unleashes a wailing sonic shriek.',
-  tier: 2, requires: ['bloom-glade'],
-  supply: 2, hp: 110, armor: 0, speed: 3.0, sight: 11, size: 'medium', attributes: ['light', 'bio', 'psionic'],
+export const fumeShroom = b.unit({
+  name: 'Fume-shroom',
+  desc: 'Sprays wide piercing purple fumes straight through enemy formations. Plants into the soil for extra range and armor.',
+  tier: 2, from: 'nursery',
+  supply: 2, hp: 165, armor: 0, speed: 2.1, sight: 10, size: 'medium', attributes: ['bio'],
+  weapons: [{ name: 'Spore Puff', damage: 14, cooldown: 1.5, range: 4.5, targets: 'ground', line: { width: 0.9 } }],
+  modes: {
+    planted: {
+      name: 'Planted', switchTime: 1.3, speed: 0, armor: 2,
+      weapons: [{ name: 'Deep Fume Jet', damage: 22, cooldown: 1.45, range: 6.2, targets: 'ground', line: { width: 1.1 }, bonus: { armored: 6 } }],
+      art: fumeShroomPlantedArt,
+    },
+    potted: { name: 'Potted', switchTime: 1.0 },
+  },
+  abilities: {
+    plant: b.ability({ name: 'Plant in Lawn', desc: 'Root into the lawn: immobile, +2 armor, longer piercing fume jets.', target: 'self', effect: mode('planted') }),
+    pot: b.ability({ name: 'Pot Up', desc: 'Hop back into a flower pot to relocate.', target: 'self', effect: mode('potted') }),
+  },
+  art: fumeShroomArt,
+  sound: voice(fumePuff(680), wiltDeath(480), fumePuff(820), { plant: fumePuff(420), pot: peaPlop(460) }),
+});
+
+export const hypnoShroom = b.unit({
+  name: 'Hypno-shroom',
+  desc: 'A swirling psychedelic caster. Raises impassable Pumpkin Walls to stall pushes and clouds enemies in blinding Hypno Mist.',
+  tier: 2, from: 'nursery', requires: ['mycelium-lab'],
+  supply: 2, hp: 120, armor: 0, speed: 2.4, sight: 11, size: 'medium', attributes: ['light', 'bio', 'psionic'],
   energy: { max: 200, start: 75 },
-  weapons: [{ name: 'Root Scratch', damage: 6, cooldown: 1.5, range: 1, targets: 'ground' }],
+  weapons: [{ name: 'Spore Flick', damage: 6, cooldown: 1.5, range: 2, targets: 'ground' }],
   abilities: {
-    briarWall: b.ability({
-      name: 'Bramble Wall', desc: 'Erupts a dense wall of impassable thorns for 8 seconds, splitting enemy armies.',
+    pumpkinWall: b.ability({
+      name: 'Pumpkin Wall', desc: 'Grows an impassable wall of giant pumpkins for 8 seconds to block attackers.',
       target: 'point', range: 8, energy: 60,
-      effect: wall(1.4, 7),
+      effect: wall(1.5, 8),
     }),
-    wail: b.ability({
-      name: 'Mandrake Wail', desc: 'A piercing cone of sonic agony that hurts and slows enemies ahead.', research: 'shriek-bloom',
-      target: 'point', range: 6, energy: 80,
-      effect: cone(5.0, 60, 'enemies', sequence(damage(16), status({ speed: -0.4, attackSpeed: -0.2 }, 3.5))),
+    hypnoMist: b.ability({
+      name: 'Hypno Mist', desc: 'Confuses enemies in an area: slowed and blinded to melee range for 5 seconds.', research: 'psychedelic-spores',
+      target: 'point', range: 8, energy: 80,
+      effect: area(2.4, 'enemies', status({ blind: true, speed: -0.4 }, 5)),
     }),
   },
-  art: mandrakeArt,
-  sound: voice(shriek(850), shriek(520), chime(680), { briarWall: rustle(900), wail: shriek(1200) }),
+  art: hypnoShroomArt,
+  sound: voice(sunny(720), wiltDeath(620), sunny(880), { pumpkinWall: chompSound(240), hypnoMist: fumePuff(1200) }),
 });
 
-export const thistlewing = b.unit({
-  name: 'Thistlewing',
-  desc: 'A swift maple-seed glider that fires bouncing razor-seeds while moving without stopping to turn.',
-  tier: 2, requires: ['wind-canopy'],
-  supply: 2, hp: 150, armor: 0, speed: 4.4, sight: 11, size: 'medium', air: true, attributes: ['light', 'bio'],
+export const cattail = b.unit({
+  name: 'Cattail',
+  desc: 'A cat-eared reed cruising on a flying lily pad. Fires twin homing spikes at air and ground while gliding without stopping.',
+  tier: 2, from: 'lily-pond',
+  supply: 2, hp: 150, armor: 0, speed: 3.9, sight: 11, size: 'medium', air: true, attributes: ['light', 'bio'],
   weapons: [{
-    name: 'Ricochet Seed', damage: 9, cooldown: 1.4, range: 3.5, targets: 'both',
-    bounce: { count: 2, range: 3.2, decay: 0.65 }, fireWhileMoving: true,
-    projectile: { speed: 17, look: 'spike' },
+    name: 'Homing Spikes', damage: 6, hits: 2, cooldown: 1.1, range: 6, targets: 'both',
+    fireWhileMoving: true, projectile: { speed: 18, look: 'spike' },
   }],
-  abilities: {
-    tailwind: b.ability({
-      name: 'Tailwind Burst', desc: 'Catches a sharp updraft: +40 % flight speed for 4 seconds.',
-      target: 'self', cooldown: 18,
-      effect: status({ speed: 0.4 }, 4),
-    }),
-  },
-  art: thistlewingArt,
-  sound: voice(snap(2100), witherDeath(1600), rustle(2400), { tailwind: [{ wave: 'noise', duration: 0.4, gain: 0.28, filter: { type: 'bandpass', freq: 1800 } }] }),
+  art: cattailArt,
+  sound: voice(peaPlop(720), wiltDeath(780), sunny(840)),
 });
 
-export const lotusPod = b.unit({
-  name: 'Lotus Airship',
-  desc: 'A buoyant waterlily dirigible that ferries eight slots of ground plants and drifts soothing healing pollen over nearby allies.',
-  tier: 2, requires: ['wind-canopy'],
-  supply: 2, hp: 210, armor: 1, speed: 2.9, sight: 10, size: 'large', air: true, attributes: ['armored', 'bio'],
-  cargo: 8, gas: 'low',
-  aura: { radius: 4, affects: 'allies', status: { hot: 4 }, only: { attributes: ['bio'] } },
-  art: lotusPodArt,
-  sound: voice(pop(300), witherDeath(500), chime(440)),
-});
-
-export const glowcap = b.unit({
-  name: 'Lantern Glowcap',
-  desc: 'A bioluminescent floating mushroom that reveals cloaked foes and showers wide areas in glowing spores.',
-  tier: 2, requires: ['thorn-patch', 'great-root'],
-  supply: 1, hp: 120, armor: 1, speed: 3.8, sight: 12, size: 'small', air: true, attributes: ['bio'],
+export const plantern = b.unit({
+  name: 'Plantern',
+  desc: 'A glowing pumpkin lantern on a drifting lily pad. Sees through all cloaks and banishes fog over wide areas.',
+  tier: 2, from: 'lily-pond',
+  supply: 1, hp: 130, armor: 1, speed: 3.3, sight: 13, size: 'small', air: true, attributes: ['bio'],
   detector: true, gas: 'low',
   abilities: {
-    flare: b.ability({ name: 'Spore Glow', desc: 'Lights up a wide area with drifting luminescent spores.', target: 'point', range: 12, cooldown: 30, effect: reveal(10, 12) }),
+    glow: b.ability({ name: 'Lantern Glow', desc: 'Illuminates a huge area and exposes hidden enemies for 12 seconds.', target: 'point', range: 12, cooldown: 28, effect: reveal(12, 12) }),
   },
-  art: glowcapArt,
-  sound: voice(chime(900), witherDeath(900), chime(1100), { flare: chime(1350) }),
+  art: planternArt,
+  sound: voice(sunny(920), wiltDeath(650), sunny(960), { glow: sunny(1150) }),
 });
-

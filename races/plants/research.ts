@@ -1,20 +1,20 @@
-// Plants research: small stat gains (within the engine's +20 % cap) and one unlocked spell.
+// Plants vs. Zombies research: Plant Food fertilizer, icy upgrades, and hypnotic spores.
 import { b } from './ids.ts';
 
 export const research = {
-  'creeping-vines': b.research({
-    name: 'Creeping Vines', desc: 'Flytrap Snaplings scamper faster.', at: 'bramble-bed', tier: 1, unit: 'snapling', stats: { speed: 0.8 },
+  fertilizer: b.research({
+    name: 'Repeater Fertilizer', desc: 'Peashooters unlock Repeater Burst (+40 % fire rate for 5s).', at: 'seedbed', tier: 1, unit: 'peashooter', unlocks: 'repeater',
   }),
-  'barbed-needles': b.research({
-    name: 'Barbed Needles', desc: 'Needler Cacti launch needles 1 tile further.', at: 'thorn-patch', tier: 1, unit: 'cactus', stats: { range: 1 },
+  'deep-chill': b.research({
+    name: 'Deep Chill', desc: 'Snow Peas shoot 1 tile further.', at: 'mycelium-lab', tier: 2, unit: 'snow-pea', stats: { range: 1 },
   }),
-  'shriek-bloom': b.research({
-    name: 'Shriek Bloom', desc: 'Screaming Mandrakes learn Mandrake Wail, blasting a cone of sonic agony.', at: 'bloom-glade', tier: 2, unit: 'mandrake', unlocks: 'wail',
+  'psychedelic-spores': b.research({
+    name: 'Psychedelic Spores', desc: 'Hypno-shrooms learn Hypno Mist, blinding and slowing enemies in an area.', at: 'mycelium-lab', tier: 2, unit: 'hypno-shroom', unlocks: 'hypnoMist',
   }),
-  'updraft-spores': b.research({
-    name: 'Updraft Spores', desc: 'Lotus Airships ride thermals: faster ferrying.', at: 'wind-canopy', tier: 2, unit: 'lotus-pod', stats: { speed: 0.8 },
+  'lily-turbo': b.research({
+    name: 'Lily Turbo', desc: 'Cattails skim faster on their floating lily pads.', at: 'lily-pond', tier: 2, unit: 'cattail', stats: { speed: 0.8 },
   }),
-  heartwood: b.research({
-    name: 'Heartwood', desc: 'Ironoak Colossi harden their bark: +1 armour.', at: 'ancient-grove', tier: 3, unit: 'treant', stats: { armor: 1 },
+  'buttered-cobs': b.research({
+    name: 'Buttered Armor', desc: 'Winter Melon-pults reinforce their frosty rinds: +1 armor.', at: 'orchard', tier: 3, unit: 'winter-melon', stats: { armor: 1 },
   }),
 };
