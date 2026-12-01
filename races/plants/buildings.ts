@@ -155,17 +155,17 @@ export const pottingGrove = b.building({
 
 export const podspitter = b.building({
   name: 'Podspitter',
-  desc: 'A cheerful green rooted turret firing rapid 2-pod bursts at ground and air attackers.',
+  desc: 'A cheerful green rooted turret firing steady seed-pods at ground and air attackers.',
   role: 'defense', footprint: 'small', hp: 420, armor: 1,
-  weapons: [{ name: 'Twin Seed Pods', damage: 8, hits: 2, cooldown: 1.15, range: 7.5, targets: 'both', projectile: { speed: 17, look: 'orb' } }],
+  weapons: [{ name: 'Seed Pod', damage: 14, cooldown: 1.15, range: 7.5, targets: 'both', projectile: { speed: 17, look: 'orb' } }],
   art: podspitterArt,
   sound: { attack: podPlop(400), ...buildingSounds(520) },
 });
 
 export const frostpod = b.building({
   name: 'Frostpod',
-  desc: 'A frosty crystal-blue turret whose chilled pods slow ground and air attackers to a crawl.',
-  role: 'defense', footprint: 'small', hp: 420, armor: 1,
+  desc: 'A special crystal-blue turret grown from pure gas (0 minerals) whose chilled pods slow ground and air attackers.',
+  role: 'defense', footprint: 'small', hp: 420, armor: 1, gas: 'only',
   weapons: [{
     name: 'Chilled Pod', damage: 11, cooldown: 1.2, range: 7.5, targets: 'both',
     slow: { amount: 0.35, duration: 2.5 }, projectile: { speed: 16, look: 'bubble' },

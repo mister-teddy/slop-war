@@ -17,10 +17,10 @@ export const sproutling = b.unit({
 
 export const tumblepea = b.unit({
   name: 'Volley Sprout',
-  desc: 'A nimble potted shooter that fires steady seed-pods at ground and air, and loves firing safely from inside an Ironnut Bastion.',
+  desc: 'A nimble potted double-shooter that fires twin seed-pods at ground and air, and loves firing safely from inside an Ironnut Bastion.',
   tier: 1, from: 'potting-grove', gas: 'low',
   supply: 1, hp: 75, armor: 0, speed: 2.9, sight: 10, size: 'small', attributes: ['light', 'bio'],
-  weapons: [{ name: 'Seed Pod', damage: 10, cooldown: 1.15, range: 5.5, targets: 'both', projectile: { speed: 15, look: 'orb' } }],
+  weapons: [{ name: 'Twin Seed Pods', damage: 6, hits: 2, cooldown: 1.15, range: 5.5, targets: 'both', projectile: { speed: 15, look: 'orb' } }],
   abilities: {
     volley: b.ability({
       name: 'Rapid Volley', desc: 'Overdrives its stem for +40 % fire rate for 5 seconds.',
