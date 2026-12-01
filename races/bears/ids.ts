@@ -1,0 +1,16 @@
+// Ids of every Bears unit, building and research. `b` ties references together, so a
+// typo in `from:` or `requires:` is a compile error where it's written.
+import { kit } from '@slopwars/api';
+
+export type Units =
+  | 'hardhat' | 'ranger' | 'honey-medic' | 'blaze-rider'
+  | 'grizzly' | 'sapper' | 'kodiak' | 'tracker' | 'barnstormer' | 'bearloon'
+  | 'hoverbear' | 'iron-mama';
+
+export type Buildings =
+  | 'grand-lodge' | 'larder' | 'refinery' | 'bunkhouse' | 'steamworks' | 'airfield'
+  | 'workshop' | 'armory' | 'science-lab' | 'gun-tower' | 'flak-turret';
+
+export type Research = 'honey-rush' | 'long-scopes' | 'thick-fur' | 'steam-plating' | 'grand-cannon';
+
+export const b = kit<Units, Buildings, Research>();
