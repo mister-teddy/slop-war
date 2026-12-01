@@ -80,21 +80,23 @@ export const sapTap = b.building({
 });
 
 export const brambleBed = b.building({
-  name: 'Bramble Bed',
-  desc: 'A writhing thicket of thorny runners. Unlocks Briarlings.',
+  name: 'Flytrap Bed',
+  desc: 'A snapping thicket of crimson jaws. Unlocks Flytrap Snaplings.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1,
   art: {
     parts: rootBed(1.3, [
-      leaf(-0.4, 0.3, 25, 'vines'), leaf(0.4, -0.3, -25, 'vines'), leaf(0.3, 0.4, 65, 'vines'), leaf(-0.3, -0.4, -65, 'vines'),
+      { part: 'maws', shape: 'ellipse', x: -0.35, y: 0.3, rx: 0.32, ry: 0.16, rotate: 35, fill: '#b82542', stroke: '#e4d59c', width: 0.04 },
+      { part: 'maws', shape: 'ellipse', x: 0.38, y: -0.28, rx: 0.32, ry: 0.16, rotate: -35, fill: '#b82542', stroke: '#e4d59c', width: 0.04 },
+      { part: 'maws', shape: 'ellipse', x: 0.28, y: 0.38, rx: 0.28, ry: 0.14, rotate: 75, fill: '#b82542', stroke: '#e4d59c', width: 0.04 },
     ]),
-    anim: { idle: [sway('vines', 1.6, 8)] },
+    anim: { idle: [pulse('maws', 1.4, 1.12)] },
   },
   sound: { ready: rustle(2400), death: buildingSounds(2000).death! },
 });
 
 export const sporeMound = b.building({
   name: 'Spore Mound',
-  desc: 'A bulbous fungal hillock. Lets Briarlings swell into Puffballs.',
+  desc: 'A bulbous fungal hillock. Lets Snaplings swell into Spore Puffballs.',
   role: 'production', footprint: 'small', hp: 600, armor: 1, requires: ['bramble-bed'],
   art: {
     parts: [
@@ -110,13 +112,13 @@ export const sporeMound = b.building({
 
 export const thornPatch = b.building({
   name: 'Thorn Patch',
-  desc: 'A bristling briar grove. Unlocks Thornspitters, and at tier 2 Ironbarks and Watchspores.',
+  desc: 'A bristling cactus-and-vine nursery. Unlocks Needler Cacti, and at tier 2 Strangler Vines and Lantern Glowcaps.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1,
   art: {
     parts: rootBed(1.3, [
-      { part: 'thorns', shape: 'poly', points: [[0.5, 0.6], [0.9, 0.85], [0.75, 0.35]], fill: '#d8c888' },
-      { part: 'thorns', shape: 'poly', points: [[-0.5, -0.6], [-0.9, -0.85], [-0.75, -0.35]], fill: '#d8c888' },
-      { part: 'thorns', shape: 'poly', points: [[0.5, -0.6], [0.9, -0.85], [0.75, -0.35]], fill: '#d8c888' },
+      { part: 'thorns', shape: 'poly', points: [[0.5, 0.6], [0.9, 0.85], [0.75, 0.35]], fill: '#e4d59c' },
+      { part: 'thorns', shape: 'poly', points: [[-0.5, -0.6], [-0.9, -0.85], [-0.75, -0.35]], fill: '#e4d59c' },
+      { part: 'thorns', shape: 'poly', points: [[0.5, -0.6], [0.9, -0.85], [0.75, -0.35]], fill: '#e4d59c' },
     ]),
     anim: { idle: [pulse('thorns', 1.8, 1.1)] },
   },
@@ -124,37 +126,38 @@ export const thornPatch = b.building({
 });
 
 export const bogPit = b.building({
-  name: 'Sundew Bog',
-  desc: 'A glistening peat pool fringed with sticky traps. Unlocks Lurking Sundews.',
+  name: 'Acid Bog',
+  desc: 'A steaming digestive pit brimming with chartreuse enzymes. Unlocks Acid Pitchers.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1, requires: ['great-root'],
   art: {
     parts: [
-      { part: 'pool', shape: 'ellipse', x: 0, y: 0, rx: 1.35, ry: 1.1, fill: '#2c5848', stroke: 'team', width: 0.08 },
-      { part: 'traps', shape: 'circle', x: -0.45, y: 0.3, r: 0.28, fill: '#d85070' },
-      { part: 'traps', shape: 'circle', x: 0.45, y: -0.25, r: 0.28, fill: '#d85070' },
+      { part: 'pool', shape: 'ellipse', x: 0, y: 0, rx: 1.35, ry: 1.1, fill: '#2c5838', stroke: 'team', width: 0.08 },
+      { part: 'vat', shape: 'ellipse', x: 0, y: 0, rx: 0.85, ry: 0.68, fill: { kind: 'radial', x: 0.1, y: 0, r: 0.85, stops: ['#dcff78', '#5aa81c'] }, stroke: '#b82542', width: 0.06 },
+      { part: 'bubbles', shape: 'circle', x: -0.3, y: 0.2, r: 0.16, fill: '#f6f5ee' },
+      { part: 'bubbles', shape: 'circle', x: 0.32, y: -0.18, r: 0.13, fill: '#f6f5ee' },
     ],
-    anim: { idle: [pulse('traps', 1.8, 1.15)] },
+    anim: { idle: [pulse('vat', 1.8, 1.07), pulse('bubbles', 1.1, 1.35)] },
   },
   sound: buildingSounds(750),
 });
 
 export const bloomGlade = b.building({
-  name: 'Bloom Glade',
-  desc: 'A perfumed ring of twilight flowers. Unlocks Nightshade Blooms and researches Entangling Vines.',
+  name: 'Mandrake Hollow',
+  desc: 'A whispering ring of spectral roots. Unlocks Screaming Mandrakes and researches Mandrake Wail.',
   role: 'research', footprint: 'medium', hp: 900, armor: 1, requires: ['great-root'],
   art: {
     parts: rootBed(1.3, [
-      { part: 'bloom', shape: 'circle', x: 0, y: 0, r: 0.55, fill: '#7c48a0', stroke: '#f0d860', width: 0.05 },
-      { part: 'bloom', shape: 'circle', x: 0, y: 0, r: 0.22, fill: '#f0d860' },
+      { part: 'bloom', shape: 'circle', x: 0, y: 0, r: 0.56, fill: '#4e3521', stroke: '#66f0d2', width: 0.07 },
+      { part: 'bloom', shape: 'circle', x: 0, y: 0, r: 0.24, fill: '#b8fff0' },
     ]),
-    anim: { idle: [pulse('bloom', 2.2, 1.12)] },
+    anim: { idle: [pulse('bloom', 2.0, 1.14)] },
   },
   sound: { ready: chime(680), death: buildingSounds(700).death! },
 });
 
 export const windCanopy = b.building({
   name: 'Wind Canopy',
-  desc: 'Tall swaying fronds that catch the breeze. Unlocks Dandelion Drakes and Lotus Ferries; at tier 3, Drakes grow into Sky Snapdragons.',
+  desc: 'Tall swaying fronds that catch the breeze. Unlocks Thistlewings and Lotus Airships; at tier 3, Thistlewings evolve into Dire Snapdragons.',
   role: 'production', footprint: 'medium', hp: 1100, armor: 1, requires: ['great-root'],
   art: {
     parts: [
@@ -168,7 +171,7 @@ export const windCanopy = b.building({
 
 export const ancientGrove = b.building({
   name: 'Ancient Grove',
-  desc: 'A circle of petrified trunks. Unlocks Ancient Treants.',
+  desc: 'A circle of petrified oak trunks. Unlocks Ironoak Colossi.',
   role: 'production', footprint: 'large', hp: 1600, armor: 2, requires: ['elder-tree'],
   art: {
     parts: [
@@ -183,7 +186,7 @@ export const ancientGrove = b.building({
 
 export const sunCrown = b.building({
   name: 'Sun Crown',
-  desc: 'A radiant canopy spire where a single Worldbloom may awaken.',
+  desc: 'A radiant canopy spire where a single Sovereign Worldbloom may awaken.',
   role: 'production', footprint: 'large', hp: 1800, armor: 2, requires: ['elder-tree'],
   art: {
     parts: [

@@ -2,8 +2,8 @@
 import { kit } from '@slopwars/api';
 
 export type Units =
-  | 'seedling' | 'briarling' | 'puffball' | 'thornspitter'
-  | 'ironbark' | 'sundew' | 'nightshade' | 'dandelion' | 'lotus-pod' | 'watchspore'
+  | 'seedling' | 'snapling' | 'puffball' | 'cactus'
+  | 'pitcher' | 'strangler' | 'mandrake' | 'thistlewing' | 'lotus-pod' | 'glowcap'
   | 'snapdragon' | 'treant' | 'worldbloom';
 
 export type Buildings =
@@ -12,6 +12,6 @@ export type Buildings =
   | 'bramble-bed' | 'spore-mound' | 'thorn-patch' | 'bog-pit' | 'bloom-glade' | 'wind-canopy' | 'ancient-grove' | 'sun-crown'
   | 'spine-cactus' | 'burr-stalk';
 
-export type Research = 'creeping-vines' | 'barbed-thorns' | 'entangle' | 'updraft-spores' | 'heartwood';
+export type Research = 'creeping-vines' | 'barbed-needles' | 'shriek-bloom' | 'updraft-spores' | 'heartwood';
 
 export const b = kit<Units, Buildings, Research>();
