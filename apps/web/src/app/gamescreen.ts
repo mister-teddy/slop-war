@@ -4,6 +4,7 @@ import { mechanicsText } from './mechanics.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { GameEvent } from '@slopwar/engine/types.ts';
 import type { Session } from '../net/session.ts';
+import { ReplaySession } from '../net/replay.ts';
 import { Renderer } from '../render/renderer.ts';
 import { Minimap } from '../render/minimap.ts';
 import { Controller, type Feedback } from '../ui/controller.ts';
@@ -25,6 +26,8 @@ export interface GameScreenOptions {
   audio: AudioEngine;
   onMenu: (screen: GameScreen) => void;
   onEnd: (result: GameResult) => void;
+  onTakeControl?: (screen: GameScreen) => void;
+  initialCamera?: { x: number; y: number; zoom: number };
 }
 
 export class GameScreen {
@@ -104,6 +107,7 @@ export class GameScreen {
     this.ctl.view.showAllBars = opts.settings.allBars;
     let boxMode = false;
     const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    const replaySession = this.session instanceof ReplaySession ? this.session : null;
     this.hud = new Hud(this.root, g, this.ctl, this.renderer.sprites, {
       onMenu: () => opts.onMenu(this),
       boxMode: () => boxMode,
@@ -115,6 +119,16 @@ export class GameScreen {
       chat: 'chat' in this.session ? (text: string) => (this.session as unknown as { chat(t: string): void }).chat(text) : undefined,
       setSpeed: this.session.online ? undefined : (sp: number) => (this.session.speed = sp),
       togglePause: this.session.online ? undefined : () => (this.session.paused = !this.session.paused),
+      replayInfo:
+        replaySession && opts.onTakeControl
+          ? {
+              totalTicks: replaySession.totalTicks,
+              milestones: replaySession.milestones,
+              seek: (tick, focus) => this.seekReplay(tick, focus),
+              onTakeControl: () => opts.onTakeControl!(this),
+            }
+          : undefined,
+      alternateTimeline: this.session.alternateTimeline,
     });
     this.minimap = new Minimap(this.hud.minimapCanvas);
     this.minimap.setGame(g, this.renderer.terrain!);
@@ -131,20 +145,49 @@ export class GameScreen {
     this.resize(true);
     const chatSink = this.session as { onChat?: ((from: string, text: string, sys: boolean) => void) | null };
     if ('onChat' in chatSink) chatSink.onChat = (from, text, sys) => this.hud.message(sys ? text : `${from}: ${text}`, 'info');
-    // start looking at our base
-    const me = g.players[this.session.localPlayer];
-    const base = me ? g.map.bases[me.startBase] : g.map.bases[0];
-    if (base) {
-      this.pendingCenter = { x: (base.tx + 2.5) * TILE, y: (base.ty + 2.5) * TILE };
-      if (window.innerWidth > 1) {
-        this.renderer.cam.centerOn(this.pendingCenter.x, this.pendingCenter.y);
-        this.pendingCenter = null;
+    if (opts.initialCamera) {
+      this.renderer.cam.setZoom(opts.initialCamera.zoom);
+      this.renderer.cam.centerOn(opts.initialCamera.x, opts.initialCamera.y);
+      this.pendingCenter = null;
+    } else {
+      // start looking at our base
+      const me = g.players[this.session.localPlayer];
+      const base = me ? g.map.bases[me.startBase] : g.map.bases[0];
+      if (base) {
+        this.pendingCenter = { x: (base.tx + 2.5) * TILE, y: (base.ty + 2.5) * TILE };
+        if (window.innerWidth > 1) {
+          this.renderer.cam.centerOn(this.pendingCenter.x, this.pendingCenter.y);
+          this.pendingCenter = null;
+        }
       }
     }
+    const me = g.players[this.session.localPlayer];
     if (me) {
       const hall = g.entities.find((e) => e.owner === me.index && e.def.townHall);
       if (hall) this.ctl.lastAlert = { x: hall.x, y: hall.y };
     }
+  }
+
+  /** Deterministically jump to a tick inside a ReplaySession and rebind rendering if rebuilt. */
+  seekReplay(tick: number, focus?: { x?: number; y?: number }): void {
+    if (!(this.session instanceof ReplaySession)) return;
+    const prev = this.session.game;
+    this.session.seek(tick);
+    const next = this.session.game;
+    this.ended = false;
+    this.endTimer = -1;
+    if (next !== prev) {
+      this.renderer.setGame(next);
+      this.minimap.setGame(next, this.renderer.terrain!);
+      this.ctl.g = next;
+      this.ctl.sel.clear();
+      this.ctl.bump();
+      this.hud.g = next;
+    }
+    if (focus?.x !== undefined && focus?.y !== undefined) {
+      this.renderer.cam.centerOn(focus.x, focus.y);
+    }
+    this.hud.update(0);
   }
 
   private showTips(): void {

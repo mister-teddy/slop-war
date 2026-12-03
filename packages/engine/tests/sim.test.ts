@@ -8,7 +8,7 @@ import type { Game } from '../src/game.ts';
 import { MAPS, buildMapWithWarnings } from '../src/map/maps.ts';
 import type { Command } from '../src/types.ts';
 import { TILE } from '../src/constants.ts';
-import { makeReplay, simulateReplay } from '../src/replay.ts';
+import { TranscriptRecorder, makeReplay, simulateReplay, takeControlOfSeat } from '../src/replay.ts';
 
 describe('data', () => {
   it('validates all cross references', () => {
@@ -177,6 +177,28 @@ describe('simulation', () => {
     const r = simulateReplay(rep);
     expect(r.tick).toBe(g.tick);
     expect(r.hash()).toBe(g.hash());
+  });
+
+  it('takeControlOfSeat hands control to human while opponents run live AI', () => {
+    const g = newGame('bears', 'birds', 19, 'normal');
+    const rec = new TranscriptRecorder();
+    for (let i = 0; i < 20 * 60; i++) {
+      g.step([]);
+      rec.observe(g);
+    }
+    expect(g.ais.map((a) => a.pi).sort()).toEqual([0, 1]);
+    takeControlOfSeat(g, 0, 'hard');
+    expect(g.players[0]!.ai).toBeNull();
+    expect(g.ais.map((a) => a.pi)).toEqual([1]);
+    // Also works when opponent previously had no AI (e.g. human-vs-human replay)
+    g.ais = [];
+    g.players[1]!.ai = null;
+    takeControlOfSeat(g, 0, 'hard');
+    expect(g.players[0]!.ai).toBeNull();
+    expect(g.players[1]!.ai).toBe('hard');
+    expect(g.ais.map((a) => a.pi)).toEqual([1]);
+    for (let i = 0; i < 40; i++) g.step([]);
+    expect(rec.turningPointTick(g.tick)).toBeGreaterThanOrEqual(0);
   });
 
   it('surrender ends the game', () => {

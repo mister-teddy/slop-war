@@ -2,6 +2,12 @@ import { TICK_MS, TICKS_PER_TURN } from '@slopwar/engine/constants.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 
+export interface AlternateTimelineInfo {
+  fromMatch?: string;
+  seatName: string;
+  startedAtTick: number;
+}
+
 /** Drives a Game: decides when ticks run and which commands they contain. */
 export interface Session {
   game: Game;
@@ -21,6 +27,8 @@ export interface Session {
   dispose(): void;
   /** ping in ms (online) */
   ping?: number;
+  /** set when the player took control mid-replay */
+  alternateTimeline?: AlternateTimelineInfo;
 }
 
 /** Offline game: commands apply on the next tick; supports pause and speed. */
@@ -32,13 +40,16 @@ export class LocalSession implements Session {
   paused = false;
   status = '';
   log: [number, number, Command][] = [];
+  alternateTimeline?: AlternateTimelineInfo;
   private pending: Command[] = [];
   private acc = 0;
   private events: GameEvent[] = [];
 
-  constructor(game: Game, localPlayer: number) {
+  constructor(game: Game, localPlayer: number, initialLog?: [number, number, Command][], alternateTimeline?: AlternateTimelineInfo) {
     this.game = game;
     this.localPlayer = localPlayer;
+    if (initialLog) this.log = initialLog.slice();
+    this.alternateTimeline = alternateTimeline;
   }
 
   issue(cmd: Command): void {

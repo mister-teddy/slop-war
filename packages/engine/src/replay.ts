@@ -1,16 +1,44 @@
 // Replays: because the simulation is deterministic, a whole game is just its setup plus
 // the command log. `simulateReplay` re-runs one headlessly; the web client plays them back
-// with speed control (apps/web/src/net/replay.ts).
+// with speed control, turning-point scrubbing, and mid-replay Take Control.
 
+import { AIController } from './ai/ai.ts';
+import { TICK_RATE } from './constants.ts';
+import { DEFS, RACES } from './data/index.ts';
 import { Game } from './game.ts';
 import { loadMap } from './map/maps.ts';
-import type { PlayerSetup } from './player.ts';
+import type { AIDifficulty, PlayerSetup } from './player.ts';
 import type { Command, TickCommand } from './types.ts';
 
 export const REPLAY_VERSION = 1;
 
+export interface ReplayMilestone {
+  tick: number;
+  /** elapsed seconds */
+  time: number;
+  kind: 'expand' | 'tech' | 'battle' | 'base_lost' | 'gg';
+  /** player index, or -1 for neutral/mutual events */
+  player: number;
+  text: string;
+  x?: number;
+  y?: number;
+}
+
+export interface ReplayMeta {
+  matchId?: string;
+  challengerHandle?: string;
+  defenderHandle?: string;
+  challengerEntry?: string;
+  defenderEntry?: string;
+  /** tick right before the decisive clash (ideal for "Take Control") */
+  turningPointTick?: number;
+  summary?: string;
+  forkedFrom?: string;
+  forkedAtTick?: number;
+}
+
 export interface ReplayFile {
-  format: 'slop-war-replay';
+  format: 'slop-wars-replay';
   version: number;
   gameVersion: string;
   date: string;
@@ -21,11 +49,19 @@ export interface ReplayFile {
   log: [number, number, Command][];
   ticks: number;
   winners: number[];
+  meta?: ReplayMeta;
+  milestones?: ReplayMilestone[];
 }
 
-export function makeReplay(game: Game, players: PlayerSetup[], log: [number, number, Command][], gameVersion: string): ReplayFile {
-  return {
-    format: 'slop-war-replay',
+export function makeReplay(
+  game: Game,
+  players: PlayerSetup[],
+  log: [number, number, Command][],
+  gameVersion: string,
+  extra?: { meta?: ReplayMeta; milestones?: ReplayMilestone[] },
+): ReplayFile {
+  const r: ReplayFile = {
+    format: 'slop-wars-replay',
     version: REPLAY_VERSION,
     gameVersion,
     date: new Date().toISOString(),
@@ -36,11 +72,14 @@ export function makeReplay(game: Game, players: PlayerSetup[], log: [number, num
     ticks: game.tick,
     winners: game.winners,
   };
+  if (extra?.meta) r.meta = extra.meta;
+  if (extra?.milestones?.length) r.milestones = extra.milestones;
+  return r;
 }
 
 export function parseReplay(text: string): ReplayFile {
   const r = JSON.parse(text) as ReplayFile;
-  if (r.format !== 'slop-war-replay' || !Array.isArray(r.log) || !Array.isArray(r.players)) throw new Error('Not a Slop War replay file');
+  if (r.format !== 'slop-wars-replay' || !Array.isArray(r.log) || !Array.isArray(r.players)) throw new Error('Not a Slop War replay file');
   if (r.version > REPLAY_VERSION) throw new Error('This replay was made with a newer version of the game');
   return r;
 }
@@ -63,4 +102,171 @@ export function simulateReplay(r: ReplayFile, ticks = r.ticks): Game {
     g.step(cmds);
   }
   return g;
+}
+
+/**
+ * Hand live human control of `seat` during an in-progress replay/game.
+ * Removes `seat`'s AI controller and ensures every other living player has an AI
+ * controller so opponents react dynamically to the player's new commands.
+ */
+export function takeControlOfSeat(game: Game, seat: number, fallbackAi: AIDifficulty = 'hard'): void {
+  const me = game.players[seat];
+  if (!me) throw new Error(`Invalid seat ${seat}`);
+  game.ais = game.ais.filter((a) => a.pi !== seat);
+  me.ai = null;
+  me.incomeMult = 1;
+  for (const p of game.players) {
+    if (p.index === seat || p.defeated) continue;
+    if (!game.ais.some((a) => a.pi === p.index)) {
+      const diff = p.ai ?? fallbackAi;
+      p.ai = diff;
+      game.ais.push(new AIController(game, p.index, diff));
+    }
+  }
+}
+
+interface DeathSample {
+  tick: number;
+  owner: number;
+  val: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Deterministically extracts turning points and a play-by-play transcript from
+ * `game.events` while a match is simulated.
+ */
+export class TranscriptRecorder {
+  milestones: ReplayMilestone[] = [];
+  private seenTech = new Set<string>();
+  private deaths: DeathSample[] = [];
+  private lastBattleTick = -TICK_RATE * 60;
+  private peakClashVal = 0;
+  private peakClashTick = 0;
+
+  observe(g: Game): void {
+    const t = g.tick;
+    const sec = Math.floor(t / TICK_RATE);
+    for (const ev of g.events) {
+      if (ev.k === 'built') {
+        const d = DEFS[ev.def];
+        const p = g.players[ev.owner];
+        if (!d || !p) continue;
+        if (d.townHall) {
+          this.milestones.push({ tick: t, time: sec, kind: 'expand', player: ev.owner, text: `${p.name} expanded (${d.name})`, x: ev.x, y: ev.y });
+        } else if (d.requires?.length && !d.provides && !d.weapons) {
+          const key = `${ev.owner}:${d.id}`;
+          if (!this.seenTech.has(key)) {
+            this.seenTech.add(key);
+            this.milestones.push({ tick: t, time: sec, kind: 'tech', player: ev.owner, text: `${p.name} teched to ${d.name}`, x: ev.x, y: ev.y });
+          }
+        }
+      } else if (ev.k === 'death' && ev.owner >= 0) {
+        const d = DEFS[ev.def];
+        const p = g.players[ev.owner];
+        if (!d || !p) continue;
+        const val = d.cost.m + d.cost.g * 1.5;
+        if (d.townHall) {
+          this.milestones.push({ tick: t, time: sec, kind: 'base_lost', player: ev.owner, text: `${p.name} lost a ${d.name}!`, x: ev.x, y: ev.y });
+          if (val + 500 > this.peakClashVal) {
+            this.peakClashVal = val + 500;
+            this.peakClashTick = t;
+          }
+        } else if (val > 0) {
+          this.deaths.push({ tick: t, owner: ev.owner, val, x: ev.x, y: ev.y });
+        }
+      } else if (ev.k === 'defeat') {
+        const p = g.players[ev.player];
+        if (p) this.milestones.push({ tick: t, time: sec, kind: 'gg', player: ev.player, text: `${p.name} was defeated` });
+      }
+    }
+
+    // Prune death samples outside the 15s sliding window
+    const cutoff = t - TICK_RATE * 15;
+    while (this.deaths.length && this.deaths[0]!.tick < cutoff) this.deaths.shift();
+
+    if (this.deaths.length >= 4 && t - this.lastBattleTick >= TICK_RATE * 35) {
+      let total = 0;
+      const lossByPlayer: Record<number, number> = {};
+      let sx = 0;
+      let sy = 0;
+      for (const s of this.deaths) {
+        total += s.val;
+        lossByPlayer[s.owner] = (lossByPlayer[s.owner] ?? 0) + s.val;
+        sx += s.x;
+        sy += s.y;
+      }
+      if (total >= 480) {
+        this.lastBattleTick = t;
+        const entries = Object.entries(lossByPlayer).sort((a, b) => b[1] - a[1]);
+        const biggestLoser = Number(entries[0]![0]);
+        const loserName = g.players[biggestLoser]?.name ?? 'Forces';
+        const cx = sx / this.deaths.length;
+        const cy = sy / this.deaths.length;
+        this.milestones.push({
+          tick: t,
+          time: sec,
+          kind: 'battle',
+          player: biggestLoser,
+          text: `Major clash — ${loserName} lost ~${Math.round(lossByPlayer[biggestLoser]!)} value`,
+          x: cx,
+          y: cy,
+        });
+        if (total > this.peakClashVal) {
+          this.peakClashVal = total;
+          this.peakClashTick = t;
+        }
+      }
+    }
+  }
+
+  /** Ideal tick to jump in and Take Control (~10s before the decisive clash). */
+  turningPointTick(totalTicks: number): number {
+    if (this.peakClashTick > TICK_RATE * 20) return Math.max(TICK_RATE * 10, this.peakClashTick - TICK_RATE * 12);
+    const battle = this.milestones.find((m) => m.kind === 'battle' || m.kind === 'base_lost');
+    if (battle) return Math.max(TICK_RATE * 10, battle.tick - TICK_RATE * 12);
+    return Math.max(0, Math.floor(totalTicks * 0.55));
+  }
+
+  summary(g: Game): string {
+    const winners = g.winners.map((i) => g.players[i]?.name).filter(Boolean).join(', ');
+    const mins = Math.floor(g.time / 60);
+    const secs = String(Math.floor(g.time % 60)).padStart(2, '0');
+    const dur = `${mins}m${secs}s`;
+    if (!winners) return `Match ended in a draw after ${dur}.`;
+    const key = this.milestones.find((m) => m.kind === 'base_lost') ?? this.milestones.filter((m) => m.kind === 'battle').at(-1);
+    return key ? `${winners} won in ${dur} — decisive moment at ${fmtSec(key.time)}: ${key.text}.` : `${winners} won in ${dur}.`;
+  }
+}
+
+function fmtSec(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = String(Math.floor(sec % 60)).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+/** Build a compact markdown battle report ready to paste into Claude / coding agents. */
+export function formatBattleReport(replay: ReplayFile, g: Game, focusPlayer = -1): string {
+  const lines: string[] = [
+    `# Slop War Match Report`,
+    `- **Map:** ${replay.map} | **Seed:** ${replay.seed} | **Duration:** ${fmtSec(Math.floor(g.time))}`,
+  ];
+  if (replay.meta?.summary) lines.push(`- **Summary:** ${replay.meta.summary}`);
+  lines.push('', '## Players');
+  for (const p of g.players) {
+    const tag = g.winners.includes(p.index) ? 'WIN' : 'LOSS';
+    const you = p.index === focusPlayer ? ' (YOU)' : '';
+    const raceName = RACES[p.race]?.name ?? p.race;
+    lines.push(
+      `- **${p.name}${you}** [${raceName}] — ${tag} | Mined: ${p.stats.mineralsGathered}m / ${p.stats.gasGathered}g | Produced: ${p.stats.unitsProduced} | Kills: ${p.stats.unitsKilled + p.stats.buildingsKilled} | Losses: ${p.stats.unitsLost + p.stats.buildingsLost}`,
+    );
+  }
+  if (replay.milestones?.length) {
+    lines.push('', '## Turning Points');
+    for (const m of replay.milestones.slice(0, 12)) {
+      lines.push(`- \`${fmtSec(m.time)}\` ${m.text}`);
+    }
+  }
+  return lines.join('\n');
 }

@@ -314,6 +314,9 @@ export class AudioEngine {
       case 'click':
         this.tone(o, 'sine', 1800, 1200, t, 0.03, 0.08);
         break;
+      case 'hover':
+        this.tone(o, 'sine', 960, 1280, t, 0.028, 0.035);
+        break;
       case 'error':
         this.tone(o, 'square', 220, 200, t, 0.08, 0.12);
         this.tone(o, 'square', 180, 160, t + 0.1, 0.1, 0.12);

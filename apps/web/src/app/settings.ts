@@ -10,6 +10,7 @@ export interface Settings {
   lowFx: boolean;
   maxDpr: number;
   server: string;
+  apiUrl: string;
   tips: boolean;
 }
 
@@ -27,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lowFx: false,
   maxDpr: 2,
   server: '',
+  apiUrl: '',
   tips: true,
 };
 

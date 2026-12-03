@@ -25,6 +25,13 @@ function fmtTime(sec: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+export interface ReplayHudInfo {
+  totalTicks: number;
+  milestones: { tick: number; time: number; kind: string; text: string; x?: number; y?: number }[];
+  seek(tick: number, focus?: { x?: number; y?: number }): void;
+  onTakeControl(): void;
+}
+
 export interface HudCallbacks {
   onMenu(): void;
   /** spectator/replay speed control; undefined when not available */
@@ -35,6 +42,8 @@ export interface HudCallbacks {
   boxMode(): boolean;
   setBoxMode(on: boolean): void;
   touch(): boolean;
+  replayInfo?: ReplayHudInfo;
+  alternateTimeline?: { seatName: string; startedAtTick: number };
 }
 
 export class Hud {
@@ -96,6 +105,11 @@ export class Hud {
 
     // Top-right resource bar + F10 menu button
     const topWrap = el('div', 'hud-top-wrap', root);
+    if (cb.alternateTimeline) {
+      const badge = el('div', 'hud-alt-badge panel rts-bezel', topWrap);
+      badge.textContent = `⚔ ALTERNATE TIMELINE · ${cb.alternateTimeline.seatName}`;
+      badge.title = 'Live takeover from replay — does not overwrite the official bot result';
+    }
     const top = el('div', 'hud-top panel rts-bezel', topWrap);
     const res = (cls: string, label: string) => {
       const w = el('div', 'res ' + cls, top);
@@ -177,14 +191,19 @@ export class Hud {
   private specRows: HTMLElement[] = [];
   private speedSel?: HTMLSelectElement;
   private autoBtn?: HTMLElement;
+  private pauseBtn?: HTMLButtonElement;
+  private scrubInput?: HTMLInputElement;
+  private scrubTime?: HTMLElement;
+  private scrubbing = false;
   private calm = 0;
 
   private buildSpectatorBar(root: HTMLElement): void {
-    const bar = el('div', 'hud-spec panel', root);
+    const bar = el('div', 'hud-spec panel rts-bezel', root);
     const ctrl = el('div', 'spec-ctrl', bar);
     if (this.cb.togglePause) {
-      const pb = el('button', 'qbtn', ctrl);
+      const pb = (this.pauseBtn = el('button', 'qbtn', ctrl));
       pb.textContent = '⏸';
+      pb.title = 'Pause / Resume';
       pb.addEventListener('click', () => (pb.textContent = this.cb.togglePause!() ? '▶' : '⏸'));
     }
     if (this.cb.setSpeed) {
@@ -199,6 +218,48 @@ export class Hud {
       auto.title = 'Fast-forward quiet moments, slow down for fights';
       auto.addEventListener('click', () => auto.classList.toggle('on'));
     }
+    const rep = this.cb.replayInfo;
+    if (rep) {
+      const tc = el('button', 'qbtn takeover-btn', ctrl);
+      tc.textContent = '⚔ Take Control';
+      tc.title = 'Jump in and command an army live from this exact tick (sign in required)';
+      tc.addEventListener('click', () => rep.onTakeControl());
+    }
+
+    if (rep && rep.totalTicks > 0) {
+      const scrubWrap = el('div', 'spec-scrub', bar);
+      const trackWrap = el('div', 'spec-track-wrap', scrubWrap);
+      const inp = (this.scrubInput = el('input', 'spec-range', trackWrap) as HTMLInputElement);
+      inp.type = 'range';
+      inp.min = '0';
+      inp.max = String(rep.totalTicks);
+      inp.value = String(this.g.tick);
+      inp.addEventListener('pointerdown', () => (this.scrubbing = true));
+      const commit = () => {
+        this.scrubbing = false;
+        rep.seek(Number(inp.value));
+      };
+      inp.addEventListener('change', commit);
+      inp.addEventListener('pointerup', () => (this.scrubbing = false));
+
+      // Key turning-point pins on the timeline (battles & base losses prioritized, spaced cleanly)
+      const pins = el('div', 'spec-pins', trackWrap);
+      const major = rep.milestones.filter((m) => m.kind === 'battle' || m.kind === 'base_lost');
+      const shown = major.length ? major.slice(0, 8) : rep.milestones.filter((m) => m.kind !== 'gg').slice(0, 5);
+      for (const ms of shown) {
+        const pct = Math.max(3, Math.min(97, (ms.tick / rep.totalTicks) * 100));
+        const pin = el('button', `spec-pin ${ms.kind}`, pins);
+        pin.style.left = `${pct.toFixed(1)}%`;
+        pin.title = `${fmtTime(ms.time)} — ${ms.text} (click to jump)`;
+        pin.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          rep.seek(Math.max(0, ms.tick - 120), ms.x !== undefined && ms.y !== undefined ? { x: ms.x, y: ms.y } : undefined);
+        });
+      }
+      this.scrubTime = el('div', 'spec-clock', scrubWrap);
+      this.scrubTime.textContent = `${fmtTime(this.g.time)} / ${fmtTime(rep.totalTicks / 20)}`;
+    }
+
     for (const p of this.g.players) {
       const row = el('button', 'spec-row', bar);
       row.title = 'See this team\'s vision (click again to see everything)';
@@ -225,6 +286,13 @@ export class Hud {
         sel.value = String(want);
         this.cb.setSpeed!(want);
       }
+    }
+    if (this.pauseBtn) {
+      this.pauseBtn.textContent = this.ctl.session.paused ? '▶' : '⏸';
+    }
+    if (this.scrubInput && this.cb.replayInfo && !this.scrubbing) {
+      this.scrubInput.value = String(this.g.tick);
+      if (this.scrubTime) setText(this.scrubTime, `${fmtTime(this.g.time)} / ${fmtTime(this.cb.replayInfo.totalTicks / 20)}`);
     }
     this.g.players.forEach((p, i) => {
       const row = this.specRows[i];
