@@ -36,6 +36,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build web app and gallery
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
           pnpm build
           pnpm --filter @slopwar/gallery build

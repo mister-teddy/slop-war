@@ -120,15 +120,60 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ steps.region.outputs.value }}
 
-      - name: Deploy base infra (DynamoDB, IAM role, 7-day LogGroup)
+      - name: Provision DynamoDB, 7-day LogGroup, and IAM role
         if: steps.check.outputs.deploy == 'true'
+        id: infra
         run: |
-          aws cloudformation deploy \
-            --template-file infra.yaml \
-            --stack-name "$STACK_NAME" \
-            --parameter-overrides "TableName=$TABLE_NAME" "FunctionName=$FUNCTION_NAME" \
-            --capabilities CAPABILITY_NAMED_IAM \
-            --no-fail-on-empty-changeset
+          set -euo pipefail
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGION="${{ steps.region.outputs.value }}"
+          ROLE_NAME="${FUNCTION_NAME}-exec"
+          TABLE_ARN="arn:aws:dynamodb:${REGION}:${ACCOUNT_ID}:table/${TABLE_NAME}"
+          LOG_GROUP="/aws/lambda/${FUNCTION_NAME}"
+          LOG_ARN="arn:aws:logs:${REGION}:${ACCOUNT_ID}:log-group:${LOG_GROUP}"
+
+          # 1. DynamoDB table (Always Free: Provisioned 5 RCU / 5 WCU, PK only)
+          if err=$(aws dynamodb describe-table --table-name "$TABLE_NAME" 2>&1 >/dev/null); then
+            echo "DynamoDB table $TABLE_NAME already exists."
+          elif [[ "$err" == *"ResourceNotFoundException"* ]]; then
+            aws dynamodb create-table \
+              --table-name "$TABLE_NAME" \
+              --attribute-definitions AttributeName=PK,AttributeType=S \
+              --key-schema AttributeName=PK,KeyType=HASH \
+              --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 >/dev/null
+            aws dynamodb wait table-exists --table-name "$TABLE_NAME"
+            echo "Created DynamoDB table $TABLE_NAME."
+          else
+            echo "$err" >&2
+            exit 1
+          fi
+
+          # 2. CloudWatch Log Group with 7-day retention (prevent log storage costs)
+          aws logs create-log-group --log-group-name "$LOG_GROUP" >/dev/null 2>&1 || true
+          aws logs put-retention-policy --log-group-name "$LOG_GROUP" --retention-in-days 7 >/dev/null 2>&1 || true
+
+          # 3. Least-privilege Lambda execution role
+          if ! ROLE_ARN=$(aws iam get-role --role-name "$ROLE_NAME" --query Role.Arn --output text 2>/dev/null); then
+            TRUST='{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+            ROLE_ARN=$(aws iam create-role \
+              --role-name "$ROLE_NAME" \
+              --assume-role-policy-document "$TRUST" \
+              --query Role.Arn --output text)
+          fi
+
+          POLICY=$(jq -n --arg table "$TABLE_ARN" --arg log "${LOG_ARN}:*" '{
+            Version: "2012-10-17",
+            Statement: [
+              { Effect: "Allow", Action: ["logs:CreateLogStream", "logs:PutLogEvents"], Resource: $log },
+              { Effect: "Allow", Action: ["dynamodb:GetItem", "dynamodb:BatchGetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"], Resource: $table }
+            ]
+          }')
+          aws iam put-role-policy \
+            --role-name "$ROLE_NAME" \
+            --policy-name slop-war-api-inline \
+            --policy-document "$POLICY"
+
+          echo "role_arn=$ROLE_ARN" >> "$GITHUB_OUTPUT"
 
       - name: Deploy Lambda function & Function URL
         if: steps.check.outputs.deploy == 'true'
@@ -145,10 +190,7 @@ jobs:
         run: |
           set -euo pipefail
           ZIP="target/lambda/$FUNCTION_NAME/bootstrap.zip"
-          ROLE_ARN=$(aws cloudformation describe-stacks \
-            --stack-name "$STACK_NAME" \
-            --query "Stacks[0].Outputs[?OutputKey=='ExecutionRoleArn'].OutputValue | [0]" \
-            --output text)
+          ROLE_ARN="${{ steps.infra.outputs.role_arn }}"
 
           if aws lambda get-function --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
             aws lambda update-function-code \
