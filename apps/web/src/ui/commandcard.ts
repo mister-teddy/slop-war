@@ -1,9 +1,9 @@
-import { ABILITY_DEFS, DEFS, RESEARCH_DEFS, buildablesFor, mechanicsOf, switchingMode } from '@slopwars/engine/data/index.ts';
-import type { Cost, EntityDef } from '@slopwars/engine/data/types.ts';
-import type { Entity } from '@slopwars/engine/entity.ts';
-import type { Game } from '@slopwars/engine/game.ts';
-import type { Command } from '@slopwars/engine/types.ts';
-import { canCarry } from '@slopwars/engine/systems/cargo.ts';
+import { ABILITY_DEFS, DEFS, RESEARCH_DEFS, buildablesFor, mechanicsOf, switchingMode } from '@slopwar/engine/data/index.ts';
+import type { Cost, EntityDef } from '@slopwar/engine/data/types.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import type { Command } from '@slopwar/engine/types.ts';
+import { canCarry } from '@slopwar/engine/systems/cargo.ts';
 import { abilityIcon } from './icons.ts';
 
 export type TargetMode =

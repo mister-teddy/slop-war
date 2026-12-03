@@ -20,10 +20,10 @@ importers:
 
   apps/gallery:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
-      '@slopwars/render':
+      '@slopwar/render':
         specifier: workspace:*
         version: link:../../packages/render
     devDependencies:
@@ -33,13 +33,13 @@ importers:
 
   apps/web:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
-      '@slopwars/engine':
+      '@slopwar/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@slopwars/render':
+      '@slopwar/render':
         specifier: workspace:*
         version: link:../../packages/render
     devDependencies:
@@ -51,7 +51,7 @@ importers:
 
   packages/check:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../api
       typescript:
@@ -60,61 +60,61 @@ importers:
 
   packages/engine:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../api
-      '@slopwars/check':
+      '@slopwar/check':
         specifier: workspace:*
         version: link:../check
-      '@slopwars/race-bears':
+      '@slopwar/race-bears':
         specifier: workspace:*
         version: link:../../races/bears
-      '@slopwars/race-birds':
+      '@slopwar/race-birds':
         specifier: workspace:*
         version: link:../../races/birds
-      '@slopwars/race-bugs':
+      '@slopwar/race-bugs':
         specifier: workspace:*
         version: link:../../races/bugs
-      '@slopwars/race-fish':
+      '@slopwar/race-fish':
         specifier: workspace:*
         version: link:../../races/fish
-      '@slopwars/race-plants':
+      '@slopwar/race-plants':
         specifier: workspace:*
         version: link:../../races/plants
 
   packages/render:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../api
 
   races/bears:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
 
   races/birds:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
 
   races/bugs:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
 
   races/fish:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
 
   races/plants:
     dependencies:
-      '@slopwars/api':
+      '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
 

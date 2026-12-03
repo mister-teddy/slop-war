@@ -13,7 +13,7 @@ export interface Settings {
   tips: boolean;
 }
 
-const KEY = 'slop-wars:settings';
+const KEY = 'slop-war:settings';
 
 export const DEFAULT_SETTINGS: Settings = {
   name: 'Commander',

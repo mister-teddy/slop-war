@@ -1,8 +1,8 @@
 {
-  "name": "@slopwars/race-plants",
+  "name": "@slopwar/race-plants",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "exports": { ".": "./index.ts" },
-  "dependencies": { "@slopwars/api": "workspace:*" }
+  "dependencies": { "@slopwar/api": "workspace:*" }
 }

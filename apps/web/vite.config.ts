@@ -36,7 +36,7 @@ function simHash(): string {
  */
 function serviceWorker(): Plugin {
   return {
-    name: 'slop-wars-sw',
+    name: 'slop-war-sw',
     apply: 'build',
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !f.startsWith('gallery'));
@@ -44,14 +44,14 @@ function serviceWorker(): Plugin {
       const urls = [...new Set([...extra, ...files])];
       const version = createHash('sha256').update(urls.join('|') + Date.now()).digest('hex').slice(0, 12);
       const src = `// Generated at build time, do not edit.
-const CACHE = 'slop-wars-${version}';
+const CACHE = 'slop-war-${version}';
 const PRECACHE = ${JSON.stringify(urls)};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('slop-wars-') && k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('slop-war-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

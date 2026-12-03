@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cone, damage, linearGradient, mode, status, wall, zone, type RaceDef } from '@slopwars/api';
+import { cone, damage, linearGradient, mode, status, wall, zone, type RaceDef } from '@slopwar/api';
 import { checkRaceFile, priceUnit, type Issue } from '../src/index.ts';
 import { Issues } from '../src/issues.ts';
 import { checkRace } from '../src/rules.ts';

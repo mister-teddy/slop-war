@@ -1,6 +1,6 @@
 // Shared drawing and sound helpers. Everything is seen from above, facing +x; the
 // collision circle has radius 1. Bears get round ears, a light snout and a dark nose.
-import type { Paint, Shape, Sound, Track } from '@slopwars/api';
+import type { Paint, Shape, Sound, Track } from '@slopwar/api';
 
 export const C = {
   brown: '#7a4a2a',

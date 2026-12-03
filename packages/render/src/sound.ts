@@ -1,4 +1,4 @@
-import type { Sound, Tone } from '@slopwars/api';
+import type { Sound, Tone } from '@slopwar/api';
 
 /** Gain of a tone that doesn't set one. */
 const DEFAULT_GAIN = 0.3;

@@ -1,4 +1,4 @@
-// @slopwars/engine: the deterministic lockstep simulation. Register races (or import
+// @slopwar/engine: the deterministic lockstep simulation. Register races (or import
 // './races.ts' for the built-in ones), build a Game from a map and player setups, then
 // step() it with each tick's commands.
 export * from './constants.ts';

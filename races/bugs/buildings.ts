@@ -1,5 +1,5 @@
 // Bugs buildings: organic chitinous hive structures grown from Grubs on spreading brood ground.
-import type { Shape } from '@slopwars/api';
+import type { Shape } from '@slopwar/api';
 import { b } from './ids.ts';
 import { broodEggs, buildingSounds, chitter, hiveMound, pulse, recoil, sway } from './art.ts';
 

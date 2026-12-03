@@ -1,8 +1,8 @@
-// The race registry. Races are data: register any Slop Wars race (a `RaceDef` from
-// @slopwars/api) and the engine derives units, buildings, research and abilities from it.
+// The race registry. Races are data: register any Slop War race (a `RaceDef` from
+// @slopwar/api) and the engine derives units, buildings, research and abilities from it.
 // Every client must register the same races in the same order (lockstep determinism).
 
-import type { RaceDef as SlopRace, RaceMechanics } from '@slopwars/api';
+import type { RaceDef as SlopRace, RaceMechanics } from '@slopwar/api';
 import type { AbilityDef, EntityDef, RaceDef, RaceId, ResearchDef } from './types.ts';
 import { NEUTRAL } from './neutral.ts';
 import { adaptRace } from './adapter.ts';

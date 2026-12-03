@@ -1,5 +1,5 @@
 // Tier 1 mobile Plants: Sun Sprout worker, Volley Sprout shooter, Blastberry bomber, and Shellnut Roller tank.
-import { status } from '@slopwars/api';
+import { status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
   blastberryArt, chompSound, kaboom, podPlop, shellnutArt, sproutlingArt, sunny, tumblepeaArt, voice, wiltDeath,

@@ -1,5 +1,5 @@
 // Timber-country structures: log lodges, steam workshops and gun towers.
-import type { Paint, Shape } from '@slopwars/api';
+import type { Paint, Shape } from '@slopwar/api';
 import { b } from './ids.ts';
 import { C, S, bearHead, bob, breathe, recoil, spin, sway } from './art.ts';
 

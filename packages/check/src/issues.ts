@@ -1,10 +1,10 @@
-import { sourceOf } from '@slopwars/api';
+import { sourceOf } from '@slopwar/api';
 
 export type Severity = 'error' | 'warning' | 'info';
 export type Path = (string | number)[];
 
 export interface Issue {
-  /** SWxxxx for Slop Wars checks, TSxxxx for TypeScript. */
+  /** SWxxxx for Slop War checks, TSxxxx for TypeScript. */
   code: string;
   severity: Severity;
   message: string;

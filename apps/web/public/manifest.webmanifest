@@ -1,6 +1,6 @@
 {
-  "name": "Slop Wars",
-  "short_name": "Slop Wars",
+  "name": "Slop War",
+  "short_name": "Slop War",
   "description": "Real-time strategy where races are TypeScript data: skirmish any race against the computer.",
   "id": "./",
   "start_url": "./",

@@ -1,7 +1,7 @@
 // Tier 2 (Brood Lair): swarm specialists.
 // Scarabs dissolve armor with acid bile; Antlions burrow to fire piercing spine lines;
 // Cicadas web and root armies; Wasps bounce stingers while flying; June-bugs ferry; Fireflies detect.
-import { area, damage, mode, reveal, sequence, status, zone } from '@slopwars/api';
+import { area, damage, mode, reveal, sequence, status, zone } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
   antlionArt, antlionBurrowedArt, buzz, chitter, cicadaArt, fireflyArt, hiss, juneBugArt,

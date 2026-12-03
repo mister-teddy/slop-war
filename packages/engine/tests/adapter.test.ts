@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwars/api';
+import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwar/api';
 import { priceRace } from '../../check/src/pricing.ts';
 import bearsData from '../../../races/bears/index.ts';
 import mini from '../../check/tests/fixtures/mini/index.ts';

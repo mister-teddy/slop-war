@@ -6,8 +6,8 @@
 //          one-finger drag = pan, long-press + drag (or box mode) = box select,
 //          two fingers = pinch zoom & pan, double-tap = select all of that type.
 
-import { canBoard } from '@slopwars/engine/systems/cargo.ts';
-import type { Entity } from '@slopwars/engine/entity.ts';
+import { canBoard } from '@slopwar/engine/systems/cargo.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Controller } from './controller.ts';
 import type { Hud } from './hud.ts';
 import type { Minimap } from '../render/minimap.ts';

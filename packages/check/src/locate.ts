@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { sourceOf } from '@slopwars/api';
+import { sourceOf } from '@slopwar/api';
 import type { Issue, Path } from './issues.ts';
 
 const cache = new Map<string, ts.SourceFile>();

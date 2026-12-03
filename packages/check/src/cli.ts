@@ -4,7 +4,7 @@
 
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { RESEARCH_COST } from '@slopwars/api';
+import { RESEARCH_COST } from '@slopwar/api';
 import { checkRaceFile, formatIssue, summary, type Issue } from './index.ts';
 
 const args = process.argv.slice(2);

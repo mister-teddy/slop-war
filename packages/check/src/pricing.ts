@@ -6,8 +6,8 @@
 // or additions on top. Constants are provisional: layer 2 (measured prices from headless
 // battles) will calibrate them against real fights.
 
-import { TIER_LIMITS } from '@slopwars/api';
-import type { Aura, Effect, Mode, RaceDef, Status, UnitDef, Weapon, BuildingDef } from '@slopwars/api';
+import { TIER_LIMITS } from '@slopwar/api';
+import type { Aura, Effect, Mode, RaceDef, Status, UnitDef, Weapon, BuildingDef } from '@slopwar/api';
 
 export const K = {
   combat: 1.7,

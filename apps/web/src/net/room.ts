@@ -1,9 +1,9 @@
 // Room + lockstep turn clock. Pure TypeScript (no Node or DOM APIs) so it can run in
 // the relay server or, in the future, inside a browser acting as host.
 
-import type { Command } from '@slopwars/engine/types.ts';
-import type { PlayerSetup } from '@slopwars/engine/player.ts';
-import { RACE_IDS } from '@slopwars/engine/data/index.ts';
+import type { Command } from '@slopwar/engine/types.ts';
+import type { PlayerSetup } from '@slopwar/engine/player.ts';
+import { RACE_IDS } from '@slopwar/engine/data/index.ts';
 import {
   BASE_TURN_MS, DROP_AFTER_MS, MAX_LAG_TURNS, type RoomInfo, type RoomState, type S2C, type Slot, type C2S,
 } from './protocol.ts';

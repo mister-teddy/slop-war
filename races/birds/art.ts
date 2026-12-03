@@ -1,7 +1,7 @@
 // Procedural art and synth sounds for the Birds. Everything is seen from above, facing +x:
 // tail at -x, head and beak at +x, wings either folded along the body (ground birds that run
 // and hop) or spread wide (flyers). Bodies are team-coloured so ownership is always readable.
-import type { Color, Paint, Shape, Sound, Sounds, Sprite, Track } from '@slopwars/api';
+import type { Color, Paint, Shape, Sound, Sounds, Sprite, Track } from '@slopwar/api';
 
 const EYE: Color = '#111111';
 const r2 = (v: number) => Math.round(v * 100) / 100;

@@ -1,8 +1,8 @@
 {
-  "name": "@slopwars/engine",
+  "name": "@slopwar/engine",
   "version": "0.1.0",
   "type": "module",
-  "description": "Deterministic lockstep RTS simulation for Slop Wars races (ported from Bear War, MIT).",
+  "description": "Deterministic lockstep RTS simulation for Slop War races (ported from Bear War, MIT).",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
@@ -11,12 +11,12 @@
     "sim": "node scripts/run.ts"
   },
   "dependencies": {
-    "@slopwars/api": "workspace:*",
-    "@slopwars/check": "workspace:*",
-    "@slopwars/race-bears": "workspace:*",
-    "@slopwars/race-birds": "workspace:*",
-    "@slopwars/race-bugs": "workspace:*",
-    "@slopwars/race-fish": "workspace:*",
-    "@slopwars/race-plants": "workspace:*"
+    "@slopwar/api": "workspace:*",
+    "@slopwar/check": "workspace:*",
+    "@slopwar/race-bears": "workspace:*",
+    "@slopwar/race-birds": "workspace:*",
+    "@slopwar/race-bugs": "workspace:*",
+    "@slopwar/race-fish": "workspace:*",
+    "@slopwar/race-plants": "workspace:*"
   }
 }

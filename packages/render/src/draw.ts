@@ -1,4 +1,4 @@
-import type { Paint, Shape, Sprite } from '@slopwars/api';
+import type { Paint, Shape, Sprite } from '@slopwar/api';
 import { animate } from './anim.ts';
 import { resolvePaint } from './paint.ts';
 

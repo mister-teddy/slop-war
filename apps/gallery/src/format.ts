@@ -1,5 +1,5 @@
 // Plain-text descriptions of weapons, abilities and effects for the cards.
-import type { Ability, Effect, Status, Weapon } from '@slopwars/api';
+import type { Ability, Effect, Status, Weapon } from '@slopwar/api';
 
 export const n = (v: number, digits = 2) => String(Number(v.toFixed(digits)));
 const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} %`;

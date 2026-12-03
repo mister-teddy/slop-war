@@ -6,7 +6,7 @@ import bugs from '../../../races/bugs/index.ts';
 import birds from '../../../races/birds/index.ts';
 import plants from '../../../races/plants/index.ts';
 import { registerRace } from './data/index.ts';
-import type { RaceDef } from '@slopwars/api';
+import type { RaceDef } from '@slopwar/api';
 
 export const BUILTIN_RACES: RaceDef[] = [
   bears as RaceDef, fish as RaceDef, bugs as RaceDef, birds as RaceDef, plants as RaceDef,

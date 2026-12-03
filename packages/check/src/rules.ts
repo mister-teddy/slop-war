@@ -2,7 +2,7 @@
 // SW5xxx race mechanics). Structural validity is checked first by schema.ts; these rules
 // assume a definition passed it, but still guard against missing data.
 
-import { BUILDING_HP, TIER_LIMITS, type Ability, type Aura, type BuildingDef, type Effect, type Paint, type RaceDef, type Sprite, type Tier, type UnitDef, type Weapon } from '@slopwars/api';
+import { BUILDING_HP, TIER_LIMITS, type Ability, type Aura, type BuildingDef, type Effect, type Paint, type RaceDef, type Sprite, type Tier, type UnitDef, type Weapon } from '@slopwar/api';
 import { Issues, suggest } from './issues.ts';
 import { K, priceDefense, priceRace, type Price } from './pricing.ts';
 

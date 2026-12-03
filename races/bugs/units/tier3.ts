@@ -1,6 +1,6 @@
 // Tier 3 (Queen Hive): Dread Dragonflies morph from Wasps, Goliath Rhino Beetles smash
 // front lines and burst into Mantids on death, and the Sovereign Hive Moth rules the swarm.
-import { area, damage, push, sequence, status, zone } from '@slopwars/api';
+import { area, damage, push, sequence, status, zone } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { buzz, chitter, dragonflyArt, hiss, mothQueenArt, rhinoArt, squishDeath, thud, voice } from '../art.ts';
 

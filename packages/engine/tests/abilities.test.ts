@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { area, cone, damage, line, status, wall, zone } from '@slopwars/api';
+import { area, cone, damage, line, status, wall, zone } from '@slopwar/api';
 import { TICK_RATE } from '../src/constants.ts';
 import { ABILITY_DEFS, DEFS } from '../src/data/index.ts';
 import { measureUnit } from '../src/measure.ts';

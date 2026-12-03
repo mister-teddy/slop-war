@@ -1,7 +1,7 @@
 // Tier 3 (Elder Nest): the giants of sky and earth. Eagles grow from hawks, a single
 // Stormcrown Roc rules the clouds, and the Ostrich—the flock's lone ground unit—tramples
 // enemy armies flat.
-import { area, damage, push, sequence, status } from '@slopwars/api';
+import { area, damage, push, sequence, status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { bird, boom, flyerAnim, screech, squawkDeath, voice, walkerAnim } from '../art.ts';
 

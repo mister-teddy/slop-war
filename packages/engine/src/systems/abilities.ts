@@ -1,8 +1,8 @@
-// Abilities: a deterministic executor for Slop Wars effect blocks (damage, heal, barrier,
+// Abilities: a deterministic executor for Slop War effect blocks (damage, heal, barrier,
 // energy, status, area, delay, projectile, channel, sequence, summon, pull, push, blink,
 // reveal, mode). Nothing here knows any particular ability: everything comes from data.
 
-import type { Effect, Status } from '@slopwars/api';
+import type { Effect, Status } from '@slopwar/api';
 import { TICK_RATE, TILE } from '../constants.ts';
 import { ABILITY_DEFS, DEFS } from '../data/index.ts';
 import type { AbilityDef, Attr } from '../data/types.ts';

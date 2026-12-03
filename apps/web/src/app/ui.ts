@@ -1,6 +1,6 @@
 // Tiny DOM helpers for menu screens.
 
-import { loadMap } from '@slopwars/engine/map/maps.ts';
+import { loadMap } from '@slopwar/engine/map/maps.ts';
 import { TerrainRenderer } from '../render/terrain.ts';
 
 export function h<K extends keyof HTMLElementTagNameMap>(

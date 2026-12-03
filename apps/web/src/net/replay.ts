@@ -1,14 +1,14 @@
 // Replay playback. The replay format lives in the engine (a replay is the setup plus the
 // command log); ReplaySession re-simulates it with full vision and speed control.
 
-import { TICK_MS } from '@slopwars/engine/constants.ts';
-import { Game } from '@slopwars/engine/game.ts';
-import { loadMap } from '@slopwars/engine/map/maps.ts';
-import type { ReplayFile } from '@slopwars/engine/replay.ts';
-import type { Command, GameEvent, TickCommand } from '@slopwars/engine/types.ts';
+import { TICK_MS } from '@slopwar/engine/constants.ts';
+import { Game } from '@slopwar/engine/game.ts';
+import { loadMap } from '@slopwar/engine/map/maps.ts';
+import type { ReplayFile } from '@slopwar/engine/replay.ts';
+import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 import type { Session } from './session.ts';
 
-export { REPLAY_VERSION, makeReplay, parseReplay, type ReplayFile } from '@slopwars/engine/replay.ts';
+export { REPLAY_VERSION, makeReplay, parseReplay, type ReplayFile } from '@slopwar/engine/replay.ts';
 
 export class ReplaySession implements Session {
   game: Game;

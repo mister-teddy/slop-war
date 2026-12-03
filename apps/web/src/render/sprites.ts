@@ -1,12 +1,12 @@
 // Sprite cache. Race units and buildings are drawn from their Sprite data (shapes in
-// normalized space) with @slopwars/render; neutral things use procedural art (art/*.ts).
+// normalized space) with @slopwar/render; neutral things use procedural art (art/*.ts).
 // Static images (icons, construction, remembered buildings) are rendered once per
 // (type, team colour, frame) into an offscreen canvas; live units are drawn directly so
 // their keyframe animations play (see Renderer).
 
-import { drawSprite } from '@slopwars/render';
-import { TEAM_COLORS } from '@slopwars/engine/constants.ts';
-import type { EntityDef } from '@slopwars/engine/data/types.ts';
+import { drawSprite } from '@slopwar/render';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import { ART, fallbackArt, type ArtDef, type TeamPal } from './art/index.ts';
 
 export interface Sprite {

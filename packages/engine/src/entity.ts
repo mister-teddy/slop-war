@@ -1,5 +1,5 @@
 import type { EntityDef } from './data/types.ts';
-import type { Status } from '@slopwars/api';
+import type { Status } from '@slopwar/api';
 import { TILE } from './constants.ts';
 
 /** A status effect on an entity (buff, debuff, stun, damage over time...). */

@@ -1,4 +1,4 @@
-import type { Paint, PaintColor } from '@slopwars/api';
+import type { Paint, PaintColor } from '@slopwar/api';
 
 /** How far 'team-dark' / 'team-light' move the team colour towards black / white. */
 const SHADE = 0.4;

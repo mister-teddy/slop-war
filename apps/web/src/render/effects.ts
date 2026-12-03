@@ -1,12 +1,12 @@
 // Visual effects driven by simulation events: muzzle flashes, tracers, beams,
 // explosions, splats, sparks and scorch decals. Purely cosmetic.
 
-import { drawSprite } from '@slopwars/render';
-import type { Sprite as SpriteData } from '@slopwars/api';
-import { TEAM_COLORS } from '@slopwars/engine/constants.ts';
-import type { Game } from '@slopwars/engine/game.ts';
-import type { GameEvent } from '@slopwars/engine/types.ts';
-import { DEFS, mechanicsOf } from '@slopwars/engine/data/index.ts';
+import { drawSprite } from '@slopwar/render';
+import type { Sprite as SpriteData } from '@slopwar/api';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import type { GameEvent } from '@slopwar/engine/types.ts';
+import { DEFS, mechanicsOf } from '@slopwar/engine/data/index.ts';
 
 interface Particle {
   x: number;

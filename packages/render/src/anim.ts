@@ -1,4 +1,4 @@
-import type { Keyframe, Sprite, Track } from '@slopwars/api';
+import type { Keyframe, Sprite, Track } from '@slopwar/api';
 
 /** The animated offset of one named part at one moment. */
 export interface PartTransform {

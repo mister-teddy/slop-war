@@ -1,6 +1,6 @@
-import { TICK_MS, TICKS_PER_TURN } from '@slopwars/engine/constants.ts';
-import type { Game } from '@slopwars/engine/game.ts';
-import type { Command, GameEvent, TickCommand } from '@slopwars/engine/types.ts';
+import { TICK_MS, TICKS_PER_TURN } from '@slopwar/engine/constants.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 
 /** Drives a Game: decides when ticks run and which commands they contain. */
 export interface Session {

@@ -1,7 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import { sourceOf, type RaceDef } from '@slopwars/api';
+import { sourceOf, type RaceDef } from '@slopwar/api';
 import { Issues, type Issue } from './issues.ts';
 import { locate } from './locate.ts';
 import { checkRace, type RaceReport } from './rules.ts';
@@ -34,8 +34,8 @@ export function typecheck(entry: string): Issue[] {
         message: ts.flattenDiagnosticMessageText(d.messageText, '\n  '),
       };
       const text = issue.message;
-      if (/Cannot find module '@slopwars\/api'/.test(text)) {
-        issue.fix = `Give the race folder a package.json with "dependencies": { "@slopwars/api": "workspace:*" }, then run pnpm install.`;
+      if (/Cannot find module '@slopwar\/api'/.test(text)) {
+        issue.fix = `Give the race folder a package.json with "dependencies": { "@slopwar/api": "workspace:*" }, then run pnpm install.`;
       } else if (/is not assignable to type 'Paint'/.test(text)) {
         issue.fix = `Use a colour like '#a0522d', or 'team' / 'team-dark' / 'team-light' (type the variable as Paint).`;
       }

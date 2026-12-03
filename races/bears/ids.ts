@@ -1,6 +1,6 @@
 // Ids of every Bears unit, building and research. `b` ties references together, so a
 // typo in `from:` or `requires:` is a compile error where it's written.
-import { kit } from '@slopwars/api';
+import { kit } from '@slopwar/api';
 
 export type Units =
   | 'hardhat' | 'ranger' | 'honey-medic' | 'blaze-rider'

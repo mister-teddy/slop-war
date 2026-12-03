@@ -1,5 +1,5 @@
 // Ids of every unit, building and research of the Plants (living turret-garden) race.
-import { kit } from '@slopwars/api';
+import { kit } from '@slopwar/api';
 
 export type Units =
   | 'sproutling' | 'tumblepea' | 'blastberry' | 'shellnut'

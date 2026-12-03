@@ -1,5 +1,5 @@
 {
-  "name": "@slopwars/gallery",
+  "name": "@slopwar/gallery",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@slopwars/api": "workspace:*",
-    "@slopwars/render": "workspace:*"
+    "@slopwar/api": "workspace:*",
+    "@slopwar/render": "workspace:*"
   },
   "devDependencies": {
     "vite": "^8.3.0"

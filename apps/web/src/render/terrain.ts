@@ -2,10 +2,10 @@
 // hill-shaded per pixel (light from the top-left), giving plateaus, cliffs and ramps a
 // 3D look without any image assets. Rendered lazily in cached chunks.
 
-import { TILE } from '@slopwars/engine/constants.ts';
-import { F_CLIFF, F_EDGE, F_RAMP, F_ROCK, F_ROUGH, F_WATER, type GameMap, type Tileset } from '@slopwars/engine/map/gamemap.ts';
-import type { Comb } from '@slopwars/engine/systems/comb.ts';
-import { COMB_CHUNK } from '@slopwars/engine/systems/comb.ts';
+import { TILE } from '@slopwar/engine/constants.ts';
+import { F_CLIFF, F_EDGE, F_RAMP, F_ROCK, F_ROUGH, F_WATER, type GameMap, type Tileset } from '@slopwar/engine/map/gamemap.ts';
+import type { Comb } from '@slopwar/engine/systems/comb.ts';
+import { COMB_CHUNK } from '@slopwar/engine/systems/comb.ts';
 import type { Camera } from './camera.ts';
 import { fbm, hash2, hex, mix, mulberry, rgb, vnoise, type RGB } from './noise.ts';
 

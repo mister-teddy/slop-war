@@ -1,5 +1,5 @@
 // Bunkhouse bears: the worker, riflemen, medics and armored grizzlies.
-import { area, heal, status } from '@slopwars/api';
+import { area, heal, status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { C, S, bearHead, bob, breathe, lunge, paws, recoil, walk } from '../art.ts';
 

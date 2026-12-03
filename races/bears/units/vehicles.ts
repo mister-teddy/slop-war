@@ -1,5 +1,5 @@
 // Steamworks machines: steam bikes, sappers, braced artillery and lock-on buggies.
-import { channel, damage, linearGradient, mode, radialGradient } from '@slopwars/api';
+import { channel, damage, linearGradient, mode, radialGradient } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { C, S, bearHead, bob, breathe, lunge, paws, recoil, spin, sway, walk } from '../art.ts';
 

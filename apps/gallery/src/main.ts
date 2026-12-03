@@ -1,8 +1,8 @@
-// Slop Wars gallery: every race in races/*, every unit and building, drawn and voiced by
-// @slopwars/render and priced by the checker's pricing model.
+// Slop War gallery: every race in races/*, every unit and building, drawn and voiced by
+// @slopwar/render and priced by the checker's pricing model.
 import { BUILDING_COST, K_VALUE_PER_SUPPLY, TECH_COST, priceDefense, priceRace, type Price } from './pricing.ts';
-import type { BuildingDef, Effect, RaceDef, Sound, Sounds, Sprite, UnitDef } from '@slopwars/api';
-import { drawSprite, playSound } from '@slopwars/render';
+import type { BuildingDef, Effect, RaceDef, Sound, Sounds, Sprite, UnitDef } from '@slopwar/api';
+import { drawSprite, playSound } from '@slopwar/render';
 import { abilityMeta, effectText, n, weaponMeta } from './format.ts';
 
 type Anim = 'idle' | 'move' | 'attack';
@@ -21,7 +21,7 @@ const state = {
   race: '',
 };
 try {
-  const saved = localStorage.getItem('slopwars.gallery.team');
+  const saved = localStorage.getItem('slopwar.gallery.team');
   if (saved && /^#[0-9a-f]{6}$/i.test(saved)) state.team = saved;
 } catch { /* storage unavailable: defaults are fine */ }
 
@@ -378,7 +378,7 @@ function setTeam(c: string): void {
   teamInput.value = state.team;
   document.documentElement.style.setProperty('--accent', state.team);
   for (const b of swatches.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.c === state.team));
-  try { localStorage.setItem('slopwars.gallery.team', state.team); } catch { /* ignore */ }
+  try { localStorage.setItem('slopwar.gallery.team', state.team); } catch { /* ignore */ }
 }
 for (const c of TEAM_PRESETS) {
   swatches.append(h('button', {

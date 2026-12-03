@@ -1,14 +1,14 @@
 // register the built-in races before anything reads the registry
-import '@slopwars/engine/races.ts';
+import '@slopwar/engine/races.ts';
 import './style.css';
 import { boot } from './app/app.ts';
 import { openMultiplayer } from './app/lobby.ts';
 import { saveSettings } from './app/settings.ts';
-import { DEFS, RACE_IDS } from '@slopwars/engine/data/index.ts';
-import type { RaceId } from '@slopwars/engine/data/types.ts';
-import { Game } from '@slopwars/engine/game.ts';
-import { MAPS, loadMap } from '@slopwars/engine/map/maps.ts';
-import type { AIDifficulty } from '@slopwars/engine/player.ts';
+import { DEFS, RACE_IDS } from '@slopwar/engine/data/index.ts';
+import type { RaceId } from '@slopwar/engine/data/types.ts';
+import { Game } from '@slopwar/engine/game.ts';
+import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
+import type { AIDifficulty } from '@slopwar/engine/player.ts';
 import { LocalSession } from './net/session.ts';
 
 const root = document.getElementById('app')!;
@@ -16,8 +16,8 @@ const app = boot(root);
 app.mp = openMultiplayer;
 
 // expose for debugging in the console
-(window as unknown as { slopwars: unknown; slopwarsDefs: unknown }).slopwars = app;
-(window as unknown as { slopwarsDefs: unknown }).slopwarsDefs = DEFS;
+(window as unknown as { slopwar: unknown; slopwarDefs: unknown }).slopwar = app;
+(window as unknown as { slopwarDefs: unknown }).slopwarDefs = DEFS;
 
 // quick start for development / sharing:  ?quick&race=birds&vs=fish&ai=hard&map=twin-craters
 const q = new URLSearchParams(location.search);

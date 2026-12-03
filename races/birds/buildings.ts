@@ -1,6 +1,6 @@
 // Birds buildings: nests and eyries woven anywhere on the map by flying Gleaners.
 // Unlike classic egg-laying swarms, Birds train directly from specialized perches and aeries.
-import type { Shape } from '@slopwars/api';
+import type { Shape } from '@slopwar/api';
 import { b } from './ids.ts';
 import { buildingSounds, chirp, eggs, hoot, mound, pulse, recoil, wobble } from './art.ts';
 

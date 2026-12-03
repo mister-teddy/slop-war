@@ -1,6 +1,6 @@
 // Handcrafted insectoid sprites and synth sounds for the Bugs swarm.
 // Every bug has segmented chitin, articulated legs/wings/mandibles, facing +x within radius 1.6.
-import type { Color, Shape, Sound, Sounds, Sprite, Track } from '@slopwars/api';
+import type { Color, Shape, Sound, Sounds, Sprite, Track } from '@slopwar/api';
 
 const C = {
   chitin: '#342438',

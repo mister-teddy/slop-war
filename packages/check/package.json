@@ -1,8 +1,8 @@
 {
-  "name": "@slopwars/check",
+  "name": "@slopwar/check",
   "version": "0.1.0",
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "bin": { "slop": "./src/cli.ts" },
-  "dependencies": { "@slopwars/api": "workspace:*", "typescript": "^5.9.0" }
+  "dependencies": { "@slopwar/api": "workspace:*", "typescript": "^5.9.0" }
 }

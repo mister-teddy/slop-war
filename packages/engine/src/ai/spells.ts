@@ -1,7 +1,7 @@
 // Generic spell use: decides where (and whether) casting an ability is worthwhile right
 // now, from the shape of its effect blocks alone. Used by autocast and by the AI.
 
-import type { Effect } from '@slopwars/api';
+import type { Effect } from '@slopwar/api';
 import { TILE } from '../constants.ts';
 import type { AbilityDef } from '../data/types.ts';
 import type { Entity } from '../entity.ts';

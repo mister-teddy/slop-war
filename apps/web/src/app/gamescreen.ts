@@ -1,8 +1,8 @@
-import { TILE } from '@slopwars/engine/constants.ts';
-import { DEFS, RACES, RESEARCH_DEFS } from '@slopwars/engine/data/index.ts';
+import { TILE } from '@slopwar/engine/constants.ts';
+import { DEFS, RACES, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
 import { mechanicsText } from './mechanics.ts';
-import type { Entity } from '@slopwars/engine/entity.ts';
-import type { GameEvent } from '@slopwars/engine/types.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
+import type { GameEvent } from '@slopwar/engine/types.ts';
 import type { Session } from '../net/session.ts';
 import { Renderer } from '../render/renderer.ts';
 import { Minimap } from '../render/minimap.ts';
@@ -11,7 +11,7 @@ import { Hud } from '../ui/hud.ts';
 import { Input } from '../ui/input.ts';
 import type { AudioEngine } from '../audio/audio.ts';
 import { saveSettings, type Settings } from './settings.ts';
-import { supplyError } from '@slopwars/engine/systems/structures.ts';
+import { supplyError } from '@slopwar/engine/systems/structures.ts';
 
 export interface GameResult {
   won: boolean;

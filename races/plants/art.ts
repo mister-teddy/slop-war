@@ -1,7 +1,7 @@
 // Expressive, handcrafted living-garden sprites and cheerful pop/chime/boom sounds for Plants.
 // Mobile units waddle in terracotta pots or cruise on lily pads; rooted garden turrets bloom
 // directly out of lush soil-beds with animated snouts, jaws, slings, nozzles and petals.
-import type { Color, Shape, Sound, Sounds, Sprite, Track } from '@slopwars/api';
+import type { Color, Shape, Sound, Sounds, Sprite, Track } from '@slopwar/api';
 
 const C = {
   pot: '#c96b3b',

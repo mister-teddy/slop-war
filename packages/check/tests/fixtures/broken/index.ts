@@ -1,7 +1,7 @@
 // Deliberately broken race: every block below makes one classic mistake. The checker's
 // tests assert the exact error code each one produces.
 // @ts-nocheck -- the type errors are the point; the runtime checker must catch them too.
-import { kit, area, damage, type Sprite } from '@slopwars/api';
+import { kit, area, damage, type Sprite } from '@slopwar/api';
 
 const b = kit<string, string, string>();
 const blob: Sprite = { parts: [{ shape: 'circle', x: 0, y: 0, r: 1, fill: 'team' }] };

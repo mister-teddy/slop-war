@@ -1,10 +1,10 @@
-import { TEAM_COLORS } from '@slopwars/engine/constants.ts';
-import { RACES, RACE_IDS, DEFS, unitDefsFor } from '@slopwars/engine/data/index.ts';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import { RACES, RACE_IDS, DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import { mechanicsText } from './mechanics.ts';
-import type { RaceId } from '@slopwars/engine/data/types.ts';
-import { Game } from '@slopwars/engine/game.ts';
-import { MAPS, loadMap } from '@slopwars/engine/map/maps.ts';
-import type { AIDifficulty, PlayerSetup } from '@slopwars/engine/player.ts';
+import type { RaceId } from '@slopwar/engine/data/types.ts';
+import { Game } from '@slopwar/engine/game.ts';
+import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
+import type { AIDifficulty, PlayerSetup } from '@slopwar/engine/player.ts';
 import { LocalSession } from '../net/session.ts';
 import { AudioEngine } from '../audio/audio.ts';
 import { SpriteCache } from '../render/sprites.ts';
@@ -13,8 +13,8 @@ import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { h, mapPreview, select } from './ui.ts';
 import { ReplaySession, downloadText, makeReplay, parseReplay } from '../net/replay.ts';
 
-export const GAME_TITLE = 'Slop Wars';
-const SKIRMISH_KEY = 'slop-wars:skirmish';
+export const GAME_TITLE = 'Slop War';
+const SKIRMISH_KEY = 'slop-war:skirmish';
 export const VERSION = '0.1.0';
 
 type RacePick = RaceId | 'random';
@@ -251,7 +251,7 @@ export class App {
         s.localPlayer >= 0 && !s.online && s.log.length >= 0
           ? h('button', { class: 'mbtn', onclick: () => {
               const g = s.game;
-              downloadText(`slop-wars-${g.tick}.json`, JSON.stringify(makeReplay(g, g.setups, s.log, VERSION)));
+              downloadText(`slop-war-${g.tick}.json`, JSON.stringify(makeReplay(g, g.setups, s.log, VERSION)));
             } }, '💾 Save replay so far')
           : null,
         h('button', { class: 'mbtn primary', onclick: close }, 'Resume'),
@@ -328,7 +328,7 @@ export class App {
           : h('button', { class: 'mbtn', onclick: () => {
               const rep = makeReplay(g, g.setups, r.session.log, VERSION);
               const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-              downloadText(`slop-wars-${stamp}.json`, JSON.stringify(rep));
+              downloadText(`slop-war-${stamp}.json`, JSON.stringify(rep));
             } }, '💾 Save replay'),
         h('div', { class: 'row' },
           h('button', { class: 'mbtn', onclick: () => overlay.remove() }, 'Keep watching'),
@@ -458,7 +458,7 @@ Command-card keys follow the button positions on the left of the keyboard, and t
 
 const ABOUT_HTML = `
 <p><b>${GAME_TITLE}</b> is a real-time strategy game whose races, units and buildings are typed TypeScript data, checked and priced by <code>slop check</code>.</p>
-<p>The engine and this client are ported from <b>Bear War</b> (MIT, same author): its deterministic lockstep simulation, canvas renderer, UI and synthesized audio. Unit and building art and sounds are race data drawn by <code>@slopwars/render</code>.</p>
+<p>The engine and this client are ported from <b>Bear War</b> (MIT, same author): its deterministic lockstep simulation, canvas renderer, UI and synthesized audio. Unit and building art and sounds are race data drawn by <code>@slopwar/render</code>.</p>
 <p>Source code is released under the <b>MIT License</b>. Build tools: Vite (MIT), TypeScript (Apache-2.0).</p>
 <p>This project is not affiliated with or endorsed by any commercial game publisher. All trademarks belong to their respective owners.</p>`;
 

@@ -1,9 +1,9 @@
-// Engine-side definitions. These are built from Slop Wars race data (see adapter.ts); the
+// Engine-side definitions. These are built from Slop War race data (see adapter.ts); the
 // simulation only ever reads these, never the authoring types directly.
 
 import type {
   Ability, Aura, BuildingRole, Effect, ProjectileLook, RaceDef as SlopRace, RaceMechanics, Sounds, Sprite, Status,
-} from '@slopwars/api';
+} from '@slopwar/api';
 
 /** A race id (any registered race). */
 export type RaceId = string;
@@ -227,7 +227,7 @@ export interface AbilityDef {
   race?: RaceId;
 }
 
-/** A registered race: the Slop Wars data plus what the engine derived from it. */
+/** A registered race: the Slop War data plus what the engine derived from it. */
 export interface RaceDef {
   id: RaceId;
   name: string;

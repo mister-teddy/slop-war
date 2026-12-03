@@ -1,5 +1,5 @@
 // Tier 3 mobile Plants (Solstice Crown): Duskcap 360-degree spore juggernaut and the Maize Mortar flagship.
-import { area, barrier, damage, delay, heal, sequence, status, zone } from '@slopwars/api';
+import { area, barrier, damage, delay, heal, sequence, status, zone } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { duskcapArt, fumePuff, kaboom, maizeMortarArt, sunny, voice, wiltDeath } from '../art.ts';
 

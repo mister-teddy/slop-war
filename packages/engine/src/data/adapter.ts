@@ -1,12 +1,12 @@
-// Builds the engine's definitions from a Slop Wars race (`RaceDef` from @slopwars/api).
+// Builds the engine's definitions from a Slop War race (`RaceDef` from @slopwar/api).
 // Costs come from the checker's point-buy pricing (units, defenses) and the engine-fixed
-// tables in @slopwars/api (every other building role, tech levels, research). Nothing about
+// tables in @slopwar/api (every other building role, tech levels, research). Nothing about
 // a particular race is hard-coded here: mechanics are read from `race.mechanics`.
 
-import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwars/api';
+import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwar/api';
 import type {
   Ability, BuildingDef, Effect, Footprint, Mode, RaceDef as SlopRace, Size, Sprite, UnitDef, Weapon,
-} from '@slopwars/api';
+} from '@slopwar/api';
 // Imported by path: the checker's index pulls in the TypeScript compiler, pricing doesn't.
 import { priceDefense, priceRace } from '../../../check/src/pricing.ts';
 import { PI } from '../math.ts';

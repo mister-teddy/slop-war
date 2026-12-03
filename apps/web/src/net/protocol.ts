@@ -4,9 +4,9 @@
 // collects player commands, groups them into numbered "turns" (one every 100 ms) and
 // broadcasts each turn to every client, which all execute identical simulations.
 
-import type { Command } from '@slopwars/engine/types.ts';
-import type { AIDifficulty, PlayerSetup } from '@slopwars/engine/player.ts';
-import type { RaceId } from '@slopwars/engine/data/types.ts';
+import type { Command } from '@slopwar/engine/types.ts';
+import type { AIDifficulty, PlayerSetup } from '@slopwar/engine/player.ts';
+import type { RaceId } from '@slopwar/engine/data/types.ts';
 
 export const PROTOCOL_VERSION = 2;
 export const TURN_TICKS = 2;

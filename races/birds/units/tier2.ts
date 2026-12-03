@@ -1,7 +1,7 @@
 // Tier 2 (Great Nest): airborne specialists. Every unit flies: woodpeckers hover to drill walls,
 // herons cloak in high mist to spear prey, owls hush and snare armies, hawks raid, pelicans ferry
 // ground titans and crows keep watch.
-import { area, blink, damage, heal, mode, reveal, sequence, status } from '@slopwars/api';
+import { area, blink, damage, heal, mode, reveal, sequence, status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { bird, caw, chirp, drum, flyerAnim, hoot, screech, squawkDeath, voice } from '../art.ts';
 

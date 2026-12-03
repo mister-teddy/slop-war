@@ -1,15 +1,15 @@
 // Draws the game world: terrain, structures, units, projectiles, effects, fog of war
 // and world-space UI (selection rings, health bars, rally points, placement ghost).
 
-import { cargoUsed } from '@slopwars/engine/systems/cargo.ts';
-import { TEAM_COLORS, TILE } from '@slopwars/engine/constants.ts';
-import { DEFS, mechanicsOf, switchingMode } from '@slopwars/engine/data/index.ts';
-import { drawSprite } from '@slopwars/render';
-import type { EntityDef } from '@slopwars/engine/data/types.ts';
-import type { Entity } from '@slopwars/engine/entity.ts';
-import type { Game } from '@slopwars/engine/game.ts';
-import { isCloaked, maxHp, maxShields } from '@slopwars/engine/stats.ts';
-import type { AreaEffect, Projectile } from '@slopwars/engine/types.ts';
+import { cargoUsed } from '@slopwar/engine/systems/cargo.ts';
+import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
+import { DEFS, mechanicsOf, switchingMode } from '@slopwar/engine/data/index.ts';
+import { drawSprite } from '@slopwar/render';
+import type { EntityDef } from '@slopwar/engine/data/types.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import { isCloaked, maxHp, maxShields } from '@slopwar/engine/stats.ts';
+import type { AreaEffect, Projectile } from '@slopwar/engine/types.ts';
 import { Camera } from './camera.ts';
 import { Effects, glowSprite } from './effects.ts';
 import { SpriteCache, spriteRadius, teamHex, teamPal } from './sprites.ts';

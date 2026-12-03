@@ -1,12 +1,12 @@
-# Writing Slop Wars content (guide for LLMs and humans)
+# Writing Slop War content (guide for LLMs and humans)
 
-You write races, units and buildings as TypeScript data against `@slopwars/api`, then run the
+You write races, units and buildings as TypeScript data against `@slopwar/api`, then run the
 checker until it's clean. You never write costs: the checker computes them from strength.
 
 ## Starting a new race
 
 Create `races/<id>/package.json` (copy `races/bears/package.json`, change the name), run
-`pnpm install` once, then import from `@slopwars/api`.
+`pnpm install` once, then import from `@slopwar/api`.
 
 ## The loop
 

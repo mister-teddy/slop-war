@@ -15,7 +15,7 @@ export interface SourceLocation {
 }
 
 /** Where a definition was written (set by the define helpers). */
-export const SOURCE: unique symbol = Symbol.for('slopwars.source') as never;
+export const SOURCE: unique symbol = Symbol.for('slopwar.source') as never;
 
 function here(): SourceLocation | undefined {
   const stack = new Error().stack?.split('\n') ?? [];

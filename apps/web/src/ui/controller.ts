@@ -1,10 +1,10 @@
-import { CELLS_PER_TILE, TILE } from '@slopwars/engine/constants.ts';
-import { ABILITY_DEFS, DEFS, RACES, family, mechanicsOf } from '@slopwars/engine/data/index.ts';
-import type { EntityDef } from '@slopwars/engine/data/types.ts';
-import type { Entity } from '@slopwars/engine/entity.ts';
-import type { Game } from '@slopwars/engine/game.ts';
-import type { Command } from '@slopwars/engine/types.ts';
-import { canPlace } from '@slopwars/engine/systems/placement.ts';
+import { CELLS_PER_TILE, TILE } from '@slopwar/engine/constants.ts';
+import { ABILITY_DEFS, DEFS, RACES, family, mechanicsOf } from '@slopwar/engine/data/index.ts';
+import type { EntityDef } from '@slopwar/engine/data/types.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import type { Command } from '@slopwar/engine/types.ts';
+import { canPlace } from '@slopwar/engine/systems/placement.ts';
 import type { Session } from '../net/session.ts';
 import type { Renderer, ViewState } from '../render/renderer.ts';
 import type { Action, Page, TargetMode } from './commandcard.ts';

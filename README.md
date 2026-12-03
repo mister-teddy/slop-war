@@ -1,4 +1,4 @@
-# Slop Wars
+# Slop War
 
 A real-time strategy game where players vibe code their own **bots, units and races** against a
 strongly typed API. Mistakes never crash anything: they come back as precise, fixable errors in

@@ -6,7 +6,7 @@
 // tier efficiency premium (1 + premium) puts `measured` on the exact same mineral-equivalent
 // scale as Layer 1's `Price.full`.
 
-import { TIER_LIMITS, type Tier } from '@slopwars/api';
+import { TIER_LIMITS, type Tier } from '@slopwar/api';
 import { priceRace } from '../../check/src/pricing.ts';
 import { planCast } from './ai/spells.ts';
 import { TICK_RATE, TILE } from './constants.ts';

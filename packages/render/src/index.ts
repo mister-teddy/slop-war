@@ -1,4 +1,4 @@
-// @slopwars/render: the browser side of a race's art and sound data.
+// @slopwar/render: the browser side of a race's art and sound data.
 //   drawSprite  - draws a Sprite (shapes + keyframe animation) on a 2D canvas
 //   teamPaint   - resolves 'team' / 'team-dark' / 'team-light' to a colour
 //   playSound   - synthesizes a Sound (oscillators / noise, sweeps, filters) with Web Audio

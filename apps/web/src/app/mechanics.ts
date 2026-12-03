@@ -1,4 +1,4 @@
-import type { RaceMechanics } from '@slopwars/api';
+import type { RaceMechanics } from '@slopwar/api';
 
 /** One line describing a race's engine mechanics, for menus and help. */
 export function mechanicsText(m: RaceMechanics): string {

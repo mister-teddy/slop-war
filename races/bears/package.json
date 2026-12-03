@@ -1,7 +1,7 @@
 {
-  "name": "@slopwars/race-bears",
+  "name": "@slopwar/race-bears",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "dependencies": { "@slopwars/api": "workspace:*" }
+  "dependencies": { "@slopwar/api": "workspace:*" }
 }

@@ -2,7 +2,7 @@
 // content is also loaded from untyped sources (JSON, an LLM's `any`, a stale build), so the
 // checker re-validates everything at load time with messages that say exactly what to change.
 
-import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwars/api';
+import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwar/api';
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };

@@ -1,6 +1,6 @@
-import { TICK_MS } from '@slopwars/engine/constants.ts';
-import type { Game } from '@slopwars/engine/game.ts';
-import type { Command, GameEvent, TickCommand } from '@slopwars/engine/types.ts';
+import { TICK_MS } from '@slopwar/engine/constants.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 import { NetClient } from './client.ts';
 import { HASH_EVERY, TURN_TICKS, type S2C } from './protocol.ts';
 import type { Session } from './session.ts';

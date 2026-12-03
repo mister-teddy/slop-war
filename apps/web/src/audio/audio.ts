@@ -1,13 +1,13 @@
 // Procedural audio: every sound effect is synthesized with the Web Audio API at runtime
 // and the music is generated on the fly, no audio files are shipped.
 
-import type { GameEvent } from '@slopwars/engine/types.ts';
-import type { Game } from '@slopwars/engine/game.ts';
+import type { GameEvent } from '@slopwar/engine/types.ts';
+import type { Game } from '@slopwar/engine/game.ts';
 import type { Camera } from '../render/camera.ts';
 import type { Settings } from '../app/settings.ts';
-import { ABILITY_DEFS, DEFS, mechanicsOf } from '@slopwars/engine/data/index.ts';
-import { playSound } from '@slopwars/render';
-import type { Sound } from '@slopwars/api';
+import { ABILITY_DEFS, DEFS, mechanicsOf } from '@slopwar/engine/data/index.ts';
+import { playSound } from '@slopwar/render';
+import type { Sound } from '@slopwar/api';
 
 /** Synthesized fallback for weapons without a data sound, by projectile look / fx id. */
 const FX_SOUND: Record<string, string> = {

@@ -1,5 +1,5 @@
 // Smallest valid race: used by the checker's tests as a known-good baseline.
-import { kit, area, damage, type Sprite } from '@slopwars/api';
+import { kit, area, damage, type Sprite } from '@slopwar/api';
 
 type Units = 'worker' | 'grunt' | 'tank' | 'titan';
 type Buildings = 'hall' | 'hut' | 'well' | 'camp' | 'lab' | 'core';

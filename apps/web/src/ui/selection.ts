@@ -1,6 +1,6 @@
-import { DEFS, family } from '@slopwars/engine/data/index.ts';
-import type { Entity } from '@slopwars/engine/entity.ts';
-import type { Game } from '@slopwars/engine/game.ts';
+import { DEFS, family } from '@slopwar/engine/data/index.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
+import type { Game } from '@slopwar/engine/game.ts';
 
 /** Display priority of entity types within a mixed selection (lower first). */
 function typeRank(e: Entity): number {

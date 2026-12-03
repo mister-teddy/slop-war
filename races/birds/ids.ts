@@ -1,5 +1,5 @@
 // Ids of every unit, building and research of the Birds race, tied together by kit().
-import { kit } from '@slopwars/api';
+import { kit } from '@slopwar/api';
 
 export type Units =
   | 'gleaner' | 'flitterling' | 'blastdove' | 'magpie'

@@ -1,6 +1,6 @@
-// The Slop Wars content contract. Everything a race, unit or building can be is described
+// The Slop War content contract. Everything a race, unit or building can be is described
 // here. Costs are never written by content authors: the checker prices every unit from
-// its stats, abilities and tier (see @slopwars/check), so a "god unit" is legal but expensive.
+// its stats, abilities and tier (see @slopwar/check), so a "god unit" is legal but expensive.
 //
 // Units of measure (same everywhere):
 //   distances / ranges / radii: tiles        speeds: tiles per second

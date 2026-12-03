@@ -1,5 +1,5 @@
-import { TEAM_COLORS, TILE } from '@slopwars/engine/constants.ts';
-import type { Game } from '@slopwars/engine/game.ts';
+import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
+import type { Game } from '@slopwar/engine/game.ts';
 import type { Camera } from './camera.ts';
 import type { TerrainRenderer } from './terrain.ts';
 

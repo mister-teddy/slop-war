@@ -1,5 +1,5 @@
 // Tier 2 mobile Plants (Elder Sunbloom): agile floating Reedpaws, Dreamcap casters, and Glowgourd detectors.
-import { area, reveal, status, wall } from '@slopwars/api';
+import { area, reveal, status, wall } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
   chompSound, cinderpodArt, dreamcapArt, fumePuff, glowgourdArt, kaboom, podPlop, reedpawArt, sunny, voice, wiltDeath,

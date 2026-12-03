@@ -1,6 +1,6 @@
 // Procedural art for neutral things (minerals, geysers) and placeholders. Race units and
-// buildings are drawn from their Sprite data with @slopwars/render (see ../sprites.ts).
-import type { EntityDef } from '@slopwars/engine/data/types.ts';
+// buildings are drawn from their Sprite data with @slopwar/render (see ../sprites.ts).
+import type { EntityDef } from '@slopwar/engine/data/types.ts';
 
 export interface TeamPal {
   main: string;

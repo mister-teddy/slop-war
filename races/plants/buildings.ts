@@ -3,7 +3,7 @@
 // Nectar Well, and one Potting Grove), plus 9 expressive rooted plant defenders (Podspitter,
 // Frostpod, Snapmaw, Ironnut Bastion, Thornbed, Needle Cactus, Puffcap, Frostmelon Catapult,
 // and Emberstump aura) you plant anywhere across your spreading turf!
-import type { Shape } from '@slopwars/api';
+import type { Shape } from '@slopwar/api';
 import { b } from './ids.ts';
 import {
   buildingSounds, chompSound, frostmelonArt, frostpodArt, fumePuff, iceChime, podPlop,

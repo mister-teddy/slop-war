@@ -1,4 +1,4 @@
-import type { Effect } from '@slopwars/api';
+import type { Effect } from '@slopwar/api';
 import type { AbilityDef, WeaponDef } from './data/types.ts';
 
 /** Player commands. These are what travels over the network in lockstep. */

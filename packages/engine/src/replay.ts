@@ -10,7 +10,7 @@ import type { Command, TickCommand } from './types.ts';
 export const REPLAY_VERSION = 1;
 
 export interface ReplayFile {
-  format: 'slop-wars-replay';
+  format: 'slop-war-replay';
   version: number;
   gameVersion: string;
   date: string;
@@ -25,7 +25,7 @@ export interface ReplayFile {
 
 export function makeReplay(game: Game, players: PlayerSetup[], log: [number, number, Command][], gameVersion: string): ReplayFile {
   return {
-    format: 'slop-wars-replay',
+    format: 'slop-war-replay',
     version: REPLAY_VERSION,
     gameVersion,
     date: new Date().toISOString(),
@@ -40,7 +40,7 @@ export function makeReplay(game: Game, players: PlayerSetup[], log: [number, num
 
 export function parseReplay(text: string): ReplayFile {
   const r = JSON.parse(text) as ReplayFile;
-  if (r.format !== 'slop-wars-replay' || !Array.isArray(r.log) || !Array.isArray(r.players)) throw new Error('Not a Slop Wars replay file');
+  if (r.format !== 'slop-war-replay' || !Array.isArray(r.log) || !Array.isArray(r.players)) throw new Error('Not a Slop War replay file');
   if (r.version > REPLAY_VERSION) throw new Error('This replay was made with a newer version of the game');
   return r;
 }

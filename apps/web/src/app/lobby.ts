@@ -1,7 +1,7 @@
-import { TEAM_COLORS } from '@slopwars/engine/constants.ts';
-import { RACES, RACE_IDS } from '@slopwars/engine/data/index.ts';
-import { Game } from '@slopwars/engine/game.ts';
-import { MAPS, loadMap } from '@slopwars/engine/map/maps.ts';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
+import { Game } from '@slopwar/engine/game.ts';
+import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { NetClient, defaultServerUrl } from '../net/client.ts';
 import { NetSession } from '../net/netsession.ts';
 import type { RoomInfo, RoomState, S2C } from '../net/protocol.ts';
@@ -47,7 +47,7 @@ class Lobby {
         await c.connect(url, this.s.name);
       } catch (e) {
         status.style.color = 'var(--bad)';
-        status.textContent = `${(e as Error).message}. Make sure a Slop Wars relay server is running at that address (multiplayer is not wired up yet in this port).`;
+        status.textContent = `${(e as Error).message}. Make sure a Slop War relay server is running at that address (multiplayer is not wired up yet in this port).`;
         return;
       }
       this.client = c;
@@ -248,7 +248,7 @@ class Lobby {
         this.error ? h('p', { style: { color: 'var(--bad)', textAlign: 'center' } }, this.error) : null,
         h('div', { class: 'row' },
           h('button', { class: 'mbtn', onclick: () => { void navigator.clipboard?.writeText(link); this.chat.push({ from: '', text: 'Invite link copied to clipboard', sys: true }); this.renderRoom(); } }, '🔗 Copy invite link'),
-          navigator.share ? h('button', { class: 'mbtn', onclick: () => void navigator.share({ title: 'Slop Wars', text: `Join my Slop Wars game (code ${r.code})`, url: link }).catch(() => {}) }, '📤 Share') : null,
+          navigator.share ? h('button', { class: 'mbtn', onclick: () => void navigator.share({ title: 'Slop War', text: `Join my Slop War game (code ${r.code})`, url: link }).catch(() => {}) }, '📤 Share') : null,
         ),
         h('div', { class: 'card' },
           h('h3', {}, 'Settings'),

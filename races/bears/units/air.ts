@@ -1,5 +1,5 @@
 // Airfield craft: biplanes, balloons, gunships and the Iron Mama flagship.
-import { area, damage, delay, mode, status } from '@slopwars/api';
+import { area, damage, delay, mode, status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { C, S, bearHead, bob, breathe, recoil, spin, sway } from '../art.ts';
 

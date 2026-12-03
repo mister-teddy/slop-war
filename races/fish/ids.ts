@@ -1,5 +1,5 @@
 // Ids of every unit, building and research of the Fish race, tied together by kit().
-import { kit } from '@slopwars/api';
+import { kit } from '@slopwar/api';
 
 export type Units =
   | 'shrimp' | 'crab' | 'archer' | 'minnow'
@@ -18,5 +18,5 @@ export const b = kit<Units, Buildings, Research>();
 
 export {
   area, barrier, blink, damage, delay, heal, projectile, pull, push, reveal, sequence, status, channel,
-} from '@slopwars/api';
-export type { Sound, Sprite, Track, Shape } from '@slopwars/api';
+} from '@slopwar/api';
+export type { Sound, Sprite, Track, Shape } from '@slopwar/api';

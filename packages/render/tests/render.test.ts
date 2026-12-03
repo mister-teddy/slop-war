@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linearGradient, radialGradient, type Sprite } from '@slopwars/api';
+import { linearGradient, radialGradient, type Sprite } from '@slopwar/api';
 import { animate, drawSprite, partTransform, teamPaint } from '../src/index.ts';
 import { asCtx, mockCtx } from './mock-ctx.ts';
 
