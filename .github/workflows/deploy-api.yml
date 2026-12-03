@@ -52,7 +52,11 @@ jobs:
           WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
         run: |
           has_aws=false
-          if [[ -n "$AWS_ROLE_ARN" || ( -n "$AWS_ACCESS_KEY_ID" && -n "$AWS_SECRET_ACCESS_KEY" ) ]]; then
+          if [[ -n "$AWS_ROLE_ARN" ]]; then
+            echo "auth=oidc" >> "$GITHUB_OUTPUT"
+            has_aws=true
+          elif [[ -n "$AWS_ACCESS_KEY_ID" && -n "$AWS_SECRET_ACCESS_KEY" ]]; then
+            echo "auth=key" >> "$GITHUB_OUTPUT"
             has_aws=true
           fi
           if [[ "$has_aws" != "true" || -z "$JWT_SECRET" || -z "$WORKER_SECRET" ]]; then
@@ -102,14 +106,14 @@ jobs:
           echo "Deploying to region: $r"
 
       - name: Configure AWS credentials (OIDC)
-        if: steps.check.outputs.deploy == 'true' && secrets.AWS_ROLE_ARN != ''
+        if: steps.check.outputs.deploy == 'true' && steps.check.outputs.auth == 'oidc'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ steps.region.outputs.value }}
 
       - name: Configure AWS credentials (Access Key)
-        if: steps.check.outputs.deploy == 'true' && secrets.AWS_ROLE_ARN == ''
+        if: steps.check.outputs.deploy == 'true' && steps.check.outputs.auth == 'key'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
