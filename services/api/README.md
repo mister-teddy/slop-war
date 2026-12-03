@@ -63,7 +63,27 @@ curl -s localhost:3000/auth/register -H 'content-type: application/json' \
 cargo test
 ```
 
-## Deploy (AWS Always Free)
+## Deploy (GitHub Actions — recommended)
+
+[`.github/workflows/deploy-api.yml`](../../.github/workflows/deploy-api.yml) builds the ARM64 zip,
+deploys [`infra.yaml`](infra.yaml) (DynamoDB `slop-war` provisioned 5/5, 7-day LogGroup,
+least-privilege IAM role), creates/updates the Lambda + Function URL, wires `API_URL`, and smoke
+tests `/health`.
+
+1. Add these **Repository Secrets** in GitHub → Settings → Secrets and variables → Actions
+   *(GitHub disallows user secrets starting with `GITHUB_`, hence the `SLOP_`/`GH_` prefixes)*:
+   - `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (or `AWS_ROLE_ARN` for GitHub OIDC)
+   - `JWT_SECRET` (≥ 32 bytes, e.g. `openssl rand -base64 48`)
+   - `WORKER_SECRET` (≥ 32 bytes)
+   - `SLOP_GITHUB_TOKEN` *(optional at first)* — fine-grained PAT with **Contents: read & write**
+   - `RESEND_API_KEY` *(optional at first)*
+   - `GH_OAUTH_CLIENT_ID`, `GH_OAUTH_CLIENT_SECRET` *(optional at first)*
+2. *(Optional)* Set repo variable `AWS_REGION` (default `us-west-2`; also selectable when manually
+   running the workflow: `us-west-2`, `us-east-1`, `ap-northeast-1`, `ap-southeast-1`).
+3. Run **Actions → Deploy API to AWS Lambda → Run workflow**. The live Function URL is printed in
+   the run summary.
+
+### Manual deploy (AWS CLI + cargo-lambda)
 
 ```bash
 pip install cargo-lambda   # or: brew install cargo-lambda/tap/cargo-lambda

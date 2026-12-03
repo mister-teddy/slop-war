@@ -1,0 +1,274 @@
+name: Deploy API to AWS Lambda
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/api/**"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+    inputs:
+      region:
+        description: AWS region (overrides vars.AWS_REGION; default us-west-2)
+        required: false
+        type: choice
+        default: us-west-2
+        options:
+          - us-west-2
+          - us-east-1
+          - ap-northeast-1
+          - ap-southeast-1
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  FUNCTION_NAME: slop-war-api
+  STACK_NAME: slop-war-api
+  TABLE_NAME: slop-war
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check secrets
+        id: check
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+        run: |
+          has_aws=false
+          if [[ -n "$AWS_ROLE_ARN" || ( -n "$AWS_ACCESS_KEY_ID" && -n "$AWS_SECRET_ACCESS_KEY" ) ]]; then
+            has_aws=true
+          fi
+          if [[ "$has_aws" != "true" || -z "$JWT_SECRET" || -z "$WORKER_SECRET" ]]; then
+            if [[ "${{ github.event_name }}" == "push" ]]; then
+              echo "::notice::Skipping Lambda deploy on push because AWS/API secrets are not configured yet."
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::Missing required GitHub Secrets. Set JWT_SECRET, WORKER_SECRET, and either AWS_ROLE_ARN or (AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY)."
+            exit 1
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: services/api
+
+      - name: Test
+        run: cargo test
+
+      - name: Install cargo-lambda
+        if: steps.check.outputs.deploy == 'true'
+        uses: taiki-e/install-action@cargo-lambda
+
+      - name: Setup Zig (for ARM64 AL2023 cross-build)
+        if: steps.check.outputs.deploy == 'true'
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+
+      - name: Build ARM64 Lambda package
+        if: steps.check.outputs.deploy == 'true'
+        env:
+          AWS_LC_SYS_NO_JITTER_ENTROPY: "1"
+        run: cargo lambda build --release --arm64 --output-format zip
+
+      - name: Resolve AWS region
+        if: steps.check.outputs.deploy == 'true'
+        id: region
+        run: |
+          r="${{ inputs.region || vars.AWS_REGION || 'us-west-2' }}"
+          echo "value=$r" >> "$GITHUB_OUTPUT"
+          echo "Deploying to region: $r"
+
+      - name: Configure AWS credentials (OIDC)
+        if: steps.check.outputs.deploy == 'true' && secrets.AWS_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.region.outputs.value }}
+
+      - name: Configure AWS credentials (Access Key)
+        if: steps.check.outputs.deploy == 'true' && secrets.AWS_ROLE_ARN == ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ steps.region.outputs.value }}
+
+      - name: Deploy base infra (DynamoDB, IAM role, 7-day LogGroup)
+        if: steps.check.outputs.deploy == 'true'
+        run: |
+          aws cloudformation deploy \
+            --template-file infra.yaml \
+            --stack-name "$STACK_NAME" \
+            --parameter-overrides "TableName=$TABLE_NAME" "FunctionName=$FUNCTION_NAME" \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --no-fail-on-empty-changeset
+
+      - name: Deploy Lambda function & Function URL
+        if: steps.check.outputs.deploy == 'true'
+        id: lambda
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+          SLOP_GITHUB_TOKEN: ${{ secrets.SLOP_GITHUB_TOKEN }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FRONTEND_URL: ${{ vars.FRONTEND_URL || 'https://slop-war.com' }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Slop War <noreply@slop-war.com>' }}
+        run: |
+          set -euo pipefail
+          ZIP="target/lambda/$FUNCTION_NAME/bootstrap.zip"
+          ROLE_ARN=$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='ExecutionRoleArn'].OutputValue | [0]" \
+            --output text)
+
+          if aws lambda get-function --function-name "$FUNCTION_NAME" >/dev/null 2>&1; then
+            aws lambda update-function-code \
+              --function-name "$FUNCTION_NAME" \
+              --zip-file "fileb://$ZIP" >/dev/null
+            aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
+          else
+            # IAM role propagation can take a few seconds on first stack creation
+            for i in 1 2 3 4 5; do
+              if aws lambda create-function \
+                --function-name "$FUNCTION_NAME" \
+                --runtime provided.al2023 \
+                --architectures arm64 \
+                --handler bootstrap \
+                --memory-size 512 \
+                --timeout 15 \
+                --role "$ROLE_ARN" \
+                --zip-file "fileb://$ZIP" >/dev/null; then
+                break
+              fi
+              [[ "$i" -eq 5 ]] && exit 1
+              sleep 5
+            done
+            aws lambda wait function-active-v2 --function-name "$FUNCTION_NAME"
+          fi
+
+          # Ensure public Function URL (CORS is handled by Axum itself)
+          RAW_URL=$(aws lambda get-function-url-config \
+            --function-name "$FUNCTION_NAME" \
+            --query FunctionUrl --output text 2>/dev/null || true)
+          if [[ -z "$RAW_URL" || "$RAW_URL" == "None" ]]; then
+            RAW_URL=$(aws lambda create-function-url-config \
+              --function-name "$FUNCTION_NAME" \
+              --auth-type NONE \
+              --query FunctionUrl --output text)
+          fi
+          API_URL="${RAW_URL%/}"
+
+          # AWS requires BOTH InvokeFunctionUrl and InvokeFunction (--invoked-via-function-url) for public URLs
+          aws lambda add-permission \
+            --function-name "$FUNCTION_NAME" \
+            --statement-id FunctionURLAllowPublicAccess \
+            --action lambda:InvokeFunctionUrl \
+            --principal "*" \
+            --function-url-auth-type NONE >/dev/null 2>&1 || true
+          aws lambda add-permission \
+            --function-name "$FUNCTION_NAME" \
+            --statement-id FunctionURLAllowPublicInvoke \
+            --action lambda:InvokeFunction \
+            --principal "*" \
+            --invoked-via-function-url >/dev/null 2>&1 || true
+
+          # Build env JSON safely (handles +, /, =, spaces in secrets)
+          ENV_FILE="$RUNNER_TEMP/lambda-env.json"
+          trap 'rm -f "$ENV_FILE"' EXIT
+          jq -n \
+            --arg TABLE_NAME "$TABLE_NAME" \
+            --arg API_URL "$API_URL" \
+            --arg FRONTEND_URL "$FRONTEND_URL" \
+            --arg GITHUB_REPO "${{ github.repository }}" \
+            --arg EMAIL_FROM "$EMAIL_FROM" \
+            --arg RUST_LOG "warn" \
+            --arg JWT_SECRET "$JWT_SECRET" \
+            --arg WORKER_SECRET "$WORKER_SECRET" \
+            --arg GITHUB_TOKEN "$SLOP_GITHUB_TOKEN" \
+            --arg GITHUB_CLIENT_ID "$GH_OAUTH_CLIENT_ID" \
+            --arg GITHUB_CLIENT_SECRET "$GH_OAUTH_CLIENT_SECRET" \
+            --arg RESEND_API_KEY "$RESEND_API_KEY" \
+            '{
+              Variables: ({
+                TABLE_NAME: $TABLE_NAME,
+                API_URL: $API_URL,
+                FRONTEND_URL: $FRONTEND_URL,
+                GITHUB_REPO: $GITHUB_REPO,
+                EMAIL_FROM: $EMAIL_FROM,
+                RUST_LOG: $RUST_LOG,
+                JWT_SECRET: $JWT_SECRET,
+                WORKER_SECRET: $WORKER_SECRET
+              }
+              + (if $GITHUB_TOKEN != "" then {GITHUB_TOKEN: $GITHUB_TOKEN} else {} end)
+              + (if $GITHUB_CLIENT_ID != "" then {GITHUB_CLIENT_ID: $GITHUB_CLIENT_ID} else {} end)
+              + (if $GITHUB_CLIENT_SECRET != "" then {GITHUB_CLIENT_SECRET: $GITHUB_CLIENT_SECRET} else {} end)
+              + (if $RESEND_API_KEY != "" then {RESEND_API_KEY: $RESEND_API_KEY} else {} end))
+            }' > "$ENV_FILE"
+
+          aws lambda update-function-configuration \
+            --function-name "$FUNCTION_NAME" \
+            --memory-size 512 \
+            --timeout 15 \
+            --role "$ROLE_ARN" \
+            --environment "file://$ENV_FILE" >/dev/null
+          rm -f "$ENV_FILE"
+          aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
+
+          # Best-effort concurrency cap (new AWS Free accounts have an account limit of 10 and reject reserving <10 unreserved)
+          aws lambda put-function-concurrency \
+            --function-name "$FUNCTION_NAME" \
+            --reserved-concurrent-executions 5 >/dev/null 2>&1 || \
+            echo "::warning::Skipped reserved concurrency cap (account unreserved minimum is likely 10)."
+
+          echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test /health
+        if: steps.check.outputs.deploy == 'true'
+        run: |
+          url="${{ steps.lambda.outputs.api_url }}/health"
+          for i in 1 2 3 4 5; do
+            body=$(curl -fsS "$url" 2>/dev/null || true)
+            if [[ "$body" == "ok" ]]; then
+              echo "Health check passed: $url -> ok"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Health check failed for $url (got: $body)"
+          exit 1
+
+      - name: Publish summary
+        if: steps.check.outputs.deploy == 'true'
+        run: |
+          {
+            echo "### Slop War API deployed"
+            echo "- **Region:** \`${{ steps.region.outputs.value }}\`"
+            echo "- **API URL:** \`${{ steps.lambda.outputs.api_url }}\`"
+            echo "- **Health:** \`${{ steps.lambda.outputs.api_url }}/health\` (ok)"
+            echo "- **GitHub OAuth callback:** \`${{ steps.lambda.outputs.api_url }}/auth/github/callback\`"
+          } >> "$GITHUB_STEP_SUMMARY"
