@@ -244,4 +244,6 @@ export interface RaceDef {
   color: string;
   /** the source data */
   data: SlopRace;
+  /** `owner/id@version` when it came from a user branch */
+  ref?: string;
 }

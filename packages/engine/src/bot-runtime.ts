@@ -1,11 +1,7 @@
 // The one Bot runtime: turns a BotDef plus per-step snapshots into a BotContext and collects
-// the wire commands it issues. It is plain JS so the same code runs inside the QuickJS sandbox
-// (custom bots) and natively in the engine (built-in bots), with identical behaviour.
+// the wire commands it issues. It is plain JS that runs inside the QuickJS sandbox.
 
-import { BOT_MAX_FAULTS, type BotWireCommand } from '@slopwar/api';
-import type { AnyBotDef } from './bot-registry.ts';
-import type { BotDriver, BotStaticInit, BotStepOutput, BotStepSnapshot } from './bot-bridge.ts';
-import { hashContent } from './replay.ts';
+import { TOWNHALL_RESOURCE_GAP } from './constants.ts';
 
 /** Body of `function (host) { ... }`: installs defineBot, __slopRegisterBot, __slopInit and __slopStep on `host`. */
 export const BOT_RUNTIME_JS = /* js */ `
@@ -165,6 +161,8 @@ export const BOT_RUNTIME_JS = /* js */ `
   }
 
   let _dataCatalog = null;
+  // distance fields over the static terrain, by source tile (most recent last)
+  let _distCache = [];
 
   function makeMapView(snap) {
     const m = _static.map;
@@ -172,9 +170,6 @@ export const BOT_RUNTIME_JS = /* js */ `
     const h = m.height;
     const dyn = snap.dynamicMap;
     const blockedSet = new Set(dyn.blocked);
-    const groundSet = dyn.ground.length ? new Set(dyn.ground) : null;
-    const myRaceData = _dataCatalog.race(snap.me.race);
-    const placementMode = myRaceData ? myRaceData.mechanics.placement : 'anywhere';
 
     function bitAt(words, tx, ty) {
       if (tx < 0 || ty < 0 || tx >= w || ty >= h) return false;
@@ -190,9 +185,9 @@ export const BOT_RUNTIME_JS = /* js */ `
       return false;
     }
     function hasGround(tx, ty) {
-      if (!groundSet) return false;
-      return groundSet.has(ty * w + tx);
+      return bitAt(dyn.groundWords, tx, ty);
     }
+    // Mirrors the engine's placement rules (systems/placement.ts) over what this seat knows.
     function canPlace(bType, tx, ty) {
       const b = _dataCatalog.building(bType, snap.me.race);
       if (!b) return false;
@@ -200,21 +195,41 @@ export const BOT_RUNTIME_JS = /* js */ `
       if (b.refinery) {
         for (let i = 0; i < snap.resources.length; i++) {
           const r = snap.resources[i];
-          if (r.kind === 'geyser' && !r.hasRefinery && r.tx === tx && r.ty === ty) return true;
+          if (r.kind === 'geyser' && !r.hasRefinery && r.tx === tx && r.ty === ty) return bitAt(dyn.expWords, tx, ty);
         }
         return false;
       }
       const bw = b.size[0], bh = b.size[1];
-      if (tx < 0 || ty < 0 || tx + bw > w || ty + bh > h) return false;
-      const e0 = m.elevation[ty * w + tx];
+      if (tx < 1 || ty < 1 || tx + bw > w - 1 || ty + bh > h - 1) return false;
+      let anyGround = false, allGround = true;
       for (let dy = 0; dy < bh; dy++) {
         for (let dx = 0; dx < bw; dx++) {
-          const idx = (ty + dy) * w + (tx + dx);
-          if (!m.buildable[idx] || blockedSet.has(idx) || m.elevation[idx] !== e0) return false;
-          if (placementMode === 'ground' && !b.townhall && !hasGround(tx + dx, ty + dy)) return false;
+          const x = tx + dx, y = ty + dy, idx = y * w + x;
+          if (!m.buildable[idx] || blockedSet.has(idx) || !bitAt(dyn.expWords, x, y)) return false;
+          if (hasGround(x, y)) anyGround = true; else allGround = false;
+        }
+      }
+      if (b.needsGround && !allGround) return false;
+      if (!b.needsGround && anyGround && _dataCatalog.race(snap.me.race).mechanics.placement !== 'ground') return false;
+      if (b.townhall) {
+        const g = ${TOWNHALL_RESOURCE_GAP};
+        for (let i = 0; i < snap.resources.length; i++) {
+          const r = snap.resources[i];
+          if (r.kind !== 'refinery' && r.tx < tx + bw + g && r.tx + r.tw > tx - g && r.ty < ty + bh + g && r.ty + r.th > ty - g) return false;
         }
       }
       if (b.needsPower && !hasPower(tx + bw / 2, ty + bh / 2)) return false;
+      // ground units in the way: visible enemies, own cocoons and morphing units
+      const blockers = [];
+      for (let i = 0; i < snap.enemies.length; i++) { const e = snap.enemies[i]; if (!e.isBuilding && !e.air) blockers.push(e); }
+      for (let i = 0; i < snap.units.length; i++) { const u = snap.units[i]; if (u.morphingTo && !u.air && !u.inside) blockers.push(u); }
+      for (let i = 0; i < snap.eggs.length; i++) { const e = snap.eggs[i]; if (e.hatching) blockers.push({ x: e.x, y: e.y, radius: 0.25 }); }
+      for (let i = 0; i < blockers.length; i++) {
+        const u = blockers[i];
+        const qx = _math.clamp(u.x, tx, tx + bw), qy = _math.clamp(u.y, ty, ty + bh);
+        const dx = u.x - qx, dy = u.y - qy;
+        if (dx * dx + dy * dy < u.radius * u.radius * 0.8) return false;
+      }
       return true;
     }
     function findPlacement(bType, near, maxRadius) {
@@ -246,34 +261,36 @@ export const BOT_RUNTIME_JS = /* js */ `
       }
       return null;
     }
+    // Full breadth-first distance field from the source tile, cached across steps (terrain is static).
+    function distField(src) {
+      for (let i = 0; i < _distCache.length; i++) if (_distCache[i].src === src) return _distCache[i].d;
+      const d = new Int32Array(w * h).fill(-1);
+      const q = new Int32Array(w * h);
+      let head = 0, tail = 0;
+      d[src] = 0;
+      q[tail++] = src;
+      while (head < tail) {
+        const i = q[head++];
+        const x = i % w, d1 = d[i] + 1;
+        if (x > 0 && d[i - 1] < 0 && m.walkable[i - 1]) { d[i - 1] = d1; q[tail++] = i - 1; }
+        if (x < w - 1 && d[i + 1] < 0 && m.walkable[i + 1]) { d[i + 1] = d1; q[tail++] = i + 1; }
+        if (i >= w && d[i - w] < 0 && m.walkable[i - w]) { d[i - w] = d1; q[tail++] = i - w; }
+        if (i + w < w * h && d[i + w] < 0 && m.walkable[i + w]) { d[i + w] = d1; q[tail++] = i + w; }
+      }
+      _distCache.push({ src, d });
+      if (_distCache.length > 8) _distCache.shift();
+      return d;
+    }
     function pathDistance(from, to) {
       const sx = _math.clamp(Math.floor(from.x), 0, w - 1);
       const sy = _math.clamp(Math.floor(from.y), 0, h - 1);
       const gx = _math.clamp(Math.floor(to.x), 0, w - 1);
       const gy = _math.clamp(Math.floor(to.y), 0, h - 1);
       if (sx === gx && sy === gy) return 0;
-      const distArr = new Int16Array(w * h).fill(-1);
-      const qx = new Int16Array(w * h);
-      const qy = new Int16Array(w * h);
-      let head = 0, tail = 0;
-      distArr[sy * w + sx] = 0;
-      qx[tail] = sx; qy[tail] = sy; tail++;
-      const dirs = [1, 0, -1, 0, 0, 1, 0, -1];
-      let steps = 0;
-      while (head < tail && steps < 4000) {
-        const x = qx[head], y = qy[head]; head++; steps++;
-        const d0 = distArr[y * w + x];
-        for (let k = 0; k < 8; k += 2) {
-          const nx = x + dirs[k], ny = y + dirs[k + 1];
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          const ni = ny * w + nx;
-          if (distArr[ni] >= 0 || !m.walkable[ni]) continue;
-          if (nx === gx && ny === gy) return d0 + 1;
-          distArr[ni] = d0 + 1;
-          qx[tail] = nx; qy[tail] = ny; tail++;
-        }
-      }
-      return null;
+      const src = sy * w + sx;
+      if (!m.walkable[src] || !m.walkable[gy * w + gx]) return null;
+      const d = distField(src)[gy * w + gx];
+      return d >= 0 ? d : null;
     }
 
     return {
@@ -283,6 +300,11 @@ export const BOT_RUNTIME_JS = /* js */ `
       bases: m.bases,
       startLocations: m.startLocations,
       enemyStarts: m.enemyStarts,
+      ramps: m.ramps,
+      isRamp(tx, ty) {
+        tx = Math.floor(tx); ty = Math.floor(ty);
+        return tx >= 0 && ty >= 0 && tx < w && ty < h && m.ramp[ty * w + tx] === 1;
+      },
       walkable(tx, ty) {
         tx = Math.floor(tx); ty = Math.floor(ty);
         return tx >= 0 && ty >= 0 && tx < w && ty < h && m.walkable[ty * w + tx] === 1;
@@ -383,6 +405,7 @@ export const BOT_RUNTIME_JS = /* js */ `
     _rngState = (_static.seed | 0) || 1;
     _memory = {};
     _started = false;
+    _distCache = [];
     _dataCatalog = makeDataCatalog(_static.data, _static.race);
   };
 
@@ -399,6 +422,7 @@ export const BOT_RUNTIME_JS = /* js */ `
       me: snap.me,
       units,
       buildings,
+      eggs: snap.eggs,
       enemies: snap.enemies,
       resources: snap.resources,
       effects: snap.effects,
@@ -419,36 +443,3 @@ export const BOT_RUNTIME_JS = /* js */ `
     return JSON.stringify(queue);
   };
 `;
-
-interface RuntimeHost {
-  __slopRegisterBot(bot: unknown): void;
-  __slopInit(initJson: string): void;
-  __slopStep(snapJson: string): string;
-}
-
-/** Run a trusted built-in bot natively through the shared runtime (same JSON boundary as the sandbox). */
-export function createNativeBotDriver(def: AnyBotDef): BotDriver {
-  const host = {} as RuntimeHost;
-  new Function('host', BOT_RUNTIME_JS)(host);
-  host.__slopRegisterBot(def);
-  let faults = 0;
-  return {
-    id: def.id,
-    name: def.name,
-    hash: hashContent(def.onStep.toString()),
-    init(data: BotStaticInit) {
-      host.__slopInit(JSON.stringify(data));
-      return [];
-    },
-    step(snapshot: BotStepSnapshot): BotStepOutput {
-      try {
-        return { commands: JSON.parse(host.__slopStep(JSON.stringify(snapshot))) as BotWireCommand[], faults: [] };
-      } catch (e) {
-        faults++;
-        const fault = { code: 'SW7002', tick: snapshot.tick, message: String((e as Error)?.message ?? e), faultsUsed: faults, faultsMax: BOT_MAX_FAULTS };
-        return { commands: [], faults: [fault], forfeited: faults >= BOT_MAX_FAULTS };
-      }
-    },
-    dispose() {},
-  };
-}

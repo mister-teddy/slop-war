@@ -6,7 +6,8 @@ import mini from '../../check/tests/fixtures/mini/index.ts';
 import { Game } from '../src/game.ts';
 import { loadMap } from '../src/map/maps.ts';
 import { ABILITY_DEFS, DEFS, RACES, RESEARCH_DEFS, registerRace } from '../src/data/index.ts';
-import './helpers.ts';
+import { house, houseSource } from './helpers.ts';
+import { prepareNodeSeats } from '../../sandbox/src/node.ts';
 
 describe('adapter', () => {
   it('prices units with the checker and buildings with the engine tables', () => {
@@ -62,13 +63,14 @@ describe('adapter', () => {
     expect(DEFS['birds:hawk']!.unitMorphs).toEqual(['birds:eagle']);
   });
 
-  it('any race is data: registering another race makes it playable', () => {
+  it('any race is data: registering another race makes it playable', async () => {
     const r = registerRace(mini);
     expect(RACES.mini).toBe(r);
-    const g = new Game({
-      map: loadMap('twin-craters'), seed: 3,
-      players: [{ name: 'A', race: 'mini', color: 0, team: 0, bot: 'commander' }, { name: 'B', race: 'bears', color: 1, team: 1, bot: 'commander' }],
-    });
+    const players = [
+      { name: 'A', race: 'mini', color: 0, team: 0, bot: house('commander') },
+      { name: 'B', race: 'bears', color: 1, team: 1, bot: house('commander') },
+    ];
+    const g = new Game({ map: loadMap('twin-craters'), seed: 3, players, bots: await prepareNodeSeats(houseSource, players) });
     for (let i = 0; i < 20 * 60 * 6 && !g.over; i++) g.step([]);
     expect(g.players[0]!.stats.unitsProduced).toBeGreaterThan(10);
   }, 60000);

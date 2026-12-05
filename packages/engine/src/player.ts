@@ -6,8 +6,10 @@ export interface PlayerSetup {
   race: RaceId;
   color: number;
   team: number;
-  /** built-in bot id (see bot-registry.ts) driving this seat; omit for a human or attached bot */
+  /** `owner/id@version` of the bot driving this seat; omit for a human */
   bot?: string | null;
+  /** `owner/id@version` of the seat's race when it is a user race */
+  raceRef?: string;
   /** preferred start location index; -1 or undefined = random */
   start?: number;
 }

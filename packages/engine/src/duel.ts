@@ -166,6 +166,7 @@ export function createDuelGame(spec: DuelSpec): LiveDuel {
       { name: defA.name, race: spec.a.race, color: 1, team: 0 },
       { name: defB.name, race: spec.b.race, color: 0, team: 1 },
     ],
+    bots: {},
   });
   // Clear starting workers/cubs while keeping far-corner town halls so checkVictory never kills armies on tick 0
   for (const e of [...g.entities]) {

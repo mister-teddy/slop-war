@@ -17,9 +17,14 @@ import {
   type BotWireCommand,
   type BuildingDataView,
   type BuildingSnapshotBase,
+  type Effect,
+  type EffectKind,
   type EffectView,
+  type EggView,
   type EnemyView,
+  type ModeDataView,
   type PlayerInfo,
+  type RampView,
   type RaceDataView,
   type ResearchDataView,
   type ResourceView,
@@ -28,15 +33,15 @@ import {
   type UnitDataView,
   type UnitOrderView,
   type UnitSnapshotBase,
+  type WeaponDataView,
 } from '@slopwar/api';
-import { BOTS, DEFAULT_BOT } from './bot-registry.ts';
-import { createNativeBotDriver } from './bot-runtime.ts';
 import { applyCommand, applyCommandDetailed } from './commands.ts';
 import { TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
-import type { EntityDef } from './data/types.ts';
+import type { EntityDef, WeaponDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
 import { Game } from './game.ts';
+import { F_RAMP, F_WALK, type GameMap } from './map/gamemap.ts';
 import { loadMap } from './map/maps.ts';
 import { dist } from './math.ts';
 import type { PlayerSetup } from './player.ts';
@@ -57,6 +62,8 @@ export interface BotStaticInit {
     walkable: number[];
     buildable: number[];
     elevation: number[];
+    ramp: number[];
+    ramps: RampView[];
     bases: BaseLocation[];
     startLocations: BaseLocation[];
     enemyStarts: BaseLocation[];
@@ -77,16 +84,17 @@ export interface BotStepSnapshot {
   me: PlayerInfo;
   units: UnitSnapshotBase[];
   buildings: BuildingSnapshotBase[];
+  eggs: EggView[];
   enemies: EnemyView[];
   resources: ResourceView[];
   effects: EffectView[];
   dynamicMap: {
-    /** Tile indices currently occupied by buildings/resources (flat x + y*w) */
+    /** Tile indices occupied by known structures/resources (flat x + y*w): own, visible, or remembered enemy ones */
     blocked: number[];
     /** Power field circles in tiles (only for field-placement races) */
     power: { x: number; y: number; r: number }[];
-    /** Tile indices covered by spreading ground (only for ground-placement races) */
-    ground: number[];
+    /** Explored tiles covered by any race's spreading ground, as a 32-bit word bitset */
+    groundWords: number[];
     /** Currently visible tile bitset encoded as base64-free 32-bit word array */
     visWords: number[];
     expWords: number[];
@@ -129,6 +137,102 @@ function sizeFromRadius(r: number | undefined): Size {
   return 'massive';
 }
 
+function weaponView(w: WeaponDef): WeaponDataView {
+  const hits = w.hits ?? 1;
+  return {
+    name: w.name,
+    damage: w.dmg,
+    hits,
+    cooldown: w.cd,
+    dps: round2(w.suicide ? w.dmg : (w.dmg * hits) / Math.max(0.1, w.cd)),
+    range: w.range,
+    minRange: w.minRange ?? 0,
+    targets: w.targets,
+    splashRadius: w.splash ? w.splash.r[w.splash.r.length - 1] ?? 0 : 0,
+    suicide: !!w.suicide,
+    bonus: { ...w.bonus },
+  };
+}
+
+/** Effect kinds of `e`, outermost first (depth-first). */
+function effectKinds(e: Effect<string>, out: EffectKind[] = []): EffectKind[] {
+  out.push(e.kind);
+  if (e.kind === 'sequence') for (const x of e.effects) effectKinds(x, out);
+  else if ('effect' in e) effectKinds(e.effect, out);
+  return out;
+}
+
+function summonOf(e: Effect<string>): string | undefined {
+  if (e.kind === 'summon') return e.unit;
+  if (e.kind === 'sequence') {
+    for (const x of e.effects) {
+      const s = summonOf(x);
+      if (s) return s;
+    }
+    return undefined;
+  }
+  return 'effect' in e ? summonOf(e.effect) : undefined;
+}
+
+/** Connected ramp patches with the walkable tiles just above and below each one. */
+function findRamps(m: GameMap): { ramp: number[]; ramps: RampView[] } {
+  const total = m.w * m.h;
+  const ramp = new Array<number>(total).fill(0);
+  for (let i = 0; i < total; i++) if (m.flags[i]! & F_RAMP) ramp[i] = 1;
+  const seen = new Uint8Array(total);
+  const ramps: RampView[] = [];
+  const nb = [1, 0, -1, 0, 0, 1, 0, -1];
+  for (let start = 0; start < total; start++) {
+    if (!ramp[start] || seen[start]) continue;
+    const q = [start];
+    seen[start] = 1;
+    let sx = 0;
+    let sy = 0;
+    let low = 255;
+    let high = -1;
+    const edge: number[] = [];
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h]!;
+      const x = i % m.w;
+      const y = (i - x) / m.w;
+      sx += x + 0.5;
+      sy += y + 0.5;
+      for (let k = 0; k < 8; k += 2) {
+        const nx = x + nb[k]!;
+        const ny = y + nb[k + 1]!;
+        if (!m.inBounds(nx, ny)) continue;
+        const j = ny * m.w + nx;
+        if (ramp[j]) {
+          if (!seen[j]) {
+            seen[j] = 1;
+            q.push(j);
+          }
+        } else if (m.flags[j]! & F_WALK) {
+          const el = m.elev[j]!;
+          if (el < low) low = el;
+          if (el > high) high = el;
+          edge.push(j);
+        }
+      }
+    }
+    if (high < 0) continue;
+    const side = (el: number) => {
+      let x = 0;
+      let y = 0;
+      let n = 0;
+      for (const j of edge) {
+        if (m.elev[j] !== el) continue;
+        x += (j % m.w) + 0.5;
+        y += Math.floor(j / m.w) + 0.5;
+        n++;
+      }
+      return { x: round2(x / n), y: round2(y / n) };
+    };
+    ramps.push({ x: round2(sx / q.length), y: round2(sy / q.length), tiles: q.length, low, high, top: side(high), bottom: side(low) });
+  }
+  return { ramp, ramps };
+}
+
 function packBits(arr: Uint8Array): number[] {
   const words = new Array<number>(Math.ceil(arr.length / 32)).fill(0);
   for (let i = 0; i < arr.length; i++) {
@@ -154,6 +258,7 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
     }
   }
 
+  const { ramp, ramps } = findRamps(m);
   const homeBase = m.bases[p.startBase] ?? m.starts[0]!;
   const homeCenter = { x: homeBase.tx + 2.5, y: homeBase.ty + 2.5 };
 
@@ -208,6 +313,28 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
     };
   }
 
+  const modesOf: Record<string, ModeDataView[]> = {};
+  const upgradeOf: Record<string, string> = {};
+  for (const d of Object.values(DEFS)) {
+    if (d.base && d.kind === 'unit') {
+      (modesOf[d.base] ??= []).push({
+        key: d.id.slice(d.id.indexOf('@') + 1),
+        name: d.modeName ?? d.name,
+        speed: d.speed ?? 0,
+        armor: d.armor,
+        air: !!d.air,
+        hidden: !!d.cloaked,
+        weapons: (d.weapons ?? []).map(weaponView),
+      });
+    }
+    for (const mid of d.morphs ?? []) if (DEFS[mid]) upgradeOf[mid] ??= d.key;
+  }
+  const summonedBy: Record<string, string[]> = {};
+  for (const ab of Object.values(ABILITY_DEFS)) {
+    const s = ab.effect ? summonOf(ab.effect) : undefined;
+    if (s && ab.race) (summonedBy[`${ab.race}:${s}`] ??= []).push(ab.key);
+  }
+
   for (const d of Object.values(DEFS)) {
     if (d.race === 'neutral') continue;
     const rawRace = RACES[d.race]?.data;
@@ -239,21 +366,11 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
         from: (PRODUCERS[d.id] ?? []).map((pid) => DEFS[pid]?.key ?? pid),
         requires: (d.requires ?? []).map((rid) => DEFS[rid]?.key ?? rid),
         ...(d.morphFrom ? { morphFrom: DEFS[d.morphFrom]?.key ?? d.morphFrom } : {}),
-        weapons: (d.weapons ?? []).map((w) => {
-          const hits = w.hits ?? 1;
-          return {
-            name: w.name,
-            damage: w.dmg,
-            hits,
-            cooldown: w.cd,
-            dps: round2(w.suicide ? w.dmg : (w.dmg * hits) / Math.max(0.1, w.cd)),
-            range: w.range,
-            minRange: w.minRange ?? 0,
-            targets: w.targets,
-            splashRadius: w.splash ? w.splash.r[w.splash.r.length - 1] ?? 0 : 0,
-            suicide: !!w.suicide,
-          };
-        }),
+        trainable: d.trainable !== false,
+        summonedBy: summonedBy[d.id] ?? [],
+        ...(d.limit ? { limit: d.limit } : {}),
+        weapons: (d.weapons ?? []).map(weaponView),
+        modes: modesOf[d.id] ?? [],
         abilities: (d.abilities ?? []).map((aid) => ABILITY_DEFS[aid]?.key ?? aid),
       };
     } else if (d.kind === 'building') {
@@ -281,11 +398,22 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
         spreadRadius: d.combRadius ?? 0,
         refinery: !!d.refinery,
         townhall: !!d.townHall,
+        ...(d.techLevel === 2 || d.techLevel === 3 ? { techLevel: d.techLevel } : {}),
+        ...(upgradeOf[d.id] ? { upgradeOf: upgradeOf[d.id] } : {}),
+        needsGround: !!d.needsComb,
+        detector: !!d.detector,
+        weapons: (d.weapons ?? []).map(weaponView),
+        cargo: d.cargo ?? 0,
       };
     }
   }
 
   for (const ab of Object.values(ABILITY_DEFS)) {
+    const kinds = ab.effect ? effectKinds(ab.effect) : [];
+    const eff = ab.effect;
+    const affects = eff && 'affects' in eff ? eff.affects : undefined;
+    const summons = eff ? summonOf(eff) : undefined;
+    const modeTo = ab.mode ? DEFS[ab.mode.to] : undefined;
     abilities[ab.id] = {
       id: ab.id,
       key: ab.key,
@@ -295,6 +423,14 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
       energy: ab.energy ?? 0,
       cooldown: ab.cooldown ?? 0,
       ...(ab.requires ? { requires: RESEARCH_DEFS[ab.requires]?.key ?? ab.requires } : {}),
+      ...(kinds[0] ? { effect: kinds[0] } : {}),
+      effects: kinds,
+      ...(affects ? { affects } : {}),
+      radius: ab.radius ?? 0,
+      duration: ab.duration ?? 0,
+      ...(ab.mode ? { mode: modeTo?.base ? modeTo.id.slice(modeTo.id.indexOf('@') + 1) : 'base' } : {}),
+      ...(summons ? { summons } : {}),
+      autocast: !!ab.autocast,
     };
   }
 
@@ -310,6 +446,10 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
       gas: rs.costs[0]?.g ?? 0,
       time: rs.times[0] ?? 0,
       requires: (rs.reqs?.[0] ?? []).map((rid) => DEFS[rid]?.key ?? rid),
+      tier: rs.tier === 3 ? 3 : rs.tier === 2 ? 2 : 1,
+      unit: DEFS[rs.unit]?.key ?? rs.unit,
+      ...(rs.unlocks ? { unlocks: ABILITY_DEFS[rs.unlocks]?.key ?? rs.unlocks } : {}),
+      stats: { ...rs.stats },
     };
   }
 
@@ -325,6 +465,8 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
       walkable,
       buildable,
       elevation,
+      ramp,
+      ramps,
       bases,
       startLocations,
       enemyStarts,
@@ -333,11 +475,13 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
   };
 }
 
-/** Per-seat tracker collecting step delta events between bot steps. */
+/** Per-seat tracker collecting step delta events between bot steps, and the enemy structures last seen. */
 export class BotEventTracker {
   private pi: number;
   private seenEnemies = new Set<number>();
   private pending: BotEvent[] = [];
+  /** enemy structures seen, by id: footprint where last seen (until seen gone) */
+  readonly knownStructures = new Map<number, { x: number; y: number; tx: number; ty: number; tw: number; th: number }>();
 
   constructor(pi: number) {
     this.pi = pi;
@@ -365,6 +509,20 @@ export class BotEventTracker {
           x: round2(ev.x / TILE),
           y: round2(ev.y / TILE),
         });
+      } else if (ev.k === 'death' && ev.owner >= 0 && g.isEnemy(this.pi, ev.owner)) {
+        this.knownStructures.delete(ev.id);
+        if (this.seenEnemies.has(ev.id) || g.vision.visibleAt(p.team, ev.x, ev.y)) {
+          this.pending.push({
+            kind: 'enemyKilled',
+            tick: g.tick,
+            id: ev.id,
+            type: DEFS[DEFS[ev.def]?.base ?? ev.def]?.key ?? ev.def,
+            owner: ev.owner,
+            isBuilding: ev.building,
+            x: round2(ev.x / TILE),
+            y: round2(ev.y / TILE),
+          });
+        }
       } else if (ev.k === 'death' && ev.owner === this.pi) {
         this.pending.push({
           kind: 'unitLost',
@@ -389,6 +547,21 @@ export class BotEventTracker {
           id: RESEARCH_DEFS[ev.id]?.key ?? ev.id,
         });
       }
+    }
+  }
+
+  /** Remember visible enemy structures; forget ones whose spot is in sight but they are not. */
+  observeStructures(g: Game, visibleEnemies: readonly EnemyView[]): void {
+    const team = g.players[this.pi]!.team;
+    const vis = new Set<number>();
+    for (const e of visibleEnemies) {
+      if (!e.isBuilding) continue;
+      vis.add(e.id);
+      const ent = g.get(e.id);
+      if (ent) this.knownStructures.set(e.id, { x: ent.x, y: ent.y, tx: ent.tx, ty: ent.ty, tw: ent.tw, th: ent.th });
+    }
+    for (const [id, k] of this.knownStructures) {
+      if (!vis.has(id) && g.vision.visibleAt(team, k.x, k.y)) this.knownStructures.delete(id);
     }
   }
 
@@ -458,6 +631,56 @@ function summarizeOrder(e: Entity): UnitOrderView {
   }
 }
 
+/** Own unit snapshot; `container` is the refinery / transport / bunker it is inside, if any. */
+function unitSnapshot(g: Game, e: Entity, p: Game['players'][number], container?: Entity): UnitSnapshotBase {
+  const baseDef = e.def.base ? DEFS[e.def.base] : e.def;
+  const modeName = e.def.base && e.def.id.includes('@') ? e.def.id.split('@')[1] : undefined;
+  const cds: Record<string, number> = {};
+  for (const [abId, ticks] of Object.entries(e.cooldowns)) {
+    if (ticks > 0) cds[ABILITY_DEFS[abId]?.key ?? abId] = round2(ticks / TICK_RATE);
+  }
+  const at = container ?? e;
+  return {
+    id: e.id,
+    type: baseDef?.key ?? e.def.key,
+    defId: e.def.id,
+    owner: e.owner,
+    race: e.def.race,
+    x: round2(at.x / TILE),
+    y: round2(at.y / TILE),
+    radius: round2(e.r / TILE),
+    hp: round2(e.hp),
+    maxHp: round2(maxHp(e, p)),
+    shields: round2(e.shields),
+    maxShields: round2(maxShields(e, p)),
+    energy: round2(e.energy),
+    maxEnergy: e.def.energy ?? 0,
+    armor: e.def.armor,
+    air: e.air,
+    worker: !!e.def.worker,
+    detector: !!e.def.detector,
+    cloaked: isCloaked(e),
+    speed: e.def.speed ?? 0,
+    attributes: e.def.attrs.filter((a): a is Attribute => a !== 'structure'),
+    kills: e.kills,
+    cargo: [...e.cargo],
+    cargoMax: e.def.cargo ?? 0,
+    ...(modeName ? { mode: modeName } : {}),
+    ...(e.morphTo ? { morphingTo: DEFS[e.morphTo]?.key ?? e.morphTo } : {}),
+    carrying: e.carry > 0 ? (e.carryKind === 1 ? 'gas' : 'minerals') : null,
+    idle: e.orders.length === 0 && !e.morphTo && !container,
+    order: summarizeOrder(e),
+    ordersCount: e.orders.length,
+    abilities: (e.def.abilities ?? []).map((aid) => ABILITY_DEFS[aid]?.key ?? aid),
+    cooldowns: cds,
+    weaponCooldown: round2(Math.max(0, e.cds[0] ?? 0) / TICK_RATE),
+    stunned: e.stunned,
+    rooted: e.rooted,
+    autocast: e.autocast,
+    inside: container ? container.id : 0,
+  };
+}
+
 /** Check whether player `pi` can currently observe enemy entity `e`. */
 export function isEnemyVisibleTo(g: Game, pi: number, e: Entity): boolean {
   if (!e.alive || e.inside) return false;
@@ -480,9 +703,12 @@ export function buildBotStepSnapshot(
   const base = g.map.bases[p.startBase] ?? g.map.starts[0]!;
 
   const tech: Record<string, number> = {};
+  let techLevel: Tier = 1;
   for (const [defId, count] of Object.entries(p.tech)) {
     const key = DEFS[defId]?.key ?? defId;
     tech[key] = (tech[key] ?? 0) + count;
+    const lvl = count > 0 ? DEFS[defId]?.techLevel : undefined;
+    if (lvl === 3 || (lvl === 2 && techLevel === 1)) techLevel = lvl;
   }
   const upgrades: string[] = [];
   for (const [rid, lvl] of Object.entries(p.upgrades)) {
@@ -491,6 +717,7 @@ export function buildBotStepSnapshot(
 
   const units: UnitSnapshotBase[] = [];
   const buildings: BuildingSnapshotBase[] = [];
+  const eggs: EggView[] = [];
   const enemies: EnemyView[] = [];
   const resources: ResourceView[] = [];
   const blocked: number[] = [];
@@ -498,20 +725,27 @@ export function buildBotStepSnapshot(
 
   const w = g.map.w;
 
-  for (const e of g.entities) {
-    if (!e.alive || e.inside) continue;
-
-    if (e.isBuilding || e.isResource) {
-      if (e.isResource || !e.def.refinery) {
-        for (let dy = 0; dy < e.th; dy++) {
-          for (let dx = 0; dx < e.tw; dx++) {
-            const tx = e.tx + dx;
-            const ty = e.ty + dy;
-            if (tx >= 0 && ty >= 0 && tx < w && ty < g.map.h) blocked.push(ty * w + tx);
-          }
-        }
+  const block = (k: { tx: number; ty: number; tw: number; th: number }) => {
+    for (let dy = 0; dy < k.th; dy++) {
+      for (let dx = 0; dx < k.tw; dx++) {
+        const tx = k.tx + dx;
+        const ty = k.ty + dy;
+        if (tx >= 0 && ty >= 0 && tx < w && ty < g.map.h) blocked.push(ty * w + tx);
       }
     }
+  };
+
+  for (const e of g.entities) {
+    if (!e.alive) continue;
+    if (e.inside) {
+      // workers in a refinery, units in a transport or bunker: listed at their container
+      const c = e.owner === pi && e.def.kind === 'unit' ? g.get(e.carrier || e.res) : undefined;
+      if (c) units.push(unitSnapshot(g, e, p, c));
+      continue;
+    }
+
+    // enemy structures are added below from what this seat has seen
+    if (e.isResource || (e.isBuilding && !e.def.refinery && !g.isEnemy(pi, e.owner))) block(e);
 
     if (e.isResource) {
       if (g.vision.exploredAt(team, e.x, e.y)) {
@@ -522,6 +756,8 @@ export function buildBotStepSnapshot(
           y: round2(e.y / TILE),
           tx: e.tx,
           ty: e.ty,
+          tw: e.tw,
+          th: e.th,
           amount: Math.round(e.amount),
           owner: -1,
           hasRefinery: e.def.kind === 'geyser' && !!g.get(e.link),
@@ -544,6 +780,8 @@ export function buildBotStepSnapshot(
             y: round2(e.y / TILE),
             tx: e.tx,
             ty: e.ty,
+            tw: e.tw,
+            th: e.th,
             amount: gey ? Math.round(gey.amount) : 0,
             owner: pi,
             hasRefinery: true,
@@ -589,50 +827,17 @@ export function buildBotStepSnapshot(
           cooldowns: cds,
         });
       } else if (e.def.kind === 'unit') {
-        const baseDef = e.def.base ? DEFS[e.def.base] : e.def;
-        const typeKey = baseDef?.key ?? e.def.key;
-        const modeName = e.def.base && e.def.id.includes('@') ? e.def.id.split('@')[1] : undefined;
-        const cds: Record<string, number> = {};
-        for (const [abId, ticks] of Object.entries(e.cooldowns)) {
-          if (ticks > 0) cds[ABILITY_DEFS[abId]?.key ?? abId] = round2(ticks / TICK_RATE);
-        }
-        units.push({
+        units.push(unitSnapshot(g, e, p));
+      } else if (e.def.kind === 'cub' || e.def.kind === 'cocoon') {
+        eggs.push({
           id: e.id,
-          type: typeKey,
-          defId: e.def.id,
-          owner: pi,
-          race: e.def.race,
           x: round2(e.x / TILE),
           y: round2(e.y / TILE),
-          radius: round2(e.r / TILE),
+          hive: e.hive,
+          ...(e.morphTo ? { hatching: DEFS[e.morphTo]?.key ?? e.morphTo } : {}),
+          progress: e.morphTo && e.morphTotal > 0 ? round2(e.morphT / e.morphTotal) : 0,
           hp: round2(e.hp),
-          maxHp: round2(maxHp(e, p)),
-          shields: round2(e.shields),
-          maxShields: round2(maxShields(e, p)),
-          energy: round2(e.energy),
-          maxEnergy: e.def.energy ?? 0,
-          armor: e.def.armor,
-          air: e.air,
-          worker: !!e.def.worker,
-          detector: !!e.def.detector,
-          cloaked: isCloaked(e),
-          speed: e.def.speed ?? 0,
-          attributes: e.def.attrs.filter((a): a is Attribute => a !== 'structure'),
-          kills: e.kills,
-          cargo: [...e.cargo],
-          cargoMax: e.def.cargo ?? 0,
-          ...(modeName ? { mode: modeName } : {}),
-          ...(e.morphTo ? { morphingTo: DEFS[e.morphTo]?.key ?? e.morphTo } : {}),
-          carrying: e.carry > 0 ? (e.carryKind === 1 ? 'gas' : 'minerals') : null,
-          idle: e.orders.length === 0 && !e.morphTo,
-          order: summarizeOrder(e),
-          ordersCount: e.orders.length,
-          abilities: (e.def.abilities ?? []).map((aid) => ABILITY_DEFS[aid]?.key ?? aid),
-          cooldowns: cds,
-          weaponCooldown: round2(Math.max(0, e.cds[0] ?? 0) / TICK_RATE),
-          stunned: e.stunned,
-          rooted: e.rooted,
-          autocast: e.autocast,
+          maxHp: e.def.hp,
         });
       }
       continue;
@@ -680,12 +885,12 @@ export function buildBotStepSnapshot(
     });
   }
 
-  const ground: number[] = [];
-  if (race.mechanics.placement === 'ground') {
-    for (let i = 0; i < g.comb.grid.length; i++) {
-      if (g.comb.grid[i]) ground.push(i);
-    }
-  }
+  tracker.observeStructures(g, enemies);
+  for (const k of tracker.knownStructures.values()) block(k);
+
+  const explored = g.vision.explored[team]!;
+  const ground = new Uint8Array(g.comb.grid.length);
+  for (let i = 0; i < ground.length; i++) ground[i] = g.comb.grid[i]! & explored[i]!;
 
   const events = tracker.flush(g, enemies);
 
@@ -704,19 +909,21 @@ export function buildBotStepSnapshot(
       mechanics: race.mechanics,
       tech,
       upgrades,
+      techLevel,
       startPos: { x: base.tx + 2.5, y: base.ty + 2.5 },
     },
     units,
     buildings,
+    eggs,
     enemies,
     resources,
     effects,
     dynamicMap: {
       blocked,
       power,
-      ground,
+      groundWords: packBits(ground),
       visWords: packBits(g.vision.vis[team]!),
-      expWords: packBits(g.vision.explored[team]!),
+      expWords: packBits(explored),
     },
     events,
     lastErrors,
@@ -907,30 +1114,21 @@ export function translateAndApplyBotCommands(
 export class BotSeat {
   readonly pi: number;
   readonly driver: BotDriver;
-  readonly logged: boolean;
   readonly tracker: BotEventTracker;
   lastErrors: BotCommandError[] = [];
   readonly errors: BotCommandError[] = [];
   readonly faults: BotFault[] = [];
   forfeited = false;
 
-  /** `logged`: record applied commands in `g.botLog` (bots a replay cannot re-run by id). */
-  constructor(g: Game, pi: number, driver: BotDriver, logged: boolean) {
+  constructor(g: Game, pi: number, driver: BotDriver) {
     this.pi = pi;
     this.driver = driver;
-    this.logged = logged;
     this.tracker = new BotEventTracker(pi);
     this.faults.push(...driver.init(buildStaticBotInit(g, pi)));
     if (this.faults.length >= BOT_MAX_FAULTS) {
       this.forfeited = true;
       g.defeat(pi);
     }
-  }
-
-  static builtin(g: Game, pi: number, botId: string): BotSeat {
-    const def = BOTS[botId];
-    if (!def) throw new Error(`Unknown bot '${botId}': register it first (import '@slopwar/engine/bots.ts')`);
-    return new BotSeat(g, pi, createNativeBotDriver(def), false);
   }
 
   update(g: Game): void {
@@ -940,13 +1138,10 @@ export class BotSeat {
     if (out.forfeited || this.faults.length >= BOT_MAX_FAULTS) {
       this.forfeited = true;
       this.lastErrors = [];
-      const sur: Command = { c: 'surrender' };
-      applyCommand(g, this.pi, sur);
-      if (this.logged) g.botLog.push([g.tick, this.pi, sur]);
+      applyCommand(g, this.pi, { c: 'surrender' });
       return;
     }
     const { applied, errors } = translateAndApplyBotCommands(g, this.pi, out.commands);
-    if (this.logged) for (const c of applied) g.botLog.push([g.tick, this.pi, c]);
     this.lastErrors = errors;
     this.errors.push(...errors);
   }
@@ -956,12 +1151,12 @@ export interface BotMatchSeat {
   name: string;
   race: string;
   raceHash?: string;
+  raceRef?: string;
   color: number;
   team: number;
-  /** Built-in bot id when `driver` is omitted (default: DEFAULT_BOT). */
-  bot?: string;
-  /** A sandboxed bot; its commands are recorded in the replay. */
-  driver?: BotDriver;
+  /** `owner/id@version`, so the replay can re-run it */
+  bot: string;
+  driver: BotDriver;
 }
 
 export interface BotMatchResult {
@@ -976,9 +1171,8 @@ export interface BotMatchResult {
 }
 
 /**
- * Run a deterministic headless match between built-in and sandboxed bots, recording the
- * sandboxed bots' applied commands, content hashes, milestones, SW7xxx faults and SW8xxx
- * command rejections.
+ * Run a deterministic headless match between sandboxed bots, recording their refs, content
+ * hashes, milestones, SW7xxx faults and SW8xxx command rejections.
  */
 export function runBotMatch(opts: {
   mapId: string;
@@ -993,22 +1187,20 @@ export function runBotMatch(opts: {
     race: s.race,
     color: s.color,
     team: s.team,
-    ...(s.driver ? {} : { bot: s.bot ?? DEFAULT_BOT }),
+    bot: s.bot,
+    ...(s.raceRef ? { raceRef: s.raceRef } : {}),
   }));
 
-  const g = new Game({ map: loadMap(opts.mapId), seed: opts.seed, players });
   const recorder = new TranscriptRecorder();
+  let g: Game;
   try {
-    opts.seats.forEach((seat, i) => {
-      if (seat.driver) g.bots.push(new BotSeat(g, i, seat.driver, true));
-    });
-    g.bots.sort((a, b) => a.pi - b.pi);
+    g = new Game({ map: loadMap(opts.mapId), seed: opts.seed, players, bots: opts.seats.map((s) => s.driver) });
     while (g.tick < maxTicks && !g.over) {
       g.step([]);
       recorder.observe(g);
     }
   } finally {
-    for (const s of opts.seats) s.driver?.dispose();
+    for (const s of opts.seats) s.driver.dispose();
   }
 
   const seatOf = (i: number) => g.bots.find((b) => b.pi === i);
@@ -1018,13 +1210,14 @@ export function runBotMatch(opts: {
     name: s.name,
     race: s.race,
     ...(s.raceHash ? { raceHash: s.raceHash } : {}),
-    ...(s.driver ? { botId: s.driver.id, ...(s.driver.hash ? { botHash: s.driver.hash } : {}) } : { botId: s.bot ?? DEFAULT_BOT }),
+    botId: s.bot,
+    ...(s.driver.hash ? { botHash: s.driver.hash } : {}),
     faults: seatOf(i)?.faults.length ?? 0,
     rejectedCommands: seatOf(i)?.errors.length ?? 0,
     forfeited: seatOf(i)?.forfeited ?? false,
   }));
 
-  const replay = makeReplay(g, players, g.botLog, ENGINE_VERSION, {
+  const replay = makeReplay(g, players, [], ENGINE_VERSION, {
     meta: {
       ...(opts.matchId ? { matchId: opts.matchId } : {}),
       engineVersion: ENGINE_VERSION,

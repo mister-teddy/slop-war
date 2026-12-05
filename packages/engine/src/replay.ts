@@ -1,17 +1,17 @@
-// Replays: because the simulation is deterministic, a whole game is just its setup plus
-// the command log. `simulateReplay` re-runs one headlessly; the web client plays them back
-// with speed control, turning-point scrubbing, and mid-replay Take Control.
+// Replays: because the simulation is deterministic, a whole game is just its setup (bots and
+// user races pinned by ref) plus the human command log. Bots are re-run, not recorded.
+// `simulateReplay` re-runs one headlessly; the web client plays them back with speed control,
+// turning-point scrubbing, and mid-replay Take Control.
 
 import { BotSeat } from './bot-bridge.ts';
-import { DEFAULT_BOT } from './bot-registry.ts';
 import { TICK_RATE } from './constants.ts';
 import { DEFS, RACES } from './data/index.ts';
-import { Game } from './game.ts';
+import { Game, type SeatDrivers } from './game.ts';
 import { loadMap } from './map/maps.ts';
 import type { PlayerSetup } from './player.ts';
 import type { Command, TickCommand } from './types.ts';
 
-export const REPLAY_VERSION = 1;
+export const REPLAY_VERSION = 2;
 export const ENGINE_VERSION = '0.2.0';
 
 /** Deterministic 64-bit FNV-1a hex digest for pinning race/unit/bot source content in matches. */
@@ -116,17 +116,18 @@ export function parseReplay(text: string): ReplayFile {
   const r = JSON.parse(text) as ReplayFile;
   if (r.format !== 'slop-wars-replay' || !Array.isArray(r.log) || !Array.isArray(r.players)) throw new Error('Not a Slop War replay file');
   if (r.version > REPLAY_VERSION) throw new Error('This replay was made with a newer version of the game');
+  if (r.version < REPLAY_VERSION) throw new Error('This replay was made with an older version of the game');
   return r;
 }
 
-/** Build the game a replay starts from. */
-export function replayGame(r: ReplayFile): Game {
-  return new Game({ map: loadMap(r.map), players: r.players, seed: r.seed });
+/** Build the game a replay starts from; `bots` are fresh drivers for the seats' pinned bots. */
+export function replayGame(r: ReplayFile, bots: SeatDrivers): Game {
+  return new Game({ map: loadMap(r.map), players: r.players, seed: r.seed, bots });
 }
 
 /** Re-simulate a whole replay headlessly; returns the final game. */
-export function simulateReplay(r: ReplayFile, ticks = r.ticks): Game {
-  const g = replayGame(r);
+export function simulateReplay(r: ReplayFile, bots: SeatDrivers, ticks = r.ticks): Game {
+  const g = replayGame(r, bots);
   let idx = 0;
   while (g.tick < ticks) {
     const cmds: TickCommand[] = [];
@@ -139,20 +140,26 @@ export function simulateReplay(r: ReplayFile, ticks = r.ticks): Game {
   return g;
 }
 
+/** Living seats other than `seat` that no bot drives (human seats of a replay). */
+export function seatsNeedingBots(game: Game, seat: number): number[] {
+  return game.players.filter((p) => p.index !== seat && !p.defeated && !game.bots.some((b) => b.pi === p.index)).map((p) => p.index);
+}
+
 /**
- * Hand live human control of `seat` during an in-progress replay/game.
- * Removes `seat`'s bot and gives every other living player a live built-in bot (its own,
- * else `fallbackBot`) so opponents react to the player's new commands.
+ * Hand live human control of `seat` during an in-progress replay/game. Its bot stops; the
+ * other bots keep running. `stand-ins` (`bot` ref and driver) take over the seats that
+ * seatsNeedingBots() names, so opponents react to the player's new commands.
  */
-export function takeControlOfSeat(game: Game, seat: number, fallbackBot: string = DEFAULT_BOT): void {
+export function takeControlOfSeat(game: Game, seat: number, standIns: Readonly<Record<number, { bot: string; driver: BotSeat['driver'] }>> = {}): void {
   const me = game.players[seat];
   if (!me) throw new Error(`Invalid seat ${seat}`);
   game.bots = game.bots.filter((b) => b.pi !== seat);
   me.bot = null;
-  for (const p of game.players) {
-    if (p.index === seat || p.defeated || game.bots.some((b) => b.pi === p.index)) continue;
-    p.bot = p.bot ?? fallbackBot;
-    game.bots.push(BotSeat.builtin(game, p.index, p.bot));
+  for (const pi of seatsNeedingBots(game, seat)) {
+    const s = standIns[pi];
+    if (!s) continue;
+    game.players[pi]!.bot = s.bot;
+    game.bots.push(new BotSeat(game, pi, s.driver));
   }
   game.bots.sort((a, b) => a.pi - b.pi);
 }

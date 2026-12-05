@@ -1,5 +1,6 @@
+import { resolve } from 'node:path';
 import '../src/races.ts';
-import '../src/bots.ts';
+import { contentEntries, localSource, prepareNodeSeats, registerLocalRace } from '../../sandbox/src/node.ts';
 import { Game } from '../src/game.ts';
 import { MapBuilder, rect } from '../src/map/builder.ts';
 import { MAPS, loadMap } from '../src/map/maps.ts';
@@ -7,15 +8,33 @@ import type { Command, GameEvent } from '../src/types.ts';
 import { TILE } from '../src/constants.ts';
 import type { Entity } from '../src/entity.ts';
 
-export function newGame(r1: string, r2: string, seed = 42, bot: string | null = null): Game {
+// The house user races (Plants, Birds), from this repo's users/ folder through the same checks
+// as a downloaded race; bots likewise come through the sandbox loader.
+const USERS = resolve(import.meta.dirname, '../../../users');
+for (const r of contentEntries(resolve(USERS, 'mister-teddy'), 'races')) await registerLocalRace(r.entry);
+export const houseSource = localSource(USERS);
+
+export const house = (id: string): string => `mister-teddy/${id}@1`;
+
+export function newGame(r1: string, r2: string, seed = 42): Game {
   return new Game({
     map: loadMap(MAPS[0]!.id),
     seed,
     players: [
-      { name: 'A', race: r1, color: 0, team: 0, bot },
-      { name: 'B', race: r2, color: 1, team: 1, bot },
+      { name: 'A', race: r1, color: 0, team: 0 },
+      { name: 'B', race: r2, color: 1, team: 1 },
     ],
+    bots: {},
   });
+}
+
+/** Both seats driven by the same house bot, run in the sandbox. */
+export async function newBotGame(r1: string, r2: string, seed: number, bot: string): Promise<Game> {
+  const players = [
+    { name: 'A', race: r1, color: 0, team: 0, bot: house(bot) },
+    { name: 'B', race: r2, color: 1, team: 1, bot: house(bot) },
+  ];
+  return new Game({ map: loadMap(MAPS[0]!.id), seed, players, bots: await prepareNodeSeats(houseSource, players) });
 }
 
 /** An open arena with both players' workers removed and plenty of supply. */
@@ -25,7 +44,7 @@ export function arena(r0: string, r1: string, plateau = false): Game {
   if (plateau) b.setElev(rect(30, 4, 42, 14), 2);
   b.base(6.5, 6.5, -2.3, { start: true });
   b.base(57.5, 33.5, 0.8, { start: true });
-  const g = new Game({ map: b.build(), seed: 5, players: [{ name: 'A', race: r0, color: 0, team: 0 }, { name: 'B', race: r1, color: 1, team: 1 }] });
+  const g = new Game({ map: b.build(), seed: 5, players: [{ name: 'A', race: r0, color: 0, team: 0 }, { name: 'B', race: r1, color: 1, team: 1 }], bots: {} });
   for (const e of g.entities) if (e.def.worker || e.def.kind === 'cub') g.removeSilently(e);
   for (const p of g.players) p.supplyMax = 200;
   for (const ex of g.vision.explored) ex.fill(1);

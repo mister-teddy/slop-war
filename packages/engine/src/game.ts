@@ -13,7 +13,7 @@ import { Player, type PlayerSetup } from './player.ts';
 import { Rng } from './rng.ts';
 import { SpatialHash } from './spatial.ts';
 import { dist, hash32 } from './math.ts';
-import type { AreaEffect, Channel, Command, GameEvent, PendingEffect, Projectile, TickCommand } from './types.ts';
+import type { AreaEffect, Channel, GameEvent, PendingEffect, Projectile, TickCommand } from './types.ts';
 import { maxHp, maxShields } from './stats.ts';
 import { Vision } from './systems/vision.ts';
 import { Comb } from './systems/comb.ts';
@@ -24,13 +24,17 @@ import { updateProjectiles } from './systems/combat.ts';
 import { updateEffects, triggerDeathEffect } from './systems/abilities.ts';
 import { applyCommand } from './commands.ts';
 import { releaseCargo } from './systems/cargo.ts';
-import { BotSeat } from './bot-bridge.ts';
+import { BotSeat, type BotDriver } from './bot-bridge.ts';
 
+
+/** Started bot drivers by seat; every seat whose setup has a `bot` needs one. */
+export type SeatDrivers = Readonly<Record<number, BotDriver>>;
 
 export interface GameInit {
   map: GameMap;
   players: PlayerSetup[];
   seed: number;
+  bots: SeatDrivers;
 }
 
 export class Game {
@@ -62,10 +66,8 @@ export class Game {
   over = false;
   winners: number[] = [];
   powerDirty = true;
-  /** seats driven by a bot (built-in by `PlayerSetup.bot`, or attached sandboxed drivers) */
+  /** seats driven by a sandboxed bot (`PlayerSetup.bot`); replays re-run them from their refs */
   bots: BotSeat[] = [];
-  /** commands applied for attached (non built-in) bots, for replays */
-  botLog: [number, number, Command][] = [];
   /** recently computed paths, shared by units heading to the same place */
   pathCache = new Map<number, { pts: number[]; sx: number; sy: number; gx: number; gy: number; tick: number; ver: number }>();
   /** A* node expansions still allowed this tick */
@@ -85,9 +87,11 @@ export class Game {
     const wh = this.map.h * TILE;
     this.uhash = new SpatialHash(ww, wh, 64);
     this.bhash = new SpatialHash(ww, wh, 128);
-    for (const s of init.players) {
+    init.players.forEach((s, i) => {
       if (!RACES[s.race]) throw new Error(`Unknown race '${s.race}': register it first (registerRace)`);
-    }
+      if (s.raceRef && RACES[s.race]!.ref !== s.raceRef) throw new Error(`Seat ${i + 1} plays ${s.raceRef} but ${RACES[s.race]!.ref ?? 'another version'} is registered`);
+      if (s.bot && !init.bots[i]) throw new Error(`Seat ${i + 1} has bot ${s.bot} but no driver was started for it`);
+    });
     this.players = init.players.map((s, i) => new Player(i, s));
     const teamIds = [...new Set(this.players.map((p) => p.team))].sort((a, b) => a - b);
     // normalise team ids to 0..n-1
@@ -95,6 +99,7 @@ export class Game {
     this.vision = new Vision(this.map.w, this.map.h, teamIds.length);
     this.comb = new Comb(this.map.w, this.map.h);
     this.setup(init.players);
+    this.bots = this.players.filter((p) => p.bot).map((p) => new BotSeat(this, p.index, init.bots[p.index]!));
   }
 
   // ------------------------------------------------------------------ setup
@@ -149,7 +154,6 @@ export class Game {
     this.grid.recomputeClearance();
     this.rebuildBHash();
     this.vision.update(this);
-    this.bots = this.players.filter((p) => p.bot).map((p) => BotSeat.builtin(this, p.index, p.bot!));
   }
 
   // ------------------------------------------------------------------ entities

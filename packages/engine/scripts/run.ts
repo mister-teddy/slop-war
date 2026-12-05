@@ -1,16 +1,18 @@
 // Headless bot-vs-bot runner.
 //
-//   node packages/engine/scripts/run.ts                      all pairings of the built-in races
+//   node packages/engine/scripts/run.ts                      all pairings of the races
 //   node packages/engine/scripts/run.ts bears fish           one pairing
-//   options: --seed=N --ticks=N --bot=<built-in bot id> --map=id --verbose --no-twice
+//   options: --seed=N --ticks=N --bot=<house bot id> --map=id --verbose --no-twice
+//
+// Races and bots come from this repo's users/mister-teddy folder through the sandbox loader.
 //
 // Every game is run twice with the same seed; the state hashes must match (determinism).
+import { resolve } from 'node:path';
 import '../src/races.ts';
-import '../src/bots.ts';
+import { contentEntries, localSource, prepareNodeSeats, registerLocalRace } from '../../sandbox/src/node.ts';
 import { Game } from '../src/game.ts';
 import { loadMap } from '../src/map/maps.ts';
 import { ABILITY_DEFS, RACE_IDS, DEFS } from '../src/data/index.ts';
-import { DEFAULT_BOT } from '../src/bot-registry.ts';
 import { TICK_RATE } from '../src/constants.ts';
 
 const args = process.argv.slice(2);
@@ -18,7 +20,10 @@ const opt = (k: string, d: string) => args.find((a) => a.startsWith(`--${k}=`))?
 const flag = (k: string) => args.includes(`--${k}`);
 const seed = Number(opt('seed', '7'));
 const maxTicks = Number(opt('ticks', String(30 * 60 * TICK_RATE)));
-const bot = opt('bot', DEFAULT_BOT);
+const bot = `mister-teddy/${opt('bot', 'commander')}@1`;
+const USERS = resolve(import.meta.dirname, '../../../users');
+for (const r of contentEntries(resolve(USERS, 'mister-teddy'), 'races')) await registerLocalRace(r.entry);
+const source = localSource(USERS);
 const mapId = opt('map', 'twin-craters');
 const verbose = flag('verbose');
 const races = args.filter((a) => !a.startsWith('--'));
@@ -32,15 +37,12 @@ interface Result {
   error?: string;
 }
 
-function play(r1: string, r2: string): Result {
-  const g = new Game({
-    map: loadMap(mapId),
-    seed,
-    players: [
-      { name: r1, race: r1, color: 0, team: 0, bot },
-      { name: r2, race: r2, color: 1, team: 1, bot },
-    ],
-  });
+async function play(r1: string, r2: string): Promise<Result> {
+  const players = [
+    { name: r1, race: r1, color: 0, team: 0, bot },
+    { name: r2, race: r2, color: 1, team: 1, bot },
+  ];
+  const g = new Game({ map: loadMap(mapId), seed, players, bots: await prepareNodeSeats(source, players) });
   const produced: Record<string, number>[] = [{}, {}];
   const casts: Record<string, number>[] = [{}, {}];
   const t0 = performance.now();
@@ -85,8 +87,8 @@ else for (const a of RACE_IDS) for (const b of RACE_IDS) pairs.push([a, b]);
 let failures = 0;
 const rows: string[] = [];
 for (const [r1, r2] of pairs) {
-  const a = play(r1, r2);
-  const b = flag('no-twice') ? a : play(r1, r2);
+  const a = await play(r1, r2);
+  const b = flag('no-twice') ? a : await play(r1, r2);
   const g = a.game;
   const mins = (g.tick / TICK_RATE / 60).toFixed(1);
   const winner = g.over ? (g.winners.length ? g.winners.map((w) => `${g.players[w]!.race}(P${w + 1})`).join(',') : 'none') : 'timeout';

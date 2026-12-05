@@ -65,6 +65,32 @@ export function registerRace(data: SlopRace): RaceDef {
 }
 
 /**
+ * Register a race, replacing an earlier registration of the same id (a user race can change
+ * version between games). Keeps the race's place in RACE_IDS.
+ */
+export function installRace(data: SlopRace): RaceDef {
+  const id = data.id;
+  if (RACES[id]) {
+    const at = RACE_IDS.indexOf(id);
+    for (const k of Object.keys(DEFS)) if (DEFS[k]!.race === id) delete DEFS[k];
+    for (const k of Object.keys(RESEARCH_DEFS)) if (RESEARCH_DEFS[k]!.race === id) delete RESEARCH_DEFS[k];
+    for (const k of Object.keys(ABILITY_DEFS)) if (ABILITY_DEFS[k]!.race === id) delete ABILITY_DEFS[k];
+    for (const k of Object.keys(PRODUCERS)) {
+      if (!DEFS[k]) delete PRODUCERS[k];
+      else PRODUCERS[k] = PRODUCERS[k]!.filter((b) => !!DEFS[b]);
+    }
+    for (const k of Object.keys(RESEARCHED_AT)) if (!RESEARCH_DEFS[k]) delete RESEARCHED_AT[k];
+    delete RACES[id];
+    RACE_IDS.splice(at, 1);
+    const race = registerRace(data);
+    RACE_IDS.splice(RACE_IDS.indexOf(id), 1);
+    RACE_IDS.splice(at, 0, id);
+    return race;
+  }
+  return registerRace(data);
+}
+
+/**
  * Splice a standalone custom unit into an already-registered base (or custom) race and register
  * the resulting composed race (`<baseRace>+<unitId>`). Idempotent if registered twice.
  */

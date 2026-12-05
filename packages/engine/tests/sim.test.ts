@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { newGame } from './helpers.ts';
+import { house, houseSource, newBotGame, newGame } from './helpers.ts';
+import { prepareNodeSeats } from '../../sandbox/src/node.ts';
 import { validateData, DEFS, RACE_IDS, RACES } from '../src/data/index.ts';
 import { datan2, dcos, dsin } from '../src/math.ts';
-import type { Game } from '../src/game.ts';
 import { MAPS, buildMapWithWarnings } from '../src/map/maps.ts';
 import type { Command } from '../src/types.ts';
 import { TILE } from '../src/constants.ts';
-import { TranscriptRecorder, makeReplay, simulateReplay, takeControlOfSeat } from '../src/replay.ts';
+import { TranscriptRecorder, makeReplay, seatsNeedingBots, simulateReplay, takeControlOfSeat, type ReplayFile } from '../src/replay.ts';
+import { Game } from '../src/game.ts';
+import { loadMap } from '../src/map/maps.ts';
 
 describe('data', () => {
   it('validates all cross references', () => {
@@ -104,7 +106,7 @@ describe('simulation', () => {
     expect(g.entities.filter((e) => e.owner === 1 && e.def.kind === 'cub').length).toBe(0);
   });
 
-  it('is deterministic with identical commands', () => {
+  it('is deterministic with identical commands', async () => {
     const script = (g: Game): Command[] => {
       if (g.tick !== 40) return [];
       const hall = g.entities.find((e) => e.owner === 0 && e.def.townHall)!;
@@ -114,16 +116,16 @@ describe('simulation', () => {
         { c: 'move', ids: ws.slice(0, 4), x: hall.x + 300, y: hall.y + 200 },
       ];
     };
-    const runIt = () => {
-      const g = newGame('bears', 'birds', 7, 'commander');
+    const runIt = async () => {
+      const g = await newBotGame('bears', 'birds', 7, 'commander');
       for (let i = 0; i < 20 * 120; i++) g.step(script(g).map((c) => ({ p: 0, c })));
       return g.hash();
     };
-    expect(runIt()).toBe(runIt());
+    expect(await runIt()).toBe(await runIt());
   });
 
-  it('build, train and fight: bots expand, produce armies and trade blows', () => {
-    const g = newGame('fish', 'birds', 1234, 'commander');
+  it('build, train and fight: bots expand, produce armies and trade blows', async () => {
+    const g = await newBotGame('fish', 'birds', 1234, 'commander');
     for (let i = 0; i < 20 * 60 * 14 && !g.over; i++) g.step([]);
     for (const p of g.players) {
       expect(p.stats.unitsProduced).toBeGreaterThan(30);
@@ -156,10 +158,12 @@ describe('simulation', () => {
     expect(() => g.step(junk.map((c) => ({ p: 0, c })))).not.toThrow();
   });
 
-  it('replays reproduce a game exactly', () => {
-    const g = newGame('fish', 'birds', 31, 'commander');
-    g.players[0]!.bot = null;
-    g.bots = g.bots.filter((b) => b.pi !== 0);
+  it('replays re-run pinned bots and reproduce a game exactly', async () => {
+    const players = [
+      { name: 'A', race: 'fish', color: 0, team: 0 },
+      { name: 'B', race: 'birds', color: 1, team: 1, bot: house('commander') },
+    ];
+    const g = new Game({ map: loadMap(MAPS[0]!.id), seed: 31, players, bots: await prepareNodeSeats(houseSource, players) });
     const log: [number, number, Command][] = [];
     for (let i = 0; i < 20 * 90; i++) {
       const cmds: Command[] = [];
@@ -172,15 +176,14 @@ describe('simulation', () => {
       for (const c of cmds) log.push([g.tick, 0, c]);
       g.step(cmds.map((c) => ({ p: 0, c })));
     }
-    const setups = g.setups.map((s, i) => (i === 0 ? { ...s, bot: null } : s));
-    const rep = JSON.parse(JSON.stringify(makeReplay(g, setups, log, 'test')));
-    const r = simulateReplay(rep);
+    const rep = JSON.parse(JSON.stringify(makeReplay(g, g.setups, log, 'test'))) as ReplayFile;
+    const r = simulateReplay(rep, await prepareNodeSeats(houseSource, rep.players));
     expect(r.tick).toBe(g.tick);
     expect(r.hash()).toBe(g.hash());
   });
 
-  it('takeControlOfSeat hands control to human while opponents run live bots', () => {
-    const g = newGame('bears', 'birds', 19, 'commander');
+  it('takeControlOfSeat hands control to human while opponents run live bots', async () => {
+    const g = await newBotGame('bears', 'birds', 19, 'commander');
     const rec = new TranscriptRecorder();
     for (let i = 0; i < 20 * 60; i++) {
       g.step([]);
@@ -193,9 +196,11 @@ describe('simulation', () => {
     // Also works when the opponent had no bot (e.g. human-vs-human replay)
     g.bots = [];
     g.players[1]!.bot = null;
-    takeControlOfSeat(g, 0, 'commander');
+    expect(seatsNeedingBots(g, 0)).toEqual([1]);
+    const standIn = await prepareNodeSeats(houseSource, [{ bot: house('cadet') }]);
+    takeControlOfSeat(g, 0, { 1: { bot: house('cadet'), driver: standIn[0]! } });
     expect(g.players[0]!.bot).toBeNull();
-    expect(g.players[1]!.bot).toBe('commander');
+    expect(g.players[1]!.bot).toBe(house('cadet'));
     expect(g.bots.map((b) => b.pi)).toEqual([1]);
     for (let i = 0; i < 40; i++) g.step([]);
     expect(rec.turningPointTick(g.tick)).toBeGreaterThanOrEqual(0);
