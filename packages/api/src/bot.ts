@@ -17,6 +17,7 @@ import type {
   AbilityTarget,
   Attribute,
   BuildingDef,
+  Effect,
   BuildingRole,
   RaceDef,
   RaceMechanics,
@@ -171,6 +172,24 @@ export interface UnitSnapshotBase extends EntityRef {
   readonly stunned: boolean;
   readonly rooted: boolean;
   readonly autocast: boolean;
+  /** Id of the refinery, transport or bunker this unit is inside (position is the container's), or 0.
+   * Units inside can't take commands until they come out. */
+  readonly inside: number;
+}
+
+/** Own egg at a townhall (production: 'eggs'). An egg that is hatching is a cocoon with `hatching` set. */
+export interface EggView extends EntityRef {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  /** Townhall that laid it. */
+  readonly hive: number;
+  /** Unit type being hatched (cocoon), or undefined for an idle egg. */
+  readonly hatching?: string;
+  /** 0..1 hatch progress (0 for idle eggs). */
+  readonly progress: number;
+  readonly hp: number;
+  readonly maxHp: number;
 }
 
 export interface BuildingSnapshotBase extends EntityRef {
@@ -235,6 +254,9 @@ export interface ResourceView extends EntityRef {
   readonly y: number;
   readonly tx: number;
   readonly ty: number;
+  /** Footprint in tiles. */
+  readonly tw: number;
+  readonly th: number;
   readonly amount: number;
   readonly owner: number;
   readonly hasRefinery: boolean;
@@ -334,6 +356,21 @@ export interface WeaponDataView {
   readonly targets: TargetFilter;
   readonly splashRadius: number;
   readonly suicide: boolean;
+  /** Extra damage per hit against an attribute (or against buildings). */
+  readonly bonus: Readonly<Partial<Record<Attribute | 'structure', number>>>;
+}
+
+/** An alternate stat block of a unit (siege, burrow, land...). Only modes that change something are listed. */
+export interface ModeDataView {
+  /** Mode key, as named by `AbilityDataView.mode`. */
+  readonly key: string;
+  readonly name: string;
+  readonly speed: number;
+  readonly armor: number;
+  readonly air: boolean;
+  /** Hidden (burrowed / submerged) while in this mode. */
+  readonly hidden: boolean;
+  readonly weapons: readonly WeaponDataView[];
 }
 
 export interface UnitDataView {
@@ -361,7 +398,15 @@ export interface UnitDataView {
   readonly from: readonly string[];
   readonly requires: readonly string[];
   readonly morphFrom?: string;
+  /** Can be trained or hatched (false: summon-only or evolution-only). */
+  readonly trainable: boolean;
+  /** Ability keys whose `summon` effect creates this unit. */
+  readonly summonedBy: readonly string[];
+  /** Maximum alive at once (flagships). */
+  readonly limit?: number;
   readonly weapons: readonly WeaponDataView[];
+  /** Alternate modes; their weapons replace `weapons` while the unit is in that mode. */
+  readonly modes: readonly ModeDataView[];
   readonly abilities: readonly string[];
 }
 
@@ -388,7 +433,21 @@ export interface BuildingDataView {
   readonly spreadRadius: number;
   readonly refinery: boolean;
   readonly townhall: boolean;
+  /** Tech level this building unlocks (role 'tech'). */
+  readonly techLevel?: 2 | 3;
+  /** Built by morphing this building in place. */
+  readonly upgradeOf?: string;
+  /** Must stand on the race's own spreading ground (placement: 'ground'). */
+  readonly needsGround: boolean;
+  readonly detector: boolean;
+  /** Defense weapons; `targets` tells whether it hits air, ground or both. */
+  readonly weapons: readonly WeaponDataView[];
+  /** Garrison slots (bunker). */
+  readonly cargo: number;
 }
+
+/** Kind of an ability effect block (see `Effect`). */
+export type EffectKind = Effect['kind'];
 
 export interface AbilityDataView {
   readonly id: string;
@@ -398,7 +457,23 @@ export interface AbilityDataView {
   readonly range: number;
   readonly energy: number;
   readonly cooldown: number;
+  /** Research key that unlocks it. */
   readonly requires?: string;
+  /** Kind of the outermost effect block (undefined for built-in commands like gather or build). */
+  readonly effect?: EffectKind;
+  /** Every effect kind it contains, outermost first (e.g. ['area', 'damage']). */
+  readonly effects: readonly EffectKind[];
+  /** Who the outermost area / cone / line / zone affects. */
+  readonly affects?: 'enemies' | 'allies' | 'all';
+  /** Largest area radius in tiles (0 if none). */
+  readonly radius: number;
+  /** Longest duration in seconds (0 if instant). */
+  readonly duration: number;
+  /** Mode key it switches to ('base' = back to normal stats); see `UnitDataView.modes`. */
+  readonly mode?: string;
+  /** Unit type it summons. */
+  readonly summons?: string;
+  readonly autocast: boolean;
 }
 
 export interface ResearchDataView {
@@ -411,6 +486,12 @@ export interface ResearchDataView {
   readonly gas: number;
   readonly time: number;
   readonly requires: readonly string[];
+  readonly tier: Tier;
+  /** Unit type it improves. */
+  readonly unit: string;
+  /** Ability key it unlocks. */
+  readonly unlocks?: string;
+  readonly stats: Readonly<{ hp?: number; armor?: number; shields?: number; speed?: number; sight?: number; range?: number }>;
 }
 
 export interface RaceDataView {
@@ -452,6 +533,20 @@ export interface BaseLocation extends Vec2 {
   readonly geysers: number;
 }
 
+/** A connected patch of ramp tiles between two elevations: the map's chokepoints. */
+export interface RampView extends Vec2 {
+  /** Centre in tiles. */
+  readonly x: number;
+  readonly y: number;
+  readonly tiles: number;
+  /** Elevations it connects. */
+  readonly low: number;
+  readonly high: number;
+  /** Walkable point just above / below the ramp. */
+  readonly top: Vec2;
+  readonly bottom: Vec2;
+}
+
 export interface MapView {
   readonly id: string;
   readonly width: number;
@@ -459,18 +554,23 @@ export interface MapView {
   readonly bases: readonly BaseLocation[];
   readonly startLocations: readonly BaseLocation[];
   readonly enemyStarts: readonly BaseLocation[];
+  readonly ramps: readonly RampView[];
   walkable(tx: number, ty: number): boolean;
+  isRamp(tx: number, ty: number): boolean;
   buildable(tx: number, ty: number): boolean;
   elevation(tx: number, ty: number): number;
   visible(tx: number, ty: number): boolean;
   explored(tx: number, ty: number): boolean;
   hasPower(x: number, y: number): boolean;
   hasGround(tx: number, ty: number): boolean;
-  /** Check if a building of `buildingType` can be placed at top-left tile `(tx, ty)`. */
+  /** Check if a building of `buildingType` can be placed at top-left tile `(tx, ty)`, with the engine's
+   * rules applied to what you know: explored tiles only, structures you have seen (fogged enemy
+   * structures are remembered where last seen), resource gap for townhalls, spreading ground, power,
+   * and visible enemy ground units, own cocoons and morphing units in the way. */
   canPlace(buildingType: string, tx: number, ty: number): boolean;
   /** Find a valid top-left placement tile near `near` (tile coords) for `buildingType`. */
   findPlacement(buildingType: string, near?: Vec2, maxRadius?: number): Vec2 | null;
-  /** Approximate walkable ground distance in tiles (or null if unreachable). */
+  /** Walking distance in tiles over the static terrain (4-way steps, structures ignored), or null if unreachable. */
   pathDistance(from: Vec2, to: Vec2): number | null;
 }
 
@@ -479,6 +579,8 @@ export type BotEvent =
   | { readonly kind: 'buildingComplete'; readonly tick: number; readonly id: number; readonly type: string; readonly x: number; readonly y: number }
   | { readonly kind: 'unitLost'; readonly tick: number; readonly id: number; readonly type: string; readonly isBuilding: boolean; readonly x: number; readonly y: number }
   | { readonly kind: 'enemySpotted'; readonly tick: number; readonly id: number; readonly type: string; readonly isBuilding: boolean; readonly x: number; readonly y: number }
+  /** An enemy you could see (or saw last step) died. */
+  | { readonly kind: 'enemyKilled'; readonly tick: number; readonly id: number; readonly type: string; readonly owner: number; readonly isBuilding: boolean; readonly x: number; readonly y: number }
   | { readonly kind: 'underAttack'; readonly tick: number; readonly x: number; readonly y: number }
   | { readonly kind: 'researchComplete'; readonly tick: number; readonly id: string };
 
@@ -537,6 +639,8 @@ export interface PlayerInfo {
   readonly tech: Readonly<Record<string, number>>;
   /** Completed research ids (short keys). */
   readonly upgrades: readonly string[];
+  /** Highest tech level unlocked by completed tech buildings (1 at start). */
+  readonly techLevel: Tier;
   readonly startPos: Vec2;
 }
 
@@ -615,6 +719,8 @@ export interface BotContext<R = RaceDef> {
   readonly me: PlayerInfo;
   readonly units: readonly OwnedUnit<R>[];
   readonly buildings: readonly OwnedBuilding<R>[];
+  /** Own eggs and cocoons (production: 'eggs'; empty otherwise). */
+  readonly eggs: readonly EggView[];
   /** Currently visible enemy units and structures (strictly fog-of-war filtered). */
   readonly enemies: readonly EnemyView[];
   /** Visible/explored mineral patches, geysers, and friendly refineries. */
