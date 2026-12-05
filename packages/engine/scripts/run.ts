@@ -1,15 +1,16 @@
-// Headless AI-vs-AI runner.
+// Headless bot-vs-bot runner.
 //
 //   node packages/engine/scripts/run.ts                      all pairings of the built-in races
 //   node packages/engine/scripts/run.ts bears fish           one pairing
-//   options: --seed=N --ticks=N --ai=easy|normal|hard|brutal --map=id --verbose --no-twice
+//   options: --seed=N --ticks=N --bot=<built-in bot id> --map=id --verbose --no-twice
 //
 // Every game is run twice with the same seed; the state hashes must match (determinism).
 import '../src/races.ts';
+import '../src/bots.ts';
 import { Game } from '../src/game.ts';
 import { loadMap } from '../src/map/maps.ts';
 import { ABILITY_DEFS, RACE_IDS, DEFS } from '../src/data/index.ts';
-import type { AIDifficulty } from '../src/player.ts';
+import { DEFAULT_BOT } from '../src/bot-registry.ts';
 import { TICK_RATE } from '../src/constants.ts';
 
 const args = process.argv.slice(2);
@@ -17,7 +18,7 @@ const opt = (k: string, d: string) => args.find((a) => a.startsWith(`--${k}=`))?
 const flag = (k: string) => args.includes(`--${k}`);
 const seed = Number(opt('seed', '7'));
 const maxTicks = Number(opt('ticks', String(30 * 60 * TICK_RATE)));
-const ai = opt('ai', 'hard') as AIDifficulty;
+const bot = opt('bot', DEFAULT_BOT);
 const mapId = opt('map', 'twin-craters');
 const verbose = flag('verbose');
 const races = args.filter((a) => !a.startsWith('--'));
@@ -36,8 +37,8 @@ function play(r1: string, r2: string): Result {
     map: loadMap(mapId),
     seed,
     players: [
-      { name: r1, race: r1, color: 0, team: 0, ai },
-      { name: r2, race: r2, color: 1, team: 1, ai },
+      { name: r1, race: r1, color: 0, team: 0, bot },
+      { name: r2, race: r2, color: 1, team: 1, bot },
     ],
   });
   const produced: Record<string, number>[] = [{}, {}];
@@ -65,8 +66,7 @@ function play(r1: string, r2: string): Result {
             if (e.isBuilding) blds[e.def.key] = (blds[e.def.key] ?? 0) + 1;
             else if (e.def.kind === 'unit' && !e.def.worker) units[e.def.key] = (units[e.def.key] ?? 0) + 1;
           }
-          const a = g.ais.find((x) => x.pi === p.index);
-          console.log(`  [${(g.tick / TICK_RATE / 60).toFixed(0)}m] ${p.race.padEnd(6)} sup ${p.supplyUsed}/${p.supplyMax} min ${p.minerals | 0} gas ${p.gas | 0} workers ${mine.filter((e) => e.def.worker).length} ai=${a?.state}/${a?.step}`);
+          console.log(`  [${(g.tick / TICK_RATE / 60).toFixed(0)}m] ${p.race.padEnd(6)} sup ${p.supplyUsed}/${p.supplyMax} min ${p.minerals | 0} gas ${p.gas | 0} workers ${mine.filter((e) => e.def.worker).length}`);
           console.log('       blds', JSON.stringify(blds));
           console.log('       units', JSON.stringify(units));
         }

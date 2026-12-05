@@ -82,6 +82,8 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW6006 | Bot targets an invalid or non-built-in race id. |
 | SW6007 | Bot source exceeds the 256 KB size limit. |
 | SW6008 | Bot touches built-in prototypes (`Object.prototype`, `Array.prototype`, etc.). |
+| SW6009 | Bot `desc` is longer than `BOT_DESC_MAX` (48) characters or spans lines. |
+| SW6010 | Bot `avatar` is not a unit of the bot's `race` (or the bot has no race). |
 | SW7001 | Bot threw an exception during `onStart` / module initialization (counts toward forfeit). |
 | SW7002 | Bot threw an exception during `onStep` — step commands dropped, game continues (counts toward forfeit). |
 | SW7003 | Bot exceeded its deterministic per-step operation fuel budget — turn skipped (counts toward forfeit). |

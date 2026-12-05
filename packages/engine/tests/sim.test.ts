@@ -115,15 +115,15 @@ describe('simulation', () => {
       ];
     };
     const runIt = () => {
-      const g = newGame('bears', 'birds', 7, 'normal');
+      const g = newGame('bears', 'birds', 7, 'commander');
       for (let i = 0; i < 20 * 120; i++) g.step(script(g).map((c) => ({ p: 0, c })));
       return g.hash();
     };
     expect(runIt()).toBe(runIt());
   });
 
-  it('build, train and fight: AIs expand, produce armies and trade blows', () => {
-    const g = newGame('fish', 'birds', 1234, 'normal');
+  it('build, train and fight: bots expand, produce armies and trade blows', () => {
+    const g = newGame('fish', 'birds', 1234, 'commander');
     for (let i = 0; i < 20 * 60 * 14 && !g.over; i++) g.step([]);
     for (const p of g.players) {
       expect(p.stats.unitsProduced).toBeGreaterThan(30);
@@ -157,9 +157,9 @@ describe('simulation', () => {
   });
 
   it('replays reproduce a game exactly', () => {
-    const g = newGame('fish', 'birds', 31, 'normal');
-    g.players[0]!.ai = null;
-    g.ais = g.ais.filter((a) => a.pi !== 0);
+    const g = newGame('fish', 'birds', 31, 'commander');
+    g.players[0]!.bot = null;
+    g.bots = g.bots.filter((b) => b.pi !== 0);
     const log: [number, number, Command][] = [];
     for (let i = 0; i < 20 * 90; i++) {
       const cmds: Command[] = [];
@@ -172,31 +172,31 @@ describe('simulation', () => {
       for (const c of cmds) log.push([g.tick, 0, c]);
       g.step(cmds.map((c) => ({ p: 0, c })));
     }
-    const setups = g.setups.map((s, i) => (i === 0 ? { ...s, ai: null } : s));
+    const setups = g.setups.map((s, i) => (i === 0 ? { ...s, bot: null } : s));
     const rep = JSON.parse(JSON.stringify(makeReplay(g, setups, log, 'test')));
     const r = simulateReplay(rep);
     expect(r.tick).toBe(g.tick);
     expect(r.hash()).toBe(g.hash());
   });
 
-  it('takeControlOfSeat hands control to human while opponents run live AI', () => {
-    const g = newGame('bears', 'birds', 19, 'normal');
+  it('takeControlOfSeat hands control to human while opponents run live bots', () => {
+    const g = newGame('bears', 'birds', 19, 'commander');
     const rec = new TranscriptRecorder();
     for (let i = 0; i < 20 * 60; i++) {
       g.step([]);
       rec.observe(g);
     }
-    expect(g.ais.map((a) => a.pi).sort()).toEqual([0, 1]);
-    takeControlOfSeat(g, 0, 'hard');
-    expect(g.players[0]!.ai).toBeNull();
-    expect(g.ais.map((a) => a.pi)).toEqual([1]);
-    // Also works when opponent previously had no AI (e.g. human-vs-human replay)
-    g.ais = [];
-    g.players[1]!.ai = null;
-    takeControlOfSeat(g, 0, 'hard');
-    expect(g.players[0]!.ai).toBeNull();
-    expect(g.players[1]!.ai).toBe('hard');
-    expect(g.ais.map((a) => a.pi)).toEqual([1]);
+    expect(g.bots.map((b) => b.pi)).toEqual([0, 1]);
+    takeControlOfSeat(g, 0);
+    expect(g.players[0]!.bot).toBeNull();
+    expect(g.bots.map((b) => b.pi)).toEqual([1]);
+    // Also works when the opponent had no bot (e.g. human-vs-human replay)
+    g.bots = [];
+    g.players[1]!.bot = null;
+    takeControlOfSeat(g, 0, 'commander');
+    expect(g.players[0]!.bot).toBeNull();
+    expect(g.players[1]!.bot).toBe('commander');
+    expect(g.bots.map((b) => b.pi)).toEqual([1]);
     for (let i = 0; i < 40; i++) g.step([]);
     expect(rec.turningPointTick(g.tick)).toBeGreaterThanOrEqual(0);
   });

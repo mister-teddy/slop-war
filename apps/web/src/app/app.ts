@@ -3,7 +3,8 @@ import { RACES, RACE_IDS, DEFS, unitDefsFor } from '@slopwar/engine/data/index.t
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
-import type { AIDifficulty, PlayerSetup } from '@slopwar/engine/player.ts';
+import type { PlayerSetup } from '@slopwar/engine/player.ts';
+import { BOTS, BOT_IDS, DEFAULT_BOT } from '@slopwar/engine/bot-registry.ts';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
 import { AudioEngine } from '../audio/audio.ts';
@@ -14,7 +15,8 @@ import { h, mapPreview, select } from './ui.ts';
 import { ReplaySession, downloadText, makeReplay, parseReplay, type ReplayFile } from '../net/replay.ts';
 import { createStartScreen } from './startscreen.ts';
 import { createManualScreen } from './manual.ts';
-import { createArenaScreen, createReplayArchiveScreen, openImproveBotModal, type ArenaTab } from './arena.ts';
+import { battleReport, createArenaScreen, createReplayArchiveScreen, reportButton, type ArenaTab } from './arena.ts';
+import { emblemCanvas } from './emblem.ts';
 import { openAuthModal } from './auth.ts';
 
 export const GAME_TITLE = 'Slop War';
@@ -28,7 +30,8 @@ interface SlotCfg {
   race: RacePick;
   color: number;
   team: number;
-  ai: AIDifficulty | null;
+  /** built-in bot id; null for you */
+  bot: string | null;
 }
 
 export class App {
@@ -38,6 +41,10 @@ export class App {
   arena: ArenaClient;
   screen: HTMLElement | null = null;
   private screenDispose: (() => void) | null = null;
+  /** what Browser Back does on the current screen (same as its in-app back button) */
+  private screenBack: (() => void) | null = null;
+  /** open overlays, topmost last; Browser Back closes the topmost first */
+  private layers: (() => void)[] = [];
   game: GameScreen | null = null;
   private icons = new SpriteCache(2, 1.5);
   skirmish = {
@@ -52,8 +59,8 @@ export class App {
     this.audio = new AudioEngine(this.settings);
     this.arena = new ArenaClient(() => resolveApiUrl(this.settings.apiUrl));
     this.skirmish.slots = [
-      { name: this.arena.session?.handle ?? this.settings.name, race: RACE_IDS[0] ?? 'random', color: 1, team: 0, ai: null },
-      { name: 'Computer', race: 'random', color: 0, team: 1, ai: 'normal' },
+      { name: this.arena.session?.handle ?? this.settings.name, race: RACE_IDS[0] ?? 'random', color: 1, team: 0, bot: null },
+      { name: 'Computer', race: 'random', color: 0, team: 1, bot: DEFAULT_BOT },
     ];
     try {
       const saved = JSON.parse(localStorage.getItem(SKIRMISH_KEY) ?? 'null');
@@ -61,24 +68,79 @@ export class App {
         this.skirmish.map = saved.map;
         this.skirmish.speed = Number(saved.speed) || 1;
         this.skirmish.slots = saved.slots;
-        for (const sl of this.skirmish.slots) if (sl.race !== 'random' && !RACES[sl.race]) sl.race = 'random';
+        for (const [i, sl] of this.skirmish.slots.entries()) {
+          if (sl.race !== 'random' && !RACES[sl.race]) sl.race = 'random';
+          sl.bot = i === 0 ? null : sl.bot && BOTS[sl.bot] ? sl.bot : DEFAULT_BOT;
+        }
         this.skirmish.slots[0].name = this.arena.session?.handle ?? this.settings.name;
       }
     } catch {
       // ignore unreadable saved config
     }
+    // Browser Back never leaves the site: a guard entry stays ahead of the page, and each
+    // Back press runs the in-app back action, then restores the guard.
+    history.replaceState({ slop: 'base' }, '');
+    history.pushState({ slop: 'guard' }, '');
+    window.addEventListener('popstate', () => {
+      this.back();
+      history.pushState({ slop: 'guard' }, '');
+    });
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock, { once: false, passive: true });
     window.addEventListener('keydown', unlock, { once: false });
   }
 
+  /** A fresh canvas (safe to show in several places at once). */
   iconCanvas(def: EntityDef, color: number, px: number): HTMLCanvasElement {
-    return this.icons.icon(def, color, px);
+    const src = this.icons.icon(def, color, px);
+    const c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    c.getContext('2d')!.drawImage(src, 0, 0);
+    return c;
   }
 
-  show(el: HTMLElement, dispose?: () => void): void {
+  /** Browser Back: close the topmost overlay, else pause the game, else leave the screen. */
+  back(): void {
+    const top = this.layers.pop();
+    if (top) top();
+    else if (this.game) this.ingameMenu(this.game);
+    else this.screenBack?.();
+  }
+
+  /** Register something Browser Back should close first (popped before it runs); returns the unregister function. */
+  pushLayer(close: () => void): () => void {
+    this.layers.push(close);
+    return () => {
+      this.layers = this.layers.filter((x) => x !== close);
+    };
+  }
+
+  /**
+   * Show an overlay; Browser Back closes it like its ✕. Returns its close function;
+   * `close(true)` hands over to another view (skips canClose and onClose).
+   */
+  modal(el: HTMLElement, opts: { canClose?: () => boolean; onClose?: () => void } = {}): (handover?: boolean) => void {
+    const close = (handover = false): void => {
+      if (!handover && opts.canClose && !opts.canClose()) return;
+      off();
+      el.remove();
+      if (!handover) opts.onClose?.();
+    };
+    // Back pops this layer before running it; a modal that refuses to close stays on top.
+    const layer = (): void => {
+      close();
+      if (el.isConnected) this.layers.push(layer);
+    };
+    const off = this.pushLayer(layer);
+    this.root.appendChild(el);
+    return close;
+  }
+
+  show(el: HTMLElement, dispose?: () => void, back: (() => void) | null = () => this.mainMenu()): void {
     this.screenDispose?.();
     this.screenDispose = dispose ?? null;
+    this.screenBack = back;
     this.screen?.remove();
     this.screen = el;
     this.root.appendChild(el);
@@ -89,7 +151,7 @@ export class App {
   mainMenu(notice?: { text: string; kind: 'ok' | 'err' }): void {
     this.audio.startMusic();
     const view = createStartScreen(this, notice);
-    this.show(view.el, view.dispose);
+    this.show(view.el, view.dispose, null);
   }
 
   // ------------------------------------------------------------------ multiplayer arena & replay archive
@@ -120,18 +182,20 @@ export class App {
         'div',
         { class: 'slot' },
         h('div', { class: 'who' }, i === 0 ? (this.arena.session?.handle ?? s.name) : 'Computer'),
-        select(this.raceOptions(), s.race, (v) => (s.race = v as RacePick)),
+        i > 0 && BOTS[s.bot ?? '']?.race
+          ? h('span', { class: 'muted small' }, RACES[s.race as RaceId]?.name ?? s.race)
+          : select(this.raceOptions(), s.race, (v) => (s.race = v as RacePick)),
         i === 0
           ? h('span', { class: 'muted small' }, 'You')
           : select(
-              [
-                { value: 'easy', label: 'Easy' },
-                { value: 'normal', label: 'Normal' },
-                { value: 'hard', label: 'Hard' },
-                { value: 'brutal', label: 'Brutal' },
-              ],
-              s.ai ?? 'normal',
-              (v) => (s.ai = v as AIDifficulty),
+              BOT_IDS.map((id) => ({ value: id, label: `🤖 ${BOTS[id]!.name}` })),
+              s.bot ?? DEFAULT_BOT,
+              (v) => {
+                s.bot = v;
+                const race = BOTS[v]?.race;
+                if (race && RACES[race]) s.race = race as RaceId;
+                rerender();
+              },
             ),
         select(
           Array.from({ length: maxPlayers }, (_, t) => ({ value: String(t), label: `Team ${t + 1}` })),
@@ -153,7 +217,7 @@ export class App {
         'div',
         { class: 'page-head-left' },
         h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { this.audio.ui('click'); this.mainMenu(); } }, '← Star Map'),
-        h('div', {}, h('div', { class: 'kicker' }, 'OFFLINE COMBAT'), h('h1', { class: 'page-title' }, 'Skirmish vs AI')),
+        h('div', {}, h('div', { class: 'kicker' }, 'OFFLINE COMBAT'), h('h1', { class: 'page-title' }, 'Skirmish')),
       ),
       h(
         'div',
@@ -191,7 +255,7 @@ export class App {
           ? h('button', { class: 'mbtn compact', onclick: () => {
               const used = new Set(sk.slots.map((s) => s.color));
               const color = [0, 2, 3, 4, 5, 6, 7, 1].find((c) => !used.has(c)) ?? 0;
-              sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, ai: 'normal' });
+              sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, bot: DEFAULT_BOT });
               rerender();
             } }, '+ Add computer player')
           : null,
@@ -229,11 +293,11 @@ export class App {
     const seed = (Math.random() * 2 ** 31) | 0;
     const rnd = (r: RacePick): RaceId => (r === 'random' ? RACE_IDS[Math.floor(Math.random() * RACE_IDS.length)] : r);
     const players: PlayerSetup[] = sk.slots.map((s, i) => ({
-      name: i === 0 ? this.arena.session?.handle || this.settings.name || 'Commander' : `${(s.ai ?? 'normal')[0].toUpperCase()}${(s.ai ?? 'normal').slice(1)} AI`,
+      name: i === 0 ? this.arena.session?.handle || this.settings.name || 'Commander' : BOTS[s.bot ?? DEFAULT_BOT]?.name ?? 'Bot',
       race: rnd(s.race),
       color: s.color,
       team: s.team,
-      ai: i === 0 ? null : s.ai ?? 'normal',
+      bot: i === 0 ? null : s.bot ?? DEFAULT_BOT,
     }));
     if (new Set(players.map((p) => p.team)).size < 2 && players.length > 1) players.forEach((p, i) => (p.team = i));
     const game = new Game({ map: loadMap(sk.map), players, seed });
@@ -292,7 +356,7 @@ export class App {
 
     if (!this.arena.session) {
       openAuthModal(this, {
-        reason: 'Sign in to take live control of an army from this exact moment in the replay.',
+        reason: '⚔ Sign in to take control',
         pendingTakeover: rs.sourceRef ? { replayRef: rs.sourceRef, tick: rs.game.tick } : undefined,
         onSuccess: () => this.openSeatPicker(gs, rs),
         onCancel: () => {
@@ -308,10 +372,7 @@ export class App {
     const g = rs.game;
     const meHandle = this.arena.session?.handle.toLowerCase();
     const overlay = h('div', { class: 'screen overlay modal-backdrop' });
-    const cancel = () => {
-      overlay.remove();
-      rs.paused = false;
-    };
+    const cancel = this.modal(overlay, { onClose: () => (rs.paused = false) });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) cancel();
     });
@@ -331,16 +392,16 @@ export class App {
           class: 'seat-pick rts-bezel' + (isMe ? ' mine' : ''),
           disabled: p.defeated,
           onclick: () => {
-            overlay.remove();
+            cancel(true);
             this.executeTakeControl(gs, rs, p.index);
           },
         },
-        this.icons.icon(poster, p.color, 64),
+        this.iconCanvas(poster, p.color, 64),
         h(
           'div',
           { class: 'seat-info' },
-          h('div', {}, h('b', {}, p.name), isMe ? h('span', { class: 'mchip good', style: { marginLeft: '6px' } }, 'YOUR BOT') : null),
-          h('div', { class: 'muted small' }, `${race.name} · ◆ ${Math.floor(p.minerals)} · ⌂ ${Math.ceil(p.supplyUsed)}/${p.supplyMax}`),
+          h('div', {}, h('b', {}, p.name), isMe ? h('span', { class: 'mchip good', style: { marginLeft: '6px' } }, 'YOU') : null),
+          h('div', { class: 'muted small seat-stats' }, emblemCanvas(p.race, 16), ` ◆ ${Math.floor(p.minerals)} · ⌂ ${Math.ceil(p.supplyUsed)}/${p.supplyMax}`),
         ),
         h('span', { class: 'seat-cta' }, p.defeated ? 'Defeated' : 'Command ▶'),
       );
@@ -355,14 +416,12 @@ export class App {
         h(
           'div',
           { class: 'modal-head' },
-          h('div', {}, h('div', { class: 'kicker' }, `TAKE CONTROL AT ${mins}:${secs}`), h('h2', {}, 'Choose Command Seat')),
-          h('button', { type: 'button', class: 'qbtn', onclick: cancel }, '✕'),
+          h('div', {}, h('div', { class: 'kicker' }, `⏱ ${mins}:${secs}`), h('h2', {}, 'Take Control')),
+          h('button', { type: 'button', class: 'qbtn', onclick: () => cancel() }, '✕'),
         ),
-        h('p', { class: 'muted small', style: { marginTop: '0' } }, 'The opponent switches to live AI and reacts to your every move. Official bot rankings remain unchanged.'),
         h('div', { class: 'seat-list' }, ...seats),
       ),
     );
-    this.root.appendChild(overlay);
   }
 
   private executeTakeControl(gs: GameScreen, rs: ReplaySession, seat: number): void {
@@ -370,20 +429,16 @@ export class App {
     const savedCam = { x: cam.centerX, y: cam.centerY, zoom: cam.zoom };
     const live = rs.takeControl(seat);
     this.launch(live, { initialCamera: savedCam });
-    this.game?.hud.message(`Command online — controlling ${live.game.players[seat]?.name ?? 'forces'} (Alternate Timeline)`, 'info');
+    this.game?.hud.message(`Controlling ${live.game.players[seat]?.name ?? 'forces'}`, 'info');
     this.audio.ui('complete');
   }
 
   // ------------------------------------------------------------------ in-game menu
 
-  ingameMenu(gs: GameScreen): void {
+  ingameMenu(gs: GameScreen, wasPaused = gs.session.paused): void {
     const s = gs.session;
-    const wasPaused = s.paused;
     if (!s.online) s.paused = true;
-    const close = () => {
-      if (!s.online) s.paused = wasPaused;
-      overlay.remove();
-    };
+    let close: (handover?: boolean) => void = () => {};
     const isReplay = s instanceof ReplaySession;
     const overlay = h(
       'div',
@@ -393,7 +448,7 @@ export class App {
         { class: 'menu', style: { maxWidth: '420px' } },
         h('div', { class: 'title' }, h('h1', { style: { fontSize: '28px' } }, s.online ? 'Menu' : isReplay ? 'Replay Paused' : 'Paused')),
         isReplay
-          ? h('button', { class: 'mbtn primary', onclick: () => { overlay.remove(); this.requestTakeControl(gs); } }, '⚔ Take Control From Here')
+          ? h('button', { class: 'mbtn primary', onclick: () => { close(true); this.requestTakeControl(gs); } }, '⚔ Take Control')
           : null,
         s.localPlayer >= 0 && !s.online && s.log.length >= 0
           ? h('button', { class: 'mbtn', onclick: () => {
@@ -401,15 +456,15 @@ export class App {
               downloadText(`slop-war-${g.tick}.json`, JSON.stringify(makeReplay(g, g.setups, s.log, VERSION)));
             } }, '💾 Save replay so far')
           : null,
-        h('button', { class: isReplay ? 'mbtn' : 'mbtn primary', onclick: close }, 'Resume'),
+        h('button', { class: isReplay ? 'mbtn' : 'mbtn primary', onclick: () => close() }, 'Resume'),
         document.fullscreenEnabled ? h('button', { class: 'mbtn', onclick: () => toggleFullscreen() }, document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen') : null,
-        h('button', { class: 'mbtn', onclick: () => { overlay.remove(); this.settingsScreen(() => this.root.appendChild(overlay), true); } }, 'Settings'),
-        h('button', { class: 'mbtn', onclick: () => { overlay.remove(); this.manualScreen(true, () => this.root.appendChild(overlay)); } }, 'Field Manual'),
+        h('button', { class: 'mbtn', onclick: () => { close(true); this.settingsScreen(() => this.ingameMenu(gs, wasPaused), true); } }, 'Settings'),
+        h('button', { class: 'mbtn', onclick: () => { close(true); this.manualScreen(true, () => this.ingameMenu(gs, wasPaused)); } }, 'Field Manual'),
         s.localPlayer >= 0 ? h('button', { class: 'mbtn danger', onclick: () => { s.issue({ c: 'surrender' }); close(); } }, 'Surrender') : null,
-        h('button', { class: 'mbtn danger', onclick: () => { if (s.online) s.issue({ c: 'leave' }); overlay.remove(); this.quitGame(); } }, 'Quit to Star Map'),
+        h('button', { class: 'mbtn danger', onclick: () => { if (s.online) s.issue({ c: 'leave' }); close(true); this.quitGame(); } }, 'Quit to Star Map'),
       ),
     );
-    this.root.appendChild(overlay);
+    close = this.modal(overlay, { onClose: () => { if (!s.online) s.paused = wasPaused; } });
   }
 
   openReplay(): void {
@@ -461,15 +516,16 @@ export class App {
     const replayRef = isReplay ? (r.session as ReplaySession) : null;
     const milestones = replayRef?.milestones ?? [];
 
+    let close: (handover?: boolean) => void = () => {};
     const overlay = h(
       'div',
       { class: 'screen overlay' },
       h(
         'div',
         { class: 'menu' },
-        alt ? h('div', { class: 'kicker', style: { textAlign: 'center' } }, `ALTERNATE TIMELINE · ${alt.seatName}`) : null,
+        alt ? h('div', { class: 'kicker', style: { textAlign: 'center' } }, `⑂ ${alt.seatName}`) : null,
         h('div', { class: 'banner ' + (spectator ? 'win' : r.won ? 'win' : 'lose') }, bannerLabel),
-        h('p', { class: 'muted', style: { textAlign: 'center', margin: '0' } }, `Game time ${mins}:${secs}${replayRef?.replay.meta?.summary ? ` · ${replayRef.replay.meta.summary}` : ''}`),
+        h('p', { class: 'muted', style: { textAlign: 'center', margin: '0' } }, `⏱ ${mins}:${secs}${replayRef?.replay.meta?.summary ? ` · ${replayRef.replay.meta.summary}` : ''}`),
         h(
           'div',
           { class: 'card' },
@@ -482,7 +538,7 @@ export class App {
           ? h(
               'div',
               { class: 'card' },
-              h('h3', {}, 'Key Turning Points'),
+              h('h3', {}, 'Turning Points'),
               h(
                 'div',
                 { class: 'match-transcript' },
@@ -501,23 +557,16 @@ export class App {
                 {
                   class: 'mbtn primary',
                   onclick: () => {
-                    overlay.remove();
+                    close(true);
                     this.launchReplay(replayRef.replay, replayRef.sourceRef, {
                       seekTick: replayRef.turningPointTick,
                       promptTakeover: true,
                     });
                   },
                 },
-                '⚔ Take Control from Turning Point',
+                '⚔ Take Control',
               ),
-              h(
-                'button',
-                {
-                  class: 'mbtn',
-                  onclick: () => openImproveBotModal(this, undefined, replayRef.replay, g),
-                },
-                '🔧 Improve Bot',
-              ),
+              reportButton(() => battleReport({ replay: replayRef.replay, game: g })),
             )
           : null,
         !spectator
@@ -529,17 +578,17 @@ export class App {
                 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
                 downloadText(`slop-war-${stamp}.json`, JSON.stringify(rep));
               } }, alt ? '💾 Save Forked Replay' : '💾 Save Replay'),
-              alt ? h('button', { class: 'mbtn', onclick: () => openImproveBotModal(this, undefined, makeReplay(g, g.setups, r.session.log, VERSION), g) }, '🔧 Improve Bot') : null,
+              alt ? reportButton(() => battleReport({ replay: makeReplay(g, g.setups, r.session.log, VERSION), game: g })) : null,
             )
           : null,
         h('div', { class: 'row' },
-          h('button', { class: 'mbtn', onclick: () => overlay.remove() }, 'Keep watching'),
-          h('button', { class: 'mbtn', onclick: () => { overlay.remove(); this.game?.dispose(); this.game = null; this.multiplayerMenu('history'); } }, 'Multiplayer Arena'),
-          h('button', { class: 'mbtn primary', onclick: () => { overlay.remove(); this.quitGame(); } }, 'Star Map'),
+          h('button', { class: 'mbtn', onclick: () => close() }, 'Keep watching'),
+          h('button', { class: 'mbtn', onclick: () => { close(true); this.game?.dispose(); this.game = null; this.multiplayerMenu('history'); } }, 'Multiplayer'),
+          h('button', { class: 'mbtn primary', onclick: () => { close(true); this.quitGame(); } }, 'Star Map'),
         ),
       ),
     );
-    this.root.appendChild(overlay);
+    close = this.modal(overlay);
     if (!spectator) this.audio.say(r.won ? 'Victory' : 'Defeat');
   }
 
@@ -564,10 +613,7 @@ export class App {
     const toggle = (label: string, key: 'voice' | 'edgeScroll' | 'allBars' | 'lowFx' | 'tips') =>
       h('label', { class: 'toggle' }, label, h('input', { type: 'checkbox', checked: s[key], onchange: (e: Event) => { s[key] = (e.target as HTMLInputElement).checked; save(); } }));
 
-    const done = () => {
-      el.remove();
-      back();
-    };
+    let done: () => void = back;
 
     const header = !overlay
       ? h(
@@ -576,7 +622,7 @@ export class App {
           h(
             'div',
             { class: 'page-head-left' },
-            h('button', { type: 'button', class: 'qbtn back-btn', onclick: done }, '← Back'),
+            h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => done() }, '← Back'),
             h('div', {}, h('div', { class: 'kicker' }, 'SYSTEM CONFIG'), h('h1', { class: 'page-title' }, 'Settings')),
           ),
         )
@@ -609,28 +655,27 @@ export class App {
             { value: '3', label: 'Maximum' },
           ], String(s.maxDpr), (v) => { s.maxDpr = Number(v); save(); })),
         ),
-        h('button', { class: 'mbtn primary', onclick: done }, 'Done'),
+        h('button', { class: 'mbtn primary', onclick: () => done() }, 'Done'),
       ),
     );
-    if (overlay) this.root.appendChild(el);
-    else this.show(el);
+    if (overlay) done = this.modal(el, { onClose: back });
+    else this.show(el, undefined, back);
   }
 
   // ------------------------------------------------------------------ unified Field Manual & Credits
 
   manualScreen(overlay = false, back?: () => void, initialRace?: RaceId): void {
-    const view = createManualScreen(this, {
-      overlay,
-      initialRace,
-      onClose: () => {
-        view.dispose();
-        view.el.remove();
-        if (back) back();
-        else this.mainMenu();
-      },
-    });
-    if (overlay) this.root.appendChild(view.el);
-    else this.show(view.el, view.dispose);
+    const exit = back ?? (() => this.mainMenu());
+    let close: (() => void) | null = null;
+    const view = createManualScreen(this, { overlay, initialRace, onClose: () => (close ? close() : exit()) });
+    if (overlay) {
+      close = this.modal(view.el, {
+        onClose: () => {
+          view.dispose();
+          exit();
+        },
+      });
+    } else this.show(view.el, view.dispose, exit);
   }
 
   /** Alias kept for compatibility */

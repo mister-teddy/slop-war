@@ -1,7 +1,7 @@
 {
   "name": "Slop War",
   "short_name": "Slop War",
-  "description": "Free browser and mobile real-time strategy (RTS) game inspired by StarCraft and Warcraft. Skirmish unique races against AI or vibe-code your own units and bots.",
+  "description": "Free browser and mobile real-time strategy (RTS) game inspired by StarCraft and Warcraft. Skirmish unique races against bots or vibe-code your own units and bots.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

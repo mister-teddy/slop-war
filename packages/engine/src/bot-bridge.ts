@@ -29,7 +29,9 @@ import {
   type UnitOrderView,
   type UnitSnapshotBase,
 } from '@slopwar/api';
-import { applyCommandDetailed } from './commands.ts';
+import { BOTS, DEFAULT_BOT } from './bot-registry.ts';
+import { createNativeBotDriver } from './bot-runtime.ts';
+import { applyCommand, applyCommandDetailed } from './commands.ts';
 import { TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
 import type { EntityDef } from './data/types.ts';
@@ -40,7 +42,7 @@ import { dist } from './math.ts';
 import type { PlayerSetup } from './player.ts';
 import { ENGINE_VERSION, TranscriptRecorder, makeReplay, type ReplayFile, type SeatIdentity } from './replay.ts';
 import { isCloaked, maxHp, maxShields } from './stats.ts';
-import type { Command, TickCommand } from './types.ts';
+import type { Command } from './types.ts';
 
 export interface BotStaticInit {
   seat: number;
@@ -901,14 +903,64 @@ export function translateAndApplyBotCommands(
   return { applied, errors };
 }
 
+/** A seat driven by a bot: steps it every BOT_STEP_INTERVAL ticks inside `Game.step`. */
+export class BotSeat {
+  readonly pi: number;
+  readonly driver: BotDriver;
+  readonly logged: boolean;
+  readonly tracker: BotEventTracker;
+  lastErrors: BotCommandError[] = [];
+  readonly errors: BotCommandError[] = [];
+  readonly faults: BotFault[] = [];
+  forfeited = false;
+
+  /** `logged`: record applied commands in `g.botLog` (bots a replay cannot re-run by id). */
+  constructor(g: Game, pi: number, driver: BotDriver, logged: boolean) {
+    this.pi = pi;
+    this.driver = driver;
+    this.logged = logged;
+    this.tracker = new BotEventTracker(pi);
+    this.faults.push(...driver.init(buildStaticBotInit(g, pi)));
+    if (this.faults.length >= BOT_MAX_FAULTS) {
+      this.forfeited = true;
+      g.defeat(pi);
+    }
+  }
+
+  static builtin(g: Game, pi: number, botId: string): BotSeat {
+    const def = BOTS[botId];
+    if (!def) throw new Error(`Unknown bot '${botId}': register it first (import '@slopwar/engine/bots.ts')`);
+    return new BotSeat(g, pi, createNativeBotDriver(def), false);
+  }
+
+  update(g: Game): void {
+    if (g.tick % BOT_STEP_INTERVAL !== 0 || this.forfeited || g.players[this.pi]!.defeated) return;
+    const out = this.driver.step(buildBotStepSnapshot(g, this.pi, this.tracker, this.lastErrors));
+    this.faults.push(...out.faults);
+    if (out.forfeited || this.faults.length >= BOT_MAX_FAULTS) {
+      this.forfeited = true;
+      this.lastErrors = [];
+      const sur: Command = { c: 'surrender' };
+      applyCommand(g, this.pi, sur);
+      if (this.logged) g.botLog.push([g.tick, this.pi, sur]);
+      return;
+    }
+    const { applied, errors } = translateAndApplyBotCommands(g, this.pi, out.commands);
+    if (this.logged) for (const c of applied) g.botLog.push([g.tick, this.pi, c]);
+    this.lastErrors = errors;
+    this.errors.push(...errors);
+  }
+}
+
 export interface BotMatchSeat {
   name: string;
   race: string;
   raceHash?: string;
   color: number;
   team: number;
-  /** Built-in AI difficulty when `driver` is omitted. */
-  ai?: PlayerSetup['ai'];
+  /** Built-in bot id when `driver` is omitted (default: DEFAULT_BOT). */
+  bot?: string;
+  /** A sandboxed bot; its commands are recorded in the replay. */
   driver?: BotDriver;
 }
 
@@ -924,9 +976,9 @@ export interface BotMatchResult {
 }
 
 /**
- * Run a deterministic headless match with any mix of sandboxed Bots and built-in AIs,
- * recording all applied lockstep commands, content hashes, milestones, SW7xxx faults,
- * and SW8xxx command rejections.
+ * Run a deterministic headless match between built-in and sandboxed bots, recording the
+ * sandboxed bots' applied commands, content hashes, milestones, SW7xxx faults and SW8xxx
+ * command rejections.
  */
 export function runBotMatch(opts: {
   mapId: string;
@@ -941,81 +993,38 @@ export function runBotMatch(opts: {
     race: s.race,
     color: s.color,
     team: s.team,
-    ...(s.driver ? {} : { ai: s.ai ?? 'normal' }),
+    ...(s.driver ? {} : { bot: s.bot ?? DEFAULT_BOT }),
   }));
 
   const g = new Game({ map: loadMap(opts.mapId), seed: opts.seed, players });
   const recorder = new TranscriptRecorder();
-  const log: [number, number, Command][] = [];
-  const trackers = opts.seats.map((_, i) => new BotEventTracker(i));
-  const lastErrors: BotCommandError[][] = opts.seats.map(() => []);
-  const allErrors: BotCommandError[][] = opts.seats.map(() => []);
-  const allFaults: BotFault[][] = opts.seats.map(() => []);
-  const forfeited = opts.seats.map(() => false);
-
   try {
-    // Initialize every custom bot driver
     opts.seats.forEach((seat, i) => {
-      if (!seat.driver) return;
-      const initFaults = seat.driver.init(buildStaticBotInit(g, i));
-      if (initFaults.length) {
-        allFaults[i]!.push(...initFaults);
-        if (allFaults[i]!.length >= BOT_MAX_FAULTS) {
-          forfeited[i] = true;
-          g.defeat(i);
-        }
-      }
+      if (seat.driver) g.bots.push(new BotSeat(g, i, seat.driver, true));
     });
-
+    g.bots.sort((a, b) => a.pi - b.pi);
     while (g.tick < maxTicks && !g.over) {
-      const tickCmds: TickCommand[] = [];
-
-      if (g.tick % BOT_STEP_INTERVAL === 0) {
-        for (let i = 0; i < opts.seats.length; i++) {
-          const driver = opts.seats[i]!.driver;
-          if (!driver || g.players[i]!.defeated) continue;
-          const snap = buildBotStepSnapshot(g, i, trackers[i]!, lastErrors[i]!);
-          const out = driver.step(snap);
-          if (out.faults.length) {
-            allFaults[i]!.push(...out.faults);
-          }
-          if (out.forfeited || allFaults[i]!.length >= BOT_MAX_FAULTS) {
-            forfeited[i] = true;
-            const sur: Command = { c: 'surrender' };
-            tickCmds.push({ p: i, c: sur });
-            log.push([g.tick, i, sur]);
-            lastErrors[i] = [];
-            continue;
-          }
-          // Apply commands deterministically and capture SW8xxx rejections for next step
-          const { applied, errors } = translateAndApplyBotCommands(g, i, out.commands);
-          for (const c of applied) log.push([g.tick, i, c]);
-          lastErrors[i] = errors;
-          if (errors.length) allErrors[i]!.push(...errors);
-        }
-      }
-
-      g.step(tickCmds);
+      g.step([]);
       recorder.observe(g);
-      for (const tr of trackers) tr.observeTick(g);
     }
   } finally {
     for (const s of opts.seats) s.driver?.dispose();
   }
 
+  const seatOf = (i: number) => g.bots.find((b) => b.pi === i);
   const stateHash = g.hash();
   const seats: SeatIdentity[] = opts.seats.map((s, i) => ({
     seat: i,
     name: s.name,
     race: s.race,
     ...(s.raceHash ? { raceHash: s.raceHash } : {}),
-    ...(s.driver ? { botId: s.driver.id, ...(s.driver.hash ? { botHash: s.driver.hash } : {}) } : {}),
-    faults: allFaults[i]!.length,
-    rejectedCommands: allErrors[i]!.length,
-    forfeited: forfeited[i],
+    ...(s.driver ? { botId: s.driver.id, ...(s.driver.hash ? { botHash: s.driver.hash } : {}) } : { botId: s.bot ?? DEFAULT_BOT }),
+    faults: seatOf(i)?.faults.length ?? 0,
+    rejectedCommands: seatOf(i)?.errors.length ?? 0,
+    forfeited: seatOf(i)?.forfeited ?? false,
   }));
 
-  const replay = makeReplay(g, players, log, ENGINE_VERSION, {
+  const replay = makeReplay(g, players, g.botLog, ENGINE_VERSION, {
     meta: {
       ...(opts.matchId ? { matchId: opts.matchId } : {}),
       engineVersion: ENGINE_VERSION,
@@ -1034,7 +1043,7 @@ export function runBotMatch(opts: {
     winners: g.winners,
     ticks: g.tick,
     seats,
-    faultsBySeat: allFaults,
-    errorsBySeat: allErrors,
+    faultsBySeat: opts.seats.map((_, i) => seatOf(i)?.faults ?? []),
+    errorsBySeat: opts.seats.map((_, i) => seatOf(i)?.errors ?? []),
   };
 }

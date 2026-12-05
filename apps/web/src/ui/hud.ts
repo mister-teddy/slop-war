@@ -108,7 +108,7 @@ export class Hud {
     if (cb.alternateTimeline) {
       const badge = el('div', 'hud-alt-badge panel rts-bezel', topWrap);
       badge.textContent = `⚔ ALTERNATE TIMELINE · ${cb.alternateTimeline.seatName}`;
-      badge.title = 'Live takeover from replay — does not overwrite the official bot result';
+      badge.title = 'Live takeover: official result unchanged';
     }
     const top = el('div', 'hud-top panel rts-bezel', topWrap);
     const res = (cls: string, label: string) => {
@@ -250,7 +250,7 @@ export class Hud {
         const pct = Math.max(3, Math.min(97, (ms.tick / rep.totalTicks) * 100));
         const pin = el('button', `spec-pin ${ms.kind}`, pins);
         pin.style.left = `${pct.toFixed(1)}%`;
-        pin.title = `${fmtTime(ms.time)} — ${ms.text} (click to jump)`;
+        pin.title = `${fmtTime(ms.time)} · ${ms.text}`;
         pin.addEventListener('click', (ev) => {
           ev.stopPropagation();
           rep.seek(Math.max(0, ms.tick - 120), ms.x !== undefined && ms.y !== undefined ? { x: ms.x, y: ms.y } : undefined);

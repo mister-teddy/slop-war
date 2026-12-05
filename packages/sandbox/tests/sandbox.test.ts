@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import '@slopwar/engine/races.ts';
+import '@slopwar/engine/bots.ts';
 import {
   computeUnitCounters,
   registerStandaloneUnit,
@@ -15,7 +16,7 @@ const root = resolve(import.meta.dirname, '..', '..', '..');
 describe('QuickJS WASM deterministic bot sandbox', () => {
   it('runs two sandboxed TypeScript bots deterministically with identical state hashes', async () => {
     const b1a = await loadQuickJsBotFile(resolve(root, 'bots/bear-siege/index.ts'));
-    const b2a = await loadQuickJsBotFile(resolve(root, 'bots/starter-macro/index.ts'));
+    const b2a = await loadQuickJsBotFile(resolve(root, 'bots/commander/index.ts'));
     const r1 = runBotMatch({
       mapId: 'twin-craters',
       seed: 42,
@@ -27,7 +28,7 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
     });
 
     const b1b = await loadQuickJsBotFile(resolve(root, 'bots/bear-siege/index.ts'));
-    const b2b = await loadQuickJsBotFile(resolve(root, 'bots/starter-macro/index.ts'));
+    const b2b = await loadQuickJsBotFile(resolve(root, 'bots/commander/index.ts'));
     const r2 = runBotMatch({
       mapId: 'twin-craters',
       seed: 42,
@@ -65,7 +66,7 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
       maxTicks: 200,
       seats: [
         { name: 'Crash Bot', race: 'bears', color: 1, team: 0, driver: crashBot },
-        { name: 'Defender', race: 'fish', color: 0, team: 1, ai: 'easy' },
+        { name: 'Defender', race: 'fish', color: 0, team: 1, bot: 'commander' },
       ],
     });
 
@@ -113,7 +114,7 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
       maxTicks: 400,
       seats: [
         { name: 'Probe', race: 'bears', color: 1, team: 0, driver: probeBot },
-        { name: 'AI', race: 'fish', color: 0, team: 1, ai: 'easy' },
+        { name: 'AI', race: 'fish', color: 0, team: 1, bot: 'commander' },
       ],
     });
 

@@ -7,7 +7,7 @@
 //     "50 Hawks vs 50 Rangers") on a flat deterministic arena and steps it live in the real
 //     Slop War engine + canvas renderer!
 
-import { planCast } from './ai/spells.ts';
+import { planCast } from './systems/spells.ts';
 import { TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, RACES, RACE_IDS } from './data/index.ts';
 import type { EntityDef } from './data/types.ts';

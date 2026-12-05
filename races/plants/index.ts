@@ -11,12 +11,14 @@ import {
   podspitter, pottingGrove, puffcap, snapmaw, solsticeCrown, sunbloomHeart, sunbulb, thornbed,
 } from './buildings.ts';
 import { research } from './research.ts';
+import { emblem } from './emblem.ts';
 
 export default b.race({
   id: 'plants',
   name: 'Plants',
   desc: 'A living turret-garden! Sunbulbs spread green turf across the map so you can root attacking plants everywhere—Podspitters, Frostpods, Snapmaws, Puffcaps, Frostmelons, Ironnut Bastions and Emberstumps—backed by a punchy mobile potted army.',
   theme: 'turret-garden defenders, spreading sunbulb turf, flaming aura, garrison bastions, mobile potted finishers',
+  emblem,
   mechanics: { build: 'summon', production: 'queue', placement: 'ground', sustain: 'regenerate' },
   worker: 'sproutling',
   townhall: 'sunbloom-heart',

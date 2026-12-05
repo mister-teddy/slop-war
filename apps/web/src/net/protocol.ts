@@ -5,10 +5,10 @@
 // broadcasts each turn to every client, which all execute identical simulations.
 
 import type { Command } from '@slopwar/engine/types.ts';
-import type { AIDifficulty, PlayerSetup } from '@slopwar/engine/player.ts';
+import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 export const TURN_TICKS = 2;
 export const BASE_TURN_MS = 100;
 /** clients send a state hash every N turns for desync detection */
@@ -19,7 +19,7 @@ export const MAX_LAG_TURNS = 30;
 export const DROP_AFTER_MS = 45000;
 
 export type RacePick = RaceId | 'random';
-export type SlotKind = 'open' | 'closed' | 'human' | 'ai';
+export type SlotKind = 'open' | 'closed' | 'human' | 'bot';
 
 export interface Slot {
   kind: SlotKind;
@@ -28,7 +28,8 @@ export interface Slot {
   race: RacePick;
   color: number;
   team: number;
-  ai?: AIDifficulty;
+  /** built-in bot id when kind is 'bot' */
+  bot?: string;
 }
 
 export interface RoomInfo {
@@ -57,7 +58,7 @@ export type C2S =
   | { t: 'create'; name: string; map: string; maxPlayers: number; public: boolean }
   | { t: 'join'; code: string }
   | { t: 'leaveRoom' }
-  | { t: 'slot'; slot: number; race?: RacePick; color?: number; team?: number; kind?: SlotKind; ai?: AIDifficulty }
+  | { t: 'slot'; slot: number; race?: RacePick; color?: number; team?: number; kind?: SlotKind; bot?: string }
   | { t: 'settings'; map?: string; maxPlayers?: number; speed?: number }
   | { t: 'chat'; text: string }
   | { t: 'start' }

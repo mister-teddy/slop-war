@@ -1,14 +1,13 @@
 import type { RaceId } from './data/types.ts';
 import { STARTING_GAS, STARTING_MINERALS } from './constants.ts';
 
-export type AIDifficulty = 'easy' | 'normal' | 'hard' | 'brutal';
-
 export interface PlayerSetup {
   name: string;
   race: RaceId;
   color: number;
   team: number;
-  ai?: AIDifficulty | null;
+  /** built-in bot id (see bot-registry.ts) driving this seat; omit for a human or attached bot */
+  bot?: string | null;
   /** preferred start location index; -1 or undefined = random */
   start?: number;
 }
@@ -33,11 +32,9 @@ export class Player {
   race: RaceId;
   color: number;
   team: number;
-  ai: AIDifficulty | null;
+  bot: string | null;
   minerals = STARTING_MINERALS;
   gas = STARTING_GAS;
-  /** mining income multiplier (Brutal AI bonus) */
-  incomeMult = 1;
   supplyUsed = 0;
   supplyMax = 0;
   /** completed research levels */
@@ -77,7 +74,7 @@ export class Player {
     this.race = setup.race;
     this.color = setup.color;
     this.team = setup.team;
-    this.ai = setup.ai ?? null;
+    this.bot = setup.bot ?? null;
   }
 
   level(upgrade: string): number {

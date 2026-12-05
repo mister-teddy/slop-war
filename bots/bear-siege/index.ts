@@ -8,8 +8,9 @@ import type bears from '../../races/bears/index.ts';
 export default defineBot<typeof bears>({
   id: 'bear-siege',
   name: 'Bear Siege',
-  desc: 'Race-typed Bears bot: Ranger + Honey Rush + Braced Kodiak timing push.',
+  desc: 'Rangers and braced Kodiaks in a timing push',
   race: 'bears',
+  avatar: 'kodiak',
 
   onStep(ctx) {
     const workers = ctx.units.filter((u) => u.type === 'hardhat');

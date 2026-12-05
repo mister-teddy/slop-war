@@ -8,7 +8,7 @@
 
 import { TIER_LIMITS, type Tier } from '@slopwar/api';
 import { priceRace } from '../../check/src/pricing.ts';
-import { planCast } from './ai/spells.ts';
+import { planCast } from './systems/spells.ts';
 import { TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, RACES } from './data/index.ts';
 import type { EntityDef } from './data/types.ts';

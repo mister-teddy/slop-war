@@ -12,7 +12,7 @@ import {
 import { advanceConstruction } from './structures.ts';
 import { canPlace } from './placement.ts';
 import { castAbility, targetError } from './abilities.ts';
-import { planCast } from '../ai/spells.ts';
+import { planCast } from './spells.ts';
 import { cargoUpdate, doLoad, doPickup, doUnload } from './cargo.ts';
 
 export function updateUnits(g: Game): void {
@@ -450,7 +450,7 @@ function nearestMineral(g: Game, x: number, y: number, maxD: number, exclude = 0
 }
 
 function deposit(g: Game, e: Entity, p: Player): void {
-  const amt = e.carry * p.incomeMult;
+  const amt = e.carry;
   if (e.carryKind === 1) {
     p.minerals += amt;
     p.stats.mineralsGathered += amt;

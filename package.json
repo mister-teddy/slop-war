@@ -7,8 +7,8 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "node packages/check/src/cli.ts",
-    "prices": "node packages/check/src/cli.ts --prices",
+    "check": "node packages/cli/src/cli.ts check",
+    "prices": "node packages/cli/src/cli.ts check --prices",
     "slop": "node packages/cli/src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/engine/tsconfig.json --noEmit && tsc -p packages/sandbox/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",

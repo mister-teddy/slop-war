@@ -10,12 +10,14 @@ import {
   resinChamber, royalCocoon, sandPit, spikeStalk, termiteMound, venomChimney, waspSpire,
 } from './buildings.ts';
 import { research } from './research.ts';
+import { emblem } from './emblem.ts';
 
 export default b.race({
   id: 'bugs',
   name: 'Bugs',
   desc: 'A relentless insect swarm that hatches from eggs at the Hive Heart, morphs Grubs into structures on spreading brood ground, regenerates, and evolves deadlier forms.',
   theme: 'swarming chitinous hive, eggs, burrowing antlions, bouncing wasps, horned colossi, mind parasites',
+  emblem,
   mechanics: { build: 'morph', production: 'eggs', placement: 'ground', sustain: 'regenerate' },
   worker: 'grub',
   townhall: 'hive-heart',

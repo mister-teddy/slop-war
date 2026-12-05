@@ -2,12 +2,13 @@
 // the command log. `simulateReplay` re-runs one headlessly; the web client plays them back
 // with speed control, turning-point scrubbing, and mid-replay Take Control.
 
-import { AIController } from './ai/ai.ts';
+import { BotSeat } from './bot-bridge.ts';
+import { DEFAULT_BOT } from './bot-registry.ts';
 import { TICK_RATE } from './constants.ts';
 import { DEFS, RACES } from './data/index.ts';
 import { Game } from './game.ts';
 import { loadMap } from './map/maps.ts';
-import type { AIDifficulty, PlayerSetup } from './player.ts';
+import type { PlayerSetup } from './player.ts';
 import type { Command, TickCommand } from './types.ts';
 
 export const REPLAY_VERSION = 1;
@@ -140,23 +141,20 @@ export function simulateReplay(r: ReplayFile, ticks = r.ticks): Game {
 
 /**
  * Hand live human control of `seat` during an in-progress replay/game.
- * Removes `seat`'s AI controller and ensures every other living player has an AI
- * controller so opponents react dynamically to the player's new commands.
+ * Removes `seat`'s bot and gives every other living player a live built-in bot (its own,
+ * else `fallbackBot`) so opponents react to the player's new commands.
  */
-export function takeControlOfSeat(game: Game, seat: number, fallbackAi: AIDifficulty = 'hard'): void {
+export function takeControlOfSeat(game: Game, seat: number, fallbackBot: string = DEFAULT_BOT): void {
   const me = game.players[seat];
   if (!me) throw new Error(`Invalid seat ${seat}`);
-  game.ais = game.ais.filter((a) => a.pi !== seat);
-  me.ai = null;
-  me.incomeMult = 1;
+  game.bots = game.bots.filter((b) => b.pi !== seat);
+  me.bot = null;
   for (const p of game.players) {
-    if (p.index === seat || p.defeated) continue;
-    if (!game.ais.some((a) => a.pi === p.index)) {
-      const diff = p.ai ?? fallbackAi;
-      p.ai = diff;
-      game.ais.push(new AIController(game, p.index, diff));
-    }
+    if (p.index === seat || p.defeated || game.bots.some((b) => b.pi === p.index)) continue;
+    p.bot = p.bot ?? fallbackBot;
+    game.bots.push(BotSeat.builtin(game, p.index, p.bot));
   }
+  game.bots.sort((a, b) => a.pi - b.pi);
 }
 
 interface DeathSample {

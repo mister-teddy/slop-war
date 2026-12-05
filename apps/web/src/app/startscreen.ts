@@ -47,8 +47,8 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     {
       id: 'skirmish',
       label: 'Skirmish',
-      sub: 'VS AI · 5 RACES',
-      brief: 'Launch an instant offline skirmish against AI across all 5 races.',
+      sub: 'VS BOTS · 5 RACES',
+      brief: 'Offline battle against built-in bots.',
       x: 0.27,
       y: 0.30,
       action: () => {
@@ -60,7 +60,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       id: 'multiplayer',
       label: 'Multiplayer',
       sub: 'BOT ARENA · CHALLENGES',
-      brief: 'Browse player bots, send async challenges, get daily email battle reports & take control mid-replay.',
+      brief: 'Bot ladder, challenges, replays, Take Control.',
       x: 0.28,
       y: 0.63,
       action: () => {
@@ -71,8 +71,8 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     {
       id: 'manual',
       label: 'Field Manual',
-      sub: 'RACES · UNITS · CONTROLS',
-      brief: 'Interactive visual guide: animated unit roster, stats, sounds, tech & controls.',
+      sub: 'TECH TREE · LAB · CONTROLS',
+      brief: 'Tech trees, unit stats, duels, controls.',
       x: 0.72,
       y: 0.36,
       action: () => {
@@ -84,7 +84,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       id: 'replays',
       label: 'Replays',
       sub: 'WATCH · TAKE CONTROL',
-      brief: 'Watch battle replays directly without signing in — jump into any turning point to take command.',
+      brief: 'Watch any battle, take control anytime.',
       x: 0.73,
       y: 0.74,
       action: () => {
@@ -113,7 +113,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
   let raf = 0;
   let disposed = false;
 
-  const briefEl = h('div', { class: 'sc-brief' }, 'Select a sector node — Multiplayer Arena is open for bot challenges.');
+  const briefEl = h('div', { class: 'sc-brief' }, 'Select a sector');
 
   const setHover = (id: NodeId | null) => {
     if (hovered === id) return;
@@ -123,7 +123,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       const n = nodes.find((x) => x.id === id);
       if (n) briefEl.textContent = n.brief;
     } else {
-      briefEl.textContent = 'Select a sector node — Multiplayer Arena is open for bot challenges.';
+      briefEl.textContent = 'Select a sector';
     }
   };
 

@@ -20,15 +20,39 @@ afterAll(() => {
 });
 
 describe('bot static & determinism checker (SW6xxx)', () => {
-  it('accepts starter-macro and race-typed bear-siege bots with zero errors', async () => {
-    const a = await checkBotFile(join(root, 'bots/starter-macro/index.ts'));
+  it('accepts the race-agnostic commander and race-typed bear-siege bots with zero errors', async () => {
+    const a = await checkBotFile(join(root, 'bots/commander/index.ts'));
     expect(a.issues.filter((i) => i.severity === 'error')).toEqual([]);
-    expect(a.bot?.id).toBe('starter-macro');
+    expect(a.bot?.id).toBe('commander');
 
     const b = await checkBotFile(join(root, 'bots/bear-siege/index.ts'));
     expect(b.issues.filter((i) => i.severity === 'error')).toEqual([]);
     expect(b.bot?.id).toBe('bear-siege');
     expect(b.bot?.race).toBe('bears');
+  });
+
+  it('rejects a too-long desc (SW6009) and an avatar outside the race (SW6010, TS2322)', async () => {
+    // inside the repo so '@slopwar/api' and the races resolve like a real bot
+    const dir = mkdtempSync(join(root, 'bots', '.tmp-check-'));
+    tmpDirs.push(dir);
+    const file = join(dir, 'index.ts');
+    writeFileSync(
+      file,
+      `import { defineBot } from '@slopwar/api';
+       import type bears from '../../races/bears/index.ts';
+       export default defineBot<typeof bears>({
+         id: 'wordy', name: 'Wordy', race: 'bears', avatar: 'dragon',
+         desc: 'This description is far too long to fit on one Arena card line',
+         onStep() {},
+       });`,
+      'utf8',
+    );
+    const typed = await checkBotFile(file);
+    expect(typed.issues.map((i) => i.code)).toContain('TS2322');
+    const res = await checkBotFile(file, { typecheck: false, raceUnits: () => ['ranger', 'kodiak'] });
+    const codes = res.issues.map((i) => i.code);
+    expect(codes).toContain('SW6009');
+    expect(codes).toContain('SW6010');
   });
 
   it('rejects Math.random and Date as SW6003 non-deterministic APIs', async () => {

@@ -1,5 +1,6 @@
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
+import { BOTS, BOT_IDS, DEFAULT_BOT } from '@slopwar/engine/bot-registry.ts';
 import { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { NetClient, defaultServerUrl } from '../net/client.ts';
@@ -34,7 +35,7 @@ class Lobby {
   connectScreen(msg = ''): void {
     const nameIn = h('input', { type: 'text', value: this.s.name, maxLength: 20 }) as HTMLInputElement;
     const urlIn = h('input', { type: 'url', value: this.s.server || defaultServerUrl(), spellcheck: false }) as HTMLInputElement;
-    const status = h('p', { class: 'small', style: { color: 'var(--bad)', minHeight: '1em' } }, msg);
+    const status = h('p', { class: 'small', style: { color: 'var(--bad)', margin: msg ? undefined : '0' } }, msg);
     const go = async () => {
       this.s.name = nameIn.value.trim().slice(0, 20) || 'Commander';
       const url = urlIn.value.trim();
@@ -47,7 +48,7 @@ class Lobby {
         await c.connect(url, this.s.name);
       } catch (e) {
         status.style.color = 'var(--bad)';
-        status.textContent = `${(e as Error).message}. Make sure a Slop War relay server is running at that address (multiplayer is not wired up yet in this port).`;
+        status.textContent = `${(e as Error).message}`;
         return;
       }
       this.client = c;
@@ -72,26 +73,24 @@ class Lobby {
             'div',
             { class: 'page-head-left' },
             h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => this.app.multiplayerMenu('bots') }, '← Arena'),
-            h('div', {}, h('div', { class: 'kicker' }, 'REAL-TIME RELAY'), h('h1', { class: 'page-title' }, 'Live Room')),
+            h('h1', { class: 'page-title' }, 'Live Room'),
           ),
         ),
         h(
           'div',
           { class: 'menu', style: { maxWidth: '560px' } },
           h('div', { class: 'card' },
-            h('h3', {}, 'Connect to Relay Server'),
+            h('h3', {}, 'Relay Server'),
             h('label', { class: 'field' }, 'Your name', nameIn),
             h('div', { style: { height: '10px' } }),
             h('label', { class: 'field' }, 'Server', urlIn),
-            h('p', { class: 'muted small' }, 'Real-time peer rooms run through an optional WebSocket relay. For async bot battles & replays, use Multiplayer Arena.'),
             status,
           ),
-          h('div', { class: 'row' },
-            h('button', { class: 'mbtn', onclick: () => this.app.multiplayerMenu('bots') }, '← Arena'),
-            h('button', { class: 'mbtn primary', onclick: go }, 'Connect'),
-          ),
+          h('button', { class: 'mbtn primary', onclick: go }, '📡 Connect'),
         ),
       ),
+      undefined,
+      () => this.app.multiplayerMenu('bots'),
     );
     // auto-connect when the page was opened through an invite link
     if (new URLSearchParams(location.search).has('join') && !msg) void go();
@@ -185,9 +184,11 @@ class Lobby {
             h('div', { class: 'row' }, codeIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: codeIn.value }) }, 'Join')),
           ),
           h('div', { class: 'card' }, h('h3', {}, 'Open games'), list),
-          h('button', { class: 'mbtn', onclick: () => this.quit() }, '← Back to menu'),
+          h('button', { class: 'mbtn', onclick: () => this.quit() }, '← Back'),
         ),
       ),
+      undefined,
+      () => this.quit(),
     );
   }
 
@@ -201,7 +202,8 @@ class Lobby {
     const slots = h('div', {});
     r.slots.forEach((s, i) => {
       const mine = s.id === me;
-      const editable = mine || (isHost && s.kind === 'ai');
+      const editable = mine || (isHost && s.kind === 'bot');
+      const bot = s.kind === 'bot' ? BOTS[s.bot ?? DEFAULT_BOT] : undefined;
       let who: HTMLElement;
       if (s.kind === 'human') who = h('div', { class: 'who' }, `${s.name}${s.id === r.host ? ' ★' : ''}`);
       else if (isHost)
@@ -209,24 +211,24 @@ class Lobby {
           [
             { value: 'open', label: 'Open' },
             { value: 'closed', label: 'Closed' },
-            { value: 'ai:easy', label: 'AI · Easy' },
-            { value: 'ai:normal', label: 'AI · Normal' },
-            { value: 'ai:hard', label: 'AI · Hard' },
-            { value: 'ai:brutal', label: 'AI · Brutal' },
+            ...BOT_IDS.map((id) => ({ value: `bot:${id}`, label: `🤖 ${BOTS[id]!.name}` })),
           ],
-          s.kind === 'ai' ? `ai:${s.ai}` : s.kind,
+          bot ? `bot:${bot.id}` : s.kind,
           (v) => {
-            if (v.startsWith('ai:')) c.send({ t: 'slot', slot: i, kind: 'ai', ai: v.slice(3) as 'easy' });
-            else c.send({ t: 'slot', slot: i, kind: v as 'open' });
+            if (v.startsWith('bot:')) {
+              if (s.kind !== 'bot') c.send({ t: 'slot', slot: i, kind: 'bot' });
+              c.send({ t: 'slot', slot: i, bot: v.slice(4) });
+            } else c.send({ t: 'slot', slot: i, kind: v as 'open' });
           },
         );
-      else who = h('div', { class: 'who muted' }, s.kind === 'ai' ? `Computer (${s.ai})` : s.kind === 'open' ? 'Open' : 'Closed');
-      const occupied = s.kind === 'human' || s.kind === 'ai';
+      else who = h('div', { class: 'who muted' }, bot ? `🤖 ${bot.name}` : s.kind === 'open' ? 'Open' : 'Closed');
+      const occupied = s.kind === 'human' || s.kind === 'bot';
+      const raceLocked = !!bot?.race;
       const row = h(
         'div',
         { class: 'slot' },
         who,
-        occupied && editable ? select(raceOpts, s.race, (v) => c.send({ t: 'slot', slot: i, race: v as 'random' })) : h('span', { class: 'muted small' }, occupied ? (s.race === 'random' ? 'Random' : RACES[s.race].name) : ''),
+        occupied && editable && !raceLocked ? select(raceOpts, s.race, (v) => c.send({ t: 'slot', slot: i, race: v as 'random' })) : h('span', { class: 'muted small' }, occupied ? (s.race === 'random' ? 'Random' : RACES[s.race].name) : ''),
         occupied && editable
           ? select(TEAM_COLORS.map((col, ci) => ({ value: String(ci), label: col.name })), String(s.color), (v) => c.send({ t: 'slot', slot: i, color: Number(v) }))
           : h('span', {}, occupied ? h('span', { class: 'swatch', style: { background: TEAM_COLORS[s.color].main } }) : ''),
@@ -278,7 +280,7 @@ class Lobby {
         ),
       ),
     );
-    this.app.show(el);
+    this.app.show(el, undefined, () => c.send({ t: 'leaveRoom' }));
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
@@ -297,6 +299,6 @@ class Lobby {
     this.unsub?.();
     this.client?.close();
     this.client = null;
-    this.app.mainMenu();
+    this.app.multiplayerMenu('bots');
   }
 }

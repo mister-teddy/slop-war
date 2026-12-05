@@ -5,6 +5,7 @@
 import { DEFS, RACES, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import type { BuildingRole, RaceDef } from '@slopwar/api';
+import { emblemCanvas } from './emblem.ts';
 import { h } from './ui.ts';
 
 export interface TechTreeCallbacks {
@@ -162,7 +163,7 @@ function buildTechGraph(raceId: RaceId): { rows: TreeNode[][]; edges: { from: st
 }
 
 /** Render a live SC2-style deterministic Tech Tree for `raceId`. */
-export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks): { el: HTMLElement; dispose: () => void } {
+export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks, selectedId?: string): { el: HTMLElement; dispose: () => void } {
   const race = RACES[raceId]!;
   const { rows, edges } = buildTechGraph(raceId);
 
@@ -170,13 +171,12 @@ export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks): { el: HTM
   const header = h(
     'div',
     { class: 'tt-head' },
-    h('div', {}, h('div', { class: 'kicker' }, 'DETERMINISTIC DEPENDENCY DAG'), h('h3', { class: 'tt-title' }, `${race.name.toUpperCase()} — TECH TREE`)),
+    h('h3', { class: 'tt-title' }, emblemCanvas(raceId, 28), race.name.toUpperCase()),
     h(
       'div',
       { class: 'tt-legend' },
       h('span', { class: 'tt-leg-item' }, h('i', { class: 'tt-dot req' }), 'Requires'),
-      h('span', { class: 'tt-leg-item' }, h('i', { class: 'tt-dot upg' }), 'Morphs / Upgrades'),
-      h('span', { class: 'muted small' }, 'Click any structure or unit portrait to inspect & duel'),
+      h('span', { class: 'tt-leg-item' }, h('i', { class: 'tt-dot upg' }), 'Upgrades'),
     ),
   );
 
@@ -212,8 +212,8 @@ export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks): { el: HTM
                 'button',
                 {
                   type: 'button',
-                  class: 'tt-unit-thumb',
-                  title: `${u.name} (${u.cost.m}m${u.cost.g ? `/${u.cost.g}g` : ''}) — click to inspect`,
+                  class: 'tt-unit-thumb' + (u.id === selectedId ? ' selected' : ''),
+                  title: `${u.name} (${u.cost.m}m${u.cost.g ? `/${u.cost.g}g` : ''})`,
                   onclick: (ev: Event) => {
                     ev.stopPropagation();
                     cb.onInspect(u);
@@ -230,7 +230,7 @@ export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks): { el: HTM
       const card = h(
         'div',
         {
-          class: `tt-node role-${node.role}`,
+          class: `tt-node role-${node.role}` + (node.def.id === selectedId ? ' selected' : ''),
           role: 'button',
           tabIndex: 0,
           onclick: () => cb.onInspect(node.def),

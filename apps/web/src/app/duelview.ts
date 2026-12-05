@@ -294,7 +294,7 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
         banner.textContent = `${duel.defB.name.toUpperCase()} WINS (${liveStats.aliveB}/${duel.countB} left · ${Math.round(liveStats.hpFracB * 100)}% HP)`;
         banner.className = 'duel-victory side-b';
       } else {
-        banner.textContent = !duel.aCanHitB && !duel.bCanHitA ? 'STALEMATE — NEITHER CAN TARGET THE OTHER' : 'DRAW';
+        banner.textContent = !duel.aCanHitB && !duel.bCanHitA ? 'STALEMATE' : 'DRAW';
         banner.className = 'duel-victory draw';
       }
     } else {

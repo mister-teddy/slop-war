@@ -1,5 +1,6 @@
-// register the built-in races before anything reads the registry
+// register the built-in races and bots before anything reads the registries
 import '@slopwar/engine/races.ts';
+import '@slopwar/engine/bots.ts';
 import './style.css';
 import { App } from './app/app.ts';
 import { openMultiplayer as openLiveLobby } from './app/lobby.ts';
@@ -9,7 +10,7 @@ import { DEFS, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
-import type { AIDifficulty } from '@slopwar/engine/player.ts';
+import { BOTS, DEFAULT_BOT } from '@slopwar/engine/bot-registry.ts';
 import { LocalSession } from './net/session.ts';
 
 const root = document.getElementById('app')!;
@@ -69,10 +70,10 @@ async function startRoute(): Promise<void> {
   } else if (q.has('quick')) {
     const race = (q.get('race') ?? RACE_IDS[0]) as RaceId;
     const vs = (q.get('vs') ?? 'random') as RaceId | 'random';
-    const ai = (q.get('ai') ?? 'normal') as AIDifficulty;
+    const bot = BOTS[q.get('bot') ?? ''] ? q.get('bot')! : DEFAULT_BOT;
     app.skirmish.slots[0].race = race;
-    app.skirmish.slots[1].race = vs;
-    app.skirmish.slots[1].ai = ai;
+    app.skirmish.slots[1].race = (BOTS[bot]!.race as RaceId | undefined) ?? vs;
+    app.skirmish.slots[1].bot = bot;
     if (q.get('map')) app.skirmish.map = q.get('map')!;
     app.startSkirmish();
   } else if (q.has('attract')) {
@@ -83,11 +84,11 @@ async function startRoute(): Promise<void> {
     const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
     const r0 = (q.get('race') as RaceId) || pick(RACE_IDS);
     const r1 = (q.get('vs') as RaceId) || pick(RACE_IDS);
-    const ai = (q.get('ai') ?? 'hard') as AIDifficulty;
+    const bot = DEFAULT_BOT;
     const mapId = q.get('map') ?? pick(MAPS).id;
     const players = [
-      { name: 'AI', race: r0, color: 0, team: 0, ai },
-      { name: 'AI', race: r1, color: 1, team: 1, ai },
+      { name: BOTS[bot]!.name, race: r0, color: 0, team: 0, bot },
+      { name: BOTS[bot]!.name, race: r1, color: 1, team: 1, bot },
     ];
     app.launch(new LocalSession(new Game({ map: loadMap(mapId), players, seed: (Math.random() * 2 ** 31) | 0 }), -1));
     const cam = app.game!.renderer.cam;

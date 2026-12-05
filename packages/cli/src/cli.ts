@@ -20,6 +20,7 @@ import {
   type Issue,
 } from '@slopwar/check';
 import '@slopwar/engine/races.ts';
+import '@slopwar/engine/bots.ts';
 import {
   DEFS,
   RACE_IDS,
@@ -33,7 +34,9 @@ import {
   runBotMatch,
   runDuelHeadless,
   simulateReplay,
-  type AIDifficulty,
+  BOT_IDS,
+  BOTS,
+  DEFAULT_BOT,
   type BotMatchSeat,
 } from '@slopwar/engine';
 import { loadQuickJsBotFile } from '@slopwar/sandbox';
@@ -56,7 +59,7 @@ function usage(): void {
 
   slop match <seat1> <seat2> [--map=twin-craters] [--seed=7] [--ticks=18000] [--out=match.json] [--verify]
       Run a deterministic match. Each seat is either:
-        - built-in AI:  <race>[:easy|normal|hard|brutal]  (e.g. bears:hard)
+        - built-in bot: <race>[:<bot-id>]                 (e.g. bears:commander)
         - bot file:     <path/to/bot.ts>[:race]           (e.g. bots/bear-siege/index.ts)
 
   slop replay <file.json> [--verify]
@@ -70,12 +73,15 @@ function usage(): void {
 async function cmdCheck(): Promise<number> {
   let targets = positional();
   if (!targets.length) {
-    const dir = resolve('races');
-    targets = existsSync(dir)
-      ? readdirSync(dir)
-          .map((d) => join(dir, d))
-          .filter((d) => statSync(d).isDirectory())
-      : [];
+    // every race and bot in the repo
+    targets = ['races', 'bots'].flatMap((d) => {
+      const dir = resolve(d);
+      return existsSync(dir)
+        ? readdirSync(dir)
+            .map((x) => join(dir, x))
+            .filter((x) => statSync(x).isDirectory())
+        : [];
+    });
   }
   const entries = targets.map((t) => (existsSync(t) && statSync(t).isDirectory() ? join(t, 'index.ts') : t));
   const doTc = !flag('no-typecheck');
@@ -93,7 +99,11 @@ async function cmdCheck(): Promise<number> {
     }
     const kind = detectContentKind(readFileSync(entry, 'utf8'));
     if (kind === 'bot') {
-      const res = await checkBotFile(entry, { typecheck: doTc, knownRaces: RACE_IDS });
+      const res = await checkBotFile(entry, {
+        typecheck: doTc,
+        knownRaces: RACE_IDS,
+        raceUnits: (r) => (RACES[r] ? Object.keys(RACES[r]!.data.units) : undefined),
+      });
       const shown = res.issues.filter((i) => i.severity !== 'info');
       all.push(...shown);
       if (asJson) {
@@ -101,7 +111,7 @@ async function cmdCheck(): Promise<number> {
       } else {
         for (const i of shown) console.log(formatIssue(i) + '\n');
         if (!shown.some((i) => i.severity === 'error') && res.bot) {
-          console.log(`Bot '${res.bot.name}' (${res.bot.id}, race: ${res.bot.race ?? 'any'}, ${((res.sourceBytes ?? 0) / 1024).toFixed(1)} KB) — OK`);
+          console.log(`Bot '${res.bot.name}' (${res.bot.id}, race: ${res.bot.race ?? 'any'}, ${((res.sourceBytes ?? 0) / 1024).toFixed(1)} KB) OK`);
         }
       }
     } else if (kind === 'unit') {
@@ -114,7 +124,7 @@ async function cmdCheck(): Promise<number> {
         for (const i of shown) console.log(formatIssue(i) + '\n');
         if (res.standalone && res.price) {
           const p = res.price;
-          console.log(`Unit '${res.standalone.id}' (base: ${res.standalone.baseRace}${res.standalone.replaces ? `, replaces ${res.standalone.replaces}` : ''}) — ${p.minerals}m / ${p.gas}g, ${p.time}s, value ${Math.round(p.value)}`);
+          console.log(`Unit '${res.standalone.id}' (base: ${res.standalone.baseRace}${res.standalone.replaces ? `, replaces ${res.standalone.replaces}` : ''}): ${p.minerals}m / ${p.gas}g, ${p.time}s, value ${Math.round(p.value)}`);
         }
       }
     } else {
@@ -132,7 +142,7 @@ async function cmdCheck(): Promise<number> {
         for (const i of shown) console.log(formatIssue(i) + '\n');
         if (showPrices && res.race && res.report) {
           const r = res.race;
-          console.log(`\n${r.name} (${r.id}) — computed prices`);
+          console.log(`\n${r.name} (${r.id}): computed prices`);
           console.log('  unit'.padEnd(20) + 'tier  supply   min   gas  time   value');
           const rows = Object.entries(r.units).sort(
             (a, b) => a[1].tier - b[1].tier || res.report!.prices.get(a[0])!.value - res.report!.prices.get(b[0])!.value,
@@ -179,18 +189,21 @@ async function resolveSeatSpec(spec: string, idx: number): Promise<BotMatchSeat>
     };
   }
 
-  // Built-in AI: `<race>[:easy|normal|hard|brutal]`
-  const [raceId, diffRaw] = spec.split(':');
+  // Built-in bot: `<race>[:<bot-id>]`
+  const [raceId, botRaw] = spec.split(':');
   const race = raceId || 'bears';
   if (!RACES[race]) throw new Error(`Unknown race or bot path '${spec}'. Built-in races: ${RACE_IDS.join(', ')}`);
-  const ai = (['easy', 'normal', 'hard', 'brutal'].includes(diffRaw ?? '') ? diffRaw : 'hard') as AIDifficulty;
+  const bot = botRaw || DEFAULT_BOT;
+  const def = BOTS[bot];
+  if (!def) throw new Error(`Unknown built-in bot '${bot}'. Built-in bots: ${BOT_IDS.join(', ')}`);
+  if (def.race && def.race !== race) throw new Error(`Bot '${bot}' only plays ${def.race}.`);
   return {
-    name: `${RACES[race]!.name} (${ai})`,
+    name: `${def.name} (${RACES[race]!.name})`,
     race,
     raceHash: hashContent(JSON.stringify(RACES[race]!.data)),
     color: idx === 0 ? 1 : 0,
     team: idx,
-    ai,
+    bot,
   };
 }
 
@@ -223,7 +236,7 @@ async function cmdMatch(): Promise<number> {
   console.log(`  stateHash = 0x${(r1.stateHash >>> 0).toString(16).padStart(8, '0')}`);
   for (const s of r1.seats) {
     console.log(
-      `  P${s.seat + 1} ${s.name} [${s.race}]${s.botId ? ` bot=${s.botId}#${s.botHash?.slice(0, 8)}` : ''} — faults:${s.faults ?? 0} rejected:${s.rejectedCommands ?? 0}${s.forfeited ? ' FORFEITED' : ''}`,
+      `  P${s.seat + 1} ${s.name} [${s.race}]${s.botId ? ` bot=${s.botId}#${s.botHash?.slice(0, 8)}` : ''} faults:${s.faults ?? 0} rejected:${s.rejectedCommands ?? 0}${s.forfeited ? ' FORFEITED' : ''}`,
     );
   }
   for (let i = 0; i < r1.faultsBySeat.length; i++) {
@@ -328,7 +341,7 @@ async function cmdDuel(): Promise<number> {
   }
 
   const mat = computeUnitCounters(refA.race, refA.unit, { budget });
-  console.log(`\nCounter Matrix for ${DEFS[mat.defId]!.name} (${mat.defId}) — equal budget ${budget}:`);
+  console.log(`\nCounter Matrix for ${DEFS[mat.defId]!.name} (${mat.defId}), equal budget ${budget}:`);
   console.log('  STRONG AGAINST:');
   for (const r of mat.strongAgainst) {
     console.log(`    + ${DEFS[r.defB]!.name.padEnd(18)} (${r.defB.padEnd(18)}) ${r.countA}v${r.countB} -> ${r.remainingA} left (score +${r.score.toFixed(2)})`);

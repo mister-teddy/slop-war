@@ -634,13 +634,19 @@ export interface BotContext<R = RaceDef> {
   readonly memory: Record<string, unknown>;
 }
 
+/** Longest bot `desc` (characters): it must fit on one line of an Arena card. */
+export const BOT_DESC_MAX = 48;
+
 export interface BotDef<R = RaceDef> {
   /** Slug id (1-40 lowercase letters, digits or single hyphens). */
   id: string;
   name: string;
+  /** One-line pitch, at most `BOT_DESC_MAX` characters (checked by `slop check`, SW6009). */
   desc?: string;
   /** Optional target race id (e.g. 'bears'). Omit for a race-agnostic bot that plays any race. */
   race?: string;
+  /** A unit of the bot's race shown as its Arena avatar (race-typed bots only, SW6010). */
+  avatar?: IsGenericRace<R> extends true ? never : BotUnitType<R>;
   /** Called once at match start (tick 0) before the first `onStep`. */
   onStart?: (ctx: BotContext<R>) => void;
   /** Called every `BOT_STEP_INTERVAL` ticks (5 Hz) to issue commands. */

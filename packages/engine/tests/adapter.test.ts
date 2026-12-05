@@ -67,7 +67,7 @@ describe('adapter', () => {
     expect(RACES.mini).toBe(r);
     const g = new Game({
       map: loadMap('twin-craters'), seed: 3,
-      players: [{ name: 'A', race: 'mini', color: 0, team: 0, ai: 'hard' }, { name: 'B', race: 'bears', color: 1, team: 1, ai: 'hard' }],
+      players: [{ name: 'A', race: 'mini', color: 0, team: 0, bot: 'commander' }, { name: 'B', race: 'bears', color: 1, team: 1, bot: 'commander' }],
     });
     for (let i = 0; i < 20 * 60 * 6 && !g.over; i++) g.step([]);
     expect(g.players[0]!.stats.unitsProduced).toBeGreaterThan(10);

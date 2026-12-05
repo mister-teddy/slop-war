@@ -192,7 +192,7 @@ export const RESEARCH: Obj = obj({
 });
 
 export const RACE: Obj = obj({
-  id: req(str), name: req(str), desc: req(str), theme: req(str),
+  id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: SPRITE,
   mechanics: req(obj({
     build: req(en('construct', 'summon', 'morph')),
     production: req(en('queue', 'eggs')),

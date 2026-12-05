@@ -4,6 +4,7 @@
 import type { Command } from '@slopwar/engine/types.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import { RACE_IDS } from '@slopwar/engine/data/index.ts';
+import { BOTS, DEFAULT_BOT } from '@slopwar/engine/bot-registry.ts';
 import {
   BASE_TURN_MS, DROP_AFTER_MS, MAX_LAG_TURNS, type RoomInfo, type RoomState, type S2C, type Slot, type C2S,
 } from './protocol.ts';
@@ -186,19 +187,20 @@ export class Room {
     const isHost = c.id === this.host;
     const own = s.id === c.id;
     if (!own && !isHost) return;
-    if (m.race !== undefined && (m.race === 'random' || RACE_IDS.includes(m.race))) s.race = m.race;
+    const locked = s.kind === 'bot' && !!BOTS[s.bot ?? '']?.race;
+    if (!locked && m.race !== undefined && (m.race === 'random' || RACE_IDS.includes(m.race))) s.race = m.race;
     if (m.color !== undefined && Number.isInteger(m.color) && m.color >= 0 && m.color < 8) {
       if (!this.slots.some((x, i) => i !== m.slot && x.kind !== 'closed' && x.kind !== 'open' && x.color === m.color)) s.color = m.color;
     }
     if (m.team !== undefined && Number.isInteger(m.team) && m.team >= 0 && m.team < 8) s.team = m.team;
     if (isHost && m.kind !== undefined && s.kind !== 'human') {
-      if (m.kind === 'open' || m.kind === 'closed' || m.kind === 'ai') {
+      if (m.kind === 'open' || m.kind === 'closed' || m.kind === 'bot') {
         s.kind = m.kind;
-        if (m.kind === 'ai') {
-          s.ai = s.ai ?? 'normal';
-          s.name = 'Computer';
+        if (m.kind === 'bot') {
+          s.bot = s.bot ?? DEFAULT_BOT;
+          s.name = BOTS[s.bot]?.name ?? 'Bot';
         } else {
-          delete s.ai;
+          delete s.bot;
           delete s.name;
         }
       }
@@ -213,7 +215,12 @@ export class Room {
         victim.send({ t: 'error', msg: 'You were removed from the room' });
       }
     }
-    if (isHost && m.ai !== undefined && s.kind === 'ai' && ['easy', 'normal', 'hard', 'brutal'].includes(m.ai)) s.ai = m.ai;
+    const bot = m.bot !== undefined ? BOTS[m.bot] : undefined;
+    if (isHost && bot && s.kind === 'bot') {
+      s.bot = bot.id;
+      s.name = bot.name;
+      if (bot.race) s.race = bot.race;
+    }
     this.sync();
   }
 
@@ -236,16 +243,16 @@ export class Room {
   start(c: RoomClient, now: number): string | null {
     if (c.id !== this.host) return 'Only the host can start';
     if (this.started) return 'Already started';
-    const occ = this.slots.filter((s) => s.kind === 'human' || s.kind === 'ai');
+    const occ = this.slots.filter((s) => s.kind === 'human' || s.kind === 'bot');
     if (occ.length < 2) return 'Need at least two players';
     if (new Set(occ.map((s) => s.team)).size < 2) return 'Need at least two teams';
     if (new Set(occ.map((s) => s.color)).size < occ.length) return 'Players need different colours';
     const players: PlayerSetup[] = occ.map((s) => ({
-      name: s.kind === 'ai' ? `Computer (${s.ai})` : s.name ?? 'Player',
+      name: s.kind === 'bot' ? BOTS[s.bot ?? DEFAULT_BOT]?.name ?? 'Bot' : s.name ?? 'Player',
       race: s.race === 'random' ? RACE_IDS[Math.floor(Math.random() * RACE_IDS.length)] : s.race,
       color: s.color,
       team: s.team,
-      ai: s.kind === 'ai' ? s.ai ?? 'normal' : null,
+      bot: s.kind === 'bot' ? s.bot ?? DEFAULT_BOT : null,
     }));
     this.playerOf.clear();
     occ.forEach((s, i) => {

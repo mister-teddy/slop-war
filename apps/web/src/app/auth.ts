@@ -20,13 +20,11 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
   let busy = false;
 
   const overlay = h('div', { class: 'screen overlay modal-backdrop' });
-  const close = (cancelled = true) => {
-    overlay.remove();
-    if (cancelled) opts.onCancel?.();
-  };
+  const dismiss = app.modal(overlay, { canClose: () => !busy, onClose: () => opts.onCancel?.() });
+  const close = (cancelled = true) => dismiss(!cancelled);
 
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay && !busy) close(true);
+    if (e.target === overlay) close(true);
   });
 
   const render = () => {
@@ -80,7 +78,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         saveSettings(app.settings);
       }
       if (!app.arena.configured) {
-        error = 'Enter your Arena API URL first to connect.';
+        error = 'Set the API URL first.';
         render();
         return;
       }
@@ -115,7 +113,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       }
       const url = app.arena.githubAuthUrl();
       if (!url) {
-        error = 'Enter your Arena API URL first to use GitHub sign-in.';
+        error = 'Set the API URL first.';
         render();
         return;
       }
@@ -127,9 +125,9 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       'form',
       { class: 'auth-form', onsubmit: submit },
       tab === 'register'
-        ? h('label', { class: 'field' }, 'Commander Handle', handleIn)
+        ? h('label', { class: 'field' }, 'Handle', handleIn)
         : h('label', { class: 'field' }, 'Handle or Email', loginIn),
-      tab === 'register' ? h('label', { class: 'field' }, 'Email (for daily battle digests)', emailIn) : null,
+      tab === 'register' ? h('label', { class: 'field' }, 'Email', emailIn) : null,
       h('label', { class: 'field' }, 'Password', passIn),
       h(
         'button',
@@ -144,7 +142,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       h(
         'div',
         { class: 'modal-head' },
-        h('div', {}, h('div', { class: 'kicker' }, 'COMMAND ACCESS'), h('h2', {}, tab === 'login' ? 'Sign In' : 'Register Commander')),
+        h('h2', {}, tab === 'login' ? 'Sign In' : 'Create Account'),
         h('button', { class: 'qbtn', type: 'button', title: 'Close', onclick: () => close(true) }, '✕'),
       ),
       opts.reason ? h('div', { class: 'notice info' }, opts.reason) : null,
@@ -152,32 +150,27 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         ? h(
             'div',
             { class: 'notice warn' },
-            h('div', {}, 'Arena API endpoint is not set in this build yet. Paste your Lambda Function URL:'),
-            h('div', { class: 'row', style: { marginTop: '8px' } }, apiIn, h('button', { class: 'mbtn compact', type: 'button', onclick: saveApiUrl }, 'Save URL')),
+            h('div', { class: 'row' }, apiIn, h('button', { class: 'mbtn compact', type: 'button', onclick: saveApiUrl }, 'Save API URL')),
           )
         : null,
       h(
         'div',
         { class: 'seg-tabs' },
         h('button', { type: 'button', class: tab === 'login' ? 'active' : '', onclick: () => { tab = 'login'; error = ''; render(); } }, 'Sign In'),
-        h('button', { type: 'button', class: tab === 'register' ? 'active' : '', onclick: () => { tab = 'register'; error = ''; render(); } }, 'Register'),
+        h('button', { type: 'button', class: tab === 'register' ? 'active' : '', onclick: () => { tab = 'register'; error = ''; render(); } }, 'Create Account'),
       ),
       h(
         'button',
         { class: 'mbtn gh-btn', type: 'button', disabled: busy, onclick: startGithub },
         'Continue with GitHub',
       ),
-      h('div', { class: 'divider-or' }, h('span', {}, 'or with password')),
+      h('div', { class: 'divider-or' }, h('span', {}, 'or')),
       error ? h('div', { class: 'notice err' }, error) : null,
       form,
-      tab === 'register'
-        ? h('p', { class: 'muted small', style: { margin: '8px 0 0' } }, 'Challenged bots trigger one end-of-day digest email with battle transcripts & replay links. Opt out anytime.')
-        : null,
     );
 
     overlay.appendChild(dialog);
   };
 
   render();
-  app.root.appendChild(overlay);
 }

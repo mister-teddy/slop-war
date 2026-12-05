@@ -10,12 +10,14 @@ import {
   aerie, dovecote, elderNest, greatNest, nest, owlery, perch, quillSpire, roost, sapWell, skyThrone, stompingGround, thornbriar,
 } from './buildings.ts';
 import { research } from './research.ts';
+import { emblem } from './emblem.ts';
 
 export default b.race({
   id: 'birds',
   name: 'Birds',
   desc: 'A sky-born flock where every unit flies—except the massive tier-3 Ostrich on the ground. Gleaners weave nests anywhere on the wing, and the whole flock heals over time.',
   theme: 'all-flying sky flock, nimble, regenerating; ground Ostrich juggernaut at tier 3',
+  emblem,
   mechanics: { build: 'summon', production: 'queue', placement: 'anywhere', sustain: 'regenerate' },
   worker: 'gleaner',
   townhall: 'nest',

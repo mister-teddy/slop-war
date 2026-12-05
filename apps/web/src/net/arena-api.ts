@@ -1,12 +1,13 @@
 // Arena API client (talks to services/api Lambda), public ledger reader (GitHub ledger
-// branch), built-in House Bots, and local instant-match simulator for offline/instant play.
+// branch), the built-in bots, and a local instant-match simulator for built-in bots.
 
 import { TICK_RATE } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
-import type { AIDifficulty, PlayerSetup } from '@slopwar/engine/player.ts';
+import type { PlayerSetup } from '@slopwar/engine/player.ts';
+import { BOTS, BOT_IDS, BUILTIN_BOT_OWNER } from '@slopwar/engine/bot-registry.ts';
 import {
   TranscriptRecorder,
   makeReplay,
@@ -37,21 +38,27 @@ export interface AccountProfile {
 }
 
 export interface ArenaBot {
-  /** e.g. "bots/iron-kodiak" or "bots/iron-kodiak/v1" */
+  /** e.g. "bots/commander" or "bots/rush/v1" */
   entry: string;
   id: string;
   name: string;
   owner: string;
-  race: RaceId;
+  /** null: plays any race */
+  race: RaceId | null;
+  /** one line (BOT_DESC_MAX) */
+  desc: string;
+  /** unit key of its race shown as the avatar */
+  avatar?: string;
   elo: number;
   wins: number;
   losses: number;
-  tag: string;
-  ai: AIDifficulty;
-  /** true for built-in House Bots always available for instant sparring */
-  house?: boolean;
+  /** ships with the game, so it can be sparred locally right away */
+  builtin?: boolean;
   version?: number;
 }
+
+/** Rating every bot starts from. */
+export const START_ELO = 1200;
 
 export interface ArenaMatch {
   id: string;
@@ -80,78 +87,25 @@ export interface PendingTakeover {
   seat?: number;
 }
 
-export const HOUSE_BOTS: ArenaBot[] = [
-  {
-    id: 'iron-kodiak',
-    entry: 'bots/iron-kodiak/v1',
-    name: 'Iron Kodiak',
-    owner: 'slop-house',
-    race: 'bears',
-    elo: 1420,
-    wins: 18,
-    losses: 6,
-    tag: 'Siege Push · Brutal',
-    ai: 'brutal',
-    house: true,
-    version: 1,
-  },
-  {
-    id: 'solar-reef',
-    entry: 'bots/solar-reef/v1',
-    name: 'Solar Reef',
-    owner: 'slop-house',
-    race: 'fish',
-    elo: 1385,
-    wins: 14,
-    losses: 7,
-    tag: 'Shield Timing · Hard',
-    ai: 'hard',
-    house: true,
-    version: 1,
-  },
-  {
-    id: 'sky-talon',
-    entry: 'bots/sky-talon/v1',
-    name: 'Sky Talon',
-    owner: 'slop-house',
-    race: 'birds',
-    elo: 1340,
-    wins: 12,
-    losses: 8,
-    tag: 'Air Raid · Hard',
-    ai: 'hard',
-    house: true,
-    version: 1,
-  },
-  {
-    id: 'hive-rush',
-    entry: 'bots/hive-rush/v1',
-    name: 'Hive Rush',
-    owner: 'slop-house',
-    race: 'bugs',
-    elo: 1290,
-    wins: 11,
-    losses: 9,
-    tag: 'Swarm Macro · Normal',
-    ai: 'normal',
-    house: true,
-    version: 1,
-  },
-  {
-    id: 'briar-mind',
-    entry: 'bots/briar-mind/v1',
-    name: 'Briar Mind',
-    owner: 'slop-house',
-    race: 'plants',
-    elo: 1360,
-    wins: 13,
-    losses: 7,
-    tag: 'Spore Control · Hard',
-    ai: 'hard',
-    house: true,
-    version: 1,
-  },
-];
+/** The built-in bots, as Arena entries (unrated until the ledger has their results). */
+export function builtinArenaBots(): ArenaBot[] {
+  return BOT_IDS.map((id) => {
+    const b = BOTS[id]!;
+    return {
+      id,
+      entry: `bots/${id}`,
+      name: b.name,
+      owner: BUILTIN_BOT_OWNER,
+      race: b.race && RACES[b.race] ? (b.race as RaceId) : null,
+      desc: b.desc ?? '',
+      ...(b.avatar ? { avatar: b.avatar } : {}),
+      elo: START_ELO,
+      wins: 0,
+      losses: 0,
+      builtin: true,
+    };
+  });
+}
 
 // ------------------------------------------------------------------ auth storage
 
@@ -482,7 +436,7 @@ export class ArenaClient {
     return { id: data.createChallenge.id, created_at: data.createChallenge.createdAt };
   }
 
-  /** Fetch public registry + match history from GitHub ledger, merged with House Bots & local sims. */
+  /** Fetch public registry + match history from GitHub ledger, merged with built-in bots & local sims. */
   async fetchArena(force = false): Promise<{ bots: ArenaBot[]; matches: ArenaMatch[]; ledgerOnline: boolean }> {
     let remoteBots: ArenaBot[] = [];
     let remoteMatches: ArenaMatch[] = [];
@@ -525,13 +479,13 @@ export class ArenaClient {
       this.ledgerCache = { at: Date.now(), bots: remoteBots, matches: remoteMatches };
     }
 
-    // Merge remote community bots + built-in House Bots
-    const seen = new Set(remoteBots.map((b) => `${b.owner}/${b.entry}`));
-    const bots = [...remoteBots];
-    for (const hb of HOUSE_BOTS) {
-      if (!seen.has(`${hb.owner}/${hb.entry}`)) bots.push(hb);
-    }
-    bots.sort((a, b) => b.elo - a.elo);
+    // Ledger bots, plus built-in bots (ledger results win, the built-in flag stays)
+    const bots = remoteBots.map((b) => {
+      const local = BOTS[b.id] && b.owner === BUILTIN_BOT_OWNER ? builtinArenaBots().find((x) => x.id === b.id) : undefined;
+      return local ? { ...local, elo: b.elo, wins: b.wins, losses: b.losses } : b;
+    });
+    for (const bb of builtinArenaBots()) if (!bots.some((b) => b.builtin && b.id === bb.id)) bots.push(bb);
+    bots.sort((a, b) => b.elo - a.elo || a.name.localeCompare(b.name));
 
     // Merge official remote matches + locally simulated instant matches
     const local = loadLocalMatches();
@@ -575,8 +529,8 @@ function normalizeRemoteBot(raw: unknown): ArenaBot | null {
   const r = raw as Record<string, unknown>;
   const owner = String(r.owner ?? r.handle ?? '').trim();
   const id = String(r.id ?? '').trim();
-  const race = String(r.race ?? RACE_IDS[0]) as RaceId;
-  if (!owner || !id || !RACES[race]) return null;
+  const race = r.race ? (String(r.race) as RaceId) : null;
+  if (!owner || !id || (race && !RACES[race])) return null;
   const version = typeof r.version === 'number' ? r.version : 1;
   const entry = String(r.entry ?? `bots/${id}/v${version}`);
   return {
@@ -585,11 +539,11 @@ function normalizeRemoteBot(raw: unknown): ArenaBot | null {
     name: String(r.name ?? id),
     owner,
     race,
-    elo: Number(r.elo ?? 1200),
+    desc: String(r.desc ?? ''),
+    ...(typeof r.avatar === 'string' ? { avatar: r.avatar } : {}),
+    elo: Number(r.elo ?? START_ELO),
     wins: Number(r.wins ?? 0),
     losses: Number(r.losses ?? 0),
-    tag: String(r.tag ?? `${RACES[race].name} Bot`),
-    ai: (['easy', 'normal', 'hard', 'brutal'].includes(String(r.ai)) ? String(r.ai) : 'hard') as AIDifficulty,
     version,
   };
 }
@@ -633,8 +587,8 @@ function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
 // ------------------------------------------------------------------ instant browser match sim
 
 export interface InstantMatchOptions {
-  challenger: { handle: string; name: string; entry: string; race: RaceId; ai: AIDifficulty };
-  defender: { handle: string; name: string; entry: string; race: RaceId; ai: AIDifficulty };
+  challenger: { handle: string; name: string; entry: string; race: RaceId; bot: string };
+  defender: { handle: string; name: string; entry: string; race: RaceId; bot: string };
   mapId: string;
   gameVersion: string;
   maxMinutes?: number;
@@ -642,15 +596,15 @@ export interface InstantMatchOptions {
 }
 
 /**
- * Runs a real deterministic bot-vs-bot match in chunks so the UI remains responsive,
+ * Runs a real deterministic match between two built-in bots in chunks so the UI remains responsive,
  * returning an ArenaMatch complete with ReplayFile, turning points, and transcript.
  */
 export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<ArenaMatch> {
   const seed = ((Math.random() * 0x7fffffff) | 0) || 42;
   const maxTicks = Math.floor((opts.maxMinutes ?? 12) * 60 * TICK_RATE);
   const setups: PlayerSetup[] = [
-    { name: opts.challenger.name, race: opts.challenger.race, color: 1, team: 0, ai: opts.challenger.ai },
-    { name: opts.defender.name, race: opts.defender.race, color: 0, team: 1, ai: opts.defender.ai },
+    { name: opts.challenger.name, race: opts.challenger.race, color: 1, team: 0, bot: opts.challenger.bot },
+    { name: opts.defender.name, race: opts.defender.race, color: 0, team: 1, bot: opts.defender.bot },
   ];
   const g = new Game({ map: loadMap(opts.mapId), players: setups, seed });
   const rec = new TranscriptRecorder();

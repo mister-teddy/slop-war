@@ -8,12 +8,14 @@ import {
   abyssForge, beacon, coralSpire, grotto, nacreForge, sanctum, skyreef, sonarPolyp, throne, tideArchive, vent,
 } from './buildings.ts';
 import { research } from './research.ts';
+import { emblem } from './emblem.ts';
 
 export default b.race({
   id: 'fish',
   name: 'Fish',
   desc: 'An ancient civilisation of the deep. Few, costly, long-lived creatures shielded by shimmering nacre; their reef-buildings grow themselves inside the light of pearl beacons.',
   theme: 'ancient, elegant, high-tech sea life; shields, power fields, few but strong units',
+  emblem,
   mechanics: { build: 'summon', production: 'queue', placement: 'field', sustain: 'shields' },
   worker: 'shrimp',
   townhall: 'throne',

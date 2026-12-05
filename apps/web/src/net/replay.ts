@@ -84,7 +84,7 @@ export class ReplaySession implements Session {
    */
   takeControl(seat: number): LocalSession {
     const g = this.game;
-    takeControlOfSeat(g, seat, 'hard');
+    takeControlOfSeat(g, seat);
     const priorLog = this.log.filter(([t]) => t < g.tick);
     return new LocalSession(g, seat, priorLog, {
       fromMatch: this.replay.meta?.matchId ?? this.sourceRef,

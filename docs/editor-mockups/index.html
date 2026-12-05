@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor Options</title>
+<style>
+:root{--bg:#111318;--bar:#0c0e12;--panel:#15181d;--card:#1e2128;--line:#2c313a;--text:#e7e9ee;--muted:#a3aab5;--accent:#5b9bff;--ok:#4cc38a;--err:#ff7a7a;--warn:#f5a524;--min:#5bc0ff;--gas:#4cc38a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tabs{display:flex;gap:8px;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.tab[aria-selected=true]{border-color:var(--accent);background:#20314f}
+.tab b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#0b1220;font-size:12px}
+.view{display:none;min-height:calc(100vh - 54px)}.view.on{display:flex;flex-direction:column}
+.row{display:flex;flex-wrap:wrap;flex:1;min-height:0}
+.bar{display:flex;gap:6px;align-items:center;padding:8px 14px;background:#191c22;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ib{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card)}
+.ib.on{border-color:var(--accent);background:#20314f}
+.ib svg,.ic{width:16px;height:16px;flex:none}
+.side{flex:1 1 220px;max-width:250px;background:var(--panel);border-right:1px solid var(--line);padding:10px}
+.main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column}
+.right{flex:1 1 260px;max-width:300px;background:var(--panel);border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px}
+.cap{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:10px 6px 6px;display:flex;align-items:center;gap:6px}
+.node{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:6px;background:transparent;text-align:left}
+.node.on{background:#20314f}
+.tier{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px}
+.t1{background:#24402f}.t2{background:#2f3757}.t3{background:#4a2f45}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--err);margin-left:auto}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 10px;border-bottom:1px solid #22262e}
+tr.bad td{background:#2a1d21}tr.focus td{background:#3a2328;box-shadow:inset 0 0 0 1px var(--err)}
+.sec{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px}
+.err{color:var(--err)}.okc{color:var(--ok)}
+.prob{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;margin-top:6px;background:var(--card);border:1px solid #343a45;border-radius:7px;text-align:left}
+.fix{margin-left:auto;padding:4px 10px;border-radius:6px;border:0;background:#1f3a2c;color:#9ee6bd;font-weight:600}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%}
+.stage{background:var(--bar);border:1px solid var(--line);border-radius:10px;height:170px;display:grid;place-items:center}
+.price{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.price div{background:var(--card);border-radius:8px;padding:8px;display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.role{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.role.on{border-color:var(--accent);background:#20314f}
+.role svg{width:30px;height:30px}
+.slider{display:grid;grid-template-columns:22px 1fr 54px;gap:10px;align-items:center;padding:6px 0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.steps{display:flex;gap:8px;align-items:center}.steps span{width:28px;height:6px;border-radius:3px;background:var(--line)}.steps span.on{background:var(--accent)}
+.code{flex:1;overflow:auto;padding:12px 0;background:#0e1014}
+.ln{display:grid;grid-template-columns:44px 14px 1fr;white-space:pre;font-size:13px;line-height:1.7}
+.ln .n{color:#5d6470;text-align:right;padding-right:8px}.ln.hl{background:#2a1d21}
+.sq{text-decoration:underline wavy var(--err);text-decoration-skip-ink:none;text-underline-offset:4px}
+.lens{color:var(--err);opacity:.85}
+.k{color:#c792ea}.s{color:#c3e88d}.nu{color:#f78c6c}.p{color:#82aaff}
+.ask{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)}
+.ask input{flex:1;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.form label{display:grid;grid-template-columns:22px 1fr 70px;align-items:center;gap:8px;padding:5px 0}
+.form input{width:100%;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.form input.bad{border-color:var(--err)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:8px 14px;border-top:1px solid var(--line);background:var(--bar)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-hp" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#ff7a7a"/></symbol>
+    <symbol id="i-armor" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" fill="#a3aab5"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 16h4l3-6 3 8 2-4h4" fill="none" stroke="#5bc0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-dmg" viewBox="0 0 24 24"><path d="M14 3l7 7-9 9-3 1 1-3zM5 19l3-3" fill="none" stroke="#f5a524" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-range" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#c792ea" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#c792ea"/></symbol>
+    <symbol id="i-supply" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="2" fill="none" stroke="#e7e9ee" stroke-width="2"/><path d="M8 6V4h8v2" stroke="#e7e9ee" stroke-width="2" fill="none"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M12 2l6 8-6 12-6-12z" fill="#5bc0ff"/></symbol>
+    <symbol id="i-gas" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#4cc38a"/></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#a3aab5" stroke-width="2"/><path d="M12 8v5l3 2" stroke="#a3aab5" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-terrain" viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z" fill="#4cc38a"/></symbol>
+    <symbol id="i-unit" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="#e7e9ee"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6" fill="#e7e9ee"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z" fill="#f5a524"/></symbol>
+    <symbol id="i-race" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3" fill="#e7e9ee"/><circle cx="17" cy="8" r="3" fill="#e7e9ee"/><circle cx="12" cy="15" r="5" fill="#e7e9ee"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3" fill="#82aaff"/><circle cx="9.5" cy="13" r="1.6" fill="#0b1220"/><circle cx="14.5" cy="13" r="1.6" fill="#0b1220"/><path d="M12 8V4" stroke="#82aaff" stroke-width="2"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="#e7e9ee" stroke-width="2"/><path d="M5 4v4h4" fill="none" stroke="#e7e9ee" stroke-width="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#0b1220"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="#4cc38a" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ff7a7a"/><path d="M9 9l6 6M15 9l-6 6" stroke="#2a1014" stroke-width="2.4"/></symbol>
+    <symbol id="i-front" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" fill="#5b9bff"/></symbol>
+    <symbol id="i-ranged" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#f5a524" stroke-width="2"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="#f5a524" stroke-width="2"/></symbol>
+    <symbol id="i-support" viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" fill="#4cc38a"/></symbol>
+    <symbol id="i-siege" viewBox="0 0 24 24"><rect x="3" y="13" width="14" height="6" rx="2" fill="#c792ea"/><path d="M10 13l9-7" stroke="#c792ea" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#a3aab5" stroke-width="1.8"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#c792ea"/><circle cx="18" cy="18" r="2" fill="#c792ea"/></symbol>
+    <symbol id="bear" viewBox="-60 -60 120 120"><circle cx="-26" cy="-30" r="14" fill="#7a5134"/><circle cx="26" cy="-30" r="14" fill="#7a5134"/><circle r="40" fill="#8a5a3a"/><ellipse cy="14" rx="18" ry="13" fill="#c9a27e"/><circle cy="8" r="5" fill="#2b1d14"/><circle cx="-14" cy="-8" r="4" fill="#1a1410"/><circle cx="14" cy="-8" r="4" fill="#1a1410"/><rect x="-40" y="-47" width="80" height="14" rx="6" fill="var(--team)"/></symbol>
+  </defs>
+</svg>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-tab="a"><b>A</b>Classic</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="b"><b>B</b>Guided</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="c"><b>C</b>Code + Agent</button>
+  <span style="margin-left:auto;display:flex;gap:6px;align-items:center" aria-label="Team colour">
+    <button class="team" data-c="#5b9bff" aria-label="Blue" style="width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:#5b9bff"></button>
+    <button class="team" data-c="#e5484d" aria-label="Red" style="width:20px;height:20px;border-radius:50%;border:0;background:#e5484d"></button>
+    <button class="team" data-c="#f5a524" aria-label="Orange" style="width:20px;height:20px;border-radius:50%;border:0;background:#f5a524"></button>
+  </span>
+</div>
+
+<!-- A: Classic World Editor -->
+<section class="view on" id="a" role="tabpanel">
+  <div class="bar" id="a-modules"></div>
+  <div class="row">
+    <nav class="side" aria-label="Objects">
+      <div class="cap"><svg class="ic"><use href="#i-race"/></svg>Bears</div>
+      <div id="a-tree"></div>
+      <div class="cap"><svg class="ic"><use href="#i-terrain"/></svg>Buildings</div>
+      <div class="node">Grand Lodge</div><div class="node">Bunkhouse</div><div class="node">Steamworks</div>
+    </nav>
+    <main class="main">
+      <div class="bar" style="background:transparent;border:0">
+        <strong id="a-name" style="font-size:18px"></strong><span id="a-tier" class="tier"></span>
+        <span style="margin-left:auto" class="chip"><button class="ib on" id="a-basic">Basic</button><button class="ib" id="a-adv">Advanced</button></span>
+      </div>
+      <div style="overflow-x:auto;padding:0 14px"><table><tbody id="a-fields"></tbody></table></div>
+      <div style="margin-top:auto;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)" id="a-problems"></div>
+    </main>
+    <aside class="right">
+      <div class="stage"><svg width="120" height="120" style="--team:var(--teamc)"><use href="#bear"/></svg></div>
+      <div class="price" id="a-price"></div>
+      <div><div class="sec" style="justify-content:space-between"><span><svg class="ic"><use href="#i-supply"/></svg></span><span id="a-budget-t" class="mono"></span></div><div class="meter"><i id="a-budget"></i></div></div>
+      <button class="ib" style="justify-content:center;background:var(--accent);color:#0b1220;border:0;font-weight:600;padding:10px"><svg class="ic"><use href="#i-play"/></svg>Test</button>
+    </aside>
+  </div>
+</section>
+
+<!-- B: Guided builder -->
+<section class="view" id="b" role="tabpanel">
+  <div class="bar">
+    <div class="steps" aria-label="Step 2 of 4"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+    <span style="margin-left:auto" class="chip" id="b-modes"></span>
+  </div>
+  <div class="row">
+    <main class="main" style="padding:16px;gap:16px">
+      <div class="cards" id="b-roles"></div>
+      <div id="b-guided">
+        <div style="display:flex;gap:8px;margin-bottom:6px" id="b-tiers"></div>
+        <div id="b-sliders"></div>
+      </div>
+      <pre id="b-code" class="mono code" style="display:none;margin:0;border-radius:10px;padding:14px"></pre>
+      <div id="b-table" style="display:none"></div>
+    </main>
+    <aside class="right">
+      <div class="stage"><svg width="120" height="120" style="--team:var(--teamc)"><use href="#bear"/></svg></div>
+      <div style="display:grid;place-items:center"><svg width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Strength vs budget"><circle cx="60" cy="60" r="48" fill="none" stroke="#2c313a" stroke-width="12"/><circle id="b-ring" cx="60" cy="60" r="48" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6"/><text id="b-ring-t" x="60" y="66" text-anchor="middle" fill="#e7e9ee" font-size="20" font-weight="700"></text></svg></div>
+      <div class="price" id="b-price"></div>
+      <div id="b-hint"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- C: Code + Inspector + Agent -->
+<section class="view" id="c" role="tabpanel">
+  <div class="row">
+    <nav class="side" aria-label="Files">
+      <div class="cap"><svg class="ic"><use href="#i-race"/></svg>races/bears</div>
+      <div class="node"><svg class="ic"><use href="#i-file"/></svg>index.ts</div>
+      <div class="node on"><svg class="ic"><use href="#i-file"/></svg>chonk.ts<span class="dot" id="c-dot"></span></div>
+      <div class="node"><svg class="ic"><use href="#i-file"/></svg>infantry.ts</div>
+      <div class="node"><svg class="ic"><use href="#i-file"/></svg>art.ts</div>
+      <div class="cap"><svg class="ic"><use href="#i-bot"/></svg>bots</div>
+      <div class="node"><svg class="ic"><use href="#i-file"/></svg>honey-rush.ts</div>
+    </nav>
+    <main class="main">
+      <div class="code mono" id="c-code"></div>
+      <div style="padding:8px 14px;border-top:1px solid var(--line);background:var(--panel)" id="c-problems"></div>
+      <div class="ask"><svg class="ic" style="margin-top:9px"><use href="#i-agent"/></svg><input aria-label="Ask the agent" placeholder="Make it a tier 3 tank"><button class="ib" style="background:#3a2a52;border-color:#5a3f80">Ask</button></div>
+    </main>
+    <aside class="right">
+      <div class="stage" style="height:140px"><svg width="96" height="96" style="--team:var(--teamc)"><use href="#bear"/></svg></div>
+      <div class="form" id="c-form"></div>
+      <div class="price" id="c-price"></div>
+    </aside>
+  </div>
+</section>
+
+<div class="legend">
+  <span class="chip"><svg class="ic"><use href="#i-min"/></svg>minerals</span>
+  <span class="chip"><svg class="ic"><use href="#i-gas"/></svg>gas</span>
+  <span class="chip"><svg class="ic"><use href="#i-supply"/></svg>supply budget</span>
+  <span class="chip"><svg class="ic"><use href="#i-x"/></svg>slop check</span>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const icon = (id, cls = 'ic') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+document.documentElement.style.setProperty('--teamc', '#5b9bff');
+document.querySelectorAll('.team').forEach((b) => b.onclick = () => {
+  document.documentElement.style.setProperty('--teamc', b.dataset.c);
+  document.querySelectorAll('.team').forEach((x) => x.style.border = x === b ? '2px solid #fff' : '0');
+});
+document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', x === t));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === t.dataset.tab));
+});
+
+// Pricing, simplified from packages/check/src/pricing.ts.
+function price({ hp, armor, dmg, cd = 1, range, speed, tier }) {
+  const ehp = hp * (1 + 0.1 * armor), dps = dmg / cd;
+  const rf = range <= 1 ? 0.85 : 1 + 0.07 * (range - 1), mob = Math.min(1.3, Math.max(0.75, 1 + 0.08 * (speed - 3)));
+  const v = 1.7 * Math.sqrt(ehp * dps) * rf * mob / (1 + [0, 0, 0.15, 0.3][tier]);
+  const share = [0, 0.3, 0.35, 0.4][tier];
+  return { v: Math.round(v), min: Math.round(v * (1 - share) / 5) * 5, gas: Math.round(v * share / 1.5 / 5) * 5, time: Math.round(Math.min(90, Math.max(12, v / 7 + 10))) };
+}
+const priceCells = (p) => `<div>${icon('i-min')}${p.min}</div><div>${icon('i-gas')}${p.gas}</div><div>${icon('i-time')}${p.time}${typeof p.time === 'number' ? 's' : ''}</div>`;
+
+// ---------- A ----------
+const A = {
+  unit: 'ranger', adv: false, focus: null, module: 'unit',
+  units: {
+    ranger: { name: 'Ranger', tier: 1, p: { v: 72, min: 50, gas: 15, time: 20 }, s: { supply: 1, hp: 45, armor: 0, speed: 3.15, dmg: 6, cd: 0.61, range: 5 }, extra: { size: 'small', attrs: 'light · bio', sight: 9, ability: 'Honey Rush' }, errors: [] },
+    grizzly: { name: 'Grizzly', tier: 2, p: { v: 133, min: 85, gas: 30, time: 29 }, s: { supply: 2, hp: 125, armor: 1, speed: 3.15, dmg: 10, cd: 1.07, range: 6 }, extra: { size: 'medium', attrs: 'armored · bio', sight: 10, ability: 'Timber Roar' }, errors: [] },
+    kodiak: { name: 'Kodiak', tier: 2, p: { v: 189, min: 125, gas: 45, time: 37 }, s: { supply: 3, hp: 175, armor: 1, speed: 3.15, dmg: 15, cd: 1.04, range: 7 }, extra: { size: 'large', attrs: 'armored · mech', sight: 11, ability: 'Brace' }, errors: [] },
+    chonk: { name: 'Chonk', tier: 1, p: { v: 1301, min: '·', gas: '·', time: '·' }, s: { supply: 2, hp: 1400, armor: 4, speed: 4, dmg: 90, cd: 0.8, range: 6 }, extra: { size: 'massive', attrs: 'armored', sight: 9, ability: '' },
+      errors: [{ code: 'SW3007', field: 'hp', fix: 'hp 43' }, { code: 'SW3004', field: 'size', fix: 'medium' }] },
+  },
+};
+const rowsA = [['supply', 'i-supply', 'Supply'], ['hp', 'i-hp', 'Hit points'], ['armor', 'i-armor', 'Armor'], ['speed', 'i-speed', 'Speed'], ['dmg', 'i-dmg', 'Damage'], ['range', 'i-range', 'Range'], ['size', 'i-unit', 'Size', 1], ['attrs', 'i-race', 'Attributes', 1], ['cd', 'i-time', 'Cooldown', 1], ['sight', 'i-range', 'Sight', 1], ['ability', 'i-spark', 'Ability', 1]];
+function renderA() {
+  $('#a-modules').innerHTML = [['terrain', 'i-terrain', 'Terrain'], ['unit', 'i-unit', 'Units'], ['spark', 'i-spark', 'Abilities'], ['race', 'i-race', 'Races'], ['bot', 'i-bot', 'Bots'], ['replay', 'i-replay', 'Replays']]
+    .map(([k, i, l]) => `<button class="ib ${A.module === k ? 'on' : ''}" data-m="${k}" title="${l}">${icon(i)}<span>${l}</span></button>`).join('');
+  $('#a-modules').querySelectorAll('button').forEach((b) => b.onclick = () => { A.module = b.dataset.m; renderA(); });
+  $('#a-tree').innerHTML = Object.entries(A.units).map(([id, u]) => `<button class="node ${A.unit === id ? 'on' : ''}" data-u="${id}"><span class="tier t${u.tier}">T${u.tier}</span>${u.name}${u.errors.length ? '<span class="dot"></span>' : ''}</button>`).join('');
+  $('#a-tree').querySelectorAll('button').forEach((b) => b.onclick = () => { A.unit = b.dataset.u; A.focus = null; renderA(); });
+  const u = A.units[A.unit], bad = new Set(u.errors.map((e) => e.field));
+  $('#a-name').textContent = u.name;
+  $('#a-tier').className = `tier t${u.tier}`; $('#a-tier').textContent = `T${u.tier}`;
+  $('#a-fields').innerHTML = rowsA.filter((r) => A.adv || !r[3]).map(([k, i, l]) => {
+    const v = k in u.s ? u.s[k] : u.extra[k];
+    return `<tr class="${A.focus === k ? 'focus' : bad.has(k) ? 'bad' : ''}"><td style="width:40px">${icon(i)}</td><td>${l}</td><td class="mono">${v === '' || v == null ? '·' : v}</td></tr>`;
+  }).join('');
+  $('#a-basic').classList.toggle('on', !A.adv); $('#a-adv').classList.toggle('on', A.adv);
+  // Real prices from `pnpm prices` (slop check); B and C use a simplified live estimate.
+  const p = u.p, budget = 115 * u.s.supply, pct = Math.min(100, p.v / budget * 100);
+  $('#a-price').innerHTML = priceCells(p);
+  $('#a-budget').style.cssText = `width:${pct}%;background:${p.v > budget ? 'var(--err)' : 'var(--ok)'}`;
+  $('#a-budget-t').textContent = `${p.v} / ${budget}`;
+  $('#a-problems').innerHTML = u.errors.length
+    ? u.errors.map((e) => `<button class="prob" data-f="${e.field}">${icon('i-x')}<span class="mono err">${e.code}</span>${icon(rowsA.find((r) => r[0] === e.field)[1])}<span class="fix">${e.fix}</span></button>`).join('')
+    : `<span class="chip">${icon('i-check')}0</span>`;
+  $('#a-problems').querySelectorAll('.prob').forEach((b) => b.onclick = () => { A.focus = b.dataset.f; renderA(); });
+}
+$('#a-basic').onclick = () => { A.adv = false; renderA(); };
+$('#a-adv').onclick = () => { A.adv = true; renderA(); };
+
+// ---------- B ----------
+const B = { role: 'front', tier: 1, mode: 'guided', s: { supply: 1, hp: 90, armor: 1, speed: 3, dmg: 9, range: 1 } };
+const roles = { front: ['i-front', 'Frontline', { hp: 120, armor: 2, dmg: 8, range: 1, speed: 3 }], ranged: ['i-ranged', 'Ranged', { hp: 50, armor: 0, dmg: 7, range: 6, speed: 3.15 }], support: ['i-support', 'Support', { hp: 60, armor: 0, dmg: 3, range: 4, speed: 3 }], siege: ['i-siege', 'Siege', { hp: 150, armor: 1, dmg: 20, range: 9, speed: 2.4 }] };
+const sliders = [['hp', 'i-hp', 20, 600, 5], ['armor', 'i-armor', 0, 5, 1], ['dmg', 'i-dmg', 1, 60, 1], ['range', 'i-range', 1, 12, 0.5], ['speed', 'i-speed', 1, 5, 0.05], ['supply', 'i-supply', 0.5, 8, 0.5]];
+function renderB() {
+  $('#b-modes').innerHTML = [['guided', 'Guided'], ['table', 'Table'], ['code', 'Code']].map(([k, l]) => `<button class="ib ${B.mode === k ? 'on' : ''}" data-mode="${k}">${l}</button>`).join('');
+  $('#b-modes').querySelectorAll('button').forEach((b) => b.onclick = () => { B.mode = b.dataset.mode; renderB(); });
+  $('#b-roles').innerHTML = Object.entries(roles).map(([k, [i, l]]) => `<button class="role ${B.role === k ? 'on' : ''}" data-r="${k}">${icon(i, '')}${l}</button>`).join('');
+  $('#b-roles').querySelectorAll('button').forEach((b) => b.onclick = () => { B.role = b.dataset.r; Object.assign(B.s, roles[B.role][2]); renderB(); });
+  $('#b-tiers').innerHTML = [1, 2, 3].map((t) => `<button class="ib ${B.tier === t ? 'on' : ''}" data-t="${t}"><span class="tier t${t}">T${t}</span></button>`).join('');
+  $('#b-tiers').querySelectorAll('button').forEach((b) => b.onclick = () => { B.tier = +b.dataset.t; renderB(); });
+  $('#b-sliders').innerHTML = sliders.map(([k, i, lo, hi, st]) => `<label class="slider">${icon(i)}<input type="range" min="${lo}" max="${hi}" step="${st}" value="${B.s[k]}" data-k="${k}" aria-label="${k}"><span class="mono">${B.s[k]}</span></label>`).join('');
+  $('#b-sliders').querySelectorAll('input').forEach((inp) => inp.oninput = () => { B.s[inp.dataset.k] = +inp.value; inp.nextElementSibling.textContent = inp.value; updateB(); });
+  $('#b-guided').style.display = B.mode === 'guided' ? '' : 'none';
+  $('#b-code').style.display = B.mode === 'code' ? '' : 'none';
+  $('#b-table').style.display = B.mode === 'table' ? '' : 'none';
+  $('#b-table').innerHTML = `<table><tbody>${sliders.map(([k, i]) => `<tr><td style="width:40px">${icon(i)}</td><td>${k}</td><td class="mono">${B.s[k]}</td></tr>`).join('')}</tbody></table>`;
+  updateB();
+}
+function updateB() {
+  const p = price({ ...B.s, tier: B.tier }), budget = 115 * B.s.supply, ratio = p.v / budget;
+  const ring = $('#b-ring');
+  ring.style.stroke = ratio > 1 ? 'var(--err)' : ratio > 0.85 ? 'var(--warn)' : 'var(--ok)';
+  ring.setAttribute('stroke-dashoffset', 301.6 * (1 - Math.min(1, ratio)));
+  $('#b-ring-t').textContent = Math.round(ratio * 100) + '%';
+  $('#b-price').innerHTML = priceCells(p);
+  const need = Math.ceil(p.v / 115 * 2) / 2;
+  $('#b-hint').innerHTML = ratio > 1
+    ? `<div class="prob">${icon('i-x')}${icon('i-supply')}<span class="mono">${B.s.supply} → ${need}</span><button class="fix" id="b-fix">Fix</button></div>`
+    : `<span class="chip">${icon('i-check')}ready</span>`;
+  const f = $('#b-fix'); if (f) f.onclick = () => { B.s.supply = Math.min(8, need); renderB(); };
+  $('#b-code').innerHTML = `<span class="k">export const</span> unit = b.<span class="p">unit</span>({\n  tier: <span class="nu">${B.tier}</span>, supply: <span class="nu">${B.s.supply}</span>,\n  hp: <span class="nu">${B.s.hp}</span>, armor: <span class="nu">${B.s.armor}</span>, speed: <span class="nu">${B.s.speed}</span>,\n  weapons: [{ damage: <span class="nu">${B.s.dmg}</span>, range: <span class="nu">${B.s.range}</span> }],\n});`;
+}
+
+// ---------- C ----------
+const C = { supply: 2, hp: 1400, fixed: false, focus: false };
+function renderC() {
+  const bad = !C.fixed;
+  const L = [
+    `<span class="k">export const</span> chonk = b.<span class="p">unit</span>({`,
+    `  name: <span class="s">'Chonk'</span>, tier: <span class="nu">${C.fixed ? 3 : 1}</span>, from: <span class="s">'bunkhouse'</span>,${C.fixed ? ` requires: [<span class="s">'science-lab'</span>],` : ''}`,
+    `  ${bad ? '<span class="sq">' : ''}supply: <span class="nu">${C.supply}</span>${bad ? '</span>' : ''}, hp: <span class="nu">${C.hp}</span>, armor: <span class="nu">4</span>,${bad ? '  <span class="lens">● SW3007 1301 / 230</span>' : ''}`,
+    `  speed: <span class="nu">4</span>, size: <span class="s">'${C.fixed ? 'massive' : 'massive'}'</span>,`,
+    `  weapons: [{ damage: <span class="nu">90</span>, cooldown: <span class="nu">0.8</span>, range: <span class="nu">6</span> }],`,
+    `  art: chonkArt,`,
+    `});`,
+  ];
+  $('#c-code').innerHTML = L.map((t, i) => `<div class="ln ${bad && C.focus && i === 2 ? 'hl' : ''}"><span class="n">${i + 1}</span><span>${bad && i === 2 ? '<span class="err">●</span>' : ''}</span><span>${t}</span></div>`).join('');
+  $('#c-dot').style.display = bad ? '' : 'none';
+  $('#c-problems').innerHTML = bad
+    ? `<button class="prob" id="c-prob">${icon('i-x')}<span class="mono err">SW3007</span><span class="mono">3:3</span>${icon('i-supply')}<span class="mono">1301 / 230</span><span class="fix" id="c-fix">${icon('i-agent')} Tier 3, supply 8</span></button>`
+    : `<span class="chip">${icon('i-check')}0</span>`;
+  const pr = $('#c-prob'); if (pr) pr.onclick = (e) => { if (e.target.closest('#c-fix')) { C.fixed = true; C.supply = 8; C.hp = 900; } else C.focus = true; renderC(); };
+  const p = price({ hp: C.hp, armor: 4, dmg: 90, cd: 0.8, range: 6, speed: 4, tier: C.fixed ? 3 : 1 });
+  $('#c-form').innerHTML = [['i-supply', 'supply', C.supply], ['i-hp', 'hp', C.hp], ['i-armor', 'armor', 4], ['i-dmg', 'damage', 90]].map(([i, k, v]) => `<label>${icon(i)}<span>${k}</span><input class="mono ${bad && k === 'supply' ? 'bad' : ''}" value="${v}" aria-label="${k}"></label>`).join('');
+  $('#c-price').innerHTML = priceCells(p);
+}
+
+renderA(); renderB(); renderC();
+</script>
+</body>
+</html>

@@ -1,6 +1,5 @@
-// Unified FIELD MANUAL: combines visual Race & Unit Gallery + visual Controls & Basics.
-// Show, don't tell: live animated @slopwar/render sprites, stat bars, audio previews,
-// and visual keycap diagrams — styled identically to the rest of Slop War.
+// Field Manual: each race's tech tree with a side-by-side inspector (live sprites, stats,
+// sounds, simulated matchups), the Battle Lab and the controls.
 
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { ABILITY_DEFS, DEFS, RACES, RACE_IDS, RESEARCH_DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
@@ -12,11 +11,11 @@ import type { RaceDef, Sound, UnitDef } from '@slopwar/api';
 import type { App } from './app.ts';
 import { createDuelViewer } from './duelview.ts';
 import { renderTechTree } from './techtree.ts';
+import { emblemCanvas } from './emblem.ts';
 import { h } from './ui.ts';
 
-type ManualTab = 'races' | 'tech' | 'duel' | 'controls';
+type ManualTab = 'tech' | 'duel' | 'controls';
 type AnimKind = 'idle' | 'move' | 'attack';
-type RosterFilter = 'all' | 't1' | 't2' | 't3' | 'buildings';
 
 const counterCache = new Map<string, CounterMatrix>();
 
@@ -28,31 +27,18 @@ interface StageItem {
   forceAnim?: AnimKind;
 }
 
-const MECH_ICONS: Record<string, string> = {
-  construct: '⚒ Construct',
-  summon: '✦ Warp-In',
-  morph: '⬢ Morph',
-  queue: '▤ Queue',
-  eggs: '◉ Eggs',
-  anywhere: '◎ Free Build',
-  field: '◈ Power Field',
-  ground: '❖ Creep',
-  repair: '🔧 Repair',
-  shields: '🛡 Shields',
-  regenerate: '✚ Regen',
-};
-
 export function createManualScreen(
   app: App,
   opts: { overlay?: boolean; initialTab?: ManualTab; initialRace?: RaceId; onClose: () => void },
 ): { el: HTMLElement; dispose: () => void } {
-  let tab: ManualTab = opts.initialTab ?? 'races';
+  let tab: ManualTab = opts.initialTab ?? 'tech';
   let curRace: RaceId = opts.initialRace && RACES[opts.initialRace] ? opts.initialRace : RACE_IDS[0]!;
-  let teamColorIdx = 1;
-  let anim: AnimKind = 'idle';
-  let spin = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let filter: RosterFilter = 'all';
+  const teamColorIdx = 1;
+  const anim: AnimKind = 'idle';
+  const spin = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let inspected: EntityDef | null = null;
+  /** Browser Back closes the side panel first. */
+  let inspectLayerOff: (() => void) | null = null;
   let duelModalTarget: { a: DuelUnitRef; b: DuelUnitRef } | null = null;
   let activeSubDispose: (() => void) | null = null;
   let duelModalDispose: (() => void) | null = null;
@@ -171,13 +157,7 @@ export function createManualScreen(
     const isB = d.kind === 'building';
     let localAnim: AnimKind = anim;
 
-    const modal = h('div', { class: 'screen overlay modal-backdrop' });
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        inspected = null;
-        render();
-      }
-    });
+    const panel = h('aside', { class: 'man-side rts-bezel' });
 
     const stageCanvas = registerStage(d, isB, 'man-inspect-canvas', localAnim);
     const stageRef = (stageCanvas as HTMLCanvasElement & { _stage?: StageItem })._stage!;
@@ -265,13 +245,13 @@ export function createManualScreen(
 
     const isCombat = !isB && !d.worker && !!d.weapons?.length && d.race !== 'neutral';
     const counterHost = isCombat
-      ? h('div', { class: 'man-section man-counters' }, h('div', { class: 'kicker' }, 'SIMULATED MATCHUPS (EQUAL BUDGET · CLICK TO WATCH)'), h('div', { class: 'muted small' }, 'Running headless combat simulations...'))
+      ? h('div', { class: 'man-section man-counters' }, h('div', { class: 'kicker' }, 'MATCHUPS · EQUAL COST'), h('div', { class: 'muted small' }, '⏳'))
       : null;
 
     const fillCounters = (mat: CounterMatrix) => {
       if (!counterHost) return;
       counterHost.innerHTML = '';
-      counterHost.appendChild(h('div', { class: 'kicker' }, 'SIMULATED MATCHUPS (EQUAL BUDGET · CLICK TO WATCH DUEL)'));
+      counterHost.appendChild(h('div', { class: 'kicker' }, 'MATCHUPS · EQUAL COST'));
 
       const mkRow = (title: string, cls: 'good' | 'bad', items: DuelResult[]) =>
         h(
@@ -290,7 +270,7 @@ export function createManualScreen(
                     {
                       type: 'button',
                       class: `man-ctr-pill ${cls}`,
-                      title: `${r.countA} ${d.name} vs ${r.countB} ${opp.name} — click to watch live duel`,
+                      title: `▶ ${r.countA} ${d.name} vs ${r.countB} ${opp.name}`,
                       onclick: () => {
                         app.audio.ui('click');
                         duelModalTarget = { a: { race: d.race, unit: d.key }, b: { race: opp.race, unit: opp.key } };
@@ -302,7 +282,7 @@ export function createManualScreen(
                     h('span', { class: 'man-ctr-score' }, `${cls === 'good' ? '+' : '-'}${pct}%`),
                   );
                 })
-              : [h('span', { class: 'muted small' }, 'Balanced across tested matchups')]),
+              : [h('span', { class: 'muted small' }, '≈')]),
           ),
         );
 
@@ -324,10 +304,7 @@ export function createManualScreen(
       }
     }
 
-    modal.appendChild(
-      h(
-        'div',
-        { class: 'modal-box modal-wide rts-bezel' },
+    panel.append(
         h(
           'div',
           { class: 'modal-head' },
@@ -409,9 +386,8 @@ export function createManualScreen(
             abilitiesEl,
           ),
         ),
-      ),
     );
-    return modal;
+    return panel;
   };
 
   const statBars = (d: EntityDef, dps: number): HTMLElement => {
@@ -430,186 +406,6 @@ export function createManualScreen(
       bar('ARM', String(d.armor), Math.max(0.08, d.armor / 4), 'arm'),
       dps > 0 ? bar('DPS', dps.toFixed(1), dps / 45, 'dps') : null,
       d.speed ? bar('SPD', d.speed.toFixed(1), d.speed / 5, 'spd') : null,
-    );
-  };
-
-  const renderRacesTab = (): HTMLElement => {
-    const race = RACES[curRace]!;
-    const units = unitDefsFor(curRace).filter((d) => !d.base);
-    const buildings = Object.values(DEFS)
-      .filter((d) => d.race === curRace && d.kind === 'building')
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-    // Visual 5-race strip
-    const raceStrip = h('div', { class: 'man-race-strip' });
-    for (const rid of RACE_IDS) {
-      const r = RACES[rid]!;
-      const poster = unitDefsFor(rid).find((d) => d.trainable && !d.worker && d.weapons && d.sprite) ?? DEFS[r.worker]!;
-      const card = h(
-        'button',
-        {
-          type: 'button',
-          class: 'man-race-pill' + (rid === curRace ? ' active' : ''),
-          onclick: () => {
-            app.audio.ui('click');
-            curRace = rid;
-            inspected = null;
-            render();
-          },
-        },
-        registerStage(poster, false, 'man-race-ico'),
-        h('span', { class: 'man-race-name' }, r.name),
-      );
-      raceStrip.appendChild(card);
-    }
-
-    // Compact race mechanics ribbon (icons, zero paragraph prose)
-    const mechChips = Object.values(race.mechanics).map((v) => h('span', { class: 'mchip accent' }, MECH_ICONS[v] ?? v));
-
-    // Stage toolbar (team color + anim + filter)
-    const swatches = [1, 0, 2, 3, 5, 6].map((ci) =>
-      h('button', {
-        type: 'button',
-        class: 'swatch-btn' + (teamColorIdx === ci ? ' active' : ''),
-        style: { background: TEAM_COLORS[ci]!.main },
-        title: TEAM_COLORS[ci]!.name,
-        onclick: () => {
-          teamColorIdx = ci;
-          render();
-        },
-      }),
-    );
-
-    const toolbar = h(
-      'div',
-      { class: 'man-toolbar rts-bezel' },
-      h(
-        'div',
-        { class: 'man-filters' },
-        ...(
-          [
-            ['all', 'All'],
-            ['t1', 'Tier 1'],
-            ['t2', 'Tier 2'],
-            ['t3', 'Tier 3'],
-            ['buildings', 'Structures'],
-          ] as [RosterFilter, string][]
-        ).map(([k, lbl]) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'chip-btn' + (filter === k ? ' active' : ''),
-              onclick: () => {
-                filter = k;
-                render();
-              },
-            },
-            lbl,
-          ),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'man-stage-ctrl' },
-        h('div', { class: 'man-swatches' }, ...swatches),
-        ...(['idle', 'move', 'attack'] as AnimKind[]).map((a) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'chip-btn' + (anim === a ? ' active' : ''),
-              onclick: () => {
-                anim = a;
-                render();
-              },
-            },
-            a,
-          ),
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chip-btn' + (spin ? ' active' : ''),
-            title: 'Rotate sprites',
-            onclick: () => {
-              spin = !spin;
-              render();
-            },
-          },
-          '↻',
-        ),
-      ),
-    );
-
-    const makeCard = (d: EntityDef, isB: boolean) => {
-      const dps = dpsOf(d);
-      const t = isB ? 0 : tierOf(curRace, d);
-      const badge = isB ? (d.townHall ? 'HQ' : d.weapons ? 'DEF' : 'BLD') : `T${t}`;
-      return h(
-        'button',
-        {
-          type: 'button',
-          class: 'man-card rts-bezel',
-          onclick: () => {
-            app.audio.ui('click');
-            inspected = d;
-            render();
-          },
-        },
-        h(
-          'div',
-          { class: 'man-card-stage' },
-          registerStage(d, isB, 'man-sprite'),
-          h('span', { class: 'man-tier-tag' }, badge),
-          d.air ? h('span', { class: 'man-air-tag' }, 'AIR') : null,
-          d.detector ? h('span', { class: 'man-det-tag' }, 'DET') : null,
-        ),
-        h(
-          'div',
-          { class: 'man-card-info' },
-          h('div', { class: 'man-card-title' }, d.name),
-          h(
-            'div',
-            { class: 'man-cost-row compact' },
-            h('span', { class: 'cost-m' }, h('i', { class: 'ico min' }), String(d.cost.m)),
-            d.cost.g ? h('span', { class: 'cost-g' }, h('i', { class: 'ico gas' }), String(d.cost.g)) : null,
-            d.supply ? h('span', { class: 'cost-s' }, h('i', { class: 'ico sup' }), String(d.supply)) : null,
-          ),
-          statBars(d, dps),
-        ),
-      );
-    };
-
-    const grid = h('div', { class: 'man-grid' });
-    const showUnits = filter !== 'buildings';
-    const showBlds = filter === 'all' || filter === 'buildings';
-    if (showUnits) {
-      for (const u of units) {
-        const t = tierOf(curRace, u);
-        if (filter === 't1' && t !== 1) continue;
-        if (filter === 't2' && t !== 2) continue;
-        if (filter === 't3' && t !== 3) continue;
-        grid.appendChild(makeCard(u, false));
-      }
-    }
-    if (showBlds) {
-      for (const b of buildings) grid.appendChild(makeCard(b, true));
-    }
-
-    return h(
-      'div',
-      { class: 'man-content' },
-      raceStrip,
-      h(
-        'div',
-        { class: 'man-race-summary' },
-        h('div', { class: 'man-chips' }, ...mechChips),
-        h('span', { class: 'muted small' }, `${units.length} units · ${buildings.length} structures · click any card to inspect & test audio`),
-      ),
-      toolbar,
-      grid,
     );
   };
 
@@ -732,7 +528,6 @@ export function createManualScreen(
     for (const rid of RACE_IDS) {
       if (rid.includes('+')) continue;
       const r = RACES[rid]!;
-      const poster = unitDefsFor(rid).find((d) => d.trainable && !d.worker && d.weapons && d.sprite) ?? DEFS[r.worker]!;
       raceStrip.appendChild(
         h(
           'button',
@@ -746,7 +541,7 @@ export function createManualScreen(
               render();
             },
           },
-          registerStage(poster, false, 'man-race-ico'),
+          emblemCanvas(rid, 30),
           h('span', { class: 'man-race-name' }, r.name),
         ),
       );
@@ -755,16 +550,30 @@ export function createManualScreen(
   };
 
   const renderTechTab = (): HTMLElement => {
-    const tree = renderTechTree(curRace, {
-      registerStage: (def, isB, cls) => registerStage(def, isB, cls),
-      onInspect: (def) => {
-        app.audio.ui('click');
-        inspected = def;
-        render();
+    const tree = renderTechTree(
+      curRace,
+      {
+        registerStage: (def, isB, cls) => registerStage(def, isB, cls),
+        onInspect: (def) => {
+          app.audio.ui('click');
+          inspected = inspected?.id === def.id ? null : def;
+          render();
+        },
       },
-    });
+      inspected?.id,
+    );
     activeSubDispose = tree.dispose;
-    return h('div', { class: 'man-content' }, renderRaceStrip(), tree.el);
+    if (inspected && !inspectLayerOff) {
+      inspectLayerOff = app.pushLayer(() => {
+        inspectLayerOff = null;
+        inspected = null;
+        render();
+      });
+    } else if (!inspected && inspectLayerOff) {
+      inspectLayerOff();
+      inspectLayerOff = null;
+    }
+    return h('div', { class: 'man-content' }, renderRaceStrip(), h('div', { class: 'man-split' + (inspected ? ' open' : '') }, tree.el, renderInspector()));
   };
 
   const renderDuelTab = (): HTMLElement => {
@@ -786,7 +595,6 @@ export function createManualScreen(
     root.innerHTML = '';
 
     const tabs: [ManualTab, string][] = [
-      ['races', 'Races & Units'],
       ['tech', 'Tech Tree'],
       ['duel', 'Battle Lab'],
       ['controls', 'Controls'],
@@ -799,7 +607,7 @@ export function createManualScreen(
         'div',
         { class: 'page-head-left' },
         h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); opts.onClose(); } }, '← Back'),
-        h('div', {}, h('div', { class: 'kicker' }, 'TACTICAL CODEX'), h('h1', { class: 'page-title' }, 'Field Manual')),
+        h('h1', { class: 'page-title' }, 'Field Manual'),
       ),
       h(
         'div',
@@ -822,16 +630,15 @@ export function createManualScreen(
       ),
     );
 
+    const scroll = body.scrollTop;
     body.innerHTML = '';
-    if (tab === 'races') body.appendChild(renderRacesTab());
-    else if (tab === 'tech') body.appendChild(renderTechTab());
+    if (tab === 'tech') body.appendChild(renderTechTab());
     else if (tab === 'duel') body.appendChild(renderDuelTab());
     else body.appendChild(renderControlsTab());
 
     root.appendChild(header);
     root.appendChild(body);
-    const modal = renderInspector();
-    if (modal) root.appendChild(modal);
+    body.scrollTop = scroll;
 
     if (duelModalTarget) {
       const dm = createDuelViewer(app, {
@@ -844,7 +651,14 @@ export function createManualScreen(
           render();
         },
       });
-      duelModalDispose = dm.dispose;
+      const off = app.pushLayer(() => {
+        duelModalTarget = null;
+        render();
+      });
+      duelModalDispose = () => {
+        off();
+        dm.dispose();
+      };
       root.appendChild(dm.el);
     }
   };
@@ -855,6 +669,7 @@ export function createManualScreen(
     el: root,
     dispose: () => {
       disposed = true;
+      inspectLayerOff?.();
       cancelAnimationFrame(raf);
       activeSubDispose?.();
       duelModalDispose?.();

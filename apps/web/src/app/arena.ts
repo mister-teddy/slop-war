@@ -1,21 +1,17 @@
-// Multiplayer Arena: browse & challenge community bots (and House Bots), view match history
-// (sent / received), configure end-of-day battle digest emails, open replays without login,
-// jump into login-gated Take Control, and copy match reports to improve bots.
+// Multiplayer: the bot ladder, challenges (spar built-in bots locally or send ranked
+// challenges), match history with no-login replays and Take Control, the account, and the
+// replay archive.
 
 import { DEFS, RACES, RACE_IDS, unitDefsFor } from '@slopwar/engine/data/index.ts';
-import type { RaceId } from '@slopwar/engine/data/types.ts';
+import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
-import type { AIDifficulty } from '@slopwar/engine/player.ts';
 import { formatBattleReport, parseReplay, type ReplayFile } from '@slopwar/engine/replay.ts';
 import type { Game } from '@slopwar/engine/game.ts';
-import {
-  simulateInstantMatch,
-  type ArenaBot,
-  type ArenaMatch,
-} from '../net/arena-api.ts';
+import { START_ELO, simulateInstantMatch, type ArenaBot, type ArenaMatch } from '../net/arena-api.ts';
 import type { App } from './app.ts';
 import { VERSION } from './app.ts';
 import { openAuthModal } from './auth.ts';
+import { emblemCanvas } from './emblem.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
 import { h, mapPreview, select } from './ui.ts';
 
@@ -30,11 +26,65 @@ function fmtDur(sec: number): string {
 
 function fmtDate(iso: string): string {
   try {
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   } catch {
     return iso.slice(0, 10);
   }
+}
+
+/** The unit a bot shows as its face: its chosen avatar, else its race's first fighter. */
+function avatarDef(race: RaceId, avatar?: string): EntityDef {
+  const chosen = avatar ? DEFS[`${race}:${avatar}`] : undefined;
+  return chosen ?? unitDefsFor(race).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[RACES[race].worker]!;
+}
+
+/** Race emblem with its name (or "Any race"). */
+function raceTag(race: RaceId | null, px = 16): HTMLElement {
+  return h('span', { class: 'race-tag' }, emblemCanvas(race, px), race ? RACES[race].name : 'Any race');
+}
+
+/** Elo with a tooltip explaining it and the record. */
+function eloBadge(b: { elo: number; wins: number; losses: number }): HTMLElement {
+  const games = b.wins + b.losses;
+  const tip = `Elo rating: skill from ranked results. Everyone starts at ${START_ELO}; beating stronger bots gains more.\n${b.wins}W-${b.losses}L${games ? ` (${Math.round((b.wins / games) * 100)}% wins)` : ', unranked'}`;
+  return h('div', { class: 'bot-elo', 'data-tip': tip, tabindex: 0 }, h('b', {}, String(b.elo)), h('small', {}, 'ELO'));
+}
+
+/** The text a coding agent needs to improve a bot after a match. */
+export function battleReport(src: { match?: ArenaMatch; replay?: ReplayFile; game?: Game }): string {
+  if (src.replay && src.game) return formatBattleReport(src.replay, src.game);
+  const m = src.match;
+  if (!m) return '';
+  const lines = [
+    `# Slop War Match Report (${m.id})`,
+    `- **Matchup:** ${m.challenger.name} (${m.challenger.race}) vs ${m.defender.name} (${m.defender.race})`,
+    `- **Map:** ${m.map} | **Duration:** ${fmtDur(m.durationSec)}`,
+    `- **Outcome:** ${m.summary}`,
+  ];
+  if (m.milestones.length) {
+    lines.push('', '## Turning Points');
+    for (const ms of m.milestones) lines.push(`- \`${fmtDur(ms.time)}\` ${ms.text}`);
+  }
+  return lines.join('\n');
+}
+
+/** Copies the battle report for a coding agent. */
+export function reportButton(report: () => string, compact = false): HTMLButtonElement {
+  const btn = h(
+    'button',
+    {
+      type: 'button',
+      class: compact ? 'mbtn compact' : 'mbtn',
+      title: 'Copy the battle report for your coding agent',
+      onclick: () => {
+        void navigator.clipboard?.writeText(report());
+        btn.textContent = '✓ Copied';
+        window.setTimeout(() => (btn.textContent = '📋 Report'), 1800);
+      },
+    },
+    '📋 Report',
+  ) as HTMLButtonElement;
+  return btn;
 }
 
 export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTMLElement {
@@ -42,7 +92,6 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
   let bots: ArenaBot[] = [];
   let matches: ArenaMatch[] = [];
   let loading = true;
-  let ledgerOnline = false;
   let raceFilter: RaceId | 'all' = 'all';
   let search = '';
   let historyFilter: HistoryFilter = 'all';
@@ -51,11 +100,8 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
 
   const root = h('div', { class: 'screen arena-screen' });
 
-  const posterIcon = (race: RaceId, color = 1) => {
-    const r = RACES[race];
-    const poster = unitDefsFor(race).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[r.worker]!;
-    return app.iconCanvas(poster, color, 88);
-  };
+  const avatar = (b: ArenaBot, race: RaceId | null, color: number, px: number): HTMLElement =>
+    race ? app.iconCanvas(avatarDef(race, b.avatar), color, px) : emblemCanvas(null, px * 0.8);
 
   const showToast = (text: string, kind: 'ok' | 'err' = 'ok') => {
     toastMsg = { text, kind };
@@ -65,7 +111,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         toastMsg = null;
         render();
       }
-    }, 5500);
+    }, 5000);
   };
 
   const refresh = async (force = false) => {
@@ -77,7 +123,6 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
     ]);
     bots = data.bots;
     matches = data.matches;
-    ledgerOnline = data.ledgerOnline;
     loading = false;
     render();
   };
@@ -86,36 +131,36 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
 
   const openChallengeModal = (target: ArenaBot) => {
     const myHandle = app.arena.session?.handle;
-    const myBots = myHandle ? bots.filter((b) => b.owner === myHandle) : [];
-    let myEntry = myBots[0]?.entry ?? `races/${RACE_IDS[0]}`;
-    let myRace: RaceId = myBots[0]?.race ?? (app.skirmish.slots[0]?.race !== 'random' ? (app.skirmish.slots[0]?.race as RaceId) : RACE_IDS[0]!);
-    let myAi: AIDifficulty = 'hard';
+    // you field one of your published bots (ranked) or a built-in bot (spar right away)
+    const mine = bots.filter((b) => myHandle && b.owner === myHandle && !b.builtin);
+    const builtins = bots.filter((b) => b.builtin);
+    const options = [...mine, ...builtins];
+    let myBot = options[0]!;
+    const pickRace = (b: ArenaBot, fallback: RaceId): RaceId => b.race ?? fallback;
+    const lastRace = app.skirmish.slots[0]?.race;
+    let myRace: RaceId = pickRace(myBot, lastRace && lastRace !== 'random' ? lastRace : RACE_IDS[0]!);
+    let theirRace: RaceId = pickRace(target, RACE_IDS[1] ?? RACE_IDS[0]!);
     let mapId = MAPS[0]!.id;
     let busy = false;
     let simProgress = 0;
-    let simSec = 0;
     let err = '';
 
     const overlay = h('div', { class: 'screen overlay modal-backdrop' });
-    const close = () => {
-      if (!busy) overlay.remove();
-    };
+    const close = app.modal(overlay, { canClose: () => !busy });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) close();
     });
 
     const renderModal = () => {
       overlay.innerHTML = '';
-      const info = MAPS.find((m) => m.id === mapId) ?? MAPS[0]!;
-      const canAsync = !target.house;
       const loggedIn = !!app.arena.session;
-      const verified = !!app.arena.profile?.email_verified;
+      const canSpar = !!(myBot.builtin && target.builtin);
+      const canSend = target.owner !== myHandle;
 
-      const sendAsync = async () => {
+      const sendRanked = async () => {
         if (!loggedIn) {
-          overlay.remove();
+          close(true);
           openAuthModal(app, {
-            reason: `Sign in to send an official Arena challenge to @${target.owner}.`,
             onSuccess: () => {
               void refresh(true);
               openChallengeModal(target);
@@ -123,29 +168,16 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           });
           return;
         }
-        if (!app.arena.configured) {
-          err = 'Arena API URL is not configured yet (set it in Settings). Use Instant Sim below to battle right now!';
-          renderModal();
-          return;
-        }
         busy = true;
         err = '';
         renderModal();
         try {
-          const entry = myBots.length ? myEntry : `races/${myRace}`;
-          const res = await app.arena.sendChallenge({
-            defender: target.owner,
-            entry,
-            defender_entry: target.entry,
-            map: mapId,
-          });
+          const res = await app.arena.sendChallenge({ defender: target.owner, entry: myBot.entry, defender_entry: target.entry, map: mapId });
           app.audio.ui('complete');
-          overlay.remove();
-          showToast(
-            `Challenge #${res.id.slice(-6)} queued vs @${target.owner}! They'll receive the battle report & replay link in their end-of-day email.`,
-            'ok',
-          );
+          busy = false;
+          close(true);
           tab = 'history';
+          showToast(`⚔ Challenge #${res.id.slice(-6)} sent to @${target.owner}`, 'ok');
           void refresh(true);
         } catch (e) {
           busy = false;
@@ -155,39 +187,31 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         }
       };
 
-      const runInstant = async () => {
+      const spar = async () => {
         busy = true;
         err = '';
         simProgress = 0.02;
         renderModal();
         try {
-          const challengerHandle = myHandle ?? (app.settings.name || 'commander').toLowerCase().replace(/[^a-z0-9-]/g, '-');
-          const challengerName = myBots.length
-            ? (myBots.find((b) => b.entry === myEntry)?.name ?? `${challengerHandle}'s Bot`)
-            : `${app.settings.name || 'Commander'} (${RACES[myRace].name})`;
+          const handle = myHandle ?? (app.settings.name || 'commander').toLowerCase().replace(/[^a-z0-9-]/g, '-');
           const match = await simulateInstantMatch({
-            challenger: { handle: challengerHandle, name: challengerName, entry: `races/${myRace}`, race: myRace, ai: myAi },
-            defender: { handle: target.owner, name: target.name, entry: target.entry, race: target.race, ai: target.ai },
+            challenger: { handle, name: myBot.name, entry: myBot.entry, race: myRace, bot: myBot.id },
+            defender: { handle: target.owner, name: target.name, entry: target.entry, race: theirRace, bot: target.id },
             mapId,
             gameVersion: VERSION,
-            onProgress: (f, sec) => {
+            onProgress: (f) => {
               simProgress = f;
-              simSec = sec;
               const bar = overlay.querySelector<HTMLElement>('.sim-bar-fill');
-              const lbl = overlay.querySelector<HTMLElement>('.sim-bar-lbl');
               if (bar) bar.style.width = `${Math.round(f * 100)}%`;
-              if (lbl) lbl.textContent = `Simulating battle… ${fmtDur(sec)} game time`;
             },
           });
           app.audio.ui('complete');
-          overlay.remove();
+          busy = false;
+          close(true);
           matches = [match, ...matches];
           tab = 'history';
           expandedMatchId = match.id;
-          showToast(`Battle simulated (${fmtDur(match.durationSec)}): ${match.summary}`, 'ok');
-          if (match.localReplay) {
-            app.launchReplay(match.localReplay, match.id);
-          }
+          if (match.localReplay) app.launchReplay(match.localReplay, match.id);
         } catch (e) {
           busy = false;
           err = (e as Error).message;
@@ -195,218 +219,131 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         }
       };
 
-      const dialog = h(
-        'div',
-        { class: 'modal-box rts-bezel' },
+      // ranked challenges are fought by your own published bot
+      const rankedButton = () => {
+        if (!canSend) return null;
+        const cls = canSpar ? 'mbtn' : 'mbtn primary';
+        if (!loggedIn) return h('button', { type: 'button', class: cls, disabled: busy, onclick: () => void sendRanked() }, '🔑 Sign in for ranked');
+        const ready = !myBot.builtin && !!app.arena.profile?.email_verified;
+        const why = myBot.builtin ? 'Pick one of your published bots' : ready ? 'Ranked: runs in the next Arena batch' : 'Verify your email first';
+        return h('button', { type: 'button', class: cls, disabled: busy || !ready, title: why, onclick: () => void sendRanked() }, '⚔ Send ranked');
+      };
+
+      const side = (b: ArenaBot, race: RaceId, color: number, right: boolean, picker: HTMLElement | null, racePick: HTMLElement | null) =>
         h(
           'div',
-          { class: 'modal-head' },
-          h('div', {}, h('div', { class: 'kicker' }, 'ISSUE CHALLENGE'), h('h2', {}, `vs ${target.name}`)),
-          h('button', { type: 'button', class: 'qbtn', disabled: busy, onclick: close }, '✕'),
-        ),
+          { class: 'vs-side' + (right ? ' right' : '') },
+          avatar(b, race, color, 56),
+          h('div', { class: 'vs-who' }, picker ?? h('b', {}, b.name), h('div', { class: 'muted small' }, `@${b.owner}`), racePick ?? raceTag(race)),
+        );
+
+      const raceSelect = (cur: RaceId, set: (r: RaceId) => void) =>
+        select(RACE_IDS.map((r) => ({ value: r, label: RACES[r].name })), cur, (v) => {
+          set(v as RaceId);
+          renderModal();
+        });
+
+      const botPicker = select(
+        options.map((b, i) => ({ value: String(i), label: `${b.builtin ? '🤖' : '★'} ${b.name}` })),
+        String(options.indexOf(myBot)),
+        (v) => {
+          myBot = options[Number(v)] ?? myBot;
+          myRace = pickRace(myBot, myRace);
+          renderModal();
+        },
+      );
+
+      overlay.appendChild(
         h(
           'div',
-          { class: 'vs-banner' },
+          { class: 'modal-box rts-bezel challenge-box' },
           h(
             'div',
-            { class: 'vs-side' },
-            posterIcon(myRace, 1),
-            h('div', {}, h('b', {}, myHandle ? `@${myHandle}` : app.settings.name || 'You'), h('div', { class: 'muted small' }, RACES[myRace].name)),
+            { class: 'modal-head' },
+            h('h2', {}, '⚔ Challenge'),
+            h('button', { type: 'button', class: 'qbtn', disabled: busy, onclick: () => close() }, '✕'),
           ),
-          h('div', { class: 'vs-mid' }, 'VS'),
           h(
             'div',
-            { class: 'vs-side right' },
-            h('div', {}, h('b', {}, target.name), h('div', { class: 'muted small' }, `@${target.owner} · ${RACES[target.race].name} · ${target.elo} Elo`)),
-            posterIcon(target.race, 0),
+            { class: 'vs-banner' },
+            side(myBot, myRace, 1, false, botPicker, myBot.race ? null : raceSelect(myRace, (r) => (myRace = r))),
+            h('div', { class: 'vs-mid' }, 'VS'),
+            side(target, theirRace, 0, true, null, target.race || !canSpar ? null : raceSelect(theirRace, (r) => (theirRace = r))),
           ),
-        ),
-        myBots.length
-          ? h(
-              'label',
-              { class: 'field' },
-              'Your Bot',
-              select(
-                myBots.map((b) => ({ value: b.entry, label: `${b.name} (${RACES[b.race].name})` })),
-                myEntry,
-                (v) => {
-                  myEntry = v;
-                  const found = myBots.find((b) => b.entry === v);
-                  if (found) myRace = found.race;
-                  renderModal();
-                },
-              ),
-            )
-          : h(
-              'div',
-              { class: 'row' },
-              h(
-                'label',
-                { class: 'field' },
-                'Your Race',
-                select(
-                  RACE_IDS.map((rid) => ({ value: rid, label: RACES[rid].name })),
-                  myRace,
-                  (v) => {
-                    myRace = v as RaceId;
-                    renderModal();
-                  },
-                ),
-              ),
-              h(
-                'label',
-                { class: 'field' },
-                'Bot AI Preset',
-                select(
-                  [
-                    { value: 'normal', label: 'Normal' },
-                    { value: 'hard', label: 'Hard' },
-                    { value: 'brutal', label: 'Brutal' },
-                  ],
-                  myAi,
-                  (v) => (myAi = v as AIDifficulty),
-                ),
-              ),
-            ),
-        h(
-          'div',
-          { class: 'map-row' },
-          mapPreview(mapId, 112),
           h(
             'div',
-            { style: { flex: '1', display: 'flex', flexDirection: 'column', gap: '6px' } },
-            h(
-              'label',
-              { class: 'field' },
-              'Map',
-              select(
-                MAPS.map((m) => ({ value: m.id, label: m.name })),
-                mapId,
-                (v) => {
-                  mapId = v;
-                  renderModal();
-                },
-              ),
-            ),
-            h('div', { class: 'muted small' }, info.desc),
+            { class: 'map-row' },
+            mapPreview(mapId, 96),
+            h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: m.name })), mapId, (v) => {
+              mapId = v;
+              renderModal();
+            })),
           ),
-        ),
-        busy && simProgress > 0
-          ? h(
-              'div',
-              { class: 'sim-progress' },
-              h('div', { class: 'sim-bar-lbl small' }, `Simulating battle… ${fmtDur(simSec)}`),
-              h('div', { class: 'sim-bar' }, h('i', { class: 'sim-bar-fill', style: { width: `${Math.round(simProgress * 100)}%` } })),
-            )
-          : null,
-        err ? h('div', { class: 'notice err' }, err) : null,
-        canAsync
-          ? h(
-              'div',
-              { class: 'notice info small' },
-              loggedIn && !verified
-                ? 'Verify your email first to queue ranked async challenges (instant sim works anytime).'
-                : `Ranked challenges run in the next Arena batch and email @${target.owner} a daily battle report + replay link.`,
-            )
-          : h(
-              'div',
-              { class: 'notice info small' },
-              'House Champion bot — simulate a live deterministic match right now, watch the replay, or take control mid-battle.',
-            ),
-        h(
-          'div',
-          { class: 'row', style: { marginTop: '4px' } },
-          canAsync
-            ? h(
-                'button',
-                { type: 'button', class: 'mbtn primary', disabled: busy, onclick: () => void sendAsync() },
-                '⚔ Send Challenge',
-              )
+          busy && simProgress > 0
+            ? h('div', { class: 'sim-bar' }, h('i', { class: 'sim-bar-fill', style: { width: `${Math.round(simProgress * 100)}%` } }))
             : null,
+          err ? h('div', { class: 'notice err' }, err) : null,
           h(
-            'button',
-            { type: 'button', class: canAsync ? 'mbtn' : 'mbtn primary', disabled: busy, onclick: () => void runInstant() },
-            busy ? 'Simulating…' : '▶ Simulate & Watch',
+            'div',
+            { class: 'row' },
+            canSpar
+              ? h('button', { type: 'button', class: 'mbtn primary', disabled: busy, title: 'Simulate now and watch the replay', onclick: () => void spar() }, busy ? '⏳' : '▶ Spar')
+              : null,
+            rankedButton(),
           ),
         ),
       );
-      overlay.appendChild(dialog);
     };
 
     renderModal();
-    app.root.appendChild(overlay);
   };
 
-  // ------------------------------------------------------------------ watch & takeover helpers
+  // ------------------------------------------------------------------ replays
 
-  const openMatchReplay = async (m: ArenaMatch, takeoverAtTurningPoint = false) => {
+  const openMatchReplay = async (m: ArenaMatch, takeover = false) => {
     try {
-      let rep: ReplayFile;
-      if (m.localReplay) rep = m.localReplay;
-      else if (m.replayUrl) rep = await app.arena.fetchReplay(m.replayUrl);
-      else rep = await app.arena.fetchReplay(m.id);
-
+      const rep = m.localReplay ?? (await app.arena.fetchReplay(m.replayUrl ?? m.id));
       const ref = m.replayUrl ?? m.id;
-      const tick = takeoverAtTurningPoint ? (m.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
-      app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeoverAtTurningPoint });
+      const tick = takeover ? (m.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
+      app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
     } catch (e) {
-      showToast(`Could not load replay: ${(e as Error).message}`, 'err');
+      showToast(`Replay unavailable: ${(e as Error).message}`, 'err');
     }
   };
 
-  // ------------------------------------------------------------------ tab renderers
+  // ------------------------------------------------------------------ ladder
 
   const renderBotsTab = (): HTMLElement => {
-    const q = search.trim().toLowerCase();
-    const filtered = bots.filter((b) => {
-      if (raceFilter !== 'all' && b.race !== raceFilter) return false;
-      if (q && !`${b.name} ${b.owner} ${b.tag} ${RACES[b.race].name}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
+    const filtered = bots.filter((b) => raceFilter === 'all' || b.race === raceFilter || b.race === null);
 
-    const searchIn = h('input', {
-      type: 'text',
-      placeholder: 'Search bots or @commanders…',
-      value: search,
-      oninput: (e: Event) => {
-        search = (e.target as HTMLInputElement).value;
-        render();
-      },
-    }) as HTMLInputElement;
+    const chip = (key: RaceId | 'all', ...label: (Node | string)[]) =>
+      h('button', { type: 'button', class: 'chip-btn race-chip' + (raceFilter === key ? ' active' : ''), onclick: () => { raceFilter = key; render(); } }, ...label);
 
     const raceBar = h(
       'div',
       { class: 'arena-filters' },
-      h(
-        'button',
-        { type: 'button', class: 'chip-btn' + (raceFilter === 'all' ? ' active' : ''), onclick: () => { raceFilter = 'all'; render(); } },
-        'All Races',
-      ),
-      ...RACE_IDS.map((rid) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chip-btn' + (raceFilter === rid ? ' active' : ''),
-            onclick: () => {
-              raceFilter = rid;
-              render();
-            },
-          },
-          RACES[rid].name,
-        ),
-      ),
+      chip('all', 'All'),
+      ...RACE_IDS.map((rid) => chip(rid, emblemCanvas(rid, 20), RACES[rid].name)),
     );
 
+    const searchIn = h('input', {
+      type: 'search',
+      placeholder: '🔍 Bot or @owner',
+      value: search,
+      oninput: (e: Event) => {
+        search = (e.target as HTMLInputElement).value;
+        renderGrid();
+      },
+    }) as HTMLInputElement;
+
     const grid = h('div', { class: 'bot-grid' });
-    if (loading) {
-      grid.appendChild(h('div', { class: 'muted small' }, 'Scanning Arena ladder…'));
-    } else if (!filtered.length) {
-      grid.appendChild(h('div', { class: 'card muted small' }, 'No bots match that filter.'));
-    } else {
-      filtered.forEach((b, idx) => {
-        const total = b.wins + b.losses;
-        const wr = total ? Math.round((b.wins / total) * 100) : 0;
+    const renderGrid = () => {
+      grid.innerHTML = '';
+      const qq = search.trim().toLowerCase();
+      const list = qq ? filtered.filter((b) => `${b.name} @${b.owner} ${b.desc} ${b.race ? RACES[b.race].name : ''}`.toLowerCase().includes(qq)) : filtered;
+      if (loading) grid.appendChild(h('div', { class: 'muted small' }, '⏳'));
+      else if (!list.length) grid.appendChild(h('div', { class: 'card empty-box muted' }, '∅'));
+      list.forEach((b, idx) => {
         const isMine = app.arena.session?.handle === b.owner;
         grid.appendChild(
           h(
@@ -416,84 +353,34 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
               'div',
               { class: 'bot-card-top' },
               h('div', { class: 'bot-rank' }, `#${idx + 1}`),
-              h('div', { class: 'bot-avatar' }, posterIcon(b.race, idx % 6)),
+              h('div', { class: 'bot-avatar' }, avatar(b, b.race, 1, 56)),
               h(
                 'div',
                 { class: 'bot-meta' },
-                h('div', { class: 'bot-name-row' }, h('b', {}, b.name), b.house ? h('span', { class: 'mchip accent' }, 'HOUSE') : null),
-                h('div', { class: 'muted small' }, `@${b.owner} · ${RACES[b.race].name}`),
-                h('div', { class: 'bot-tag' }, b.tag),
+                h('b', { class: 'bot-name' }, b.name),
+                h('div', { class: 'bot-sub' }, h('span', { class: 'muted' }, `@${b.owner}`), raceTag(b.race)),
               ),
-              h(
-                'div',
-                { class: 'bot-elo' },
-                h('b', {}, String(b.elo)),
-                h('small', { class: 'muted' }, `${b.wins}W-${b.losses}L (${wr}%)`),
-              ),
+              eloBadge(b),
             ),
+            b.desc ? h('div', { class: 'bot-desc' }, b.desc) : null,
             h(
               'div',
               { class: 'bot-actions' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'mbtn primary compact',
-                  onclick: () => {
-                    app.audio.ui('click');
-                    openChallengeModal(b);
-                  },
-                },
-                isMine ? '▶ Spar Own Bot' : '⚔ Challenge',
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'mbtn compact',
-                  onclick: () => {
-                    app.audio.ui('click');
-                    app.manualScreen(false, undefined, b.race);
-                  },
-                },
-                'Scout Race',
-              ),
+              h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => { app.audio.ui('click'); openChallengeModal(b); } }, '⚔ Challenge'),
+              b.race
+                ? h('button', { type: 'button', class: 'mbtn compact', onclick: () => { app.audio.ui('click'); app.manualScreen(false, () => app.multiplayerMenu('bots'), b.race!); } }, 'Scout Race')
+                : null,
             ),
           ),
         );
       });
-    }
+    };
+    renderGrid();
 
-    return h(
-      'div',
-      { class: 'arena-section' },
-      h(
-        'div',
-        { class: 'arena-banner rts-bezel' },
-        h(
-          'div',
-          {},
-          h('div', { class: 'kicker' }, ledgerOnline ? 'ARENA LADDER ONLINE' : 'ARENA READY · HOUSE CHAMPIONS ACTIVE'),
-          h('b', {}, 'Challenge any bot — watch replays directly without signing in'),
-          h('div', { class: 'muted small' }, 'Defenders receive an end-of-day battle digest email with match outcomes, turning points & 1-click replay links.'),
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'mbtn compact',
-            onclick: () => {
-              app.audio.ui('click');
-              openImproveBotModal(app);
-            },
-          },
-          '🔧 Improve Bots (Soon)',
-        ),
-      ),
-      h('div', { class: 'arena-bar' }, raceBar, h('div', { class: 'arena-search' }, searchIn)),
-      grid,
-    );
+    return h('div', { class: 'arena-section' }, h('div', { class: 'arena-bar' }, raceBar, h('div', { class: 'arena-search' }, searchIn)), grid);
   };
+
+  // ------------------------------------------------------------------ history
 
   const renderHistoryTab = (): HTMLElement => {
     const me = app.arena.session?.handle;
@@ -509,17 +396,13 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       { class: 'arena-filters' },
       ...(
         [
-          ['all', `All (${matches.length})`],
-          ['sent', 'Challenged'],
-          ['received', 'Challenged Me'],
-          ['instant', 'Local Sims'],
+          ['all', `All ${matches.length}`],
+          ['sent', '↗ Sent'],
+          ['received', '↙ Received'],
+          ['instant', '▶ Spars'],
         ] as [HistoryFilter, string][]
       ).map(([k, lbl]) =>
-        h(
-          'button',
-          { type: 'button', class: 'chip-btn' + (historyFilter === k ? ' active' : ''), onclick: () => { historyFilter = k; render(); } },
-          lbl,
-        ),
+        h('button', { type: 'button', class: 'chip-btn' + (historyFilter === k ? ' active' : ''), onclick: () => { historyFilter = k; render(); } }, lbl),
       ),
     );
 
@@ -529,105 +412,65 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         h(
           'div',
           { class: 'card empty-box' },
-          h('b', {}, 'No battles recorded here yet'),
-          h('p', { class: 'muted small' }, 'Pick any bot on the Bots & Ladder tab to launch a challenge or run an instant match.'),
-          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => { tab = 'bots'; render(); } }, 'Browse Bots'),
+          h('div', { class: 'empty-icon' }, '⚔'),
+          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => { tab = 'bots'; render(); } }, 'Ladder'),
         ),
       );
-    } else {
-      for (const m of filtered) {
-        const isDef = me && m.defender.handle === me;
-        const isChal = me && m.challenger.handle === me;
-        const myWon = (isChal && m.winner === 0) || (isDef && m.winner === 1);
-        const myLost = (isChal && m.winner === 1) || (isDef && m.winner === 0);
-        const badgeText = myWon ? 'VICTORY' : myLost ? 'DEFEAT' : m.winner === 0 ? `${m.challenger.name} WON` : m.winner === 1 ? `${m.defender.name} WON` : 'DRAW';
-        const badgeCls = myWon ? 'good' : myLost ? 'bad' : 'accent';
-        const expanded = expandedMatchId === m.id;
-        const mapName = MAPS.find((x) => x.id === m.map)?.name ?? m.map;
-        const shareUrl = `${location.origin}${location.pathname}?replay=${encodeURIComponent(m.replayUrl ?? m.id)}`;
+    }
+    for (const m of filtered) {
+      const isDef = me && m.defender.handle === me;
+      const isChal = me && m.challenger.handle === me;
+      const myWon = (isChal && m.winner === 0) || (isDef && m.winner === 1);
+      const myLost = (isChal && m.winner === 1) || (isDef && m.winner === 0);
+      const expanded = expandedMatchId === m.id;
+      const mapName = MAPS.find((x) => x.id === m.map)?.name ?? m.map;
+      const shareUrl = `${location.origin}${location.pathname}?replay=${encodeURIComponent(m.replayUrl ?? m.id)}`;
+      const sideEl = (s: ArenaMatch['challenger'], won: boolean) =>
+        h('span', { class: 'match-side' + (won ? ' won' : '') }, emblemCanvas(s.race, 18), h('b', {}, s.name), won ? ' 🏆' : '');
 
-        list.appendChild(
+      list.appendChild(
+        h(
+          'article',
+          { class: 'match-card rts-bezel' },
           h(
-            'article',
-            { class: 'match-card rts-bezel' },
+            'div',
+            { class: 'match-head' },
+            myWon || myLost ? h('span', { class: `mchip ${myWon ? 'good' : 'bad'}` }, myWon ? 'VICTORY' : 'DEFEAT') : null,
+            h('div', { class: 'match-pair' }, sideEl(m.challenger, m.winner === 0), h('span', { class: 'vs-sep' }, 'vs'), sideEl(m.defender, m.winner === 1)),
             h(
               'div',
-              { class: 'match-head' },
-              h('span', { class: `mchip ${badgeCls}` }, badgeText),
-              h(
-                'div',
-                { class: 'match-pair' },
-                h('b', {}, m.challenger.name),
-                h('span', { class: 'muted small' }, `(${RACES[m.challenger.race]?.name ?? m.challenger.race})`),
-                h('span', { class: 'vs-sep' }, 'vs'),
-                h('b', {}, m.defender.name),
-                h('span', { class: 'muted small' }, `(${RACES[m.defender.race]?.name ?? m.defender.race})`),
-              ),
-              h(
-                'div',
-                { class: 'match-info muted small' },
-                `${mapName} · ${fmtDur(m.durationSec)} · ${fmtDate(m.date)}`,
-                m.eloDelta !== undefined ? h('span', { class: 'elo-delta' }, ` ${m.eloDelta >= 0 ? '+' : ''}${m.eloDelta} Elo`) : null,
-              ),
-            ),
-            h('div', { class: 'match-summary' }, m.summary),
-            m.milestones.length
-              ? h(
-                  'div',
-                  { class: 'match-transcript' },
-                  ...(expanded ? m.milestones : m.milestones.slice(0, 3)).map((ms) =>
-                    h(
-                      'span',
-                      { class: `ms-pill ${ms.kind}` },
-                      h('code', {}, fmtDur(ms.time)),
-                      ' ',
-                      ms.text,
-                    ),
-                  ),
-                  m.milestones.length > 3
-                    ? h(
-                        'button',
-                        {
-                          type: 'button',
-                          class: 'chip-btn',
-                          onclick: () => {
-                            expandedMatchId = expanded ? null : m.id;
-                            render();
-                          },
-                        },
-                        expanded ? 'Less' : `+${m.milestones.length - 3} events`,
-                      )
-                    : null,
-                )
-              : null,
-            h(
-              'div',
-              { class: 'match-actions' },
-              h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void openMatchReplay(m, false) }, '▶ Watch Replay'),
-              h('button', { type: 'button', class: 'mbtn compact', onclick: () => void openMatchReplay(m, true) }, '⚔ Take Control'),
-              h('button', { type: 'button', class: 'mbtn compact', onclick: () => openImproveBotModal(app, m) }, '🔧 Improve Bot'),
-              m.source === 'official'
-                ? h(
-                    'button',
-                    {
-                      type: 'button',
-                      class: 'mbtn compact',
-                      onclick: () => {
-                        void navigator.clipboard?.writeText(shareUrl);
-                        showToast('Direct replay link copied (anyone can watch without login).', 'ok');
-                      },
-                    },
-                    '🔗 Copy Link',
-                  )
-                : null,
+              { class: 'match-info muted small' },
+              `🗺 ${mapName} · ⏱ ${fmtDur(m.durationSec)} · ${fmtDate(m.date)}`,
+              m.eloDelta !== undefined ? h('span', { class: 'elo-delta' }, ` ${m.eloDelta >= 0 ? '+' : ''}${m.eloDelta}`) : null,
             ),
           ),
-        );
-      }
+          m.milestones.length
+            ? h(
+                'div',
+                { class: 'match-transcript' },
+                ...(expanded ? m.milestones : m.milestones.slice(0, 3)).map((ms) => h('span', { class: `ms-pill ${ms.kind}` }, h('code', {}, fmtDur(ms.time)), ' ', ms.text)),
+                m.milestones.length > 3
+                  ? h('button', { type: 'button', class: 'chip-btn', onclick: () => { expandedMatchId = expanded ? null : m.id; render(); } }, expanded ? '−' : `+${m.milestones.length - 3}`)
+                  : null,
+              )
+            : null,
+          h(
+            'div',
+            { class: 'match-actions' },
+            h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void openMatchReplay(m, false) }, '▶ Watch'),
+            h('button', { type: 'button', class: 'mbtn compact', onclick: () => void openMatchReplay(m, true) }, '⚔ Take Control'),
+            reportButton(() => battleReport({ match: m }), true),
+            m.source === 'official'
+              ? h('button', { type: 'button', class: 'mbtn compact', onclick: () => { void navigator.clipboard?.writeText(shareUrl); showToast('🔗 Copied', 'ok'); } }, '🔗 Link')
+              : null,
+          ),
+        ),
+      );
     }
-
     return h('div', { class: 'arena-section' }, filterRow, list);
   };
+
+  // ------------------------------------------------------------------ account
 
   const renderAccountTab = (): HTMLElement => {
     const s = app.arena.session;
@@ -640,53 +483,26 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         h(
           'div',
           { class: 'card account-hero' },
-          h('div', { class: 'kicker' }, 'COMMANDER ACCOUNT'),
-          h('h2', { style: { margin: '4px 0 6px' } }, 'Sign in to challenge players & take control mid-replay'),
-          h(
-            'div',
-            { class: 'man-chips', style: { marginBottom: '14px' } },
-            h('span', { class: 'mchip good' }, '✓ Watch replays without login'),
-            h('span', { class: 'mchip accent' }, '✉ Daily Resend battle digest emails'),
-            h('span', { class: 'mchip warn' }, '⚔ Take Control mid-replay'),
-          ),
+          h('h2', {}, 'Sign in to vibe code your bots, units and races'),
           h(
             'div',
             { class: 'row' },
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'mbtn primary',
-                onclick: () => openAuthModal(app, { initialTab: 'login', onSuccess: () => void refresh(true) }),
-              },
-              'Sign In',
-            ),
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'mbtn',
-                onclick: () => openAuthModal(app, { initialTab: 'register', onSuccess: () => void refresh(true) }),
-              },
-              'Create Account',
-            ),
+            h('button', { type: 'button', class: 'mbtn primary', onclick: () => openAuthModal(app, { initialTab: 'login', onSuccess: () => void refresh(true) }) }, 'Sign In'),
+            h('button', { type: 'button', class: 'mbtn', onclick: () => openAuthModal(app, { initialTab: 'register', onSuccess: () => void refresh(true) }) }, 'Create Account'),
           ),
         ),
-        workshopPreviewCard(app),
       );
     }
 
     const digestOn = (p?.digest_pref ?? 'daily') === 'daily';
     const toggleDigest = async () => {
       try {
-        const next = digestOn ? 'off' : 'daily';
-        await app.arena.setDigestPref(next);
-        showToast(next === 'daily' ? 'End-of-day battle digest emails enabled.' : 'Battle digest emails paused.', 'ok');
+        await app.arena.setDigestPref(digestOn ? 'off' : 'daily');
+        render();
       } catch (e) {
         showToast((e as Error).message, 'err');
       }
     };
-
     const myBots = bots.filter((b) => b.owner === s.handle);
 
     return h(
@@ -694,72 +510,41 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       { class: 'arena-section' },
       h(
         'div',
-        { class: 'card' },
+        { class: 'card account-head' },
         h(
           'div',
-          { class: 'row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
-          h(
-            'div',
-            {},
-            h('div', { class: 'kicker' }, 'SIGNED IN COMMANDER'),
-            h('h2', { style: { margin: '4px 0' } }, `@${s.handle}`),
-            p
-              ? h(
-                  'div',
-                  { class: 'man-chips' },
-                  h('span', { class: 'mchip' }, p.email),
-                  h('span', { class: `mchip ${p.email_verified ? 'good' : 'warn'}` }, p.email_verified ? '✓ Email Verified' : '⚠ Verify Email to Challenge'),
-                  p.github_linked ? h('span', { class: 'mchip accent' }, 'GitHub Linked') : null,
-                )
-              : h('div', { class: 'muted small' }, app.arena.configured ? 'Loading profile…' : 'Set Arena API URL in Settings to sync profile.'),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'mbtn danger compact',
-              onclick: () => {
-                app.arena.logout();
-                render();
-              },
-            },
-            'Sign Out',
-          ),
+          {},
+          h('h2', {}, `@${s.handle}`),
+          p
+            ? h(
+                'div',
+                { class: 'man-chips' },
+                h('span', { class: 'mchip' }, `✉ ${p.email}`),
+                h('span', { class: `mchip ${p.email_verified ? 'good' : 'warn'}` }, p.email_verified ? '✓ Verified' : '⚠ Unverified'),
+                p.github_linked ? h('span', { class: 'mchip accent' }, 'GitHub') : null,
+              )
+            : null,
         ),
+        h('button', { type: 'button', class: 'mbtn danger compact', onclick: () => { app.arena.logout(); render(); } }, 'Sign Out'),
+      ),
+      h(
+        'label',
+        { class: 'card toggle digest-toggle', title: 'One email a day when your bots were challenged' },
+        h('span', {}, '✉ Daily battle digest'),
+        h('input', { type: 'checkbox', checked: digestOn, disabled: !app.arena.configured, onchange: () => void toggleDigest() }),
       ),
       h(
         'div',
         { class: 'card' },
-        h('h3', {}, 'End-of-Day Battle Digest Email'),
-        h(
-          'div',
-          { class: 'row', style: { alignItems: 'center' } },
-          h(
-            'div',
-            { style: { flex: '1' } },
-            h('b', {}, digestOn ? 'Daily Digest: ON' : 'Daily Digest: OFF'),
-            h('div', { class: 'muted small' }, 'Sent once per day via Resend when players challenge your bots — includes win/loss summary, turning points, and direct no-login replay links.'),
-          ),
-          h(
-            'button',
-            { type: 'button', class: digestOn ? 'mbtn compact' : 'mbtn primary compact', disabled: !app.arena.configured, onclick: () => void toggleDigest() },
-            digestOn ? 'Pause Emails' : 'Enable Daily Digest',
-          ),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'card' },
-        h('h3', {}, `My Published Bots (${myBots.length})`),
+        h('h3', {}, `🤖 My bots · ${myBots.length}`),
         myBots.length
           ? h(
               'div',
-              { class: 'man-chips' },
-              ...myBots.map((b) => h('span', { class: 'mchip accent' }, `${b.name} (${RACES[b.race].name}) · ${b.elo} Elo`)),
+              { class: 'my-bots' },
+              ...myBots.map((b) => h('span', { class: 'mchip accent my-bot' }, avatar(b, b.race, 1, 24), `${b.name} · ${b.elo}`)),
             )
-          : h('div', { class: 'muted small' }, 'No custom bots published yet. Bot / Unit / Race Editor & MCP publish tools are up next.'),
+          : h('div', { class: 'muted small' }, '∅'),
       ),
-      workshopPreviewCard(app),
     );
   };
 
@@ -768,39 +553,41 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
   const render = () => {
     root.innerHTML = '';
     const s = app.arena.session;
+    const tabBtn = (key: ArenaTab, label: string) =>
+      h('button', { type: 'button', class: tab === key ? 'active' : '', onclick: () => { app.audio.ui('click'); tab = key; render(); } }, label);
 
-    const header = h(
-      'header',
-      { class: 'page-head rts-bezel' },
+    root.appendChild(
       h(
-        'div',
-        { class: 'page-head-left' },
-        h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); app.mainMenu(); } }, '← Star Map'),
-        h('div', {}, h('div', { class: 'kicker' }, 'ASYNC BOT ARENA'), h('h1', { class: 'page-title' }, 'Multiplayer')),
-      ),
-      h(
-        'div',
-        { class: 'page-head-right' },
+        'header',
+        { class: 'page-head rts-bezel' },
         h(
           'div',
-          { class: 'seg-tabs' },
-          h('button', { type: 'button', class: tab === 'bots' ? 'active' : '', onclick: () => { app.audio.ui('click'); tab = 'bots'; render(); } }, 'Bots & Ladder'),
-          h('button', { type: 'button', class: tab === 'history' ? 'active' : '', onclick: () => { app.audio.ui('click'); tab = 'history'; render(); } }, `Match History`),
-          h('button', { type: 'button', class: tab === 'account' ? 'active' : '', onclick: () => { app.audio.ui('click'); tab = 'account'; render(); } }, s ? `@${s.handle}` : 'Account'),
-          h('button', { type: 'button', onclick: () => { app.audio.ui('click'); openLiveLobby(app); } }, 'Live Room'),
+          { class: 'page-head-left' },
+          h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); app.mainMenu(); } }, '← Star Map'),
+          h('h1', { class: 'page-title' }, 'Multiplayer'),
+        ),
+        h(
+          'div',
+          { class: 'page-head-right' },
+          h(
+            'div',
+            { class: 'seg-tabs' },
+            tabBtn('bots', '🏆 Ladder'),
+            tabBtn('history', '⚔ History'),
+            tabBtn('account', s ? `@${s.handle}` : '🔑 Account'),
+            h('button', { type: 'button', onclick: () => { app.audio.ui('click'); openLiveLobby(app); } }, '📡 Live Room'),
+          ),
         ),
       ),
     );
-
-    const wrap = h(
-      'div',
-      { class: 'arena-wrap' },
-      toastMsg ? h('div', { class: `notice ${toastMsg.kind === 'ok' ? 'ok' : 'err'}` }, toastMsg.text) : null,
-      tab === 'bots' ? renderBotsTab() : tab === 'history' ? renderHistoryTab() : renderAccountTab(),
+    root.appendChild(
+      h(
+        'div',
+        { class: 'arena-wrap' },
+        toastMsg ? h('div', { class: `notice ${toastMsg.kind === 'ok' ? 'ok' : 'err'}` }, toastMsg.text) : null,
+        tab === 'bots' ? renderBotsTab() : tab === 'history' ? renderHistoryTab() : renderAccountTab(),
+      ),
     );
-
-    root.appendChild(header);
-    root.appendChild(wrap);
   };
 
   render();
@@ -808,91 +595,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
   return root;
 }
 
-function workshopPreviewCard(app: App): HTMLElement {
-  return h(
-    'div',
-    { class: 'card workshop-card' },
-    h('div', { class: 'kicker' }, 'NEXT MILESTONE · WORKSHOP & MCP'),
-    h('h3', { style: { marginTop: '4px' } }, 'Bot · Unit · Race Editor & Coding Agent MCP'),
-    h('p', { class: 'muted small', style: { margin: '0 0 10px' } }, 'Connect Claude / coding agents via MCP to vibe-code custom bots, units, and races, validate pricing locally, and publish directly to your Arena account.'),
-    h(
-      'div',
-      { class: 'row' },
-      h('button', { type: 'button', class: 'mbtn compact', onclick: () => app.manualScreen() }, 'Explore Races in Field Manual'),
-    ),
-  );
-}
-
-// ------------------------------------------------------------------ Improve Bot modal (usable from History & Replay End Screen)
-
-export function openImproveBotModal(app: App, match?: ArenaMatch, replay?: ReplayFile, game?: Game): void {
-  const overlay = h('div', { class: 'screen overlay modal-backdrop' });
-  const close = () => overlay.remove();
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) close();
-  });
-
-  let report = '';
-  if (replay && game) {
-    report = formatBattleReport(replay, game);
-  } else if (match) {
-    const lines = [
-      `# Slop War Match Report (${match.id})`,
-      `- **Matchup:** ${match.challenger.name} (${match.challenger.race}) vs ${match.defender.name} (${match.defender.race})`,
-      `- **Map:** ${match.map} | **Duration:** ${fmtDur(match.durationSec)}`,
-      `- **Outcome:** ${match.summary}`,
-    ];
-    if (match.milestones.length) {
-      lines.push('', '## Turning Points');
-      for (const ms of match.milestones) lines.push(`- \`${fmtDur(ms.time)}\` ${ms.text}`);
-    }
-    report = lines.join('\n');
-  }
-
-  const copyBtn = h(
-    'button',
-    {
-      type: 'button',
-      class: 'mbtn primary compact',
-      onclick: () => {
-        void navigator.clipboard?.writeText(report);
-        copyBtn.textContent = '✓ Copied for Coding Agent';
-        app.audio.ui('complete');
-      },
-    },
-    '📋 Copy Battle Report for AI Agent',
-  );
-
-  overlay.appendChild(
-    h(
-      'div',
-      { class: 'modal-box rts-bezel' },
-      h(
-        'div',
-        { class: 'modal-head' },
-        h('div', {}, h('div', { class: 'kicker' }, 'BOT IMPROVEMENT'), h('h2', {}, 'Improve Your Bot')),
-        h('button', { type: 'button', class: 'qbtn', onclick: close }, '✕'),
-      ),
-      report
-        ? h(
-            'div',
-            {},
-            h('p', { class: 'muted small', style: { marginTop: '0' } }, 'Paste this battle diagnosis into Claude / your coding agent to iterate on build order, counters, or unit composition:'),
-            h('pre', { class: 'report-pre' }, report),
-            h('div', { class: 'row', style: { marginTop: '10px' } }, copyBtn),
-          )
-        : null,
-      h(
-        'div',
-        { class: 'notice info small', style: { marginTop: '12px' } },
-        'The in-browser Bot / Unit / Race Editor and one-command MCP publisher are coming next. For now, use this battle report and test live tactics via Take Control!',
-      ),
-    ),
-  );
-  app.root.appendChild(overlay);
-}
-
-// ------------------------------------------------------------------ Replay Archive Screen (no login required!)
+// ------------------------------------------------------------------ Replay archive (no login needed)
 
 export function createReplayArchiveScreen(app: App): HTMLElement {
   const root = h('div', { class: 'screen arena-screen' });
@@ -900,20 +603,14 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
   let loading = true;
   let err = '';
 
-  const urlIn = h('input', {
-    type: 'text',
-    placeholder: 'Paste a replay URL or match ID (from email or friend)…',
-    spellcheck: false,
-  }) as HTMLInputElement;
+  const urlIn = h('input', { type: 'text', placeholder: '🔗 Replay link or match ID', spellcheck: false }) as HTMLInputElement;
 
-  const openUrl = async () => {
-    const val = urlIn.value.trim();
-    if (!val) return;
+  const open = async (ref: string, m?: ArenaMatch, takeover = false) => {
     err = '';
-    render();
     try {
-      const rep = await app.arena.fetchReplay(val);
-      app.launchReplay(rep, val);
+      const rep = m?.localReplay ?? (await app.arena.fetchReplay(ref));
+      const tick = takeover ? (m?.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
+      app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
     } catch (e) {
       err = (e as Error).message;
       render();
@@ -927,10 +624,9 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
       input.remove();
       if (!f) return;
       try {
-        const rep = parseReplay(await f.text());
-        app.launchReplay(rep);
+        app.launchReplay(parseReplay(await f.text()));
       } catch (e) {
-        err = `Could not open replay: ${(e as Error).message}`;
+        err = (e as Error).message;
         render();
       }
     });
@@ -948,85 +644,51 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
           'div',
           { class: 'page-head-left' },
           h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); app.mainMenu(); } }, '← Star Map'),
-          h('div', {}, h('div', { class: 'kicker' }, 'NO SIGN-IN REQUIRED TO WATCH'), h('h1', { class: 'page-title' }, 'Replay Archive')),
+          h('h1', { class: 'page-title' }, 'Replays'),
         ),
-        h(
-          'div',
-          { class: 'page-head-right' },
-          h('button', { type: 'button', class: 'mbtn compact', onclick: openLocalFile }, '📂 Load .json File'),
-        ),
+        h('div', { class: 'page-head-right' }, h('button', { type: 'button', class: 'mbtn compact', onclick: openLocalFile }, '📂 Open file')),
       ),
     );
 
     const list = h('div', { class: 'match-list' });
-    if (loading) {
-      list.appendChild(h('div', { class: 'muted small' }, 'Loading recent battle replays…'));
-    } else if (!matches.length) {
+    if (loading) list.appendChild(h('div', { class: 'muted small' }, '⏳'));
+    else if (!matches.length) {
       list.appendChild(
         h(
           'div',
           { class: 'card empty-box' },
-          h('b', {}, 'No replays in your archive yet'),
-          h('p', { class: 'muted small' }, 'Run a bot battle in Multiplayer Arena or load a .json replay file.'),
-          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => app.multiplayerMenu('bots') }, 'Open Multiplayer Arena'),
+          h('div', { class: 'empty-icon' }, '🎞'),
+          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => app.multiplayerMenu('bots') }, 'Multiplayer'),
         ),
       );
-    } else {
-      for (const m of matches) {
-        const mapName = MAPS.find((x) => x.id === m.map)?.name ?? m.map;
-        list.appendChild(
+    }
+    for (const m of matches) {
+      const mapName = MAPS.find((x) => x.id === m.map)?.name ?? m.map;
+      const ref = m.replayUrl ?? m.id;
+      list.appendChild(
+        h(
+          'article',
+          { class: 'match-card rts-bezel' },
           h(
-            'article',
-            { class: 'match-card rts-bezel' },
+            'div',
+            { class: 'match-head' },
             h(
               'div',
-              { class: 'match-head' },
-              h('div', { class: 'match-pair' }, h('b', {}, m.challenger.name), h('span', { class: 'vs-sep' }, 'vs'), h('b', {}, m.defender.name)),
-              h('div', { class: 'muted small' }, `${mapName} · ${fmtDur(m.durationSec)} · ${fmtDate(m.date)}`),
+              { class: 'match-pair' },
+              h('span', { class: 'match-side' }, emblemCanvas(m.challenger.race, 18), h('b', {}, m.challenger.name)),
+              h('span', { class: 'vs-sep' }, 'vs'),
+              h('span', { class: 'match-side' }, emblemCanvas(m.defender.race, 18), h('b', {}, m.defender.name)),
             ),
-            h('div', { class: 'match-summary' }, m.summary),
-            h(
-              'div',
-              { class: 'match-actions' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'mbtn primary compact',
-                  onclick: async () => {
-                    try {
-                      const rep = m.localReplay ?? (await app.arena.fetchReplay(m.replayUrl ?? m.id));
-                      app.launchReplay(rep, m.replayUrl ?? m.id);
-                    } catch (e) {
-                      err = (e as Error).message;
-                      render();
-                    }
-                  },
-                },
-                '▶ Watch Replay',
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'mbtn compact',
-                  onclick: async () => {
-                    try {
-                      const rep = m.localReplay ?? (await app.arena.fetchReplay(m.replayUrl ?? m.id));
-                      const tick = m.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5);
-                      app.launchReplay(rep, m.replayUrl ?? m.id, { seekTick: tick, promptTakeover: true });
-                    } catch (e) {
-                      err = (e as Error).message;
-                      render();
-                    }
-                  },
-                },
-                '⚔ Take Control',
-              ),
-            ),
+            h('div', { class: 'match-info muted small' }, `🗺 ${mapName} · ⏱ ${fmtDur(m.durationSec)} · ${fmtDate(m.date)}`),
           ),
-        );
-      }
+          h(
+            'div',
+            { class: 'match-actions' },
+            h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void open(ref, m) }, '▶ Watch'),
+            h('button', { type: 'button', class: 'mbtn compact', onclick: () => void open(ref, m, true) }, '⚔ Take Control'),
+          ),
+        ),
+      );
     }
 
     root.appendChild(
@@ -1035,12 +697,11 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
         { class: 'arena-wrap' },
         h(
           'div',
-          { class: 'card' },
-          h('h3', {}, 'Open Direct Replay Link'),
-          h('div', { class: 'row' }, urlIn, h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void openUrl() }, 'Watch')),
-          err ? h('div', { class: 'notice err', style: { marginTop: '8px' } }, err) : null,
+          { class: 'row replay-link' },
+          urlIn,
+          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => { if (urlIn.value.trim()) void open(urlIn.value.trim()); } }, '▶ Watch'),
         ),
-        h('div', { class: 'kicker', style: { marginTop: '8px' } }, 'RECENT ARENA REPLAYS'),
+        err ? h('div', { class: 'notice err' }, err) : null,
         list,
       ),
     );

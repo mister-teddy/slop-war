@@ -1,19 +1,19 @@
 import '../src/races.ts';
+import '../src/bots.ts';
 import { Game } from '../src/game.ts';
 import { MapBuilder, rect } from '../src/map/builder.ts';
 import { MAPS, loadMap } from '../src/map/maps.ts';
 import type { Command, GameEvent } from '../src/types.ts';
 import { TILE } from '../src/constants.ts';
 import type { Entity } from '../src/entity.ts';
-import type { AIDifficulty } from '../src/player.ts';
 
-export function newGame(r1: string, r2: string, seed = 42, ai: AIDifficulty | null = null): Game {
+export function newGame(r1: string, r2: string, seed = 42, bot: string | null = null): Game {
   return new Game({
     map: loadMap(MAPS[0]!.id),
     seed,
     players: [
-      { name: 'A', race: r1, color: 0, team: 0, ai },
-      { name: 'B', race: r2, color: 1, team: 1, ai },
+      { name: 'A', race: r1, color: 0, team: 0, bot },
+      { name: 'B', race: r2, color: 1, team: 1, bot },
     ],
   });
 }

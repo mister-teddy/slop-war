@@ -13,7 +13,7 @@ import { Player, type PlayerSetup } from './player.ts';
 import { Rng } from './rng.ts';
 import { SpatialHash } from './spatial.ts';
 import { dist, hash32 } from './math.ts';
-import type { AreaEffect, Channel, GameEvent, PendingEffect, Projectile, TickCommand } from './types.ts';
+import type { AreaEffect, Channel, Command, GameEvent, PendingEffect, Projectile, TickCommand } from './types.ts';
 import { maxHp, maxShields } from './stats.ts';
 import { Vision } from './systems/vision.ts';
 import { Comb } from './systems/comb.ts';
@@ -24,7 +24,7 @@ import { updateProjectiles } from './systems/combat.ts';
 import { updateEffects, triggerDeathEffect } from './systems/abilities.ts';
 import { applyCommand } from './commands.ts';
 import { releaseCargo } from './systems/cargo.ts';
-import { AIController } from './ai/ai.ts';
+import { BotSeat } from './bot-bridge.ts';
 
 
 export interface GameInit {
@@ -62,7 +62,10 @@ export class Game {
   over = false;
   winners: number[] = [];
   powerDirty = true;
-  ais: AIController[] = [];
+  /** seats driven by a bot (built-in by `PlayerSetup.bot`, or attached sandboxed drivers) */
+  bots: BotSeat[] = [];
+  /** commands applied for attached (non built-in) bots, for replays */
+  botLog: [number, number, Command][] = [];
   /** recently computed paths, shared by units heading to the same place */
   pathCache = new Map<number, { pts: number[]; sx: number; sy: number; gx: number; gy: number; tick: number; ver: number }>();
   /** A* node expansions still allowed this tick */
@@ -146,7 +149,7 @@ export class Game {
     this.grid.recomputeClearance();
     this.rebuildBHash();
     this.vision.update(this);
-    this.ais = this.players.filter((p) => p.ai).map((p) => new AIController(this, p.index, p.ai!));
+    this.bots = this.players.filter((p) => p.bot).map((p) => BotSeat.builtin(this, p.index, p.bot!));
   }
 
   // ------------------------------------------------------------------ entities
@@ -378,7 +381,7 @@ export class Game {
       p.stats.commands++;
       applyCommand(this, tc.p, tc.c);
     }
-    if (!this.over) for (const ai of this.ais) ai.update();
+    if (!this.over) for (const b of this.bots) b.update(this);
 
     updateStructures(this);
     if (this.grid.dirty) this.grid.recomputeClearance();
@@ -398,6 +401,7 @@ export class Game {
     if (this.tick % COMB_INTERVAL === 0) this.comb.update(this);
     if (this.tick % 10 === 0) this.checkVictory();
     this.tick++;
+    for (const b of this.bots) b.tracker.observeTick(this);
   }
 
   private cleanup(): void {

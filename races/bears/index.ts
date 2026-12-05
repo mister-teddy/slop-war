@@ -7,12 +7,14 @@ import { barnstormer, bearloon, hoverbear, ironMama } from './units/air.ts';
 import {
   airfield, armory, bunkhouse, flakTurret, grandLodge, gunTower, larder, refinery, scienceLab, steamworks, workshop,
 } from './buildings.ts';
+import { emblem } from './emblem.ts';
 
 export default b.race({
   id: 'bears',
   name: 'Bears',
   desc: 'Industrious timber-country bears. Hardhats stay to construct and repair; rugged riflemen, steam machines, braced artillery and armored airships.',
   theme: 'industrious, mechanical, defensive; siege and repair',
+  emblem,
   mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
   worker: 'hardhat',
   townhall: 'grand-lodge',

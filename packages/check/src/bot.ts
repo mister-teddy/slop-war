@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import type { BotDef } from '@slopwar/api';
+import { BOT_DESC_MAX, type BotDef } from '@slopwar/api';
 import type { Issue } from './issues.ts';
 
 export const BOT_MAX_BYTES = 256 * 1024;
@@ -150,7 +150,12 @@ function checkAst(sf: ts.SourceFile, issues: Issue[], allowRuntimeImports: boole
 /** Check a bot TypeScript entry file for type safety, determinism, size, and contract compliance. */
 export async function checkBotFile(
   entry: string,
-  opts: { typecheck?: boolean; knownRaces?: readonly string[] } = {},
+  opts: {
+    typecheck?: boolean;
+    knownRaces?: readonly string[];
+    /** Unit keys of a race, to validate `avatar` (SW6010). */
+    raceUnits?: (race: string) => readonly string[] | undefined;
+  } = {},
 ): Promise<BotCheckResult> {
   const file = resolve(entry);
   const issues: Issue[] = [];
@@ -307,6 +312,41 @@ export async function checkBotFile(
               column: 1,
               message: `Bot targets race '${def.race}', which is not a built-in race (${opts.knownRaces.join(', ')}).`,
               fix: `Make sure custom race '${def.race}' is loaded when running matches, or use a built-in race id.`,
+            });
+          }
+        }
+        if (def.desc !== undefined && (typeof def.desc !== 'string' || def.desc.length > BOT_DESC_MAX || /[\r\n]/.test(def.desc))) {
+          issues.push({
+            code: 'SW6009',
+            severity: 'error',
+            file,
+            line: 1,
+            column: 1,
+            message: `Bot 'desc' must be one line of at most ${BOT_DESC_MAX} characters (got ${typeof def.desc === 'string' ? def.desc.length : typeof def.desc}).`,
+            fix: `Shorten desc so it fits on one line of an Arena card.`,
+          });
+        }
+        if (def.avatar !== undefined) {
+          const units = typeof def.race === 'string' ? opts.raceUnits?.(def.race) : undefined;
+          if (typeof def.race !== 'string') {
+            issues.push({
+              code: 'SW6010',
+              severity: 'error',
+              file,
+              line: 1,
+              column: 1,
+              message: `Bot 'avatar' needs a 'race': the avatar is a unit of the bot's race.`,
+              fix: `Set race (and type the bot with defineBot<typeof myRace>) or remove avatar.`,
+            });
+          } else if (typeof def.avatar !== 'string' || (units && !units.includes(def.avatar))) {
+            issues.push({
+              code: 'SW6010',
+              severity: 'error',
+              file,
+              line: 1,
+              column: 1,
+              message: `Bot 'avatar' ${JSON.stringify(def.avatar)} is not a unit of race '${def.race}'.`,
+              fix: units ? `Pick one of: ${units.join(', ')}.` : `Pick a unit key of race '${def.race}'.`,
             });
           }
         }
