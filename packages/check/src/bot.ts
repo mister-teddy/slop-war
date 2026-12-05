@@ -55,7 +55,7 @@ function isPropertyAccessTarget(node: ts.Identifier): boolean {
   return false;
 }
 
-function checkAst(sf: ts.SourceFile, issues: Issue[], allowRuntimeImports: boolean): void {
+function checkAst(sf: ts.SourceFile, issues: Issue[]): void {
   const visit = (node: ts.Node): void => {
     // 1. Check imports: only @slopwar/api, relative './', or `import type` allowed
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
@@ -65,14 +65,14 @@ function checkAst(sf: ts.SourceFile, issues: Issue[], allowRuntimeImports: boole
         isTypeOnly ||
         spec === '@slopwar/api' ||
         spec.startsWith('./') ||
-        (allowRuntimeImports && spec.startsWith('../'));
+        spec.startsWith('../');
       if (!allowed) {
         issues.push({
           code: 'SW6005',
           severity: 'error',
           ...locOf(sf, node.moduleSpecifier),
           message: `Bot imports disallowed module '${spec}'.`,
-          fix: `Only '@slopwar/api', local './' files, and 'import type ...' race type imports are allowed in sandboxed bots.`,
+          fix: `Only '@slopwar/api', local './' and '../' files, and 'import type ...' race type imports are allowed in sandboxed bots.`,
         });
       }
     }
@@ -206,7 +206,7 @@ export async function checkBotFile(
   for (const sf of program.getSourceFiles()) {
     const sfPath = resolve(sf.fileName);
     if (!sf.isDeclarationFile && (sfPath === file || sfPath.startsWith(dir + '/'))) {
-      checkAst(sf, issues, false);
+      checkAst(sf, issues);
     }
   }
 

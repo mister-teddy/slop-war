@@ -78,7 +78,7 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW6002 | Bot missing valid `id`, `name`, or `onStep(ctx)` function. |
 | SW6003 | Bot uses a non-deterministic API (`Math.random`, `Date`, `performance`, `Intl`, `crypto`). |
 | SW6004 | Bot uses a forbidden host/network/dynamic API (`fetch`, `eval`, `Function`, `setTimeout`, `window`, `process`, etc.). |
-| SW6005 | Bot imports a disallowed module (only `@slopwar/api`, local `./`, and `import type` are allowed). |
+| SW6005 | Bot imports a disallowed module (only `@slopwar/api`, local `./` and `../` files, and `import type` are allowed). |
 | SW6006 | Bot targets an invalid or non-built-in race id. |
 | SW6007 | Bot source exceeds the 256 KB size limit. |
 | SW6008 | Bot touches built-in prototypes (`Object.prototype`, `Array.prototype`, etc.). |

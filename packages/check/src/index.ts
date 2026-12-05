@@ -4,14 +4,15 @@ import ts from 'typescript';
 import { sourceOf, type RaceDef } from '@slopwar/api';
 import { Issues, type Issue } from './issues.ts';
 import { locate } from './locate.ts';
-import { checkRace, type RaceReport } from './rules.ts';
-import { BUILDING, RACE, RESEARCH, UNIT, validate } from './schema.ts';
+import { checkRaceData } from './race.ts';
+import type { RaceReport } from './rules.ts';
 
 export { formatIssue, summary } from './format.ts';
 export { priceRace, priceUnit, type Price } from './pricing.ts';
 export { checkBotFile, BOT_MAX_BYTES, type BotCheckResult } from './bot.ts';
 export { checkUnitFile, composeRaceWithUnit, type UnitCheckResult } from './unit.ts';
 export type { Issue } from './issues.ts';
+export { checkRaceData } from './race.ts';
 
 export interface CheckResult {
   issues: Issue[];
@@ -81,29 +82,7 @@ export async function checkRaceFile(entry: string, opts: { typecheck?: boolean }
       fix: `Definitions must be plain data; fix the error at this line (the TypeScript errors above usually point to the same cause).` });
   }
 
-  let report: RaceReport | undefined;
-  if (race) {
-    validate(race, RACE, issues, race, [], `race '${race.id ?? '?'}'`);
-    const units = (race.units ?? {}) as Record<string, object>;
-    const buildings = (race.buildings ?? {}) as Record<string, object>;
-    const research = (race.research ?? {}) as Record<string, object>;
-    for (const [id, u] of Object.entries(units)) validate(u, UNIT, issues, u, [], `unit '${id}'`);
-    for (const [id, b] of Object.entries(buildings)) validate(b, BUILDING, issues, b, [], `building '${id}'`);
-    for (const [id, r] of Object.entries(research)) validate(r, RESEARCH, issues, r, [], `research '${id}'`);
-    // Semantic rules run even when some definitions are malformed, so one typo doesn't hide
-    // every other problem. Their findings about already-broken definitions are dropped
-    // (they'd just be noise caused by the structural error).
-    const broken = new Set(issues.list.filter((i) => i.severity === 'error').map((i) => i.owner));
-    const raceBroken = broken.has(race);
-    const semantic = new Issues();
-    try {
-      if (!raceBroken) report = checkRace(race, semantic);
-    } catch {
-      issues.list.push({ code: 'SW0006', severity: 'info', message: 'Some cross-checks (references, tiers, prices) were skipped because of the errors above; they run once those are fixed.' });
-    }
-    issues.list.push(...semantic.list.filter((i) => !broken.has(i.owner)));
-    if (raceBroken) issues.list.push({ code: 'SW0006', severity: 'warning', file, line: 1, column: 1, message: 'Cross-checks (references, tiers, prices) were skipped because the race definition itself has errors.', fix: 'Fix the race-level errors first.' });
-  }
+  const report = race ? checkRaceData(race, issues) : undefined;
   for (const i of issues.list) locate(i);
   // One problem, one message: when TypeScript and the checker flag the same spot, keep the
   // checker's (it has a Fix line).
