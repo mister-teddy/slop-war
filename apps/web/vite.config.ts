@@ -91,12 +91,41 @@ self.addEventListener('fetch', (e) => {
   };
 }
 
+/**
+ * Dev only: serve this repo's users/<handle>/ folders at /__content/<handle>/<path> as if they
+ * were the published user branches, so edits to house bots and races show up without a deploy.
+ */
+function devContent(): Plugin {
+  return {
+    name: 'slop-war-dev-content',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__content/', (req, res) => {
+        const [owner = '', ...rest] = (req.url ?? '').replace(/^\//, '').split('?')[0]!.split('/');
+        void import('@slopwar/sandbox')
+          .then(({ localSource }) => localSource(path.join(REPO, 'users')).read(owner, rest.join('/')))
+          .then(
+            (text) => res.end(text),
+            (e: Error) => {
+              res.statusCode = 404;
+              res.end(e.message);
+            },
+          );
+      });
+    },
+  };
+}
+
 export default defineConfig(({ command }) => ({
   base: './',
-  plugins: [serviceWorker()],
+  plugins: [serviceWorker(), devContent()],
   define: {
     // the multiplayer server only lets clients with the same simulation code play together
     __SIM_HASH__: JSON.stringify(command === 'build' ? simHash() : 'dev'),
+  },
+  optimizeDeps: {
+    // QuickJS loads its .wasm via new URL(..., import.meta.url); pre-bundling would break that path.
+    exclude: ['quickjs-emscripten', 'quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync'],
   },
   server: {
     host: true,

@@ -3,7 +3,7 @@ import type { Game } from '@slopwar/engine/game.ts';
 import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 import { NetClient } from './client.ts';
 import { HASH_EVERY, TURN_TICKS, type S2C } from './protocol.ts';
-import type { Session } from './session.ts';
+import { disposeBots, type Session } from './session.ts';
 
 /**
  * Lockstep session: the simulation only advances through turns received from the
@@ -40,7 +40,8 @@ export class NetSession implements Session {
   private rejoinError = '';
   private leaveSent = false;
 
-  constructor(client: NetClient, game: Game, you: number, speed: number, rejoin?: { code: string; token: string; name: string }) {
+  /** `backlog`: messages that arrived while the game was being prepared (bots and races loading). */
+  constructor(client: NetClient, game: Game, you: number, speed: number, rejoin?: { code: string; token: string; name: string }, backlog: S2C[] = []) {
     this.client = client;
     this.game = game;
     this.localPlayer = you;
@@ -48,6 +49,7 @@ export class NetSession implements Session {
     this.rejoinInfo = rejoin && rejoin.token ? rejoin : null;
     this.unsub = client.on((m) => this.onMessage(m));
     this.unsubClose = client.onClose(() => this.onDisconnect());
+    for (const m of backlog) this.onMessage(m);
   }
 
   private onDisconnect(): void {
@@ -192,6 +194,7 @@ export class NetSession implements Session {
   }
 
   dispose(): void {
+    disposeBots(this.game);
     this.disposed = true;
     this.flush();
     this.unsub();

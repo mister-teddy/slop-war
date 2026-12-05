@@ -8,7 +8,7 @@ import type { Command } from '@slopwar/engine/types.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 export const TURN_TICKS = 2;
 export const BASE_TURN_MS = 100;
 /** clients send a state hash every N turns for desync detection */
@@ -28,8 +28,12 @@ export interface Slot {
   race: RacePick;
   color: number;
   team: number;
-  /** built-in bot id when kind is 'bot' */
+  /** pinned bot ref (`owner/id@version`) when kind is 'bot' */
   bot?: string;
+  /** the only race the bot plays */
+  botRace?: string;
+  /** pinned ref of `race` when it is a user race */
+  raceRef?: string;
 }
 
 export interface RoomInfo {
@@ -58,7 +62,7 @@ export type C2S =
   | { t: 'create'; name: string; map: string; maxPlayers: number; public: boolean }
   | { t: 'join'; code: string }
   | { t: 'leaveRoom' }
-  | { t: 'slot'; slot: number; race?: RacePick; color?: number; team?: number; kind?: SlotKind; bot?: string }
+  | { t: 'slot'; slot: number; race?: RacePick; raceRef?: string; color?: number; team?: number; kind?: SlotKind; bot?: { ref: string; name: string; race?: string } }
   | { t: 'settings'; map?: string; maxPlayers?: number; speed?: number }
   | { t: 'chat'; text: string }
   | { t: 'start' }

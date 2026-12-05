@@ -124,7 +124,7 @@ export class GameScreen {
           ? {
               totalTicks: replaySession.totalTicks,
               milestones: replaySession.milestones,
-              seek: (tick, focus) => this.seekReplay(tick, focus),
+              seek: (tick, focus) => void this.seekReplay(tick, focus),
               onTakeControl: () => opts.onTakeControl!(this),
             }
           : undefined,
@@ -169,10 +169,10 @@ export class GameScreen {
   }
 
   /** Deterministically jump to a tick inside a ReplaySession and rebind rendering if rebuilt. */
-  seekReplay(tick: number, focus?: { x?: number; y?: number }): void {
+  async seekReplay(tick: number, focus?: { x?: number; y?: number }): Promise<void> {
     if (!(this.session instanceof ReplaySession)) return;
     const prev = this.session.game;
-    this.session.seek(tick);
+    await this.session.seek(tick);
     const next = this.session.game;
     this.ended = false;
     this.endTimer = -1;

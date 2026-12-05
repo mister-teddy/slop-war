@@ -154,7 +154,6 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
     const renderModal = () => {
       overlay.innerHTML = '';
       const loggedIn = !!app.arena.session;
-      const canSpar = !!(myBot.builtin && target.builtin);
       const canSend = target.owner !== myHandle;
 
       const sendRanked = async () => {
@@ -195,8 +194,8 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         try {
           const handle = myHandle ?? (app.settings.name || 'commander').toLowerCase().replace(/[^a-z0-9-]/g, '-');
           const match = await simulateInstantMatch({
-            challenger: { handle, name: myBot.name, entry: myBot.entry, race: myRace, bot: myBot.id },
-            defender: { handle: target.owner, name: target.name, entry: target.entry, race: theirRace, bot: target.id },
+            challenger: { handle, name: myBot.name, entry: myBot.entry, race: myRace, bot: myBot.ref },
+            defender: { handle: target.owner, name: target.name, entry: target.entry, race: theirRace, bot: target.ref },
             mapId,
             gameVersion: VERSION,
             onProgress: (f) => {
@@ -211,7 +210,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           matches = [match, ...matches];
           tab = 'history';
           expandedMatchId = match.id;
-          if (match.localReplay) app.launchReplay(match.localReplay, match.id);
+          if (match.localReplay) await app.launchReplay(match.localReplay, match.id);
         } catch (e) {
           busy = false;
           err = (e as Error).message;
@@ -222,7 +221,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       // ranked challenges are fought by your own published bot
       const rankedButton = () => {
         if (!canSend) return null;
-        const cls = canSpar ? 'mbtn' : 'mbtn primary';
+        const cls = 'mbtn';
         if (!loggedIn) return h('button', { type: 'button', class: cls, disabled: busy, onclick: () => void sendRanked() }, '🔑 Sign in for ranked');
         const ready = !myBot.builtin && !!app.arena.profile?.email_verified;
         const why = myBot.builtin ? 'Pick one of your published bots' : ready ? 'Ranked: runs in the next Arena batch' : 'Verify your email first';
@@ -268,7 +267,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
             { class: 'vs-banner' },
             side(myBot, myRace, 1, false, botPicker, myBot.race ? null : raceSelect(myRace, (r) => (myRace = r))),
             h('div', { class: 'vs-mid' }, 'VS'),
-            side(target, theirRace, 0, true, null, target.race || !canSpar ? null : raceSelect(theirRace, (r) => (theirRace = r))),
+            side(target, theirRace, 0, true, null, target.race ? null : raceSelect(theirRace, (r) => (theirRace = r))),
           ),
           h(
             'div',
@@ -286,9 +285,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           h(
             'div',
             { class: 'row' },
-            canSpar
-              ? h('button', { type: 'button', class: 'mbtn primary', disabled: busy, title: 'Simulate now and watch the replay', onclick: () => void spar() }, busy ? '⏳' : '▶ Spar')
-              : null,
+            h('button', { type: 'button', class: 'mbtn primary', disabled: busy, title: 'Simulate now and watch the replay', onclick: () => void spar() }, busy ? '⏳' : '▶ Spar'),
             rankedButton(),
           ),
         ),
@@ -305,7 +302,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       const rep = m.localReplay ?? (await app.arena.fetchReplay(m.replayUrl ?? m.id));
       const ref = m.replayUrl ?? m.id;
       const tick = takeover ? (m.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
-      app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
+      await app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
     } catch (e) {
       showToast(`Replay unavailable: ${(e as Error).message}`, 'err');
     }
@@ -610,7 +607,7 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
     try {
       const rep = m?.localReplay ?? (await app.arena.fetchReplay(ref));
       const tick = takeover ? (m?.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
-      app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
+      await app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
     } catch (e) {
       err = (e as Error).message;
       render();
@@ -624,7 +621,7 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
       input.remove();
       if (!f) return;
       try {
-        app.launchReplay(parseReplay(await f.text()));
+        await app.launchReplay(parseReplay(await f.text()));
       } catch (e) {
         err = (e as Error).message;
         render();

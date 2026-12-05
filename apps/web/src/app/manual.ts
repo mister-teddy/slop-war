@@ -5,7 +5,6 @@ import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { ABILITY_DEFS, DEFS, RACES, RACE_IDS, RESEARCH_DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { computeUnitCounters, type CounterMatrix, type DuelResult, type DuelUnitRef } from '@slopwar/engine/duel.ts';
-import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
 import { drawSprite } from '@slopwar/render';
 import type { RaceDef, Sound, UnitDef } from '@slopwar/api';
 import type { App } from './app.ts';
@@ -43,7 +42,7 @@ export function createManualScreen(
   let activeSubDispose: (() => void) | null = null;
   let duelModalDispose: (() => void) | null = null;
 
-  const rawById = new Map<string, RaceDef>(BUILTIN_RACES.map((r) => [r.id, r]));
+  const rawById = new Map<string, RaceDef>(RACE_IDS.filter((id) => !id.includes('+')).map((id) => [id, RACES[id]!.data]));
 
   const stages = new Set<StageItem>();
   const io = new IntersectionObserver(
@@ -585,7 +584,7 @@ export function createManualScreen(
 
   const renderDuelTab = (): HTMLElement => {
     const viewer = createDuelViewer(app, {
-      initialA: { race: 'birds', unit: 'hawk' },
+      initialA: { race: 'bears', unit: 'barnstormer' },
       initialB: { race: 'bears', unit: 'ranger' },
       initialMode: 'budget',
     });

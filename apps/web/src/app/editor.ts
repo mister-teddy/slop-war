@@ -9,7 +9,7 @@ import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
 import { UNIT, validate } from '@slopwar/check/schema.ts';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
-import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
+import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
@@ -264,7 +264,7 @@ interface Step {
 }
 
 export function createEditorScreen(app: App, start?: { race?: string; unit?: string }): { el: HTMLElement; dispose: () => void } {
-  const races = new Map<string, RaceDef>(BUILTIN_RACES.map((r) => [r.id, r]));
+  const races = new Map<string, RaceDef>(RACE_IDS.filter((id) => !id.includes('+')).map((id) => [id, RACES[id]!.data]));
   const raceIds = [...races.keys()];
   let raceId = start?.race && races.has(start.race) ? start.race : raceIds[0]!;
   const firstUnit = (r: string) => {

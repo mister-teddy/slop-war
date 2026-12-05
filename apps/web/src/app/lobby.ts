@@ -1,8 +1,8 @@
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
-import { BOTS, BOT_IDS, DEFAULT_BOT } from '@slopwar/engine/bot-registry.ts';
-import { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
+import { HOUSE_OWNER, catalogRef } from '@slopwar/api';
+import { houseBots, startGame } from '../net/content.ts';
 import { NetClient, defaultServerUrl } from '../net/client.ts';
 import { NetSession } from '../net/netsession.ts';
 import type { RoomInfo, RoomState, S2C } from '../net/protocol.ts';
@@ -127,7 +127,7 @@ class Lobby {
         window.setTimeout(() => (this.error = ''), 4000);
         break;
       case 'start':
-        this.startGame(m);
+        void this.beginMatch(m);
         break;
     }
   }
@@ -203,7 +203,7 @@ class Lobby {
     r.slots.forEach((s, i) => {
       const mine = s.id === me;
       const editable = mine || (isHost && s.kind === 'bot');
-      const bot = s.kind === 'bot' ? BOTS[s.bot ?? DEFAULT_BOT] : undefined;
+      const bot = s.kind === 'bot' && s.bot ? { ref: s.bot, name: s.name ?? 'Bot', race: s.botRace } : undefined;
       let who: HTMLElement;
       if (s.kind === 'human') who = h('div', { class: 'who' }, `${s.name}${s.id === r.host ? ' ★' : ''}`);
       else if (isHost)
@@ -211,13 +211,15 @@ class Lobby {
           [
             { value: 'open', label: 'Open' },
             { value: 'closed', label: 'Closed' },
-            ...BOT_IDS.map((id) => ({ value: `bot:${id}`, label: `🤖 ${BOTS[id]!.name}` })),
+            ...houseBots().map((b) => ({ value: `bot:${catalogRef(HOUSE_OWNER, b)}`, label: `🤖 ${b.name}` })),
           ],
-          bot ? `bot:${bot.id}` : s.kind,
+          bot ? `bot:${bot.ref}` : s.kind,
           (v) => {
             if (v.startsWith('bot:')) {
+              const b = houseBots().find((x) => `bot:${catalogRef(HOUSE_OWNER, x)}` === v);
+              if (!b) return;
               if (s.kind !== 'bot') c.send({ t: 'slot', slot: i, kind: 'bot' });
-              c.send({ t: 'slot', slot: i, bot: v.slice(4) });
+              c.send({ t: 'slot', slot: i, bot: { ref: catalogRef(HOUSE_OWNER, b), name: b.name, ...(b.race ? { race: b.race } : {}) } });
             } else c.send({ t: 'slot', slot: i, kind: v as 'open' });
           },
         );
@@ -228,7 +230,9 @@ class Lobby {
         'div',
         { class: 'slot' },
         who,
-        occupied && editable && !raceLocked ? select(raceOpts, s.race, (v) => c.send({ t: 'slot', slot: i, race: v as 'random' })) : h('span', { class: 'muted small' }, occupied ? (s.race === 'random' ? 'Random' : RACES[s.race].name) : ''),
+        occupied && editable && !raceLocked
+          ? select(raceOpts, s.race, (v) => c.send({ t: 'slot', slot: i, race: v as 'random', ...(RACES[v]?.ref ? { raceRef: RACES[v]!.ref } : {}) }))
+          : h('span', { class: 'muted small' }, occupied ? (s.race === 'random' ? 'Random' : RACES[s.race]?.name ?? s.race) : ''),
         occupied && editable
           ? select(TEAM_COLORS.map((col, ci) => ({ value: String(ci), label: col.name })), String(s.color), (v) => c.send({ t: 'slot', slot: i, color: Number(v) }))
           : h('span', {}, occupied ? h('span', { class: 'swatch', style: { background: TEAM_COLORS[s.color].main } }) : ''),
@@ -284,12 +288,24 @@ class Lobby {
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
-  private startGame(m: Extract<S2C, { t: 'start' }>): void {
+  private async beginMatch(m: Extract<S2C, { t: 'start' }>): Promise<void> {
     const c = this.client!;
     this.stopList();
     this.unsub?.();
-    const game = new Game({ map: loadMap(m.map), players: m.players, seed: m.seed });
-    const session = new NetSession(c, game, m.you, m.speed, { code: m.code, token: m.token, name: this.s.name });
+    const backlog: S2C[] = [];
+    const off = c.on((msg) => backlog.push(msg));
+    let game;
+    try {
+      game = await startGame({ map: loadMap(m.map), players: m.players, seed: m.seed });
+    } catch (e) {
+      off();
+      c.close();
+      this.client = null;
+      this.app.mainMenu({ text: (e as Error).message, kind: 'err' });
+      return;
+    }
+    off();
+    const session = new NetSession(c, game, m.you, m.speed, { code: m.code, token: m.token, name: this.s.name }, backlog);
     this.client = null;
     this.app.launch(session);
   }

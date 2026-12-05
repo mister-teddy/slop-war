@@ -47,7 +47,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     {
       id: 'skirmish',
       label: 'Skirmish',
-      sub: 'VS BOTS · 5 RACES',
+      sub: `VS BOTS · ${RACE_IDS.length} RACES`,
       brief: 'Offline battle against built-in bots.',
       x: 0.27,
       y: 0.30,

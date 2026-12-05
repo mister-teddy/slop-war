@@ -1,10 +1,11 @@
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS, DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
-import { Game } from '@slopwar/engine/game.ts';
+import type { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { BOTS, BOT_IDS, DEFAULT_BOT } from '@slopwar/engine/bot-registry.ts';
+import { botInfo, botName, defaultBotRef, houseBots, houseBotRef, startGame } from '../net/content.ts';
+import { catalogRef, HOUSE_OWNER } from '@slopwar/api';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
 import { AudioEngine } from '../audio/audio.ts';
@@ -31,7 +32,7 @@ interface SlotCfg {
   race: RacePick;
   color: number;
   team: number;
-  /** built-in bot id; null for you */
+  /** pinned bot ref (`owner/id@version`); null for you */
   bot: string | null;
 }
 
@@ -61,7 +62,7 @@ export class App {
     this.arena = new ArenaClient(() => resolveApiUrl(this.settings.apiUrl));
     this.skirmish.slots = [
       { name: this.arena.session?.handle ?? this.settings.name, race: RACE_IDS[0] ?? 'random', color: 1, team: 0, bot: null },
-      { name: 'Computer', race: 'random', color: 0, team: 1, bot: DEFAULT_BOT },
+      { name: 'Computer', race: 'random', color: 0, team: 1, bot: defaultBotRef() },
     ];
     try {
       const saved = JSON.parse(localStorage.getItem(SKIRMISH_KEY) ?? 'null');
@@ -71,7 +72,7 @@ export class App {
         this.skirmish.slots = saved.slots;
         for (const [i, sl] of this.skirmish.slots.entries()) {
           if (sl.race !== 'random' && !RACES[sl.race]) sl.race = 'random';
-          sl.bot = i === 0 ? null : sl.bot && BOTS[sl.bot] ? sl.bot : DEFAULT_BOT;
+          sl.bot = i === 0 ? null : houseBotRef(botInfo(sl.bot)?.id ?? '') ?? defaultBotRef();
         }
         this.skirmish.slots[0].name = this.arena.session?.handle ?? this.settings.name;
       }
@@ -188,17 +189,17 @@ export class App {
         'div',
         { class: 'slot' },
         h('div', { class: 'who' }, i === 0 ? (this.arena.session?.handle ?? s.name) : 'Computer'),
-        i > 0 && BOTS[s.bot ?? '']?.race
+        i > 0 && botInfo(s.bot)?.race
           ? h('span', { class: 'muted small' }, RACES[s.race as RaceId]?.name ?? s.race)
           : select(this.raceOptions(), s.race, (v) => (s.race = v as RacePick)),
         i === 0
           ? h('span', { class: 'muted small' }, 'You')
           : select(
-              BOT_IDS.map((id) => ({ value: id, label: `🤖 ${BOTS[id]!.name}` })),
-              s.bot ?? DEFAULT_BOT,
+              houseBots().map((b) => ({ value: catalogRef(HOUSE_OWNER, b), label: `🤖 ${b.name}` })),
+              s.bot ?? '',
               (v) => {
                 s.bot = v;
-                const race = BOTS[v]?.race;
+                const race = botInfo(v)?.race;
                 if (race && RACES[race]) s.race = race as RaceId;
                 rerender();
               },
@@ -228,7 +229,7 @@ export class App {
       h(
         'div',
         { class: 'page-head-right' },
-        h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => this.startSkirmish() }, 'Launch Battle ▶'),
+        h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void this.startSkirmish() }, 'Launch Battle ▶'),
       ),
     );
 
@@ -261,14 +262,14 @@ export class App {
           ? h('button', { class: 'mbtn compact', onclick: () => {
               const used = new Set(sk.slots.map((s) => s.color));
               const color = [0, 2, 3, 4, 5, 6, 7, 1].find((c) => !used.has(c)) ?? 0;
-              sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, bot: DEFAULT_BOT });
+              sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, bot: defaultBotRef() });
               rerender();
             } }, '+ Add computer player')
           : null,
       ),
       h('div', { class: 'row' },
         h('button', { class: 'mbtn', onclick: () => this.mainMenu() }, '← Star Map'),
-        h('button', { class: 'mbtn primary', onclick: () => this.startSkirmish() }, 'Start Battle ▶'),
+        h('button', { class: 'mbtn primary', onclick: () => void this.startSkirmish() }, 'Start Battle ▶'),
       ),
     );
     this.show(h('div', { class: 'screen arena-screen' }, header, m));
@@ -289,7 +290,7 @@ export class App {
     return wrap;
   }
 
-  startSkirmish(): void {
+  async startSkirmish(): Promise<void> {
     const sk = this.skirmish;
     try {
       localStorage.setItem(SKIRMISH_KEY, JSON.stringify(sk));
@@ -299,14 +300,24 @@ export class App {
     const seed = (Math.random() * 2 ** 31) | 0;
     const rnd = (r: RacePick): RaceId => (r === 'random' ? RACE_IDS[Math.floor(Math.random() * RACE_IDS.length)] : r);
     const players: PlayerSetup[] = sk.slots.map((s, i) => ({
-      name: i === 0 ? this.arena.session?.handle || this.settings.name || 'Commander' : BOTS[s.bot ?? DEFAULT_BOT]?.name ?? 'Bot',
+      name: i === 0 ? this.arena.session?.handle || this.settings.name || 'Commander' : botName(s.bot),
       race: rnd(s.race),
       color: s.color,
       team: s.team,
-      bot: i === 0 ? null : s.bot ?? DEFAULT_BOT,
+      bot: i === 0 ? null : s.bot,
     }));
+    if (players.some((p, i) => i > 0 && !p.bot)) {
+      this.mainMenu({ text: 'Bots are offline: connect once to download them', kind: 'err' });
+      return;
+    }
     if (new Set(players.map((p) => p.team)).size < 2 && players.length > 1) players.forEach((p, i) => (p.team = i));
-    const game = new Game({ map: loadMap(sk.map), players, seed });
+    let game: Game;
+    try {
+      game = await startGame({ map: loadMap(sk.map), players, seed });
+    } catch (e) {
+      this.mainMenu({ text: (e as Error).message, kind: 'err' });
+      return;
+    }
     const session = new LocalSession(game, 0);
     session.speed = sk.speed;
     this.launch(session);
@@ -334,18 +345,18 @@ export class App {
   }
 
   /** Launch a replay directly (no login required). Optionally seek & prompt Take Control. */
-  launchReplay(
+  async launchReplay(
     replay: ReplayFile,
     sourceRef?: string,
     opts?: { seekTick?: number; promptTakeover?: boolean; autoSeat?: number },
-  ): void {
-    const rs = new ReplaySession(replay, sourceRef);
-    if (opts?.seekTick && opts.seekTick > 0) rs.seek(opts.seekTick);
+  ): Promise<void> {
+    const rs = await ReplaySession.open(replay, sourceRef);
+    if (opts?.seekTick && opts.seekTick > 0) await rs.seek(opts.seekTick);
     this.launch(rs);
     if (opts?.promptTakeover && this.game) {
       rs.paused = true;
       if (opts.autoSeat !== undefined && this.arena.session) {
-        this.executeTakeControl(this.game, rs, opts.autoSeat);
+        await this.executeTakeControl(this.game, rs, opts.autoSeat);
       } else {
         this.requestTakeControl(this.game);
       }
@@ -399,7 +410,7 @@ export class App {
           disabled: p.defeated,
           onclick: () => {
             cancel(true);
-            this.executeTakeControl(gs, rs, p.index);
+            this.executeTakeControl(gs, rs, p.index).catch((e: Error) => alert(`Could not take control: ${e.message}`));
           },
         },
         this.iconCanvas(poster, p.color, 64),
@@ -430,10 +441,10 @@ export class App {
     );
   }
 
-  private executeTakeControl(gs: GameScreen, rs: ReplaySession, seat: number): void {
+  private async executeTakeControl(gs: GameScreen, rs: ReplaySession, seat: number): Promise<void> {
     const cam = gs.renderer.cam;
     const savedCam = { x: cam.centerX, y: cam.centerY, zoom: cam.zoom };
-    const live = rs.takeControl(seat);
+    const live = await rs.takeControl(seat);
     this.launch(live, { initialCamera: savedCam });
     this.game?.hud.message(`Controlling ${live.game.players[seat]?.name ?? 'forces'}`, 'info');
     this.audio.ui('complete');
@@ -481,7 +492,7 @@ export class App {
       if (!f) return;
       try {
         const rep = parseReplay(await f.text());
-        this.launchReplay(rep);
+        await this.launchReplay(rep);
       } catch (e) {
         alert(`Could not open replay: ${(e as Error).message}`);
       }
@@ -567,7 +578,7 @@ export class App {
                     this.launchReplay(replayRef.replay, replayRef.sourceRef, {
                       seekTick: replayRef.turningPointTick,
                       promptTakeover: true,
-                    });
+                    }).catch((e: Error) => alert(`Could not open replay: ${e.message}`));
                   },
                 },
                 '⚔ Take Control',

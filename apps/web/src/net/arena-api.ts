@@ -1,13 +1,13 @@
 // Arena API client (talks to services/api Lambda), public ledger reader (GitHub ledger
-// branch), the built-in bots, and a local instant-match simulator for built-in bots.
+// branch), the house bots, and a local instant-match simulator for any published bots.
 
 import { TICK_RATE } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
-import { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { BOTS, BOT_IDS, BUILTIN_BOT_OWNER } from '@slopwar/engine/bot-registry.ts';
+import { HOUSE_OWNER, catalogRef, formatRef } from '@slopwar/api';
+import { houseBots, startGame } from './content.ts';
 import {
   TranscriptRecorder,
   makeReplay,
@@ -38,8 +38,10 @@ export interface AccountProfile {
 }
 
 export interface ArenaBot {
-  /** e.g. "bots/commander" or "bots/rush/v1" */
+  /** e.g. "bots/rush/v1" */
   entry: string;
+  /** pinned `owner/id@version`, how a game loads it */
+  ref: string;
   id: string;
   name: string;
   owner: string;
@@ -52,7 +54,7 @@ export interface ArenaBot {
   elo: number;
   wins: number;
   losses: number;
-  /** ships with the game, so it can be sparred locally right away */
+  /** a house bot by @mister-teddy */
   builtin?: boolean;
   version?: number;
 }
@@ -87,15 +89,16 @@ export interface PendingTakeover {
   seat?: number;
 }
 
-/** The built-in bots, as Arena entries (unrated until the ledger has their results). */
+/** The house bots, as Arena entries (unrated until the ledger has their results). */
 export function builtinArenaBots(): ArenaBot[] {
-  return BOT_IDS.map((id) => {
-    const b = BOTS[id]!;
+  return houseBots().map((b) => {
     return {
-      id,
-      entry: `bots/${id}`,
+      id: b.id,
+      entry: `bots/${b.id}/v${b.version}`,
+      ref: catalogRef(HOUSE_OWNER, b),
       name: b.name,
-      owner: BUILTIN_BOT_OWNER,
+      owner: HOUSE_OWNER,
+      version: b.version,
       race: b.race && RACES[b.race] ? (b.race as RaceId) : null,
       desc: b.desc ?? '',
       ...(b.avatar ? { avatar: b.avatar } : {}),
@@ -481,7 +484,7 @@ export class ArenaClient {
 
     // Ledger bots, plus built-in bots (ledger results win, the built-in flag stays)
     const bots = remoteBots.map((b) => {
-      const local = BOTS[b.id] && b.owner === BUILTIN_BOT_OWNER ? builtinArenaBots().find((x) => x.id === b.id) : undefined;
+      const local = b.owner === HOUSE_OWNER ? builtinArenaBots().find((x) => x.id === b.id) : undefined;
       return local ? { ...local, elo: b.elo, wins: b.wins, losses: b.losses } : b;
     });
     for (const bb of builtinArenaBots()) if (!bots.some((b) => b.builtin && b.id === bb.id)) bots.push(bb);
@@ -536,6 +539,7 @@ function normalizeRemoteBot(raw: unknown): ArenaBot | null {
   return {
     id,
     entry,
+    ref: formatRef({ owner, id, version }),
     name: String(r.name ?? id),
     owner,
     race,
@@ -596,8 +600,9 @@ export interface InstantMatchOptions {
 }
 
 /**
- * Runs a real deterministic match between two built-in bots in chunks so the UI remains responsive,
- * returning an ArenaMatch complete with ReplayFile, turning points, and transcript.
+ * Runs a real deterministic match between two published bots (loaded from their owners' branches)
+ * in chunks so the UI remains responsive, returning an ArenaMatch complete with ReplayFile,
+ * turning points, and transcript.
  */
 export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<ArenaMatch> {
   const seed = ((Math.random() * 0x7fffffff) | 0) || 42;
@@ -606,7 +611,7 @@ export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<A
     { name: opts.challenger.name, race: opts.challenger.race, color: 1, team: 0, bot: opts.challenger.bot },
     { name: opts.defender.name, race: opts.defender.race, color: 0, team: 1, bot: opts.defender.bot },
   ];
-  const g = new Game({ map: loadMap(opts.mapId), players: setups, seed });
+  const g = await startGame({ map: loadMap(opts.mapId), players: setups, seed });
   const rec = new TranscriptRecorder();
   const chunk = 240;
 
@@ -635,7 +640,8 @@ export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<A
   const id = `sim-${Date.now().toString(36)}-${(seed & 0xffff).toString(36)}`;
   const tp = rec.turningPointTick(g.tick);
   const summary = rec.summary(g);
-  const replay = makeReplay(g, setups, [], opts.gameVersion, {
+  for (const b of g.bots) b.driver.dispose();
+  const replay = makeReplay(g, g.setups, [], opts.gameVersion, {
     meta: {
       matchId: id,
       challengerHandle: opts.challenger.handle,

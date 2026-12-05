@@ -84,7 +84,14 @@ export class LocalSession implements Session {
     return e;
   }
 
-  dispose(): void {}
+  dispose(): void {
+    disposeBots(this.game);
+  }
+}
+
+/** Free the sandboxes of a game's bots. */
+export function disposeBots(game: Game): void {
+  for (const b of game.bots) b.driver.dispose();
 }
 
 export { TICKS_PER_TURN };
