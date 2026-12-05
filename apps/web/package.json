@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@slopwar/api": "workspace:*",
+    "@slopwar/check": "workspace:*",
     "@slopwar/engine": "workspace:*",
+    "@slopwar/mcp": "workspace:*",
     "@slopwar/render": "workspace:*"
   },
   "devDependencies": {

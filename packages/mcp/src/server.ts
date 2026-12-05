@@ -1,0 +1,225 @@
+// Slop War MCP server (stdio). A coding agent pairs with the Editor open in the player's
+// browser and edits units there: every change animates in the Editor, is checked and priced
+// live, and can be paused or undone by the player. Nothing here talks to the Slop War backend.
+
+import { createInterface } from 'node:readline';
+import { BridgeError, startBridge, type Bridge } from './bridge.ts';
+import { BRIDGE_PORT, type EditorOp, type EditorOps, type Json } from './protocol.ts';
+
+export const SERVER_NAME = 'slop-war';
+const VERSION = '0.1.0';
+
+const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor open in their browser.
+1. Ask the player for the 4-character code the Editor shows after they click Connect agent, then call pair_editor.
+2. Use get_editor_state / select_unit to look at a race's units. Units are priced automatically from their stats:
+   never write costs. A unit fails SW3007 when price.budget > 1 (worth more than 115 value per supply).
+3. Change units with set_unit_fields. Every change shows live in the Editor and returns the new price and issues
+   (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.`;
+
+interface ToolDef {
+  name: string;
+  description: string;
+  inputSchema: { type: 'object'; properties: Record<string, unknown>; required?: string[]; additionalProperties?: boolean };
+}
+
+const TOOLS: ToolDef[] = [
+  {
+    name: 'pair_editor',
+    description: 'Connect to the Slop War Editor open in the player\'s browser, using the 4-character code it shows after Connect agent.',
+    inputSchema: { type: 'object', properties: { code: { type: 'string', description: 'Pair code, e.g. K7Q4' } }, required: ['code'], additionalProperties: false },
+  },
+  {
+    name: 'get_editor_state',
+    description: 'The race and unit open in the Editor: the unit definition (no art), its computed price and budget, check issues, and the race\'s other units.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'select_unit',
+    description: 'Open a unit of a race in the Editor.',
+    inputSchema: {
+      type: 'object',
+      properties: { race: { type: 'string', description: 'Race id, e.g. bears' }, unit: { type: 'string', description: 'Unit id, e.g. kodiak' } },
+      required: ['race', 'unit'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'set_unit_fields',
+    description:
+      'Change fields of the open unit. Paths are dot paths into the unit definition: hp, armor, speed, sight, supply, tier, size, shields, ' +
+      'weapons.0.damage, weapons.0.cooldown, weapons.0.range, weapons.0.bonus.armored, abilities.<id>.cooldown, ... A null value removes an optional field. ' +
+      'Returns the new price, budget and issues.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        changes: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            type: 'object',
+            properties: { path: { type: 'string' }, value: { description: 'Any JSON value' } },
+            required: ['path', 'value'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['changes'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'reset_unit',
+    description: 'Drop every change to the open unit and go back to the built-in definition.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'get_unit_code',
+    description: 'The open unit as a TypeScript defineUnit() file (what Publish uploads).',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+];
+
+type ToolArgs = Record<string, unknown>;
+
+interface Rpc {
+  jsonrpc: '2.0';
+  id?: number | string | null;
+  method?: string;
+  params?: Record<string, unknown>;
+}
+
+const str = (v: unknown, name: string): string => {
+  if (typeof v !== 'string' || !v) throw new BridgeError(`'${name}' must be a non-empty string.`);
+  return v;
+};
+
+export class SlopMcp {
+  private bridge: Bridge | null = null;
+  private bridgeError: string | null = null;
+  private agent = 'Agent';
+  private readonly port: number;
+
+  constructor(port = BRIDGE_PORT) {
+    this.port = port;
+  }
+
+  private async getBridge(): Promise<Bridge> {
+    if (this.bridge) return this.bridge;
+    try {
+      this.bridge = await startBridge(this.port);
+      this.bridgeError = null;
+      return this.bridge;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      this.bridgeError =
+        code === 'EADDRINUSE'
+          ? `Port ${this.port} on 127.0.0.1 is in use (another Slop War MCP server?). Close it and retry.`
+          : `Could not open the Editor bridge: ${(e as Error).message}`;
+      throw new BridgeError(this.bridgeError);
+    }
+  }
+
+  private ask<K extends EditorOp>(op: K, args: EditorOps[K]['args']): Promise<EditorOps[K]['result']> {
+    return this.getBridge().then((b) => b.request(op, args));
+  }
+
+  async callTool(name: string, args: ToolArgs): Promise<unknown> {
+    switch (name) {
+      case 'pair_editor': {
+        const b = await this.getBridge();
+        await b.pair(str(args.code, 'code'), this.agent);
+        return b.request('state', {});
+      }
+      case 'get_editor_state':
+        return this.ask('state', {});
+      case 'select_unit':
+        return this.ask('select', { race: str(args.race, 'race'), unit: str(args.unit, 'unit') });
+      case 'set_unit_fields': {
+        const raw = args.changes;
+        if (!Array.isArray(raw) || !raw.length) throw new BridgeError("'changes' must be a non-empty array of { path, value }.");
+        const changes = raw.map((c: unknown, i) => {
+          const o = (c ?? {}) as { path?: unknown; value?: unknown };
+          return { path: str(o.path, `changes[${i}].path`), value: (o.value === undefined ? null : o.value) as Json };
+        });
+        return this.ask('set', { changes });
+      }
+      case 'reset_unit':
+        return this.ask('reset', {});
+      case 'get_unit_code':
+        return this.ask('code', {});
+      default:
+        throw new BridgeError(`Unknown tool '${name}'.`);
+    }
+  }
+
+  /** Handle one JSON-RPC message; returns the response, or null for notifications. */
+  async handle(msg: Rpc): Promise<object | null> {
+    const id = msg.id ?? null;
+    const ok = (result: unknown) => ({ jsonrpc: '2.0', id, result });
+    if (msg.id === undefined) return null; // notification (e.g. notifications/initialized)
+    switch (msg.method) {
+      case 'initialize': {
+        const p = msg.params ?? {};
+        const info = (p.clientInfo ?? {}) as { name?: string; title?: string };
+        this.agent = prettyAgent(info.title ?? info.name);
+        return ok({
+          protocolVersion: typeof p.protocolVersion === 'string' ? p.protocolVersion : '2025-06-18',
+          capabilities: { tools: {} },
+          serverInfo: { name: SERVER_NAME, version: VERSION },
+          instructions: INSTRUCTIONS,
+        });
+      }
+      case 'ping':
+        return ok({});
+      case 'tools/list':
+        return ok({ tools: TOOLS });
+      case 'tools/call': {
+        const p = msg.params ?? {};
+        try {
+          const result = await this.callTool(String(p.name), (p.arguments ?? {}) as ToolArgs);
+          return ok({ content: [{ type: 'text', text: JSON.stringify(result, null, 1) }] });
+        } catch (e) {
+          return ok({ content: [{ type: 'text', text: (e as Error).message }], isError: true });
+        }
+      }
+      default:
+        return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${msg.method}` } };
+    }
+  }
+
+  async close(): Promise<void> {
+    await this.bridge?.close();
+  }
+}
+
+function prettyAgent(name: string | undefined): string {
+  if (!name) return 'Agent';
+  if (/claude/i.test(name)) return 'Claude';
+  return name.length > 18 ? name.slice(0, 18) : name;
+}
+
+/** Run over stdio until stdin closes. Logs go to stderr (stdout is the protocol). */
+export async function runMcp(port = BRIDGE_PORT): Promise<void> {
+  const mcp = new SlopMcp(port);
+  const rl = createInterface({ input: process.stdin });
+  const write = (o: object) => process.stdout.write(JSON.stringify(o) + '\n');
+  const inflight = new Set<Promise<void>>();
+  rl.on('line', (line) => {
+    if (!line.trim()) return;
+    let msg: Rpc;
+    try {
+      msg = JSON.parse(line) as Rpc;
+    } catch {
+      write({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+      return;
+    }
+    const job = mcp.handle(msg).then((res) => {
+      if (res) write(res);
+    });
+    inflight.add(job);
+    void job.finally(() => inflight.delete(job));
+  });
+  await new Promise<void>((r) => rl.once('close', () => r()));
+  await Promise.allSettled([...inflight]);
+  await mcp.close();
+}

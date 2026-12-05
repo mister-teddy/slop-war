@@ -39,9 +39,15 @@ importers:
       '@slopwar/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@slopwar/check':
+        specifier: workspace:*
+        version: link:../../packages/check
       '@slopwar/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@slopwar/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@slopwar/render':
         specifier: workspace:*
         version: link:../../packages/render
@@ -72,6 +78,9 @@ importers:
       '@slopwar/engine':
         specifier: workspace:*
         version: link:../engine
+      '@slopwar/mcp':
+        specifier: workspace:*
+        version: link:../mcp
       '@slopwar/sandbox':
         specifier: workspace:*
         version: link:../sandbox
@@ -99,6 +108,8 @@ importers:
       '@slopwar/race-plants':
         specifier: workspace:*
         version: link:../../races/plants
+
+  packages/mcp: {}
 
   packages/render:
     dependencies:

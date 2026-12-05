@@ -2,7 +2,15 @@
   "name": "@slopwar/check",
   "version": "0.1.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "bin": { "slop": "./src/cli.ts" },
-  "dependencies": { "@slopwar/api": "workspace:*", "typescript": "^5.9.0" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "bin": {
+    "slop": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@slopwar/api": "workspace:*",
+    "typescript": "^5.9.0"
+  }
 }

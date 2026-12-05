@@ -1,0 +1,14 @@
+{
+  "name": "@slopwar/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server that lets a coding agent drive the Slop War Editor open in your browser.",
+  "exports": {
+    ".": "./src/server.ts",
+    "./*": "./src/*"
+  },
+  "bin": {
+    "slop-mcp": "./src/main.ts"
+  }
+}

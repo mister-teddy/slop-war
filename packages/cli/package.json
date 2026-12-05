@@ -9,6 +9,7 @@
     "@slopwar/api": "workspace:*",
     "@slopwar/check": "workspace:*",
     "@slopwar/engine": "workspace:*",
+    "@slopwar/mcp": "workspace:*",
     "@slopwar/sandbox": "workspace:*"
   }
 }

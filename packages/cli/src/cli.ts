@@ -67,6 +67,10 @@ function usage(): void {
 
   slop duel <race:unit> [<race:unit>] [--budget=1500] [--count=N]
       Run one equal-budget/custom-count duel or compute the full Strong Against / Weak Against counter matrix.
+
+  slop mcp
+      MCP server (stdio) for coding agents: pairs with the Editor in your browser over 127.0.0.1.
+      claude mcp add slop-war -- pnpm -s slop mcp
 `);
 }
 
@@ -362,6 +366,11 @@ switch (cmd) {
     process.exit(cmdReplay());
   case 'duel':
     process.exit(await cmdDuel());
+  case 'mcp': {
+    const { runMcp } = await import('@slopwar/mcp');
+    await runMcp();
+    process.exit(0);
+  }
   default:
     usage();
     process.exit(cmd ? 1 : 0);

@@ -1,0 +1,88 @@
+// Wire protocol between the local MCP server and the Editor open in the player's browser.
+// The MCP server never talks to the Slop War backend: it opens a bridge on 127.0.0.1 and the
+// Editor tab connects to it (Server-Sent Events down, POST replies up). Every agent edit runs
+// inside the Editor, so the player sees it happen.
+
+export const BRIDGE_PORT = 47717;
+export const BRIDGE_ORIGIN = `http://127.0.0.1:${BRIDGE_PORT}`;
+/** Pair codes: 4 characters from this alphabet (no look-alikes). */
+export const PAIR_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const PAIR_CODE_LENGTH = 4;
+/** How long the MCP server waits for the Editor to answer (it may be paused by the player). */
+export const REQUEST_TIMEOUT_MS = 180_000;
+
+export type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
+
+export interface EditorIssue {
+  code: string;
+  severity: 'error' | 'warning' | 'info';
+  message: string;
+  fix?: string;
+  /** Path inside the unit definition, e.g. ['weapons', 0, 'damage']. */
+  path: (string | number)[];
+}
+
+export interface EditorPrice {
+  minerals: number;
+  gas: number;
+  /** Build time in seconds. */
+  time: number;
+  /** Strength in mineral-equivalents (morphs include what they grow from). */
+  value: number;
+  /** value / (115 x supply). Above 1 is SW3007: raise supply or weaken the unit. */
+  budget: number;
+}
+
+export interface UnitSummary {
+  id: string;
+  name: string;
+  tier: number;
+  edited: boolean;
+  errors: number;
+}
+
+export interface EditorState {
+  race: string;
+  races: string[];
+  units: UnitSummary[];
+  unit: string;
+  /** The unit definition being edited, without art and sound. */
+  def: { [k: string]: Json };
+  price: EditorPrice | null;
+  issues: EditorIssue[];
+}
+
+export interface FieldChange {
+  /** Dot path into the unit definition: 'hp', 'tier', 'weapons.0.damage', 'abilities.blink.cooldown'. */
+  path: string;
+  /** New value; null removes an optional field. */
+  value: Json;
+}
+
+type NoArgs = Record<string, never>;
+
+/** Every operation the MCP server can ask the Editor to do, with its arguments and result. */
+export interface EditorOps {
+  state: { args: NoArgs; result: EditorState };
+  select: { args: { race: string; unit: string }; result: EditorState };
+  set: { args: { changes: FieldChange[] }; result: EditorState };
+  reset: { args: NoArgs; result: EditorState };
+  code: { args: NoArgs; result: { file: string; source: string } };
+}
+export type EditorOp = keyof EditorOps;
+
+export type EditorRequest = { [K in EditorOp]: { id: number; op: K; args: EditorOps[K]['args'] } }[EditorOp];
+
+export type EditorReply = { id: number; ok: true; result: EditorOps[EditorOp]['result'] } | { id: number; ok: false; error: string };
+
+/** Events the bridge streams to the Editor. */
+export type BridgeEvent =
+  | { type: 'hello' }
+  | { type: 'paired'; agent: string }
+  | { type: 'request'; req: EditorRequest }
+  /** Another Editor tab took over this pair code. */
+  | { type: 'replaced' };
+
+export function isPairCode(code: string): boolean {
+  return code.length === PAIR_CODE_LENGTH && [...code].every((c) => PAIR_ALPHABET.includes(c));
+}
