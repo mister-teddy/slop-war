@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { RESEARCH_COST, type RaceDef, type StandaloneUnitDef } from '@slopwar/api';
+import { HOUSE_OWNER, RESEARCH_COST, catalogRef, formatRef, parseRef, type RaceDef, type StandaloneUnitDef } from '@slopwar/api';
 import {
   checkBotFile,
   checkRaceFile,
@@ -19,8 +19,7 @@ import {
   typecheck,
   type Issue,
 } from '@slopwar/check';
-import '@slopwar/engine/races.ts';
-import '@slopwar/engine/bots.ts';
+import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
 import {
   DEFS,
   RACE_IDS,
@@ -34,12 +33,17 @@ import {
   runBotMatch,
   runDuelHeadless,
   simulateReplay,
-  BOT_IDS,
-  BOTS,
-  DEFAULT_BOT,
   type BotMatchSeat,
 } from '@slopwar/engine';
-import { loadQuickJsBotFile } from '@slopwar/sandbox';
+import { contentEntries, loadBotFile, nodeSource, prepareNodeSeats, readCatalog, registerLocalRace } from '@slopwar/sandbox';
+
+/** users/<handle> folders of this repo. */
+const userDirs = (): string[] =>
+  existsSync('users') ? readdirSync('users', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join('users', d.name)) : [];
+
+// The repo's user races (the house Plants and Birds), registered through the same checks as a
+// downloaded race, so check, duel and --local matches know them.
+for (const u of userDirs()) for (const r of contentEntries(u, 'races')) await registerLocalRace(r.entry);
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -57,16 +61,21 @@ function usage(): void {
   slop check <path...> [--prices] [--json] [--race=<path>] [--no-typecheck]
       Auto-detect and validate races, standalone units, or bots (TSxxxx + SW0xxx-SW6xxx).
 
-  slop match <seat1> <seat2> [--map=twin-craters] [--seed=7] [--ticks=18000] [--out=match.json] [--verify]
-      Run a deterministic match. Each seat is either:
-        - built-in bot: <race>[:<bot-id>]                 (e.g. bears:commander)
-        - bot file:     <path/to/bot.ts>[:race]           (e.g. bots/bear-siege/index.ts)
+  slop match <seat1> <seat2> [--map=twin-craters] [--seed=7] [--ticks=18000] [--out=match.json] [--verify] [--local]
+      Run a deterministic match. Each seat is a bot, optionally with its race after a colon:
+        - bot file:       <path/to/bot.ts>[:race]        (e.g. my-bot/index.ts:fish)
+        - published bot:  <owner>/<id>[@<version>][:race] (e.g. mister-teddy/commander@1:bugs)
+        - house bot:      <id>[:race]                    (e.g. captain:bears)
+      Published bots and user races come from GitHub; --local reads them from this repo's users/ folder.
 
-  slop replay <file.json> [--verify]
-      Inspect a saved replay (content hashes, milestones, summary) and optionally re-simulate to verify determinism.
+  slop replay <file.json> [--verify] [--local]
+      Inspect a saved replay (content hashes, milestones, summary) and optionally re-simulate it with its pinned bots.
 
   slop duel <race:unit> [<race:unit>] [--budget=1500] [--count=N]
       Run one equal-budget/custom-count duel or compute the full Strong Against / Weak Against counter matrix.
+
+  slop publish <users/handle> <branch-dir>
+      Write changed bots (bots/<id>/v<n>.ts, bundled) and races (races/<id>/v<n>.json) plus index.json into a user branch checkout.
 
   slop mcp
       MCP server (stdio) for coding agents: pairs with the Editor in your browser over 127.0.0.1.
@@ -77,15 +86,11 @@ function usage(): void {
 async function cmdCheck(): Promise<number> {
   let targets = positional();
   if (!targets.length) {
-    // every race and bot in the repo
-    targets = ['races', 'bots'].flatMap((d) => {
-      const dir = resolve(d);
-      return existsSync(dir)
-        ? readdirSync(dir)
-            .map((x) => join(dir, x))
-            .filter((x) => statSync(x).isDirectory())
-        : [];
-    });
+    // every race in races/ and every user's races and bots in users/
+    targets = [
+      ...contentEntries('.', 'races').map((e) => e.entry),
+      ...userDirs().flatMap((u) => [...contentEntries(u, 'races'), ...contentEntries(u, 'bots')].map((e) => e.entry)),
+    ];
   }
   const entries = targets.map((t) => (existsSync(t) && statSync(t).isDirectory() ? join(t, 'index.ts') : t));
   const doTc = !flag('no-typecheck');
@@ -172,43 +177,57 @@ async function cmdCheck(): Promise<number> {
   return all.some((i) => i.severity === 'error') ? 1 : 0;
 }
 
-async function resolveSeatSpec(spec: string, idx: number): Promise<BotMatchSeat> {
-  // Check if spec points to a bot file (possibly with `:race` suffix)
-  const colonIdx = spec.lastIndexOf(':');
-  const maybePath = colonIdx > 0 && !existsSync(spec) ? spec.slice(0, colonIdx) : spec;
-  const suffix = colonIdx > 0 && !existsSync(spec) ? spec.slice(colonIdx + 1) : undefined;
-  const resolved = existsSync(maybePath) && statSync(maybePath).isDirectory() ? join(maybePath, 'index.ts') : maybePath;
+const contentSource = () => nodeSource(flag('local'));
 
-  if (existsSync(resolved) && (resolved.endsWith('.ts') || resolved.endsWith('.js'))) {
-    const loaded = await loadQuickJsBotFile(resolved);
-    const race = suffix ?? loaded.meta.race ?? RACE_IDS[0]!;
-    if (!RACES[race]) throw new Error(`Unknown race '${race}' for bot '${resolved}'`);
-    return {
-      name: loaded.meta.name,
-      race,
-      raceHash: hashContent(JSON.stringify(RACES[race]!.data)),
-      color: idx === 0 ? 1 : 0,
-      team: idx,
-      driver: loaded.driver,
-    };
+async function latestRef(owner: string, kind: 'bots' | 'races', id: string): Promise<string> {
+  const cat = await readCatalog(contentSource(), owner);
+  const e = cat[kind].find((x) => x.id === id);
+  if (!e) throw new Error(`${owner} has no published ${kind === 'bots' ? 'bot' : 'race'} '${id}'.`);
+  return catalogRef(owner, e);
+}
+
+/** The race of a seat: a registered race id, or a user race `owner/id[@v]` loaded by prepareSeats. */
+async function seatRace(spec: string | undefined, fallback: string | undefined): Promise<{ race: string; raceRef?: string }> {
+  const s = spec ?? fallback ?? RACE_IDS[0]!;
+  if (s.includes('/')) {
+    const raceRef = parseRef(s) ? s : await latestRef(s.split('/')[0]!, 'races', s.split('/')[1]!);
+    return { race: parseRef(raceRef)!.id, raceRef };
+  }
+  if (!RACES[s] || (!flag('local') && !BUILTIN_RACES.some((r) => r.id === s))) {
+    if (flag('local')) throw new Error(`Unknown race '${s}'. Races: ${RACE_IDS.join(', ')}`);
+    return seatRace(await latestRef(HOUSE_OWNER, 'races', s), undefined);
+  }
+  return { race: s, ...(RACES[s]!.ref ? { raceRef: RACES[s]!.ref } : {}) };
+}
+
+/**
+ * A seat is a bot and optionally its race after a colon:
+ *   ./my-bot/index.ts[:race]     a bot on disk
+ *   owner/id[@version][:race]    a published bot (latest version when none is given)
+ *   id[:race]                    a house bot (cadet, captain, commander, vine-raid)
+ */
+async function resolveSeatSpec(spec: string, idx: number): Promise<BotMatchSeat> {
+  const colon = spec.lastIndexOf(':');
+  const head = colon > 0 && !existsSync(spec) ? spec.slice(0, colon) : spec;
+  const raceSpec = colon > 0 && !existsSync(spec) ? spec.slice(colon + 1) : undefined;
+  const file = existsSync(head) && statSync(head).isDirectory() ? join(head, 'index.ts') : head;
+  const base = { color: idx === 0 ? 1 : 0, team: idx };
+
+  if (existsSync(file)) {
+    const { driver, ref, meta } = await loadBotFile(file);
+    const r = await seatRace(raceSpec, meta.race);
+    await prepareNodeSeats(contentSource(), [{ raceRef: r.raceRef }]);
+    return { ...base, name: meta.name, ...r, raceHash: hashContent(JSON.stringify(RACES[r.race]!.data)), bot: formatRef(ref), driver };
   }
 
-  // Built-in bot: `<race>[:<bot-id>]`
-  const [raceId, botRaw] = spec.split(':');
-  const race = raceId || 'bears';
-  if (!RACES[race]) throw new Error(`Unknown race or bot path '${spec}'. Built-in races: ${RACE_IDS.join(', ')}`);
-  const bot = botRaw || DEFAULT_BOT;
-  const def = BOTS[bot];
-  if (!def) throw new Error(`Unknown built-in bot '${bot}'. Built-in bots: ${BOT_IDS.join(', ')}`);
-  if (def.race && def.race !== race) throw new Error(`Bot '${bot}' only plays ${def.race}.`);
-  return {
-    name: `${def.name} (${RACES[race]!.name})`,
-    race,
-    raceHash: hashContent(JSON.stringify(RACES[race]!.data)),
-    color: idx === 0 ? 1 : 0,
-    team: idx,
-    bot,
-  };
+  const full = head.includes('/') ? head : `${HOUSE_OWNER}/${head}`;
+  const bot = parseRef(full) ? full : await latestRef(full.split('/')[0]!, 'bots', full.split('/')[1]!);
+  const ref = parseRef(bot)!;
+  const entry = (await readCatalog(contentSource(), ref.owner)).bots.find((b) => b.id === ref.id);
+  const r = await seatRace(raceSpec, entry?.race);
+  if (entry?.race && entry.race !== r.race) throw new Error(`Bot '${bot}' only plays ${entry.race}.`);
+  const drivers = await prepareNodeSeats(contentSource(), [{ raceRef: r.raceRef, bot }]);
+  return { ...base, name: `${entry?.name ?? ref.id} (${RACES[r.race]!.name})`, ...r, raceHash: hashContent(JSON.stringify(RACES[r.race]!.data)), bot, driver: drivers[0]! };
 }
 
 async function cmdMatch(): Promise<number> {
@@ -269,7 +288,7 @@ async function cmdMatch(): Promise<number> {
   return 0;
 }
 
-function cmdReplay(): number {
+async function cmdReplay(): Promise<number> {
   const [file] = positional();
   if (!file || !existsSync(file)) {
     console.error('Usage: slop replay <replay.json> [--verify]');
@@ -288,7 +307,9 @@ function cmdReplay(): number {
     console.log(`  [${mm}:${ss}] ${m.text}`);
   }
   if (flag('verify')) {
-    const g = simulateReplay(rep);
+    const bots = await prepareNodeSeats(contentSource(), rep.players);
+    const g = simulateReplay(rep, bots);
+    for (const d of Object.values(bots)) d.dispose();
     const h = g.hash();
     const ok = rep.meta?.stateHash === undefined || rep.meta.stateHash === h;
     console.log(`  re-simulated hash: 0x${(h >>> 0).toString(16).padStart(8, '0')} (${ok ? 'OK' : 'MISMATCH'})`);
@@ -363,9 +384,19 @@ switch (cmd) {
   case 'match':
     process.exit(await cmdMatch());
   case 'replay':
-    process.exit(cmdReplay());
+    process.exit(await cmdReplay());
   case 'duel':
     process.exit(await cmdDuel());
+  case 'publish': {
+    const [userDir, branchDir] = positional();
+    if (!userDir || !branchDir) {
+      usage();
+      process.exit(1);
+    }
+    const { publish } = await import('./publish.ts');
+    for (const r of await publish(userDir, branchDir)) console.log(`${r.changed ? 'published' : 'unchanged'} ${r.kind}/${r.id} v${r.version}`);
+    process.exit(0);
+  }
   case 'mcp': {
     const { runMcp } = await import('@slopwar/mcp');
     await runMcp();

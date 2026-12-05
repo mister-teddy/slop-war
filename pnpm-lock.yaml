@@ -14,6 +14,9 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.7
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
@@ -51,6 +54,12 @@ importers:
       '@slopwar/render':
         specifier: workspace:*
         version: link:../../packages/render
+      '@slopwar/sandbox':
+        specifier: workspace:*
+        version: link:../../packages/sandbox
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
     devDependencies:
       vite:
         specifier: ^7.3.0
@@ -96,18 +105,12 @@ importers:
       '@slopwar/race-bears':
         specifier: workspace:*
         version: link:../../races/bears
-      '@slopwar/race-birds':
-        specifier: workspace:*
-        version: link:../../races/birds
       '@slopwar/race-bugs':
         specifier: workspace:*
         version: link:../../races/bugs
       '@slopwar/race-fish':
         specifier: workspace:*
         version: link:../../races/fish
-      '@slopwar/race-plants':
-        specifier: workspace:*
-        version: link:../../races/plants
 
   packages/mcp: {}
 
@@ -122,20 +125,23 @@ importers:
       '@slopwar/api':
         specifier: workspace:*
         version: link:../api
+      '@slopwar/check':
+        specifier: workspace:*
+        version: link:../check
       '@slopwar/engine':
         specifier: workspace:*
         version: link:../engine
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       quickjs-emscripten:
         specifier: ^0.32.0
         version: 0.32.0
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
 
   races/bears:
-    dependencies:
-      '@slopwar/api':
-        specifier: workspace:*
-        version: link:../../packages/api
-
-  races/birds:
     dependencies:
       '@slopwar/api':
         specifier: workspace:*
@@ -148,12 +154,6 @@ importers:
         version: link:../../packages/api
 
   races/fish:
-    dependencies:
-      '@slopwar/api':
-        specifier: workspace:*
-        version: link:../../packages/api
-
-  races/plants:
     dependencies:
       '@slopwar/api':
         specifier: workspace:*
