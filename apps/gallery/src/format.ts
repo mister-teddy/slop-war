@@ -56,6 +56,10 @@ export function effectText(e: Effect<string>): string {
     case 'energy': return `energy ${n(e.amount)}`;
     case 'status': return `${statusText(e.status)} for ${n(e.duration)} s`;
     case 'area': return `area ${n(e.radius)} (${e.affects}): ${effectText(e.effect)}`;
+    case 'cone': return `cone ${n(e.radius)} ${n(e.arc)}° (${e.affects}): ${effectText(e.effect)}`;
+    case 'line': return `line ${n(e.length)}×${n(e.width)} (${e.affects}): ${effectText(e.effect)}`;
+    case 'zone': return `zone ${n(e.radius)} for ${n(e.duration)} s${e.every ? `, every ${n(e.every)} s` : ''} (${e.affects}): ${effectText(e.effect)}`;
+    case 'wall': return `wall ${n(e.radius)} for ${n(e.duration)} s`;
     case 'delay': return `after ${n(e.seconds)} s: ${effectText(e.effect)}`;
     case 'projectile': return `${e.look} projectile: ${effectText(e.effect)}`;
     case 'channel': return `channel ${n(e.duration)} s, every ${n(e.every)} s: ${effectText(e.effect)}`;
