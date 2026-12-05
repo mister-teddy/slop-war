@@ -6,5 +6,6 @@ export {
   DEFAULT_STEP_FUEL,
   type QuickJsBotOptions,
 } from './runtime.ts';
-export { transpileBotSource, sniffBotMeta, loadQuickJsBotFile } from './node.ts';
+export * from './node.ts';
 export { SANDBOX_SHIM_JS } from './shim.ts';
+export * from './loader.ts';

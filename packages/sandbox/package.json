@@ -4,11 +4,15 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./browser": "./src/runtime.ts"
+    "./browser": "./src/runtime.ts",
+    "./loader": "./src/loader.ts"
   },
   "dependencies": {
     "@slopwar/api": "workspace:*",
+    "@slopwar/check": "workspace:*",
     "@slopwar/engine": "workspace:*",
-    "quickjs-emscripten": "^0.32.0"
+    "esbuild": "0.28.2",
+    "quickjs-emscripten": "^0.32.0",
+    "typescript": "^5.9.0"
   }
 }

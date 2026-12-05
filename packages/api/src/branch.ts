@@ -1,0 +1,51 @@
+// Where player content lives: every bot and every user race, the house ones included, is a
+// versioned file on its owner's `users/<handle>` branch of the game repo. A ContentRef pins one
+// exact version, so replays and lockstep rooms run the same content on every machine.
+
+/** Owner of the house bots (Cadet, Captain, Commander, ...) and races (Plants, Birds). */
+export const HOUSE_OWNER = 'mister-teddy';
+/** Catalog of an owner's published content, at the root of their branch. */
+export const CATALOG_FILE = 'index.json';
+
+export interface BotCatalogEntry {
+  id: string;
+  version: number;
+  name: string;
+  desc: string;
+  race?: string;
+  avatar?: string;
+}
+
+export interface RaceCatalogEntry {
+  id: string;
+  version: number;
+  name: string;
+}
+
+export interface Catalog {
+  bots: BotCatalogEntry[];
+  races: RaceCatalogEntry[];
+}
+
+export interface ContentRef {
+  owner: string;
+  id: string;
+  version: number;
+}
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const userBranch = (owner: string): string => `users/${owner}`;
+export const botFilePath = (ref: ContentRef): string => `bots/${ref.id}/v${ref.version}.ts`;
+export const raceFilePath = (ref: ContentRef): string => `races/${ref.id}/v${ref.version}.json`;
+/** `owner/id@version`, the form stored in game setups, replays and room slots. */
+export const formatRef = (ref: ContentRef): string => `${ref.owner}/${ref.id}@${ref.version}`;
+
+export function parseRef(s: string): ContentRef | null {
+  const m = /^([a-z0-9-]{1,40})\/([a-z0-9-]{1,40})@(\d{1,6})$/.exec(s.trim());
+  if (!m || !SLUG.test(m[1]!) || !SLUG.test(m[2]!)) return null;
+  const version = Number(m[3]);
+  return version >= 1 ? { owner: m[1]!, id: m[2]!, version } : null;
+}
+
+export const catalogRef = (owner: string, e: { id: string; version: number }): string => formatRef({ owner, id: e.id, version: e.version });

@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
+import { formatRef } from '@slopwar/api';
 import { describe, expect, it } from 'vitest';
 import '@slopwar/engine/races.ts';
-import '@slopwar/engine/bots.ts';
 import {
   computeUnitCounters,
   registerStandaloneUnit,
@@ -9,33 +9,42 @@ import {
   runDuelHeadless,
 } from '@slopwar/engine';
 import frostKodiak from '../../../units/frost-kodiak.ts';
-import { createQuickJsBotDriver, loadQuickJsBotFile } from '../src/index.ts';
+import { contentEntries, createQuickJsBotDriver, loadBotFile, localSource, prepareNodeSeats, registerLocalRace } from '../src/index.ts';
 
 const root = resolve(import.meta.dirname, '..', '..', '..');
+const house = resolve(root, 'users/mister-teddy');
+for (const r of contentEntries(house, 'races')) await registerLocalRace(r.entry);
+
+/** A seat run by a house bot, loaded the way the game loads it. */
+async function houseSeat(id: string, race: string, color: number, team: number) {
+  const bot = `mister-teddy/${id}@1`;
+  const drivers = await prepareNodeSeats(localSource(resolve(root, 'users')), [{ bot }]);
+  return { name: id, race, color, team, bot, driver: drivers[0]! };
+}
 
 describe('QuickJS WASM deterministic bot sandbox', () => {
   it('runs two sandboxed TypeScript bots deterministically with identical state hashes', async () => {
-    const b1a = await loadQuickJsBotFile(resolve(root, 'bots/bear-siege/index.ts'));
-    const b2a = await loadQuickJsBotFile(resolve(root, 'bots/commander/index.ts'));
+    const b1a = await loadBotFile(resolve(house, 'bots/vine-raid/index.ts'));
+    const b2a = await loadBotFile(resolve(house, 'bots/commander/index.ts'));
     const r1 = runBotMatch({
       mapId: 'twin-craters',
       seed: 42,
       maxTicks: 1200,
       seats: [
-        { name: b1a.meta.name, race: 'bears', color: 1, team: 0, driver: b1a.driver },
-        { name: b2a.meta.name, race: 'fish', color: 0, team: 1, driver: b2a.driver },
+        { name: b1a.meta.name, race: 'plants', color: 1, team: 0, bot: formatRef(b1a.ref), driver: b1a.driver },
+        { name: b2a.meta.name, race: 'fish', color: 0, team: 1, bot: formatRef(b2a.ref), driver: b2a.driver },
       ],
     });
 
-    const b1b = await loadQuickJsBotFile(resolve(root, 'bots/bear-siege/index.ts'));
-    const b2b = await loadQuickJsBotFile(resolve(root, 'bots/commander/index.ts'));
+    const b1b = await loadBotFile(resolve(house, 'bots/vine-raid/index.ts'));
+    const b2b = await loadBotFile(resolve(house, 'bots/commander/index.ts'));
     const r2 = runBotMatch({
       mapId: 'twin-craters',
       seed: 42,
       maxTicks: 1200,
       seats: [
-        { name: b1b.meta.name, race: 'bears', color: 1, team: 0, driver: b1b.driver },
-        { name: b2b.meta.name, race: 'fish', color: 0, team: 1, driver: b2b.driver },
+        { name: b1b.meta.name, race: 'plants', color: 1, team: 0, bot: formatRef(b1b.ref), driver: b1b.driver },
+        { name: b2b.meta.name, race: 'fish', color: 0, team: 1, bot: formatRef(b2b.ref), driver: b2b.driver },
       ],
     });
 
@@ -43,7 +52,7 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
     expect(r1.faultsBySeat[1]).toEqual([]);
     expect(r1.stateHash).toBe(r2.stateHash);
     expect(r1.ticks).toBe(r2.ticks);
-    expect(r1.replay.meta?.seats?.[0]?.botHash).toBe(b1a.hash);
+    expect(r1.replay.meta?.seats?.[0]?.botHash).toBe(b1a.driver.hash);
   });
 
   it('isolates runtime exceptions (SW7002) and deterministic fuel overruns (SW7003 -> SW7005 forfeit)', async () => {
@@ -65,8 +74,8 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
       seed: 7,
       maxTicks: 200,
       seats: [
-        { name: 'Crash Bot', race: 'bears', color: 1, team: 0, driver: crashBot },
-        { name: 'Defender', race: 'fish', color: 0, team: 1, bot: 'commander' },
+        { name: 'Crash Bot', race: 'bears', color: 1, team: 0, bot: 'local/crash-bot@1', driver: crashBot },
+        await houseSeat('commander', 'fish', 0, 1),
       ],
     });
 
@@ -113,8 +122,8 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
       seed: 11,
       maxTicks: 400,
       seats: [
-        { name: 'Probe', race: 'bears', color: 1, team: 0, driver: probeBot },
-        { name: 'AI', race: 'fish', color: 0, team: 1, bot: 'commander' },
+        { name: 'Probe', race: 'bears', color: 1, team: 0, bot: 'local/probe-bot@1', driver: probeBot },
+        await houseSeat('commander', 'fish', 0, 1),
       ],
     });
 
