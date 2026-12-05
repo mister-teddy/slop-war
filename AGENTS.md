@@ -16,4 +16,6 @@ Async multiplayer RTS  where players vibe-code Bots, Units, and Races against @s
 ## Code Direction
 
 - Build things in a way that broken at compile time, not runtime.
-- Always follow this conventional commits style: type(scope): description. No multi-line commit messages, no AI co-authored, we don't care which AI model/agent you used.
+- Always follow this conventional commits style: type(scope): description. No multi-line commit messages, no commas (multiple commits instead), no AI co-authored, we don't care which AI model/agent you used.
+- Don't write comments that can be inferred from code. Only add a comment if it's a note to the future self about an unexpected complexity or a TODO.
+- Don't commit tests. Unless very important, confirm with the user first.
