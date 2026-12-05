@@ -103,6 +103,15 @@ export class SlopMcp {
     this.port = port;
   }
 
+  /** Open the bridge right away so the Editor can connect before the first tool call. */
+  async warmUp(): Promise<void> {
+    try {
+      await this.getBridge();
+    } catch (e) {
+      process.stderr.write(`${(e as Error).message}\n`);
+    }
+  }
+
   private async getBridge(): Promise<Bridge> {
     if (this.bridge) return this.bridge;
     try {
@@ -201,6 +210,7 @@ function prettyAgent(name: string | undefined): string {
 /** Run over stdio until stdin closes. Logs go to stderr (stdout is the protocol). */
 export async function runMcp(port = BRIDGE_PORT): Promise<void> {
   const mcp = new SlopMcp(port);
+  void mcp.warmUp();
   const rl = createInterface({ input: process.stdin });
   const write = (o: object) => process.stdout.write(JSON.stringify(o) + '\n');
   const inflight = new Set<Promise<void>>();

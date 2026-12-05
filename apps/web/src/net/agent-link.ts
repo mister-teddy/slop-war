@@ -27,6 +27,7 @@ export class AgentLink {
   status: AgentStatus = 'connecting';
   agent = '';
   private es: EventSource | null = null;
+  private retry = 0;
   private queue: Promise<void> = Promise.resolve();
   private readonly onStatus: (s: AgentStatus) => void;
   private readonly handlers: AgentHandlers;
@@ -38,7 +39,7 @@ export class AgentLink {
 
   open(): void {
     this.close();
-    this.set('connecting');
+    if (this.status !== 'unreachable') this.set('connecting');
     const es = new EventSource(`${BRIDGE_ORIGIN}/events?code=${this.code}`);
     this.es = es;
     es.onmessage = (m) => {
@@ -50,11 +51,16 @@ export class AgentLink {
       } else if (ev.type === 'replaced') this.close();
       else if (ev.type === 'request') this.run(ev.req);
     };
-    // EventSource retries on its own; until the bridge answers we show how to start it.
-    es.onerror = () => this.set('unreachable');
+    // EventSource retries dropped connections on its own, but gives up for good when the
+    // browser blocks the request (CORS, local network access); then we retry ourselves.
+    es.onerror = () => {
+      this.set('unreachable');
+      if (es.readyState === EventSource.CLOSED && this.es === es) this.retry = window.setTimeout(() => this.open(), 2000);
+    };
   }
 
   close(): void {
+    window.clearTimeout(this.retry);
     this.es?.close();
     this.es = null;
   }
