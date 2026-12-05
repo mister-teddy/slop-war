@@ -47,7 +47,7 @@ const REFERENCES: RefArchetype[] = [
   { id: 'swarm', race: 'bugs', unit: 'mantid', air: false, hitsAir: false },
   { id: 'armored', race: 'fish', unit: 'crab', air: false, hitsAir: false },
   { id: 'archer', race: 'fish', unit: 'archer', air: false, hitsAir: true },
-  { id: 'air', race: 'birds', unit: 'hawk', air: true, hitsAir: true },
+  { id: 'air', race: 'bears', unit: 'barnstormer', air: true, hitsAir: true },
 ];
 
 let cachedArena: GameMap | null = null;
@@ -121,6 +121,7 @@ function runBout(
       { name: 'Cand', race: candRace, color: 0, team: 0 },
       { name: 'Ref', race: ref.race, color: 1, team: 1 },
     ],
+    bots: {},
   });
   // Clear starting workers and eggs, keeping the corner townhalls so neither player is auto-defeated.
   for (const e of [...g.entities]) {

@@ -41,7 +41,7 @@ function allCombatUnits(): { race: string; unit: string; def: EntityDef }[] {
 
 export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HTMLElement; dispose: () => void } {
   const combat = allCombatUnits();
-  let unitA: DuelUnitRef = opts.initialA ?? { race: 'birds', unit: 'hawk' };
+  let unitA: DuelUnitRef = opts.initialA ?? { race: 'bears', unit: 'barnstormer' };
   let unitB: DuelUnitRef = opts.initialB ?? { race: 'bears', unit: 'ranger' };
   let mode: ArmyMode = opts.initialMode ?? 'budget';
   let speed = 1;

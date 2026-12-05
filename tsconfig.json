@@ -13,7 +13,7 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts", "races/**/*.ts", "bots/**/*.ts", "units/**/*.ts"],
+  "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts", "races/**/*.ts", "users/**/*.ts", "units/**/*.ts"],
   // Packages importing @slopwar/engine (ported from Bear War, pre-noUncheckedIndexedAccess)
   // have their own tsconfigs; `pnpm typecheck` checks all of them.
   "exclude": ["packages/engine/**", "packages/sandbox/**", "packages/cli/**"]
