@@ -5,7 +5,8 @@ strongly typed API. Mistakes never crash anything: they come back as precise, fi
 the TypeScript compiler's format, so an LLM can iterate on them.
 
 > Status: the content API, the checker and a playable engine exist. The engine is a port of
-> Bear War's deterministic lockstep simulation; any race in `races/` is playable against the built-in bots in `bots/`.
+> Bear War's deterministic lockstep simulation. Bears, Fish and Bugs are built in; every other race
+> and every bot is player content loaded from its owner's user branch, the house ones included.
 
 ## How balance works without reviewing every unit
 
@@ -23,19 +24,39 @@ Tiers are tech gates with engine-fixed costs: tier-2 and tier-3 units may be mor
 
 ```bash
 pnpm install
-pnpm check            # check every race in races/
+pnpm check            # check every race in races/ and every race and bot in users/
 pnpm prices           # same, plus each race's computed price table
 pnpm measure          # headless Layer 2 arena pricing benchmark across all races
 pnpm test             # checker + engine tests
 pnpm typecheck        # root, engine and web projects
 pnpm dev              # play in the browser (Vite dev server, http://localhost:5173)
 pnpm build            # static build of the web client (apps/web/dist, relative base)
-pnpm sim              # headless bot-vs-bot: every pairing of the built-in races, run twice for determinism
+pnpm sim              # headless bot-vs-bot: every pairing of the races, run twice for determinism
 pnpm sim bears birds --bot=commander --map=frostline --verbose --casts
+pnpm slop match captain:bears vine-raid --local --verify   # any bots: files, owner/id@version or house ids
 ```
 
 Developer shortcut: `http://localhost:5173/?quick&race=birds&vs=fish&bot=commander` jumps straight into a
-skirmish, and `?attract` runs a bot-vs-bot demo.
+skirmish, and `?attract` runs a bot-vs-bot demo. In `pnpm dev` the house content comes from this
+repo's `users/` folder instead of the branch.
+
+## Player content lives on user branches
+
+Every bot and every user race is a versioned file on its owner's `users/<handle>` branch:
+`bots/<id>/v<n>.ts` (one bundled file) and `races/<id>/v<n>.json`, listed in `index.json`. Games,
+replays and lobby slots pin them as `owner/id@version`, so every machine runs the same code. There
+is one loading path (`packages/sandbox/src/loader.ts`): bots compile with TypeScript and run in
+the QuickJS sandbox; races pass the same checks as `slop check` before the engine registers them.
+
+| @mister-teddy | plays | style |
+| --- | --- | --- |
+| Cadet | any race | easy: slow build, one big wave |
+| Captain | any race | normal: steady macro, timed pushes |
+| Commander | any race | hard: macro, tech, counters, push |
+| Vine Raid | Plants | hit and run with two units |
+
+`users/mister-teddy/` in this repo is the source of the house bots and the Plants and Birds races;
+each deploy runs `slop publish` and commits new versions to the `users/mister-teddy` branch.
 
 ## Editor and MCP
 
@@ -63,8 +84,9 @@ packages/engine  deterministic simulation (from Bear War): race adapter, effect 
 packages/render  draws Sprite data on a canvas and synthesizes Sound data
 packages/mcp     MCP server (stdio) + 127.0.0.1 bridge that lets an agent drive the browser Editor
 apps/web         the browser client (from Bear War): skirmish vs bots, replays, PWA
-bots/            built-in bots by @mister-teddy on the public Bot API (commander plays any race)
-races/           bears (industrial/siege), fish (shielded/field), bugs (swarming/eggs), birds (all-flying + Ostrich), plants (turret-garden/defensive)
+packages/sandbox QuickJS bot sandbox and the one loader for user-branch bots and races
+races/           built-in races: bears (industrial/siege), fish (shielded/field), bugs (swarming/eggs)
+users/mister-teddy/  house content: bots (cadet, captain, commander, vine-raid) and races birds (all-flying + Ostrich), plants (turret-garden)
 docs/            error catalog
 ```
 
@@ -76,8 +98,8 @@ unit costs from the checker's `priceRace`, building costs from `BUILDING_COST` /
 buildings keep what they upgrade. Nothing in the engine names a race: `mechanics` decide how
 workers build, how units are produced, where buildings go and how things heal. Abilities run
 through one executor of effect blocks (`systems/abilities.ts`). Every computer player is a bot on
-the public Bot API: `bots/commander` derives its build, tech path, army composition and spell use
-from `ctx.data`, and built-in bots run inside the simulation through the same runtime as sandboxed ones
-(`bot-runtime.ts`).
+the public Bot API, loaded from a user branch and run in the sandbox: `users/mister-teddy/bots/commander/brain.ts`
+(Cadet, Captain and Commander at three levels) derives its build, tech path, army composition and spell use
+from `ctx.data`, with no resource bonuses.
 The simulation must stay deterministic: no `Math.random`, trig or clock in `packages/engine/src`
 (a test enforces it).
