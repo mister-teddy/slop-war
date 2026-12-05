@@ -15,7 +15,63 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Every bot and user race in the game loads from a user branch: publish the repo's
+  # users/mister-teddy folder (house bots, Plants, Birds) to the users/mister-teddy branch.
+  publish-house:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check races and bots
+        run: pnpm check
+
+      - name: Publish changed bots and races
+        run: |
+          set -euo pipefail
+          BRANCH=users/mister-teddy
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            git fetch --depth 1 origin "$BRANCH:$BRANCH"
+            git worktree add ../branch "$BRANCH"
+          else
+            git worktree add --orphan -b "$BRANCH" ../branch
+          fi
+          node packages/cli/src/cli.ts publish users/mister-teddy ../branch
+          cd ../branch
+          # one commit per new version, then the catalog
+          for f in $(git ls-files --others --exclude-standard bots races | grep -E '/v[0-9]+\.(ts|json)$' || true); do
+            kind=$(echo "$f" | cut -d/ -f1)
+            id=$(echo "$f" | cut -d/ -f2)
+            git add "$f"
+            git commit -q -m "feat($kind): $id $(basename "$f" | sed -E 's/\.(ts|json)$//')"
+          done
+          git add index.json
+          git diff --cached --quiet || git commit -q -m "chore(catalog): update index"
+          for i in 1 2 3; do
+            git push origin "HEAD:$BRANCH" && break
+            git pull --rebase origin "$BRANCH"
+          done
+
   build:
+    needs: publish-house
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
