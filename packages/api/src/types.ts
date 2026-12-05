@@ -131,7 +131,7 @@ export type Effect<U extends string = never> =
   | { kind: 'delay'; seconds: number; effect: Effect<U> }
   | { kind: 'projectile'; speed: number; look: ProjectileLook; effect: Effect<U> }
   | { kind: 'channel'; duration: number; every: number; effect: Effect<U>; /** Breaks if the target gets farther than this. */ leash?: number }
-  | { kind: 'sequence'; effects: Effect<U>[] }
+  | { kind: 'sequence'; effects: readonly Effect<U>[] }
   | { kind: 'summon'; unit: U; count: number; duration?: number }
   | { kind: 'pull'; distance: number }
   | { kind: 'push'; distance: number }
@@ -153,7 +153,7 @@ export interface Ability<U extends string = never, R extends string = never> {
   /** Health the caster pays per cast (e.g. a stim). */
   hp?: number;
   /** Restrict what it may target or affect (e.g. heal 'bio' only, a stun that only hits air). */
-  only?: { air?: boolean; ground?: boolean; attributes?: Attribute[]; units?: boolean };
+  only?: { air?: boolean; ground?: boolean; attributes?: readonly Attribute[]; units?: boolean };
   effect: Effect<U>;
   /** Research that unlocks this ability. */
   research?: R;
@@ -178,7 +178,7 @@ export interface Mode {
   switchTime: number;
   speed?: number;
   armor?: number;
-  weapons?: Weapon[];
+  weapons?: readonly Weapon[];
   air?: boolean;
   /** Hidden (burrowed / submerged). */
   hidden?: boolean;
@@ -198,8 +198,8 @@ export type Color = `#${string}`;
 export type PaintColor = Color | 'team' | 'team-dark' | 'team-light';
 /** Linear or radial two-stop gradient in sprite space. */
 export type GradientPaint =
-  | { kind: 'linear'; from: [number, number]; to: [number, number]; stops: [PaintColor, PaintColor] }
-  | { kind: 'radial'; x: number; y: number; r: number; stops: [PaintColor, PaintColor] };
+  | { kind: 'linear'; from: readonly [number, number]; to: readonly [number, number]; stops: readonly [PaintColor, PaintColor] }
+  | { kind: 'radial'; x: number; y: number; r: number; stops: readonly [PaintColor, PaintColor] };
 export type Paint = PaintColor | GradientPaint;
 
 interface PartBase {
@@ -212,18 +212,18 @@ interface PartBase {
 }
 /** A quadratic (`cp1`, `to`) or cubic (`cp1`, `cp2`, `to`) Bezier curve segment. */
 export interface CurveSegment {
-  cp1: [number, number];
-  cp2?: [number, number];
-  to: [number, number];
+  cp1: readonly [number, number];
+  cp2?: readonly [number, number];
+  to: readonly [number, number];
 }
 export type Shape =
   | (PartBase & { shape: 'circle'; x: number; y: number; r: number })
   | (PartBase & { shape: 'ellipse'; x: number; y: number; rx: number; ry: number; rotate?: number })
   /** x, y = top-left corner (like SVG); `rotate` turns it around its centre. */
   | (PartBase & { shape: 'rect'; x: number; y: number; w: number; h: number; round?: number; rotate?: number })
-  | (PartBase & { shape: 'poly'; points: [number, number][] })
-  | (PartBase & { shape: 'line'; from: [number, number]; to: [number, number] })
-  | (PartBase & { shape: 'curve'; start: [number, number]; segments: CurveSegment[]; closed?: boolean });
+  | (PartBase & { shape: 'poly'; points: readonly (readonly [number, number])[] })
+  | (PartBase & { shape: 'line'; from: readonly [number, number]; to: readonly [number, number] })
+  | (PartBase & { shape: 'curve'; start: readonly [number, number]; segments: readonly CurveSegment[]; closed?: boolean });
 
 export interface Keyframe {
   /** 0..1 position within the loop (or over the one-shot 'death' clip). */
@@ -240,19 +240,19 @@ export interface Track {
   part: string;
   /** Seconds per loop (for 'death', total duration of this track). */
   period: number;
-  keys: Keyframe[];
+  keys: readonly Keyframe[];
 }
 export interface Sprite {
-  parts: Shape[];
+  parts: readonly Shape[];
   /** Multiplies every coordinate and size (default 1): draw at any size, then fit it. */
   scale?: number;
-  anim?: { idle?: Track[]; move?: Track[]; attack?: Track[]; death?: Track[] };
+  anim?: { idle?: readonly Track[]; move?: readonly Track[]; attack?: readonly Track[]; death?: readonly Track[] };
 }
 
 export interface Tone {
   wave: 'sine' | 'square' | 'saw' | 'triangle' | 'noise';
   /** Hz, or [start, end] for a sweep. Ignored for noise. */
-  freq?: number | [number, number];
+  freq?: number | readonly [number, number];
   /** Seconds. */
   duration: number;
   delay?: number;
@@ -262,7 +262,7 @@ export interface Tone {
   filter?: { type: 'lowpass' | 'highpass' | 'bandpass'; freq: number };
 }
 /** One sound = up to 6 tones played together. */
-export type Sound = Tone[];
+export type Sound = readonly Tone[];
 
 export interface Sounds {
   attack?: Sound;
@@ -270,7 +270,7 @@ export interface Sounds {
   /** Played when the unit is created or selected. */
   ready?: Sound;
   /** Per ability id. */
-  ability?: Record<string, Sound>;
+  ability?: Readonly<Record<string, Sound>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   /** Grows from another unit of the race instead of being trained (costs the difference). */
   morphFrom?: U;
   /** Buildings that must exist first. */
-  requires?: B[];
+  requires?: readonly B[];
   supply: number;
   hp: number;
   armor: number;
@@ -303,10 +303,10 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   sight: number;
   size: Size;
   air?: boolean;
-  attributes: Attribute[];
-  weapons?: Weapon[];
-  abilities?: Record<string, Ability<U, R>>;
-  modes?: Record<string, Mode>;
+  attributes: readonly Attribute[];
+  weapons?: readonly Weapon[];
+  abilities?: Readonly<Record<string, Ability<U, R>>>;
+  modes?: Readonly<Record<string, Mode>>;
   /** Effect triggered at the unit's position when it dies. */
   onDeath?: Effect<U>;
   /** Continuous status aura around this unit. */
@@ -342,13 +342,13 @@ export interface BuildingDef<U extends string = string, B extends string = strin
    * building keeps everything the old one did (a townhall upgrade still trains workers, lays
    * eggs and spreads ground), plus its own role. */
   upgradeOf?: B;
-  requires?: B[];
+  requires?: readonly B[];
   /** For production: 'queue' races train units here; listed for documentation and checks. */
-  trains?: U[];
+  trains?: readonly U[];
   hp: number;
   armor: number;
   shields?: number;
-  weapons?: Weapon[];
+  weapons?: readonly Weapon[];
   /** Continuous status aura around this building ('defense' or 'utility' roles only). */
   aura?: Aura;
   detector?: boolean;
@@ -372,7 +372,7 @@ export interface ResearchDef<U extends string = string, B extends string = strin
   /** Must match its tech gate: the highest tech level needed by `at`, `requires` and the unit.
    * Cost and time are fixed per tier (see RESEARCH_COST). */
   tier: Tier;
-  requires?: B[];
+  requires?: readonly B[];
   /** What it improves. Stat gains are limited to 20 % of the unit's price. */
   unit: U;
   stats?: Partial<Pick<UnitDef, 'hp' | 'armor' | 'shields' | 'speed' | 'sight'>> & { range?: number };
@@ -389,7 +389,7 @@ export interface RaceDef<U extends string = string, B extends string = string, R
   mechanics: RaceMechanics;
   worker: U;
   townhall: B;
-  units: Record<U, UnitDef<U, B, R>>;
-  buildings: Record<B, BuildingDef<U, B, R>>;
-  research: Record<R, ResearchDef<U, B>>;
+  units: Readonly<Record<U, UnitDef<U, B, R>>>;
+  buildings: Readonly<Record<B, BuildingDef<U, B, R>>>;
+  research: Readonly<Record<R, ResearchDef<U, B>>>;
 }

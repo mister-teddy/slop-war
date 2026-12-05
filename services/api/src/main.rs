@@ -8,6 +8,7 @@ mod db;
 mod email;
 mod error;
 mod github;
+mod graphql;
 mod routes;
 mod validate;
 

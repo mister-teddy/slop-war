@@ -16,3 +16,6 @@ export * from './replay.ts';
 export { AIController } from './ai/ai.ts';
 export { profileFor } from './ai/profile.ts';
 export { measureRace, measureUnit, type UnitMeasurement } from './measure.ts';
+export { applyCommand, applyCommandDetailed, findNearestBuildTile, type CommandRejection } from './commands.ts';
+export * from './bot-bridge.ts';
+export * from './duel.ts';

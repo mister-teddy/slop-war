@@ -9,14 +9,16 @@
   "scripts": {
     "check": "node packages/check/src/cli.ts",
     "prices": "node packages/check/src/cli.ts --prices",
+    "slop": "node packages/cli/src/cli.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/engine/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/engine/tsconfig.json --noEmit && tsc -p packages/sandbox/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
     "dev": "pnpm --filter @slopwar/web dev",
     "build": "pnpm --filter @slopwar/web build",
     "sim": "node packages/engine/scripts/run.ts",
     "measure": "node packages/engine/scripts/measure.ts"
   },
   "devDependencies": {
+    "@slopwar/api": "workspace:*",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0",
     "@types/node": "^22.0.0"

@@ -11,6 +11,9 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW3xxx | Balance: tiers, supply, sizes, ability limits, power budget, research caps |
 | SW4xxx | Art and sound |
 | SW5xxx | Race mechanics (shields, eggs, power fields, spreading ground) |
+| SW6xxx | Bot static & determinism checks (`slop check`) |
+| SW7xxx | Bot sandbox runtime faults (exceptions, op fuel, memory — 50 faults forfeit) |
+| SW8xxx | Runtime command rejections (`ctx.lastErrors` feedback — never forfeits) |
 
 | Code | Meaning |
 |---|---|
@@ -71,3 +74,27 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW5004 | (warning) Power field / spread on a race that doesn't use it. |
 | SW5005 | Field placement without a supply building that has a field. |
 | SW5006 | Ground placement without a townhall that spreads ground. |
+| SW6001 | Bot file missing, has no default export, or threw while loading. |
+| SW6002 | Bot missing valid `id`, `name`, or `onStep(ctx)` function. |
+| SW6003 | Bot uses a non-deterministic API (`Math.random`, `Date`, `performance`, `Intl`, `crypto`). |
+| SW6004 | Bot uses a forbidden host/network/dynamic API (`fetch`, `eval`, `Function`, `setTimeout`, `window`, `process`, etc.). |
+| SW6005 | Bot imports a disallowed module (only `@slopwar/api`, local `./`, and `import type` are allowed). |
+| SW6006 | Bot targets an invalid or non-built-in race id. |
+| SW6007 | Bot source exceeds the 256 KB size limit. |
+| SW6008 | Bot touches built-in prototypes (`Object.prototype`, `Array.prototype`, etc.). |
+| SW7001 | Bot threw an exception during `onStart` / module initialization (counts toward forfeit). |
+| SW7002 | Bot threw an exception during `onStep` — step commands dropped, game continues (counts toward forfeit). |
+| SW7003 | Bot exceeded its deterministic per-step operation fuel budget — turn skipped (counts toward forfeit). |
+| SW7004 | Bot exceeded its sandbox heap memory limit (16 MB) — turn skipped (counts toward forfeit). |
+| SW7005 | Bot reached the maximum fault limit (50 `SW7xxx` faults) and forfeited the match. |
+| SW8001 | Malformed command or non-finite coordinates (feedback in `ctx.lastErrors`; does not forfeit). |
+| SW8002 | No valid owned units/buildings selected for the command (dead, morphing, immobile, or unowned). |
+| SW8003 | Unknown target entity or enemy target not visible through fog of war. |
+| SW8004 | Unknown unit, building, research, or ability id (suggests closest valid id). |
+| SW8005 | Entity cannot perform that action (e.g. ability does not belong to this unit, building does not train this unit). |
+| SW8006 | Missing tech prerequisite (lists required building/research). |
+| SW8007 | Insufficient minerals, gas, or supply. |
+| SW8008 | Invalid build placement or unpathable destination (includes nearest valid tile when available). |
+| SW8009 | Ability unavailable (not enough energy, cooling down, research locked, wrong target kind). |
+| SW8010 | Structure unpowered, queue full, unit limit reached, cargo full, or no eggs available. |
+

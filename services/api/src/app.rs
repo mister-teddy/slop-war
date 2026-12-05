@@ -1,20 +1,24 @@
-// Shared state, the session extractor and the router (identical locally and on Lambda).
+// Shared state and the router (identical locally and on Lambda).
+// All API calls go through `POST /graphql` (SDL at `GET /graphql`); only HTTP browser
+// redirect callbacks (GitHub OAuth, email verification, RFC-8058 unsubscribe) and `/health`
+// live at separate paths.
 
 use std::sync::Arc;
 
-use axum::extract::{DefaultBodyLimit, FromRequestParts};
-use axum::http::request::Parts;
-use axum::http::{HeaderValue, Method, header};
-use axum::routing::{get, post, put};
+use async_graphql_axum::{GraphQLRequest, GraphQLResponse};
 use axum::Router;
+use axum::extract::{DefaultBodyLimit, State};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, header};
+use axum::response::IntoResponse;
+use axum::routing::get;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use crate::config::Config;
 use crate::db::Db;
 use crate::email::Mailer;
-use crate::error::ApiError;
 use crate::github::GitHub;
-use crate::{crypto, routes};
+use crate::graphql::{ApiSchema, RequestAuth, build_schema};
+use crate::routes;
 
 pub struct AppState {
     pub cfg: Config,
@@ -50,23 +54,18 @@ impl AppState {
     }
 }
 
-/// The handle of the signed-in player (`Authorization: Bearer <jwt>`).
-pub struct AuthUser(pub String);
+async fn graphql_handler(State(schema): State<ApiSchema>, headers: HeaderMap, req: GraphQLRequest) -> GraphQLResponse {
+    let bearer = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .map(str::to_owned);
+    let worker_secret = headers.get("x-worker-secret").and_then(|v| v.to_str().ok()).map(str::to_owned);
+    schema.execute(req.into_inner().data(RequestAuth { bearer, worker_secret })).await.into()
+}
 
-impl FromRequestParts<Shared> for AuthUser {
-    type Rejection = ApiError;
-
-    async fn from_request_parts(parts: &mut Parts, state: &Shared) -> Result<Self, ApiError> {
-        let token = parts
-            .headers
-            .get(header::AUTHORIZATION)
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.strip_prefix("Bearer "))
-            .ok_or_else(|| ApiError::unauthorized("missing bearer token"))?;
-        crypto::verify_jwt(&state.cfg.jwt_secret, token)
-            .map(AuthUser)
-            .ok_or_else(|| ApiError::unauthorized("invalid or expired session"))
-    }
+async fn graphql_sdl(State(schema): State<ApiSchema>) -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], schema.sdl())
 }
 
 pub fn router(state: Shared) -> Router {
@@ -76,32 +75,37 @@ pub fn router(state: Shared) -> Router {
         .collect();
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::list(origins))
-        .allow_methods([Method::GET, Method::POST, Method::PUT, Method::PATCH])
-        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE])
+        .allow_methods([Method::GET, Method::POST])
+        .allow_headers([
+            header::AUTHORIZATION,
+            header::CONTENT_TYPE,
+            HeaderName::from_static("x-worker-secret"),
+        ])
         .max_age(std::time::Duration::from_secs(86400));
+
+    let schema = build_schema(state.clone());
+    let gql = Router::new()
+        .route("/graphql", get(graphql_sdl).post(graphql_handler))
+        .with_state(schema);
 
     Router::new()
         .route("/health", get(|| async { "ok" }))
-        .route("/auth/register", post(routes::auth::register))
-        .route("/auth/login", post(routes::auth::login))
         .route("/auth/verify", get(routes::auth::verify))
         .route("/auth/github", get(routes::oauth::start))
         .route("/auth/github/callback", get(routes::oauth::callback))
         .route("/unsub", get(routes::auth::unsub).post(routes::auth::unsub))
-        .route("/me", get(routes::me::get).patch(routes::me::update))
-        .route("/creations/{kind}/{id}", put(routes::content::put_creation))
-        .route("/challenges", post(routes::content::create_challenge))
-        .route("/worker/recipients", post(routes::worker::recipients))
+        .with_state(state)
+        .merge(gql)
         .layer(DefaultBodyLimit::max(256 * 1024))
         .layer(cors)
-        .with_state(state)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::crypto;
     use reqwest::StatusCode;
-    use serde_json::json;
+    use serde_json::{Value, json};
 
     async fn spawn_test_server() -> (String, Shared) {
         let cfg = Config {
@@ -140,8 +144,21 @@ mod tests {
         (format!("http://{addr}"), state)
     }
 
+    async fn gql(client: &reqwest::Client, base: &str, query: &str, token: Option<&str>, worker: Option<&str>) -> Value {
+        let mut req = client.post(format!("{base}/graphql")).json(&json!({ "query": query }));
+        if let Some(t) = token {
+            req = req.bearer_auth(t);
+        }
+        if let Some(w) = worker {
+            req = req.header("x-worker-secret", w);
+        }
+        let res = req.send().await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        res.json().await.unwrap()
+    }
+
     #[tokio::test]
-    async fn health_cors_and_auth_guards() {
+    async fn graphql_health_cors_sdl_and_auth_guards() {
         let (base, state) = spawn_test_server().await;
         let client = reqwest::Client::new();
 
@@ -156,43 +173,63 @@ mod tests {
         assert_eq!(res.headers().get("access-control-allow-origin").unwrap(), "https://slop-war.com");
         assert_eq!(res.text().await.unwrap(), "ok");
 
-        // /me requires valid bearer JWT
-        let res = client.get(format!("{base}/me")).send().await.unwrap();
-        assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+        // GET /graphql returns valid GraphQL SDL (usable by genql / editors / MCP)
+        let sdl = client.get(format!("{base}/graphql")).send().await.unwrap().text().await.unwrap();
+        assert!(sdl.contains("type QueryRoot"));
+        assert!(sdl.contains("publishCreation("));
+        assert!(sdl.contains("createChallenge("));
 
-        // /auth/register rejects bad handle before touching DB
-        let res = client
-            .post(format!("{base}/auth/register"))
-            .json(&json!({ "handle": "BAD!", "email": "a@b.co", "password": "longpassword" }))
-            .send()
-            .await
-            .unwrap();
-        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+        // GraphQL health query
+        let body = gql(&client, &base, "{ health }", None, None).await;
+        assert_eq!(body["data"]["health"], "ok");
 
-        // /creations rejects missing token with 401 and disabled GitHub with 503 when authed
+        // me requires valid bearer JWT
+        let body = gql(&client, &base, "{ me { handle } }", None, None).await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "UNAUTHORIZED");
+
+        // register rejects bad handle before touching DB
+        let body = gql(
+            &client,
+            &base,
+            r#"mutation { register(handle: "BAD!", email: "a@b.co", password: "longpassword") { token } }"#,
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "BAD_REQUEST");
+
+        // publishCreation rejects unauthenticated with UNAUTHORIZED, disabled GitHub with SERVICE_UNAVAILABLE
+        let body = gql(
+            &client,
+            &base,
+            r#"mutation { publishCreation(kind: RACE, id: "birds", content: "{}", format: JSON) { version } }"#,
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "UNAUTHORIZED");
+
         let jwt = crypto::issue_jwt(&state.cfg.jwt_secret, "alice").unwrap();
-        let res = client
-            .put(format!("{base}/creations/race/birds"))
-            .bearer_auth(&jwt)
-            .json(&json!({ "name": "Birds" }))
-            .send()
-            .await
-            .unwrap();
-        assert_eq!(res.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let body = gql(
+            &client,
+            &base,
+            r#"mutation { publishCreation(kind: RACE, id: "birds", content: "{}", format: JSON) { version } }"#,
+            Some(&jwt),
+            None,
+        )
+        .await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "SERVICE_UNAVAILABLE");
 
-        // /worker/recipients rejects wrong secret
-        let res = client
-            .post(format!("{base}/worker/recipients"))
-            .header("x-worker-secret", "wrong")
-            .json(&json!({ "handles": ["alice"] }))
-            .send()
-            .await
-            .unwrap();
-        assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+        // workerRecipients rejects wrong secret
+        let body = gql(&client, &base, r#"{ workerRecipients(handles: ["alice"]) { email } }"#, None, Some("wrong")).await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "UNAUTHORIZED");
+
+        // Legacy REST endpoints are gone (404)
+        let res = client.get(format!("{base}/me")).send().await.unwrap();
+        assert_eq!(res.status(), StatusCode::NOT_FOUND);
 
         // /unsub rejects bad token
         let res = client.get(format!("{base}/unsub?handle=alice&token=nope")).send().await.unwrap();
         assert_eq!(res.status(), StatusCode::BAD_REQUEST);
     }
 }
-

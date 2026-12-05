@@ -294,19 +294,20 @@ jobs:
 
           echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
 
-      - name: Smoke test /health
+      - name: Smoke test /health and /graphql
         if: steps.check.outputs.deploy == 'true'
         run: |
-          url="${{ steps.lambda.outputs.api_url }}/health"
+          base="${{ steps.lambda.outputs.api_url }}"
           for i in 1 2 3 4 5; do
-            body=$(curl -fsS "$url" 2>/dev/null || true)
-            if [[ "$body" == "ok" ]]; then
-              echo "Health check passed: $url -> ok"
+            body=$(curl -fsS "$base/health" 2>/dev/null || true)
+            gql=$(curl -fsS -H "Content-Type: application/json" -d '{"query":"{ health }"}' "$base/graphql" 2>/dev/null || true)
+            if [[ "$body" == "ok" && "$gql" == *'"health":"ok"'* ]]; then
+              echo "Health & GraphQL check passed: $base/graphql -> $gql"
               exit 0
             fi
             sleep 3
           done
-          echo "::error::Health check failed for $url (got: $body)"
+          echo "::error::Health/GraphQL check failed for $base (health: $body, graphql: $gql)"
           exit 1
 
       - name: Publish summary
@@ -315,7 +316,7 @@ jobs:
           {
             echo "### Slop War API deployed"
             echo "- **Region:** \`${{ steps.region.outputs.value }}\`"
-            echo "- **API URL:** \`${{ steps.lambda.outputs.api_url }}\`"
+            echo "- **GraphQL:** \`${{ steps.lambda.outputs.api_url }}/graphql\`"
             echo "- **Health:** \`${{ steps.lambda.outputs.api_url }}/health\` (ok)"
             echo "- **GitHub OAuth callback:** \`${{ steps.lambda.outputs.api_url }}/auth/github/callback\`"
           } >> "$GITHUB_STEP_SUMMARY"

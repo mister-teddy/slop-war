@@ -2,7 +2,7 @@
 // @slopwar/api) and the engine derives units, buildings, research and abilities from it.
 // Every client must register the same races in the same order (lockstep determinism).
 
-import type { RaceDef as SlopRace, RaceMechanics } from '@slopwar/api';
+import type { RaceDef as SlopRace, RaceMechanics, StandaloneUnitDef } from '@slopwar/api';
 import type { AbilityDef, EntityDef, RaceDef, RaceId, ResearchDef } from './types.ts';
 import { NEUTRAL } from './neutral.ts';
 import { adaptRace } from './adapter.ts';
@@ -62,6 +62,42 @@ export function registerRace(data: SlopRace): RaceDef {
   RACE_IDS.push(a.race.id);
   recomputeLimits();
   return a.race;
+}
+
+/**
+ * Splice a standalone custom unit into an already-registered base (or custom) race and register
+ * the resulting composed race (`<baseRace>+<unitId>`). Idempotent if registered twice.
+ */
+export function registerStandaloneUnit(def: StandaloneUnitDef): RaceDef {
+  const base = RACES[def.baseRace];
+  if (!base) throw new Error(`Unknown baseRace '${def.baseRace}': register it first`);
+  const composedId = `${base.id}+${def.id}`;
+  if (RACES[composedId]) return RACES[composedId]!;
+  const baseData = base.data;
+  const units: Record<string, SlopRace['units'][string]> = { ...baseData.units };
+  const buildings: Record<string, SlopRace['buildings'][string]> = {};
+  for (const [bid, b] of Object.entries(baseData.buildings)) {
+    const trains = b.trains ? [...b.trains] : undefined;
+    if (trains && def.replaces) {
+      const idx = trains.indexOf(def.replaces);
+      if (idx >= 0) trains.splice(idx, 1);
+    }
+    if (trains && def.unit.from === bid && !trains.includes(def.id)) {
+      trains.push(def.id);
+    }
+    buildings[bid] = trains ? { ...b, trains } : { ...b };
+  }
+  if (def.replaces && def.replaces !== def.id) delete units[def.replaces];
+  units[def.id] = def.unit;
+  const worker = def.replaces && baseData.worker === def.replaces ? def.id : baseData.worker;
+  return registerRace({
+    ...baseData,
+    id: composedId,
+    name: `${baseData.name} (${def.unit.name})`,
+    units,
+    buildings,
+    worker,
+  });
 }
 
 /** Mechanics of a race (or of a def's race). Neutral things have none. */

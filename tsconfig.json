@@ -13,8 +13,8 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts", "races/**/*.ts"],
-  // The engine (ported from Bear War) predates noUncheckedIndexedAccess: it has its own
-  // tsconfig (packages/engine, apps/web); `pnpm typecheck` checks all of them.
-  "exclude": ["packages/engine/**"]
+  "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts", "races/**/*.ts", "bots/**/*.ts", "units/**/*.ts"],
+  // Packages importing @slopwar/engine (ported from Bear War, pre-noUncheckedIndexedAccess)
+  // have their own tsconfigs; `pnpm typecheck` checks all of them.
+  "exclude": ["packages/engine/**", "packages/sandbox/**", "packages/cli/**"]
 }

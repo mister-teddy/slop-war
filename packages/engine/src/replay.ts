@@ -11,6 +11,35 @@ import type { AIDifficulty, PlayerSetup } from './player.ts';
 import type { Command, TickCommand } from './types.ts';
 
 export const REPLAY_VERSION = 1;
+export const ENGINE_VERSION = '0.2.0';
+
+/** Deterministic 64-bit FNV-1a hex digest for pinning race/unit/bot source content in matches. */
+export function hashContent(content: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < content.length; i++) {
+    const ch = content.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch ^ ((i & 0xff) + 1);
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+export interface SeatIdentity {
+  seat: number;
+  name: string;
+  race: string;
+  raceHash?: string;
+  botId?: string;
+  botHash?: string;
+  /** SW7xxx sandbox faults encountered during the match. */
+  faults?: number;
+  /** SW8xxx command rejections delivered in ctx.lastErrors. */
+  rejectedCommands?: number;
+  forfeited?: boolean;
+}
 
 export interface ReplayMilestone {
   tick: number;
@@ -26,6 +55,11 @@ export interface ReplayMilestone {
 
 export interface ReplayMeta {
   matchId?: string;
+  engineVersion?: string;
+  /** Content-addressed identity pinning race & bot hashes per seat. */
+  seats?: SeatIdentity[];
+  /** Deterministic final state hash of the match. */
+  stateHash?: number;
   challengerHandle?: string;
   defenderHandle?: string;
   challengerEntry?: string;

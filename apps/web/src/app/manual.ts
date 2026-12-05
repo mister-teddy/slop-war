@@ -5,15 +5,20 @@
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { ABILITY_DEFS, DEFS, RACES, RACE_IDS, RESEARCH_DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
+import { computeUnitCounters, type CounterMatrix, type DuelResult, type DuelUnitRef } from '@slopwar/engine/duel.ts';
 import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
 import { drawSprite } from '@slopwar/render';
 import type { RaceDef, Sound, UnitDef } from '@slopwar/api';
 import type { App } from './app.ts';
+import { createDuelViewer } from './duelview.ts';
+import { renderTechTree } from './techtree.ts';
 import { h } from './ui.ts';
 
-type ManualTab = 'races' | 'controls';
+type ManualTab = 'races' | 'tech' | 'duel' | 'controls';
 type AnimKind = 'idle' | 'move' | 'attack';
 type RosterFilter = 'all' | 't1' | 't2' | 't3' | 'buildings';
+
+const counterCache = new Map<string, CounterMatrix>();
 
 interface StageItem {
   canvas: HTMLCanvasElement;
@@ -48,6 +53,9 @@ export function createManualScreen(
   let spin = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let filter: RosterFilter = 'all';
   let inspected: EntityDef | null = null;
+  let duelModalTarget: { a: DuelUnitRef; b: DuelUnitRef } | null = null;
+  let activeSubDispose: (() => void) | null = null;
+  let duelModalDispose: (() => void) | null = null;
 
   const rawById = new Map<string, RaceDef>(BUILTIN_RACES.map((r) => [r.id, r]));
 
@@ -255,6 +263,67 @@ export function createManualScreen(
     const prodNames = (d.produces ?? []).map((id) => DEFS[id]?.name ?? id);
     const resNames = (d.researches ?? []).map((id) => RESEARCH_DEFS[id]?.name ?? id);
 
+    const isCombat = !isB && !d.worker && !!d.weapons?.length && d.race !== 'neutral';
+    const counterHost = isCombat
+      ? h('div', { class: 'man-section man-counters' }, h('div', { class: 'kicker' }, 'SIMULATED MATCHUPS (EQUAL BUDGET · CLICK TO WATCH)'), h('div', { class: 'muted small' }, 'Running headless combat simulations...'))
+      : null;
+
+    const fillCounters = (mat: CounterMatrix) => {
+      if (!counterHost) return;
+      counterHost.innerHTML = '';
+      counterHost.appendChild(h('div', { class: 'kicker' }, 'SIMULATED MATCHUPS (EQUAL BUDGET · CLICK TO WATCH DUEL)'));
+
+      const mkRow = (title: string, cls: 'good' | 'bad', items: DuelResult[]) =>
+        h(
+          'div',
+          { class: `man-ctr-row ${cls}` },
+          h('span', { class: 'man-ctr-lbl' }, title),
+          h(
+            'div',
+            { class: 'man-ctr-list' },
+            ...(items.length
+              ? items.map((r) => {
+                  const opp = DEFS[r.defB]!;
+                  const pct = Math.round(Math.abs(r.score) * 100);
+                  return h(
+                    'button',
+                    {
+                      type: 'button',
+                      class: `man-ctr-pill ${cls}`,
+                      title: `${r.countA} ${d.name} vs ${r.countB} ${opp.name} — click to watch live duel`,
+                      onclick: () => {
+                        app.audio.ui('click');
+                        duelModalTarget = { a: { race: d.race, unit: d.key }, b: { race: opp.race, unit: opp.key } };
+                        render();
+                      },
+                    },
+                    registerStage(opp, false, 'man-ctr-ico'),
+                    h('span', { class: 'man-ctr-name' }, opp.name),
+                    h('span', { class: 'man-ctr-score' }, `${cls === 'good' ? '+' : '-'}${pct}%`),
+                  );
+                })
+              : [h('span', { class: 'muted small' }, 'Balanced across tested matchups')]),
+          ),
+        );
+
+      counterHost.appendChild(mkRow('STRONG VS', 'good', mat.strongAgainst));
+      counterHost.appendChild(mkRow('WEAK VS', 'bad', mat.weakAgainst));
+    };
+
+    if (isCombat) {
+      const cached = counterCache.get(d.id);
+      if (cached) {
+        fillCounters(cached);
+      } else {
+        setTimeout(() => {
+          if (disposed || inspected?.id !== d.id) return;
+          const mat = computeUnitCounters(d.race, d.key);
+          counterCache.set(d.id, mat);
+          fillCounters(mat);
+        }, 16);
+      }
+    }
+
     modal.appendChild(
       h(
         'div',
@@ -265,7 +334,7 @@ export function createManualScreen(
           h(
             'div',
             {},
-            h('div', { class: 'kicker' }, `${RACES[curRace]?.name ?? curRace} · ${isB ? 'STRUCTURE' : `TIER ${tierOf(curRace, d)}`}`),
+            h('div', { class: 'kicker' }, `${RACES[d.race]?.name ?? d.race} · ${isB ? 'STRUCTURE' : `TIER ${tierOf(d.race, d)}`}`),
             h('h2', {}, d.name),
           ),
           h('button', { type: 'button', class: 'qbtn', onclick: () => { inspected = null; render(); } }, '✕'),
@@ -285,6 +354,27 @@ export function createManualScreen(
                   ...soundList.map(([label, snd]) =>
                     h('button', { type: 'button', class: 'chip-btn', onclick: () => playSfx(snd) }, `▶ ${label}`),
                   ),
+                )
+              : null,
+            isCombat
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'btn-primary man-duel-btn',
+                    onclick: () => {
+                      app.audio.ui('click');
+                      const cached = counterCache.get(d.id);
+                      const fallback = cached?.strongAgainst[0] ?? cached?.weakAgainst[0];
+                      const oppDef = fallback ? DEFS[fallback.defB] : DEFS['bears:ranger'];
+                      duelModalTarget = {
+                        a: { race: d.race, unit: d.key },
+                        b: oppDef && oppDef.id !== d.id ? { race: oppDef.race, unit: oppDef.key } : { race: 'fish', unit: 'crab' },
+                      };
+                      render();
+                    },
+                  },
+                  '⚔ Simulate Duel',
                 )
               : null,
           ),
@@ -314,6 +404,7 @@ export function createManualScreen(
             reqNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Requires: '), reqNames.join(', ')) : null,
             prodNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Trains: '), prodNames.join(', ')) : null,
             resNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Research: '), resNames.join(', ')) : null,
+            counterHost,
             weaponsEl,
             abilitiesEl,
           ),
@@ -636,9 +727,70 @@ export function createManualScreen(
     );
   };
 
+  const renderRaceStrip = (): HTMLElement => {
+    const raceStrip = h('div', { class: 'man-race-strip' });
+    for (const rid of RACE_IDS) {
+      if (rid.includes('+')) continue;
+      const r = RACES[rid]!;
+      const poster = unitDefsFor(rid).find((d) => d.trainable && !d.worker && d.weapons && d.sprite) ?? DEFS[r.worker]!;
+      raceStrip.appendChild(
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'man-race-pill' + (rid === curRace ? ' active' : ''),
+            onclick: () => {
+              app.audio.ui('click');
+              curRace = rid;
+              inspected = null;
+              render();
+            },
+          },
+          registerStage(poster, false, 'man-race-ico'),
+          h('span', { class: 'man-race-name' }, r.name),
+        ),
+      );
+    }
+    return raceStrip;
+  };
+
+  const renderTechTab = (): HTMLElement => {
+    const tree = renderTechTree(curRace, {
+      registerStage: (def, isB, cls) => registerStage(def, isB, cls),
+      onInspect: (def) => {
+        app.audio.ui('click');
+        inspected = def;
+        render();
+      },
+    });
+    activeSubDispose = tree.dispose;
+    return h('div', { class: 'man-content' }, renderRaceStrip(), tree.el);
+  };
+
+  const renderDuelTab = (): HTMLElement => {
+    const viewer = createDuelViewer(app, {
+      initialA: { race: 'birds', unit: 'hawk' },
+      initialB: { race: 'bears', unit: 'ranger' },
+      initialMode: 'budget',
+    });
+    activeSubDispose = viewer.dispose;
+    return h('div', { class: 'man-content' }, viewer.el);
+  };
+
   const render = () => {
+    activeSubDispose?.();
+    activeSubDispose = null;
+    duelModalDispose?.();
+    duelModalDispose = null;
     clearStages();
     root.innerHTML = '';
+
+    const tabs: [ManualTab, string][] = [
+      ['races', 'Races & Units'],
+      ['tech', 'Tech Tree'],
+      ['duel', 'Battle Lab'],
+      ['controls', 'Controls'],
+    ];
 
     const header = h(
       'header',
@@ -652,41 +804,49 @@ export function createManualScreen(
       h(
         'div',
         { class: 'seg-tabs' },
-        h(
-          'button',
-          {
-            type: 'button',
-            class: tab === 'races' ? 'active' : '',
-            onclick: () => {
-              app.audio.ui('click');
-              tab = 'races';
-              render();
+        ...tabs.map(([k, lbl]) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: tab === k ? 'active' : '',
+              onclick: () => {
+                app.audio.ui('click');
+                tab = k;
+                render();
+              },
             },
-          },
-          'Races & Units',
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: tab === 'controls' ? 'active' : '',
-            onclick: () => {
-              app.audio.ui('click');
-              tab = 'controls';
-              render();
-            },
-          },
-          'Controls & Basics',
+            lbl,
+          ),
         ),
       ),
     );
 
     body.innerHTML = '';
-    body.appendChild(tab === 'races' ? renderRacesTab() : renderControlsTab());
+    if (tab === 'races') body.appendChild(renderRacesTab());
+    else if (tab === 'tech') body.appendChild(renderTechTab());
+    else if (tab === 'duel') body.appendChild(renderDuelTab());
+    else body.appendChild(renderControlsTab());
+
     root.appendChild(header);
     root.appendChild(body);
     const modal = renderInspector();
     if (modal) root.appendChild(modal);
+
+    if (duelModalTarget) {
+      const dm = createDuelViewer(app, {
+        initialA: duelModalTarget.a,
+        initialB: duelModalTarget.b,
+        initialMode: 'budget',
+        modal: true,
+        onClose: () => {
+          duelModalTarget = null;
+          render();
+        },
+      });
+      duelModalDispose = dm.dispose;
+      root.appendChild(dm.el);
+    }
   };
 
   render();
@@ -696,6 +856,8 @@ export function createManualScreen(
     dispose: () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      activeSubDispose?.();
+      duelModalDispose?.();
       clearStages();
       io.disconnect();
     },

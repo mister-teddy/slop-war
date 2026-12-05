@@ -9,6 +9,8 @@ import { BUILDING, RACE, RESEARCH, UNIT, validate } from './schema.ts';
 
 export { formatIssue, summary } from './format.ts';
 export { priceRace, priceUnit, type Price } from './pricing.ts';
+export { checkBotFile, BOT_MAX_BYTES, type BotCheckResult } from './bot.ts';
+export { checkUnitFile, composeRaceWithUnit, type UnitCheckResult } from './unit.ts';
 export type { Issue } from './issues.ts';
 
 export interface CheckResult {
@@ -111,3 +113,13 @@ export async function checkRaceFile(entry: string, opts: { typecheck?: boolean }
   all.sort((a, b) => rank[a.severity] - rank[b.severity] || (a.file ?? '').localeCompare(b.file ?? '') || (a.line ?? 0) - (b.line ?? 0));
   return { issues: all, ...(race && { race }), ...(report && { report }) };
 }
+
+export type ContentKind = 'race' | 'unit' | 'bot';
+
+/** Detect whether a TypeScript entry defines a race, standalone unit, or bot. */
+export function detectContentKind(source: string): ContentKind {
+  if (/\bdefineBot\b/.test(source) || /\bonStep\s*\(/.test(source)) return 'bot';
+  if (/\bdefineUnit\b/.test(source) || (/\bbaseRace\s*:/.test(source) && !/\bbuildings\s*:/.test(source))) return 'unit';
+  return 'race';
+}
+

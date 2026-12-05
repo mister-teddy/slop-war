@@ -6,6 +6,8 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.105"
 argon2 = "0.6.0"
+async-graphql = "7"
+async-graphql-axum = "7"
 aws-config = { version = "1.13.4", features = ["behavior-version-latest"] }
 aws-sdk-dynamodb = "1.141.0"
 axum = "0.8.9"

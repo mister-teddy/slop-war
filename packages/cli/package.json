@@ -1,0 +1,14 @@
+{
+  "name": "@slopwar/cli",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "slop": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@slopwar/api": "workspace:*",
+    "@slopwar/check": "workspace:*",
+    "@slopwar/engine": "workspace:*",
+    "@slopwar/sandbox": "workspace:*"
+  }
+}

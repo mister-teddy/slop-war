@@ -135,7 +135,7 @@ interface Stats {
   shields: number;
   speed: number;
   air: boolean;
-  weapons: Weapon[];
+  weapons: readonly Weapon[];
 }
 
 function combatValue(s: Stats): number {

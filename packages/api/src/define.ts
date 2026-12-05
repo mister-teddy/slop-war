@@ -56,14 +56,14 @@ export function sourceOf(value: unknown): (SourceLocation & { kind: string }) | 
  */
 export function kit<U extends string, B extends string, R extends string = never>() {
   return {
-    unit: (def: UnitDef<U, B, R>): UnitDef<U, B, R> => tag(def, 'unit'),
-    building: (def: BuildingDef<U, B, R>): BuildingDef<U, B, R> => tag(def, 'building'),
-    research: (def: ResearchDef<U, B>): ResearchDef<U, B> => tag(def, 'research'),
-    race: (def: RaceDef<U, B, R>): RaceDef<U, B, R> => tag(def, 'race'),
+    unit: <const D extends UnitDef<U, B, R>>(def: D): D => tag(def, 'unit'),
+    building: <const D extends BuildingDef<U, B, R>>(def: D): D => tag(def, 'building'),
+    research: <const D extends ResearchDef<U, B>>(def: D): D => tag(def, 'research'),
+    race: <const D extends RaceDef<U, B, R>>(def: D): D => tag(def, 'race'),
     /** Type-safe `summon` for this race's units. */
     summon: (unit: U, count: number, duration?: number): Effect<U> =>
       duration === undefined ? { kind: 'summon', unit, count } : { kind: 'summon', unit, count, duration },
-    ability: (def: Ability<U, R>): Ability<U, R> => def,
+    ability: <const D extends Ability<U, R>>(def: D): D => def,
   };
 }
 

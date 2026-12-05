@@ -1,105 +1,14 @@
-// Email + password accounts, email verification and one-click unsubscribe.
+// Browser/email redirect links: email verification and RFC 8058 one-click unsubscribe.
+// Registration and login live in the GraphQL API (`POST /graphql`).
 
-use axum::Json;
 use axum::extract::{Query, State};
-use axum::http::StatusCode;
 use axum::response::{Html, Redirect};
 use serde::Deserialize;
 
-use super::{Session, ensure_user_branch, now_iso};
 use crate::app::Shared;
 use crate::crypto;
-use crate::db::{Taken, User, user_pk};
 use crate::error::{ApiError, ApiResult};
 use crate::validate;
-
-#[derive(Deserialize)]
-pub struct RegisterReq {
-    handle: String,
-    email: String,
-    password: String,
-}
-
-pub async fn register(State(s): State<Shared>, Json(req): Json<RegisterReq>) -> ApiResult<(StatusCode, Json<Session>)> {
-    let handle = req.handle.trim().to_lowercase();
-    let email = req.email.trim().to_lowercase();
-    if !validate::handle(&handle) {
-        return Err(ApiError::bad_request("handle must be 3-32 lowercase letters, digits or single hyphens"));
-    }
-    if !validate::email(&email) {
-        return Err(ApiError::bad_request("invalid email"));
-    }
-    if !validate::password(&req.password) {
-        return Err(ApiError::bad_request("password must be 8-128 characters"));
-    }
-
-    let password = req.password;
-    let password_hash = tokio::task::spawn_blocking(move || crypto::hash_password(&password)).await??;
-    let verify_token = crypto::random_token();
-    let user = User {
-        pk: user_pk(&handle),
-        handle: handle.clone(),
-        email: email.clone(),
-        password_hash: Some(password_hash),
-        github_id: None,
-        email_verified: false,
-        verify_token_hash: Some(crypto::sha256_hex(&verify_token)),
-        digest_pref: "daily".into(),
-        created_at: now_iso(),
-    };
-    match s.db.create_user(&user).await? {
-        Ok(()) => {}
-        Err(Taken::Email) => return Err(ApiError::conflict("email is already registered")),
-        Err(_) => return Err(ApiError::conflict("handle is taken")),
-    }
-
-    if let Err(e) = ensure_user_branch(&s, &handle).await {
-        tracing::warn!("could not create branch for {handle}: {e:#}");
-    }
-    let link = format!("{}/auth/verify?handle={handle}&token={verify_token}", s.cfg.api_url);
-    if let Err(e) = s.mail.send_verification(&email, &handle, &link).await {
-        tracing::warn!("could not send verification email to {handle}: {e:#}");
-    }
-
-    let token = crypto::issue_jwt(&s.cfg.jwt_secret, &handle)?;
-    Ok((StatusCode::CREATED, Json(Session { token, handle })))
-}
-
-#[derive(Deserialize)]
-pub struct LoginReq {
-    /// Handle or email.
-    login: String,
-    password: String,
-}
-
-pub async fn login(State(s): State<Shared>, Json(req): Json<LoginReq>) -> ApiResult<Json<Session>> {
-    let login = req.login.trim().to_lowercase();
-    let handle = if login.contains('@') {
-        s.db.handle_for_email(&login).await?
-    } else {
-        Some(login).filter(|h| validate::handle(h))
-    };
-    let user = match &handle {
-        Some(h) => s.db.user(h).await?,
-        None => None,
-    };
-    let phc = user.as_ref().and_then(|u| u.password_hash.clone());
-    let password = req.password;
-    let ok = tokio::task::spawn_blocking(move || match phc {
-        Some(phc) => crypto::verify_password(&password, &phc),
-        None => {
-            // same work as a real check, so response time doesn't reveal which accounts exist
-            crypto::verify_password(&password, crypto::dummy_hash());
-            false
-        }
-    })
-    .await?;
-    let Some(user) = user.filter(|_| ok) else {
-        return Err(ApiError::unauthorized("wrong login or password"));
-    };
-    let token = crypto::issue_jwt(&s.cfg.jwt_secret, &user.handle)?;
-    Ok(Json(Session { token, handle: user.handle }))
-}
 
 #[derive(Deserialize)]
 pub struct TokenQuery {

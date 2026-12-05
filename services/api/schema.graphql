@@ -1,0 +1,80 @@
+# Slop War GraphQL API schema (`POST /graphql`, SDL also served at `GET /graphql`).
+# Public reads (races, units, bots, leaderboard, replays) are fetched directly from
+# GitHub (`users/<handle>` and `ledger`) without hitting AWS Lambda.
+# Compatible with `genql` for typed client generation when needed.
+
+enum ContentFormat {
+  TS
+  JSON
+}
+
+enum CreationKind {
+  RACE
+  UNIT
+  BOT
+}
+
+enum DigestPref {
+  DAILY
+  OFF
+}
+
+type AuthSession {
+  token: String!
+  handle: String!
+}
+
+type AccountProfile {
+  handle: String!
+  email: String!
+  emailVerified: Boolean!
+  digestPref: DigestPref!
+  githubLinked: Boolean!
+  hasPassword: Boolean!
+  createdAt: String!
+}
+
+type PublishedCreation {
+  kind: String!
+  id: String!
+  version: Int!
+  branch: String!
+  path: String!
+  url: String!
+}
+
+type QueuedChallenge {
+  id: String!
+  challenger: String!
+  defender: String!
+  challengerEntry: String!
+  defenderEntry: String!
+  map: String
+  createdAt: String!
+}
+
+type DigestRecipient {
+  handle: String!
+  email: String!
+  digestPref: DigestPref!
+  unsubUrl: String!
+}
+
+type QueryRoot {
+  health: String!
+  me: AccountProfile!
+  workerRecipients(handles: [String!]!): [DigestRecipient!]!
+}
+
+type MutationRoot {
+  register(handle: String!, email: String!, password: String!): AuthSession!
+  login(login: String!, password: String!): AuthSession!
+  updateMe(digestPref: DigestPref!): AccountProfile!
+  publishCreation(kind: CreationKind!, id: String!, content: String!, format: ContentFormat!): PublishedCreation!
+  createChallenge(defender: String!, entry: String!, defenderEntry: String!, map: String): QueuedChallenge!
+}
+
+schema {
+  query: QueryRoot
+  mutation: MutationRoot
+}

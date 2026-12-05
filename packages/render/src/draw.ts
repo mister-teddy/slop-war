@@ -50,7 +50,7 @@ function shapeBox(s: Shape): Box {
     case 'line':
       return pointsBox([s.from, s.to]);
     case 'curve': {
-      const pts: [number, number][] = [s.start];
+      const pts: (readonly [number, number])[] = [s.start];
       for (const seg of s.segments) {
         pts.push(seg.cp1, seg.to);
         if (seg.cp2) pts.push(seg.cp2);

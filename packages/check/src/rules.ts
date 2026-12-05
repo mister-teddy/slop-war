@@ -403,7 +403,7 @@ function spriteCheck(art: Sprite | undefined, owner: object, label: string, issu
     if (p.shape === 'poly') ext = Math.max(...p.points.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
     if (p.shape === 'line') ext = Math.max(...[p.from, p.to].map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
     if (p.shape === 'curve') {
-      const pts: [number, number][] = [p.start];
+      const pts: (readonly [number, number])[] = [p.start];
       for (const seg of p.segments ?? []) {
         pts.push(seg.cp1, seg.to);
         if (seg.cp2) pts.push(seg.cp2);

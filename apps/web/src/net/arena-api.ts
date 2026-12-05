@@ -300,49 +300,85 @@ export class ArenaClient {
     this.setSession(null);
   }
 
-  private async req<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
+  private async gql<T>(
+    query: string,
+    variables: Record<string, unknown> = {},
+    auth = false,
+  ): Promise<T> {
     const base = this.apiUrl;
     if (!base) throw new Error('Arena API URL is not configured yet (set it in Settings or VITE_API_URL).');
-    const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
-    if (init.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (auth) {
       if (!this.session) throw new Error('Please sign in first.');
       headers['Authorization'] = `Bearer ${this.session.token}`;
     }
-    const res = await fetch(`${base}${path}`, { ...init, headers });
+    const res = await fetch(`${base}/graphql`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ query, variables }),
+    });
     const text = await res.text();
-    let data: unknown = null;
+    let payload: { data?: T; errors?: { message: string; extensions?: { code?: string } }[] } = {};
     try {
-      data = text ? JSON.parse(text) : null;
+      payload = text ? (JSON.parse(text) as typeof payload) : {};
     } catch {
-      data = { error: text || `HTTP ${res.status}` };
+      throw new Error(text || `GraphQL request failed (${res.status})`);
     }
     if (!res.ok) {
       if (res.status === 401 && auth) this.logout();
-      const msg = (data as { error?: string } | null)?.error || `Request failed (${res.status})`;
-      throw new Error(msg);
+      throw new Error(payload.errors?.[0]?.message || `Request failed (${res.status})`);
     }
-    return data as T;
+    if (payload.errors?.length) {
+      const err = payload.errors[0]!;
+      if (err.extensions?.code === 'UNAUTHORIZED' && auth) this.logout();
+      throw new Error(err.message);
+    }
+    if (!payload.data) throw new Error('Empty GraphQL response');
+    return payload.data;
+  }
+
+  private mapProfile(raw: {
+    handle: string;
+    email: string;
+    emailVerified: boolean;
+    digestPref: 'DAILY' | 'OFF';
+    githubLinked: boolean;
+    hasPassword: boolean;
+    createdAt: string;
+  }): AccountProfile {
+    return {
+      handle: raw.handle,
+      email: raw.email,
+      email_verified: raw.emailVerified,
+      digest_pref: raw.digestPref === 'OFF' ? 'off' : 'daily',
+      github_linked: raw.githubLinked,
+      has_password: raw.hasPassword,
+      created_at: raw.createdAt,
+    };
   }
 
   async register(handle: string, email: string, password: string): Promise<AuthSession> {
-    const s = await this.req<AuthSession>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ handle, email, password }),
-    });
-    this.setSession(s);
+    const data = await this.gql<{ register: AuthSession }>(
+      `mutation Register($handle: String!, $email: String!, $password: String!) {
+        register(handle: $handle, email: $email, password: $password) { token handle }
+      }`,
+      { handle, email, password },
+    );
+    this.setSession(data.register);
     await this.refreshProfile().catch(() => {});
-    return s;
+    return data.register;
   }
 
   async login(login: string, password: string): Promise<AuthSession> {
-    const s = await this.req<AuthSession>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ login, password }),
-    });
-    this.setSession(s);
+    const data = await this.gql<{ login: AuthSession }>(
+      `mutation Login($login: String!, $password: String!) {
+        login(login: $login, password: $password) { token handle }
+      }`,
+      { login, password },
+    );
+    this.setSession(data.login);
     await this.refreshProfile().catch(() => {});
-    return s;
+    return data.login;
   }
 
   githubAuthUrl(): string | null {
@@ -352,7 +388,24 @@ export class ArenaClient {
   async refreshProfile(): Promise<AccountProfile | null> {
     if (!this.session || !this.configured) return null;
     try {
-      this.profile = await this.req<AccountProfile>('/me', { method: 'GET' }, true);
+      const data = await this.gql<{
+        me: {
+          handle: string;
+          email: string;
+          emailVerified: boolean;
+          digestPref: 'DAILY' | 'OFF';
+          githubLinked: boolean;
+          hasPassword: boolean;
+          createdAt: string;
+        };
+      }>(
+        `query Me {
+          me { handle email emailVerified digestPref githubLinked hasPassword createdAt }
+        }`,
+        {},
+        true,
+      );
+      this.profile = this.mapProfile(data.me);
       return this.profile;
     } catch {
       return this.profile;
@@ -360,13 +413,50 @@ export class ArenaClient {
   }
 
   async setDigestPref(pref: 'daily' | 'off'): Promise<AccountProfile> {
-    const p = await this.req<AccountProfile>(
-      '/me',
-      { method: 'PATCH', body: JSON.stringify({ digest_pref: pref }) },
+    const data = await this.gql<{
+      updateMe: {
+        handle: string;
+        email: string;
+        emailVerified: boolean;
+        digestPref: 'DAILY' | 'OFF';
+        githubLinked: boolean;
+        hasPassword: boolean;
+        createdAt: string;
+      };
+    }>(
+      `mutation UpdateMe($digestPref: DigestPref!) {
+        updateMe(digestPref: $digestPref) { handle email emailVerified digestPref githubLinked hasPassword createdAt }
+      }`,
+      { digestPref: pref === 'off' ? 'OFF' : 'DAILY' },
       true,
     );
-    this.profile = p;
-    return p;
+    this.profile = this.mapProfile(data.updateMe);
+    return this.profile;
+  }
+
+  async publishCreation(req: {
+    kind: 'race' | 'unit' | 'bot';
+    id: string;
+    content: string;
+    format?: 'ts' | 'json';
+  }): Promise<{ kind: string; id: string; version: number; branch: string; path: string; url: string }> {
+    const data = await this.gql<{
+      publishCreation: { kind: string; id: string; version: number; branch: string; path: string; url: string };
+    }>(
+      `mutation PublishCreation($kind: CreationKind!, $id: String!, $content: String!, $format: ContentFormat!) {
+        publishCreation(kind: $kind, id: $id, content: $content, format: $format) {
+          kind id version branch path url
+        }
+      }`,
+      {
+        kind: req.kind.toUpperCase(),
+        id: req.id,
+        content: req.content,
+        format: (req.format ?? 'ts').toUpperCase(),
+      },
+      true,
+    );
+    return data.publishCreation;
   }
 
   async sendChallenge(req: {
@@ -375,11 +465,21 @@ export class ArenaClient {
     defender_entry: string;
     map?: string;
   }): Promise<{ id: string; created_at: string }> {
-    return this.req<{ id: string; created_at: string }>(
-      '/challenges',
-      { method: 'POST', body: JSON.stringify(req) },
+    const data = await this.gql<{ createChallenge: { id: string; createdAt: string } }>(
+      `mutation CreateChallenge($defender: String!, $entry: String!, $defenderEntry: String!, $map: String) {
+        createChallenge(defender: $defender, entry: $entry, defenderEntry: $defenderEntry, map: $map) {
+          id createdAt
+        }
+      }`,
+      {
+        defender: req.defender,
+        entry: req.entry,
+        defenderEntry: req.defender_entry,
+        map: req.map ?? null,
+      },
       true,
     );
+    return { id: data.createChallenge.id, created_at: data.createChallenge.createdAt };
   }
 
   /** Fetch public registry + match history from GitHub ledger, merged with House Bots & local sims. */

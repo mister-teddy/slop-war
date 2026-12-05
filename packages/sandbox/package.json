@@ -1,0 +1,14 @@
+{
+  "name": "@slopwar/sandbox",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/runtime.ts"
+  },
+  "dependencies": {
+    "@slopwar/api": "workspace:*",
+    "@slopwar/engine": "workspace:*",
+    "quickjs-emscripten": "^0.32.0"
+  }
+}
