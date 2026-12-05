@@ -314,7 +314,14 @@ export function createManualScreen(
             h('div', { class: 'kicker' }, `${RACES[d.race]?.name ?? d.race} · ${isB ? 'STRUCTURE' : `TIER ${tierOf(d.race, d)}`}`),
             h('h2', {}, d.name),
           ),
-          h('button', { type: 'button', class: 'qbtn', onclick: () => { inspected = null; render(); } }, '✕'),
+          h(
+            'div',
+            { class: 'row' },
+            !isB && !opts.overlay
+              ? h('button', { type: 'button', class: 'qbtn', title: 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }, () => app.manualScreen(false, undefined, d.race)); } }, '✎')
+              : null,
+            h('button', { type: 'button', class: 'qbtn', onclick: () => { inspected = null; render(); } }, '✕'),
+          ),
         ),
         h(
           'div',

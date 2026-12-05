@@ -37,6 +37,20 @@ pnpm sim bears birds --bot=commander --map=frostline --verbose --casts
 Developer shortcut: `http://localhost:5173/?quick&race=birds&vs=fish&bot=commander` jumps straight into a
 skirmish, and `?attract` runs a bot-vs-bot demo.
 
+## Editor and MCP
+
+The Editor (start screen, or ✎ in the Field Manual) tunes any unit with sliders, a table or code,
+checked and priced live by the same rules as `pnpm check`. A coding agent can drive it:
+
+```bash
+claude mcp add slop-war -- pnpm -s slop mcp   # run inside this repo
+```
+
+Click **Connect agent** in the Editor and tell the agent the 4-character pair code. The MCP server
+runs on your machine and talks to the Editor tab over `127.0.0.1:47717` (the browser may ask to
+allow local network access); it never calls the Slop War backend. Every agent edit animates in the
+Editor and lands in an activity rail you can pause and undo.
+
 Writing content: see [AGENTS.md](AGENTS.md). Error codes: [docs/errors.md](docs/errors.md).
 
 ## Layout
@@ -47,6 +61,7 @@ packages/check   slop check: TypeScript + schema + references + tiers + pricing 
 packages/engine  deterministic simulation (from Bear War): race adapter, effect executor, bot runtime,
                  maps, replays; scripts/run.ts is the headless runner
 packages/render  draws Sprite data on a canvas and synthesizes Sound data
+packages/mcp     MCP server (stdio) + 127.0.0.1 bridge that lets an agent drive the browser Editor
 apps/web         the browser client (from Bear War): skirmish vs bots, replays, PWA
 bots/            built-in bots by @mister-teddy on the public Bot API (commander plays any race)
 races/           bears (industrial/siege), fish (shielded/field), bugs (swarming/eggs), birds (all-flying + Ostrich), plants (turret-garden/defensive)

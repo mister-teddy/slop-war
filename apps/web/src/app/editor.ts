@@ -1,0 +1,1060 @@
+// Editor: tune any unit of any race with sliders, a table or code, checked and priced live by
+// the real @slopwar/check rules. A coding agent can pair over MCP (127.0.0.1 bridge) and edit
+// here too: its cursor drags the same sliders, every step lands in an activity rail the player
+// can pause and undo, so nobody needs to read code to follow along.
+
+import { TIER_LIMITS, UNIT_BOUNDS, type RaceDef, type Size, type UnitDef } from '@slopwar/api';
+import { Issues } from '@slopwar/check/issues.ts';
+import { K, priceRace } from '@slopwar/check/pricing.ts';
+import { checkRace } from '@slopwar/check/rules.ts';
+import { UNIT, validate } from '@slopwar/check/schema.ts';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
+import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, UnitSummary } from '@slopwar/mcp/protocol.ts';
+import { drawSprite } from '@slopwar/render';
+import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
+import type { App } from './app.ts';
+import { openAuthModal } from './auth.ts';
+import { emblemCanvas } from './emblem.ts';
+import { h } from './ui.ts';
+
+type Tab = 'guided' | 'table' | 'code';
+type Def = UnitDef & Record<string, unknown>;
+
+export const MCP_ADD_COMMAND = 'claude mcp add slop-war -- pnpm -s slop mcp';
+const STORE_KEY = 'slopwar.editor.drafts.v1';
+const SIZES: Size[] = ['small', 'medium', 'large', 'massive'];
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const clone = <T>(v: T): T => structuredClone(v);
+
+// ------------------------------------------------------------------ icons
+
+const svg = (body: string, vb = '0 0 24 24') => `<svg class="ed-ic" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  hp: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#ff6b5e"/>'),
+  armor: svg('<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" fill="#9fb4c8"/>'),
+  shields: svg('<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" fill="none" stroke="#66e6ff" stroke-width="2.2"/>'),
+  speed: svg('<path d="M4 16h4l3-6 3 8 2-4h4" fill="none" stroke="#4ecbff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  sight: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="#c7dcf0" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#c7dcf0"/>'),
+  damage: svg('<path d="M14 3l7 7-9 9-3 1 1-3zM5 19l3-3" fill="none" stroke="#ffbe4a" stroke-width="2" stroke-linejoin="round"/>'),
+  cooldown: svg('<circle cx="12" cy="12" r="8" fill="none" stroke="#ffbe4a" stroke-width="2"/><path d="M12 8v5l3 2" stroke="#ffbe4a" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  range: svg('<circle cx="12" cy="12" r="8" fill="none" stroke="#c792ea" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#c792ea"/>'),
+  supply: svg('<rect x="4" y="6" width="16" height="13" rx="2" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M8 6V4h8v2" stroke="#e6f0fa" stroke-width="2" fill="none"/>'),
+  tier: svg('<path d="M4 18h16M6 14h12M8 10h8M10 6h4" stroke="#e6f0fa" stroke-width="2" stroke-linecap="round"/>'),
+  size: svg('<rect x="3" y="11" width="6" height="6" fill="none" stroke="#e6f0fa" stroke-width="1.8"/><rect x="11" y="5" width="10" height="12" fill="none" stroke="#e6f0fa" stroke-width="1.8"/>'),
+  minerals: svg('<path d="M12 2l6 8-6 12-6-12z" fill="#4ecbff"/>'),
+  gas: svg('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#4be86b"/>'),
+  time: svg('<circle cx="12" cy="12" r="8" fill="none" stroke="#9fb4c8" stroke-width="2"/><path d="M12 8v5l3 2" stroke="#9fb4c8" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  check: svg('<path d="M5 12l5 5 9-10" fill="none" stroke="#74ff82" stroke-width="2.6" stroke-linecap="round"/>'),
+  x: svg('<circle cx="12" cy="12" r="9" fill="#ff5447"/><path d="M9 9l6 6M15 9l-6 6" stroke="#2a1014" stroke-width="2.4"/>'),
+  warn: svg('<path d="M12 3l10 18H2z" fill="#f5c84c"/><path d="M12 10v5M12 17.5v.5" stroke="#2a2008" stroke-width="2.2" stroke-linecap="round"/>'),
+  agent: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#c792ea"/><circle cx="18" cy="18" r="2" fill="#c792ea"/>'),
+  undo: svg('<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2" fill="none" stroke="#9fb4c8" stroke-width="2" stroke-linecap="round"/>'),
+  select: svg('<path d="M5 4l13 7-6 1.5L9 19z" fill="#c792ea"/>'),
+  code: svg('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linecap="round"/>'),
+  reset: svg('<path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M5 4v4h4" fill="none" stroke="#e6f0fa" stroke-width="2"/>'),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
+} as const;
+type IconId = keyof typeof ICONS;
+const icon = (id: IconId): HTMLElement => h('span', { class: 'ed-icon', html: ICONS[id] });
+
+// ------------------------------------------------------------------ paths
+
+const splitPath = (path: string): (string | number)[] => path.split('.').filter(Boolean).map((p) => (/^\d+$/.test(p) ? Number(p) : p));
+const joinPath = (p: (string | number)[]): string => p.join('.');
+
+function getPath(obj: unknown, path: string): unknown {
+  let cur: unknown = obj;
+  for (const k of splitPath(path)) {
+    if (cur === null || typeof cur !== 'object') return undefined;
+    cur = (cur as Record<string | number, unknown>)[k];
+  }
+  return cur;
+}
+
+/** A copy of `def` with `path` set to `value` (null removes it). */
+function setPath(def: Def, path: string, value: Json): Def {
+  const keys = splitPath(path);
+  if (!keys.length) throw new Error('Empty path.');
+  if (keys[0] === 'art' || keys[0] === 'sound') throw new Error('Art and sound are edited in code, not here.');
+  const out = clone(def);
+  let cur: Record<string | number, unknown> = out;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i]!;
+    let next = cur[k];
+    if (next === undefined || next === null) {
+      if (value === null) return out;
+      next = typeof keys[i + 1] === 'number' ? [] : {};
+      cur[k] = next;
+    }
+    if (typeof next !== 'object') throw new Error(`'${joinPath(keys.slice(0, i + 1))}' is ${JSON.stringify(next)}, not an object.`);
+    cur = next as Record<string | number, unknown>;
+  }
+  const last = keys[keys.length - 1]!;
+  if (value === null) {
+    if (Array.isArray(cur) && typeof last === 'number') cur.splice(last, 1);
+    else delete cur[last];
+  } else cur[last] = value;
+  return out;
+}
+
+// ------------------------------------------------------------------ evaluation (real checks + pricing)
+
+interface RaceEval {
+  prices: Map<string, EditorPrice>;
+  issues: Map<string, EditorIssue[]>;
+}
+
+/** Every nested object of a unit definition, with its path (to place issues reported on it). */
+function objectPaths(def: object): Map<object, (string | number)[]> {
+  const out = new Map<object, (string | number)[]>();
+  const walk = (v: unknown, p: (string | number)[]) => {
+    if (!v || typeof v !== 'object' || out.has(v)) return;
+    out.set(v, p);
+    if (p[0] === 'art' || p[0] === 'sound') return;
+    for (const [k, x] of Object.entries(v)) walk(x, [...p, Array.isArray(v) ? Number(k) : k]);
+  };
+  walk(def, []);
+  return out;
+}
+
+function evaluateRace(race: RaceDef, edited: Set<string>): RaceEval {
+  const issues = new Issues();
+  for (const id of edited) {
+    const u = race.units[id];
+    if (u) validate(u, UNIT, issues, u, [], `unit '${id}'`);
+  }
+  try {
+    checkRace(race, issues);
+  } catch (e) {
+    issues.error('SW0000', undefined, [], `Check crashed: ${(e as Error).message}`);
+  }
+  const owners = new Map<object, { unit: string; path: (string | number)[] }>();
+  for (const [id, u] of Object.entries(race.units)) for (const [o, p] of objectPaths(u)) owners.set(o, { unit: id, path: p });
+  const byUnit = new Map<string, EditorIssue[]>();
+  for (const i of issues.list) {
+    if (i.severity === 'info') continue;
+    const o = i.owner ? owners.get(i.owner) : undefined;
+    if (!o) continue;
+    const list = byUnit.get(o.unit) ?? [];
+    const issue: EditorIssue = { code: i.code, severity: i.severity, message: i.message, path: [...o.path, ...(i.path ?? [])] };
+    if (i.fix) issue.fix = i.fix;
+    list.push(issue);
+    byUnit.set(o.unit, list);
+  }
+  const prices = new Map<string, EditorPrice>();
+  let raw: ReturnType<typeof priceRace> | null = null;
+  try {
+    raw = priceRace(race);
+  } catch {
+    raw = null;
+  }
+  for (const [id, p] of raw ?? []) {
+    const u = race.units[id]!;
+    prices.set(id, { minerals: p.minerals, gas: p.gas, time: p.time, value: Math.round(p.full), budget: u.supply > 0 ? p.full / (K.valuePerSupply * u.supply) : 0 });
+  }
+  return { prices, issues: byUnit };
+}
+
+// ------------------------------------------------------------------ code generation
+
+interface CodeLine {
+  text: string;
+  /** Field path that starts on this line ('' for structural lines). */
+  path: string;
+}
+
+const IDENT = /^[A-Za-z_$][\w$]*$/;
+const lit = (v: unknown): string => (typeof v === 'string' ? `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'` : JSON.stringify(v));
+
+function inline(v: unknown): string | null {
+  if (v === null || typeof v !== 'object') return lit(v);
+  if (Array.isArray(v)) {
+    const parts = v.map(inline);
+    return parts.every((p) => p !== null) ? `[${parts.join(', ')}]` : null;
+  }
+  const parts = Object.entries(v).map(([k, x]) => {
+    if (x && typeof x === 'object') return null;
+    return `${IDENT.test(k) ? k : lit(k)}: ${lit(x)}`;
+  });
+  return parts.every((p) => p !== null) ? `{ ${parts.join(', ')} }` : null;
+}
+
+function emit(v: unknown, path: (string | number)[], key: string, indent: string, out: CodeLine[], collapse: boolean): void {
+  const head = key ? `${indent}${key}: ` : indent;
+  const p = joinPath(path);
+  if (collapse && (path[0] === 'art' || path[0] === 'sound') && path.length === 1) {
+    out.push({ text: `${head}{ … },`, path: p });
+    return;
+  }
+  const one = inline(v);
+  if (one !== null && (v === null || typeof v !== 'object' || head.length + one.length < 96)) {
+    out.push({ text: `${head}${one},`, path: p });
+    return;
+  }
+  const arr = Array.isArray(v);
+  out.push({ text: `${head}${arr ? '[' : '{'}`, path: p });
+  for (const [k, x] of Object.entries(v as object)) {
+    if (x === undefined) continue;
+    emit(x, [...path, arr ? Number(k) : k], arr ? '' : IDENT.test(k) ? k : lit(k), indent + '  ', out, collapse);
+  }
+  out.push({ text: `${indent}${arr ? ']' : '}'},`, path: '' });
+}
+
+function unitSource(race: string, id: string, def: Def, collapse: boolean): CodeLine[] {
+  const out: CodeLine[] = [
+    { text: `import { defineUnit } from '@slopwar/api';`, path: '' },
+    { text: `import type ${race} from '../races/${race}/index.ts';`, path: '' },
+    { text: '', path: '' },
+    { text: `export default defineUnit<typeof ${race}>({`, path: '' },
+    { text: `  id: '${id}',`, path: '' },
+    { text: `  baseRace: '${race}',`, path: '' },
+    { text: `  replaces: '${id}',`, path: '' },
+  ];
+  emit(def, [], 'unit', '  ', out, collapse);
+  out.push({ text: '});', path: '' });
+  return out;
+}
+
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function highlight(line: string): string {
+  return escapeHtml(line).replace(/('(?:[^'\\]|\\.)*')|(\b-?\d+(?:\.\d+)?\b)|(\b(?:import|export|default|from|type)\b)|([A-Za-z_$][\w$]*)(?=:)/g, (m, s, n, kw, key) =>
+    s ? `<span class="tk-s">${m}</span>` : n ? `<span class="tk-n">${m}</span>` : kw ? `<span class="tk-k">${m}</span>` : key ? `<span class="tk-p">${m}</span>` : m,
+  );
+}
+
+// ------------------------------------------------------------------ sliders
+
+interface SliderSpec {
+  path: string;
+  icon: IconId;
+  min: number;
+  max: number;
+  step: number;
+}
+
+function slidersFor(def: Def): SliderSpec[] {
+  const out: SliderSpec[] = [
+    { path: 'supply', icon: 'supply', min: 0.5, max: 8, step: 0.5 },
+    { path: 'hp', icon: 'hp', min: UNIT_BOUNDS.hp[0], max: UNIT_BOUNDS.hp[1], step: 5 },
+    { path: 'armor', icon: 'armor', min: UNIT_BOUNDS.armor[0], max: UNIT_BOUNDS.armor[1], step: 1 },
+  ];
+  if (def.shields !== undefined) out.push({ path: 'shields', icon: 'shields', min: 0, max: 500, step: 5 });
+  out.push({ path: 'speed', icon: 'speed', min: UNIT_BOUNDS.speed[0], max: UNIT_BOUNDS.speed[1], step: 0.05 });
+  out.push({ path: 'sight', icon: 'sight', min: UNIT_BOUNDS.sight[0], max: UNIT_BOUNDS.sight[1], step: 0.5 });
+  (def.weapons ?? []).forEach((_, i) => {
+    out.push({ path: `weapons.${i}.damage`, icon: 'damage', min: UNIT_BOUNDS.weaponDamage[0], max: UNIT_BOUNDS.weaponDamage[1], step: 1 });
+    out.push({ path: `weapons.${i}.cooldown`, icon: 'cooldown', min: UNIT_BOUNDS.weaponCooldown[0], max: 5, step: 0.01 });
+    out.push({ path: `weapons.${i}.range`, icon: 'range', min: UNIT_BOUNDS.weaponRange[0], max: UNIT_BOUNDS.weaponRange[1], step: 0.1 });
+  });
+  return out;
+}
+
+const fmt = (v: unknown): string => (typeof v === 'number' ? String(Math.round(v * 100) / 100) : v === undefined ? '∅' : typeof v === 'string' ? v : JSON.stringify(v));
+const snap = (v: number, step: number) => Math.round(v / step) * step;
+
+// ------------------------------------------------------------------ screen
+
+interface Step {
+  icon: IconId;
+  text: string;
+  live: boolean;
+  undo?: () => void;
+  undone?: boolean;
+}
+
+export function createEditorScreen(app: App, start?: { race?: string; unit?: string }): { el: HTMLElement; dispose: () => void } {
+  const races = new Map<string, RaceDef>(BUILTIN_RACES.map((r) => [r.id, r]));
+  const raceIds = [...races.keys()];
+  let raceId = start?.race && races.has(start.race) ? start.race : raceIds[0]!;
+  const firstUnit = (r: string) => {
+    const units = Object.entries(races.get(r)!.units).sort((a, b) => a[1].tier - b[1].tier);
+    return (units.find(([, u]) => !u.worker) ?? units[0]!)[0];
+  };
+  let unitId = start?.unit && races.get(raceId)!.units[start.unit] ? start.unit : firstUnit(raceId);
+  let tab: Tab = 'guided';
+  let disposed = false;
+
+  // drafts: `${race}:${unit}` -> edited definition (art and sound always come from the base unit)
+  const drafts = new Map<string, Def>();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') as Record<string, Def>;
+    for (const [k, d] of Object.entries(saved)) {
+      const [r, u] = k.split(':');
+      const base = races.get(r ?? '')?.units[u ?? ''];
+      if (base) drafts.set(k, { ...d, art: base.art, ...(base.sound ? { sound: base.sound } : {}) } as Def);
+    }
+  } catch {
+    /* ignore a corrupt store */
+  }
+  const save = () => {
+    const out: Record<string, unknown> = {};
+    for (const [k, d] of drafts) {
+      const { art: _a, sound: _s, ...rest } = d;
+      out[k] = rest;
+    }
+    localStorage.setItem(STORE_KEY, JSON.stringify(out));
+  };
+
+  const key = (r = raceId, u = unitId) => `${r}:${u}`;
+  const baseDef = (r = raceId, u = unitId) => races.get(r)!.units[u] as Def;
+  const cur = (r = raceId, u = unitId): Def => drafts.get(key(r, u)) ?? baseDef(r, u);
+  const isEdited = (r = raceId, u = unitId) => drafts.has(key(r, u));
+
+  const composed = (r = raceId): RaceDef => {
+    const base = races.get(r)!;
+    const units: Record<string, UnitDef> = { ...base.units };
+    for (const [k, d] of drafts) if (k.startsWith(`${r}:`)) units[k.slice(r.length + 1)] = d;
+    return { ...base, units };
+  };
+  let evalCache: { r: string; version: number; ev: RaceEval } | null = null;
+  let version = 0;
+  const evaluate = (r = raceId): RaceEval => {
+    if (evalCache && evalCache.r === r && evalCache.version === version) return evalCache.ev;
+    const edited = new Set([...drafts.keys()].filter((k) => k.startsWith(`${r}:`)).map((k) => k.slice(r.length + 1)));
+    const ev = evaluateRace(composed(r), edited);
+    evalCache = { r, version, ev };
+    return ev;
+  };
+
+  const write = (path: string, value: Json, live = false) => {
+    const next = setPath(cur(), path, value);
+    drafts.set(key(), next);
+    version++;
+    if (!live) save();
+  };
+
+  const state = (): EditorState => {
+    const ev = evaluate();
+    const { art: _a, sound: _s, ...def } = cur();
+    const units: UnitSummary[] = Object.entries(composed().units).map(([id, u]) => ({
+      id,
+      name: u.name,
+      tier: u.tier,
+      edited: isEdited(raceId, id),
+      errors: (ev.issues.get(id) ?? []).filter((i) => i.severity === 'error').length,
+    }));
+    return { race: raceId, races: raceIds, units, unit: unitId, def: clone(def) as { [k: string]: Json }, price: ev.prices.get(unitId) ?? null, issues: ev.issues.get(unitId) ?? [] };
+  };
+
+  // ------------------------------------------------------------ DOM skeleton
+
+  const root = h('div', { class: 'screen ed-screen' });
+  const head = h('header', { class: 'page-head rts-bezel' });
+  const left = h('nav', { class: 'ed-left rts-bezel', 'aria-label': 'Units' });
+  const main = h('section', { class: 'ed-main rts-bezel' });
+  const right = h('aside', { class: 'ed-right rts-bezel' });
+  const cursor = h('div', { class: 'ed-cursor', html: `${ICONS.select}<span class="ed-cursor-tag"></span>` });
+  root.append(head, h('div', { class: 'ed-body' }, left, main, right), cursor);
+
+  // stage canvas, animated
+  const stage = h('canvas', { class: 'ed-stage' }) as HTMLCanvasElement;
+  let raf = 0;
+  const drawStage = (now: number) => {
+    if (disposed) return;
+    raf = requestAnimationFrame(drawStage);
+    const c = stage;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth;
+    const hh = c.clientHeight;
+    if (!w || !hh) return;
+    if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
+    if (c.height !== Math.round(hh * dpr)) c.height = Math.round(hh * dpr);
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, hh);
+    const def = cur();
+    const hex = TEAM_COLORS[1]?.main ?? '#4ecbff';
+    const radius = Math.min(w, hh) / 2 / 1.6;
+    ctx.strokeStyle = `${hex}33`;
+    ctx.beginPath();
+    ctx.arc(w / 2, hh / 2, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    drawSprite(ctx, def.art, { x: w / 2, y: hh / 2, radius, team: hex, anim: 'idle', time: now / 1000, facing: (now / 1000) * 0.5 });
+  };
+  raf = requestAnimationFrame(drawStage);
+
+  const thumb = (def: UnitDef, px: number): HTMLCanvasElement => {
+    const c = h('canvas', { class: 'ed-thumb' }) as HTMLCanvasElement;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = c.height = px * dpr;
+    c.style.width = c.style.height = `${px}px`;
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSprite(ctx, def.art, { x: px / 2, y: px / 2, radius: px * 0.36, team: TEAM_COLORS[1]?.main ?? '#4ecbff', anim: 'idle', time: 0, facing: -0.6 });
+    return c;
+  };
+
+  // ------------------------------------------------------------ agent
+
+  let link: AgentLink | null = null;
+  let closeConnect: ((handover?: boolean) => void) | null = null;
+  let paused = false;
+  let follow = true;
+  const steps: Step[] = [];
+
+  const agentName = () => link?.agent || 'Agent';
+
+  const renderHead = () => {
+    head.innerHTML = '';
+    const status = link?.status;
+    const chip =
+      link && status === 'paired'
+        ? h(
+            'div',
+            { class: 'ed-agent-chip' + (paused ? ' paused' : ''), title: paused ? 'Paused' : 'Connected' },
+            h('span', { class: 'ed-pulse' }),
+            icon('agent'),
+            h('b', {}, agentName()),
+          )
+        : link
+          ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), `${link.code} · ${status === 'unreachable' ? '⚠' : '…'}`)
+          : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, icon('agent'), 'Connect agent');
+    head.append(
+      h(
+        'div',
+        { class: 'page-head-left' },
+        h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); app.back(); } }, '← Back'),
+        h('h1', { class: 'page-title' }, 'Editor'),
+      ),
+      h('div', { class: 'page-head-right' }, chip),
+    );
+  };
+
+  const connectBody = h('div', { class: 'ed-connect-body' });
+  const renderConnect = () => {
+    if (!link) return;
+    const s = link.status;
+    connectBody.innerHTML = '';
+    const cmd = h('div', { class: 'ed-cmd' }, h('span', { class: 'muted' }, '$'), h('code', {}, MCP_ADD_COMMAND));
+    const copy = h('button', { type: 'button', class: 'chip-btn', onclick: () => void navigator.clipboard?.writeText(MCP_ADD_COMMAND).then(() => (copy.textContent = '✓')) }, '⧉');
+    cmd.appendChild(copy);
+    connectBody.append(
+      h('div', { class: 'ed-step' }, h('span', { class: 'ed-step-n' }, '1'), cmd),
+      h(
+        'div',
+        { class: 'ed-step' },
+        h('span', { class: 'ed-step-n' }, '2'),
+        h('div', { class: 'ed-pair' }, ...[...link.code].map((c) => h('span', {}, c))),
+      ),
+      h(
+        'div',
+        { class: 'ed-link-status ' + s },
+        ...(s === 'paired'
+          ? [icon('check'), h('b', {}, agentName())]
+          : s === 'unreachable'
+            ? [icon('warn'), h('span', {}, 'No MCP server on this device yet. Allow local network access if asked.')]
+            : [h('span', { class: 'ed-pulse' }), h('span', {}, `Tell your agent: pair ${link.code}`)]),
+      ),
+    );
+  };
+
+  function openConnect(): void {
+    app.audio.ui('click');
+    if (!link) {
+      link = new AgentLink(handlers, (s: AgentStatus) => {
+        renderConnect();
+        renderHead();
+        if (s === 'paired') {
+          renderRight();
+          window.setTimeout(() => closeConnect?.(), 700);
+        }
+      });
+      link.open();
+    }
+    renderConnect();
+    const box = h(
+      'div',
+      { class: 'screen overlay modal-backdrop' },
+      h(
+        'div',
+        { class: 'modal-box rts-bezel ed-connect-box' },
+        h('div', { class: 'modal-head' }, h('h2', {}, icon('agent'), ' Connect agent'), h('button', { type: 'button', class: 'qbtn', onclick: () => closeConnect?.() }, '✕')),
+        connectBody,
+      ),
+    );
+    closeConnect = app.modal(box, { onClose: () => (closeConnect = null) });
+  }
+
+  const waitIfPaused = async () => {
+    while (paused && !disposed) await sleep(120);
+  };
+
+  const moveCursor = async (el: Element | null, dur = 650) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    cursor.querySelector('.ed-cursor-tag')!.textContent = agentName();
+    cursor.classList.add('on');
+    cursor.style.transition = `transform ${dur}ms cubic-bezier(.3,.7,.2,1)`;
+    cursor.style.transform = `translate(${r.left + Math.min(r.width - 10, 28)}px, ${r.top + r.height / 2 - 6}px)`;
+    await sleep(dur + 60);
+  };
+  const flash = (el: Element | null) => {
+    if (!el) return;
+    el.classList.remove('ed-flash');
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add('ed-flash');
+  };
+  const scrollTo = (el: Element | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+  const pushStep = (s: Step) => {
+    steps.push(s);
+    if (steps.length > 60) steps.shift();
+    renderRail();
+  };
+
+  /** Where `path` shows in the current tab, switching tab when following the agent. */
+  const targetFor = async (path: string): Promise<HTMLElement | null> => {
+    const inGuided = slidersFor(cur()).some((s) => s.path === path) || path === 'tier' || path === 'size';
+    if (follow && tab !== 'guided' && inGuided) setTab('guided');
+    if (follow && tab === 'guided' && !inGuided) setTab('table');
+    await sleep(30);
+    const q = (sel: string) => main.querySelector<HTMLElement>(sel);
+    if (tab === 'guided') return q(`[data-path="${CSS.escape(path)}"]`);
+    if (tab === 'table') return q(`tr[data-path="${CSS.escape(path)}"]`) ?? q(`tr[data-path^="${CSS.escape(path)}."]`);
+    return q(`.ed-line[data-path="${CSS.escape(path)}"]`);
+  };
+
+  const agentSet = async (change: FieldChange) => {
+    await waitIfPaused();
+    const { path, value } = change;
+    const from = getPath(cur(), path) as Json | undefined;
+    const iconId: IconId = (slidersFor(cur()).find((s) => s.path === path)?.icon ?? (path === 'tier' ? 'tier' : path === 'size' ? 'size' : 'edit'));
+    const step: Step = { icon: iconId, text: `${path} ${fmt(from)} → ${fmt(value)}`, live: true };
+    pushStep(step);
+    const el = await targetFor(path);
+    scrollTo(el);
+    if (el) await moveCursor(el.querySelector('input, button.on, .ed-val') ?? el);
+    if (typeof from === 'number' && typeof value === 'number' && tab === 'guided' && el) {
+      // drag: the value glides, the cursor rides the slider thumb
+      const input = el.querySelector<HTMLInputElement>('input[type=range]');
+      const t0 = performance.now();
+      const dur = 850;
+      await new Promise<void>((res) => {
+        const tick = (t: number) => {
+          if (disposed) return res();
+          const k = Math.min(1, (t - t0) / dur);
+          const e = 1 - Math.pow(1 - k, 3);
+          const v = from + (value - from) * e;
+          write(path, Math.round(v * 100) / 100, true);
+          if (input) {
+            input.value = String(v);
+            const r = input.getBoundingClientRect();
+            const f = (Math.min(Math.max(v, +input.min), +input.max) - +input.min) / (+input.max - +input.min || 1);
+            cursor.style.transition = 'none';
+            cursor.style.transform = `translate(${r.left + f * r.width - 4}px, ${r.top + 2}px)`;
+            const val = el.querySelector('.ed-val');
+            if (val) val.textContent = fmt(v);
+          }
+          renderRight();
+          k < 1 ? requestAnimationFrame(tick) : res();
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+    write(path, value);
+    renderAll();
+    const after = await targetFor(path);
+    flash(after);
+    const delta = after?.querySelector<HTMLElement>('.ed-delta');
+    if (delta && typeof from === 'number' && typeof value === 'number') {
+      delta.textContent = `${value > from ? '+' : ''}${fmt(value - from)}`;
+      delta.classList.add('on');
+    }
+    step.live = false;
+    const u = unitId;
+    const r = raceId;
+    step.undo = () => {
+      const keep = { r: raceId, u: unitId };
+      raceId = r;
+      unitId = u;
+      write(path, from === undefined ? null : from);
+      raceId = keep.r;
+      unitId = keep.u;
+      step.undone = true;
+      renderAll();
+    };
+    renderRail();
+    await sleep(250);
+  };
+
+  const handlers = {
+    state: async () => state(),
+    select: async ({ race, unit }: { race: string; unit: string }) => {
+      await waitIfPaused();
+      const rd = races.get(race);
+      if (!rd) throw new Error(`Unknown race '${race}'. Races: ${raceIds.join(', ')}.`);
+      if (!rd.units[unit]) throw new Error(`Race '${race}' has no unit '${unit}'. Units: ${Object.keys(rd.units).join(', ')}.`);
+      pushStep({ icon: 'select', text: `${race} · ${unit}`, live: false });
+      if (race !== raceId) {
+        await moveCursor(left.querySelector(`[data-race="${race}"]`));
+        raceId = race;
+        renderAll();
+      }
+      await moveCursor(left.querySelector(`[data-unit="${unit}"]`));
+      unitId = unit;
+      renderAll();
+      return state();
+    },
+    set: async ({ changes }: { changes: FieldChange[] }) => {
+      for (const c of changes) await agentSet(c);
+      cursor.classList.remove('on');
+      return state();
+    },
+    reset: async () => {
+      await waitIfPaused();
+      pushStep({ icon: 'reset', text: `reset ${unitId}`, live: false });
+      await moveCursor(right.querySelector('.ed-reset'));
+      drafts.delete(key());
+      version++;
+      save();
+      renderAll();
+      return state();
+    },
+    code: async () => {
+      if (follow) setTab('code');
+      pushStep({ icon: 'code', text: 'read code', live: false });
+      return { file: `units/${unitId}.ts`, source: unitSource(raceId, unitId, cur(), false).map((l) => l.text).join('\n') + '\n' };
+    },
+  };
+
+  // ------------------------------------------------------------ left: races + units
+
+  const renderLeft = () => {
+    left.innerHTML = '';
+    const ev = evaluate();
+    const strip = h(
+      'div',
+      { class: 'ed-races' },
+      ...raceIds.map((r) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'ed-race' + (r === raceId ? ' on' : ''),
+            'data-race': r,
+            title: races.get(r)!.name,
+            onclick: () => {
+              app.audio.ui('click');
+              raceId = r;
+              unitId = firstUnit(r);
+              renderAll();
+            },
+          },
+          emblemCanvas(r as never, 26),
+        ),
+      ),
+    );
+    const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
+    const list = h(
+      'div',
+      { class: 'ed-units' },
+      ...units.map(([id, u]) => {
+        const errs = (ev.issues.get(id) ?? []).some((i) => i.severity === 'error');
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: 'ed-unit' + (id === unitId ? ' on' : ''),
+            'data-unit': id,
+            onclick: () => {
+              app.audio.ui('click');
+              unitId = id;
+              renderAll();
+            },
+          },
+          h('span', { class: `ed-tier t${u.tier}` }, `T${u.tier}`),
+          thumb(u, 24),
+          h('span', { class: 'ed-unit-name' }, u.name),
+          isEdited(raceId, id) ? h('span', { class: 'ed-dot edited', title: 'Edited' }) : null,
+          errs ? h('span', { class: 'ed-dot bad', title: 'Problems' }) : null,
+        );
+      }),
+    );
+    left.append(h('div', { class: 'ed-race-name' }, emblemCanvas(raceId as never, 18), races.get(raceId)!.name), strip, list);
+  };
+
+  // ------------------------------------------------------------ main: guided / table / code
+
+  const setTab = (t: Tab) => {
+    if (tab === t) return;
+    tab = t;
+    renderMain();
+  };
+
+  const badPaths = (): string[] => (evaluate().issues.get(unitId) ?? []).filter((i) => i.severity !== 'info').map((i) => joinPath(i.path));
+  const isBad = (path: string, bad: string[]) => bad.some((b) => b === path || b.startsWith(path + '.') || (path && path.startsWith(b + '.') && b !== ''));
+
+  const renderGuided = (): HTMLElement => {
+    const def = cur();
+    const bad = badPaths();
+    const pills = <T extends string | number>(path: string, ic: IconId, values: readonly T[], label: (v: T) => string, allowed: (v: T) => boolean) =>
+      h(
+        'div',
+        { class: 'ed-pills' + (isBad(path, bad) ? ' bad' : ''), 'data-path': path },
+        icon(ic),
+        ...values.map((v) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'ed-pill' + (getPath(def, path) === v ? ' on' : '') + (allowed(v) ? '' : ' off'),
+              onclick: () => {
+                app.audio.ui('click');
+                write(path, v as Json);
+                renderAll();
+              },
+            },
+            label(v),
+          ),
+        ),
+      );
+    const tierSizes = TIER_LIMITS[def.tier]?.sizes ?? SIZES;
+    const rows = slidersFor(def).map((s) => {
+      const v = getPath(def, s.path) as number | undefined;
+      const val = h('span', { class: 'ed-val' }, fmt(v));
+      const input = h('input', {
+        type: 'range',
+        min: String(s.min),
+        max: String(Math.max(s.max, v ?? 0)),
+        step: String(s.step),
+        value: String(v ?? s.min),
+        'aria-label': s.path,
+        oninput: (e: Event) => {
+          const n = snap(Number((e.target as HTMLInputElement).value), s.step);
+          write(s.path, Math.round(n * 100) / 100, true);
+          val.textContent = fmt(n);
+          renderRight();
+        },
+        onchange: () => {
+          save();
+          renderAll();
+        },
+      });
+      const weapon = /^weapons\.(\d+)\./.exec(s.path);
+      return h(
+        'label',
+        { class: 'ed-slider' + (isBad(s.path, bad) ? ' bad' : ''), 'data-path': s.path, title: s.path },
+        icon(s.icon),
+        h('span', { class: 'ed-slider-k' }, weapon ? `${s.path.split('.').pop()}` : s.path),
+        input,
+        h('span', { class: 'ed-val-wrap' }, h('span', { class: 'ed-delta' }), val),
+      );
+    });
+    const groups: HTMLElement[] = [h('div', { class: 'ed-group' }, ...rows.filter((r) => !r.dataset.path!.startsWith('weapons.')))];
+    (def.weapons ?? []).forEach((w, i) => {
+      groups.push(
+        h(
+          'div',
+          { class: 'ed-group' },
+          h('div', { class: 'ed-group-head' }, icon('damage'), w.name ?? `weapon ${i + 1}`, h('span', { class: 'muted small' }, w.targets ?? 'ground')),
+          ...rows.filter((r) => r.dataset.path!.startsWith(`weapons.${i}.`)),
+        ),
+      );
+    });
+    return h(
+      'div',
+      { class: 'ed-guided' },
+      h(
+        'div',
+        { class: 'ed-pill-row' },
+        pills('tier', 'tier', [1, 2, 3] as const, (t) => `T${t}`, () => true),
+        pills('size', 'size', SIZES, (s) => s, (s) => tierSizes.includes(s)),
+      ),
+      ...groups,
+    );
+  };
+
+  const flatten = (v: unknown, p: (string | number)[], out: [string, unknown][]) => {
+    if (p[0] === 'art' || p[0] === 'sound') return;
+    if (v && typeof v === 'object' && !(Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object'))) {
+      for (const [k, x] of Object.entries(v)) flatten(x, [...p, Array.isArray(v) ? Number(k) : k], out);
+      return;
+    }
+    out.push([joinPath(p), v]);
+  };
+
+  const renderTable = (): HTMLElement => {
+    const rows: [string, unknown][] = [];
+    flatten(cur(), [], rows);
+    const bad = badPaths();
+    const base = baseDef();
+    return h(
+      'table',
+      { class: 'ed-table' },
+      h(
+        'tbody',
+        {},
+        ...rows.map(([path, v]) => {
+          const changed = JSON.stringify(getPath(base, path)) !== JSON.stringify(v);
+          const commit = (raw: string) => {
+            let next: Json;
+            if (typeof v === 'number') next = Number(raw);
+            else if (typeof v === 'boolean') next = raw === 'true';
+            else if (typeof v === 'string') next = raw;
+            else {
+              try {
+                next = JSON.parse(raw) as Json;
+              } catch {
+                return;
+              }
+            }
+            write(path, next);
+            renderAll();
+          };
+          const input =
+            typeof v === 'boolean'
+              ? h('input', { type: 'checkbox', checked: v, onchange: (e: Event) => commit(String((e.target as HTMLInputElement).checked)) })
+              : h('input', {
+                  type: typeof v === 'number' ? 'number' : 'text',
+                  value: typeof v === 'string' ? v : JSON.stringify(v),
+                  step: 'any',
+                  onchange: (e: Event) => commit((e.target as HTMLInputElement).value),
+                });
+          return h('tr', { 'data-path': path, class: (isBad(path, bad) ? 'bad ' : '') + (changed ? 'changed' : '') }, h('td', { class: 'ed-k' }, path), h('td', {}, input));
+        }),
+      ),
+    );
+  };
+
+  let showArt = false;
+  const renderCode = (): HTMLElement => {
+    const lines = unitSource(raceId, unitId, cur(), !showArt);
+    const bad = badPaths();
+    const copy = h(
+      'button',
+      {
+        type: 'button',
+        class: 'chip-btn',
+        onclick: () => void navigator.clipboard?.writeText(unitSource(raceId, unitId, cur(), false).map((l) => l.text).join('\n') + '\n').then(() => (copy.textContent = '✓ Copied')),
+      },
+      '⧉ Copy',
+    );
+    return h(
+      'div',
+      { class: 'ed-code-wrap' },
+      h(
+        'div',
+        { class: 'ed-code-bar' },
+        h('span', { class: 'chip-btn static' }, icon('code'), `units/${unitId}.ts`),
+        h('button', { type: 'button', class: 'chip-btn' + (showArt ? ' on' : ''), onclick: () => { showArt = !showArt; renderMain(); } }, showArt ? '− art' : '+ art'),
+        copy,
+      ),
+      h(
+        'div',
+        { class: 'ed-code' },
+        ...lines.map((l, i) =>
+          h(
+            'div',
+            { class: 'ed-line' + (l.path && bad.includes(l.path) ? ' bad' : ''), 'data-path': l.path },
+            h('span', { class: 'ed-ln' }, String(i + 1)),
+            h('span', { class: 'ed-src', html: highlight(l.text) || ' ' }),
+          ),
+        ),
+      ),
+    );
+  };
+
+  const renderMain = () => {
+    const def = cur();
+    const scroll = main.querySelector('.ed-pane')?.scrollTop ?? 0;
+    main.innerHTML = '';
+    const tabs: [Tab, IconId, string][] = [
+      ['guided', 'speed', 'Guided'],
+      ['table', 'size', 'Table'],
+      ['code', 'code', 'Code'],
+    ];
+    const pane = h('div', { class: 'ed-pane' }, tab === 'guided' ? renderGuided() : tab === 'table' ? renderTable() : renderCode());
+    main.append(
+      h(
+        'div',
+        { class: 'ed-tabs' },
+        h(
+          'div',
+          { class: 'seg-tabs' },
+          ...tabs.map(([t, ic, label]) => h('button', { type: 'button', class: tab === t ? 'active' : '', onclick: () => { app.audio.ui('click'); setTab(t); } }, icon(ic), label)),
+        ),
+        h('div', { class: 'ed-title' }, h('b', {}, def.name), h('span', { class: `ed-tier t${def.tier}` }, `T${def.tier}`)),
+      ),
+      pane,
+    );
+    pane.scrollTop = scroll;
+  };
+
+  // ------------------------------------------------------------ right: stage, budget, checks, price, actions, agent
+
+  const rail = h('div', { class: 'ed-rail' });
+  const renderRail = () => {
+    rail.innerHTML = '';
+    for (const s of steps) {
+      rail.appendChild(
+        h(
+          'div',
+          { class: 'ed-railstep' + (s.live ? ' live' : '') + (s.undone ? ' undone' : '') },
+          icon(s.icon),
+          h('span', { class: 'ed-railtext' }, s.text),
+          s.undo && !s.undone
+            ? h('button', { type: 'button', class: 'ed-undo', title: 'Undo', 'aria-label': 'Undo', html: ICONS.undo, onclick: () => s.undo?.() })
+            : h('span'),
+        ),
+      );
+    }
+    rail.scrollTop = 1e6;
+  };
+
+  const renderRight = () => {
+    const ev = evaluate();
+    const p = ev.prices.get(unitId);
+    const issues = (ev.issues.get(unitId) ?? []).filter((i) => i.severity !== 'info');
+    const ratio = p?.budget ?? 0;
+    const C = 2 * Math.PI * 44;
+    const color = ratio > 1.0001 ? 'var(--bad)' : ratio > 0.9 ? 'var(--warn)' : 'var(--good)';
+    const ring = h('div', {
+      class: 'ed-ring',
+      'data-tip': `Strength ${p?.value ?? 0} of ${Math.round(K.valuePerSupply * cur().supply)} allowed for ${cur().supply} supply.\nOver 100% fails SW3007.`,
+      tabindex: 0,
+      html: `<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="rgba(96,168,224,.22)" stroke-width="10"/><circle cx="55" cy="55" r="44" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, ratio))}"/><text x="55" y="62" text-anchor="middle">${Math.round(ratio * 100)}%</text></svg>`,
+    });
+    const checks = h(
+      'div',
+      { class: 'ed-checks' },
+      ...(issues.length
+        ? issues.map((i) =>
+            h(
+              'span',
+              { class: 'ed-issue ' + i.severity, tabindex: 0, 'data-tip': `${i.message}${i.fix ? `\n→ ${i.fix}` : ''}` },
+              icon(i.severity === 'error' ? 'x' : 'warn'),
+              h('code', {}, i.code),
+            ),
+          )
+        : [h('span', { class: 'ed-issue ok' }, icon('check'), h('code', {}, '0'))]),
+    );
+    const price = h(
+      'div',
+      { class: 'ed-price' },
+      h('div', { title: 'Minerals' }, icon('minerals'), String(p?.minerals ?? '–')),
+      h('div', { title: 'Gas' }, icon('gas'), String(p?.gas ?? '–')),
+      h('div', { title: 'Build time' }, icon('time'), p ? `${p.time}s` : '–'),
+    );
+    const signedIn = !!app.arena.session;
+    const publishBtn = h(
+      'button',
+      {
+        type: 'button',
+        class: 'mbtn primary compact',
+        disabled: issues.some((i) => i.severity === 'error'),
+        title: signedIn ? 'Publish to your account' : 'Sign in to publish',
+        onclick: () => void publish(publishBtn),
+      },
+      signedIn ? '⬆ Publish' : '🔑 Publish',
+    );
+    const actions = h(
+      'div',
+      { class: 'ed-actions' },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'mbtn compact ed-reset',
+          disabled: !isEdited(),
+          title: 'Reset',
+          onclick: () => {
+            app.audio.ui('click');
+            drafts.delete(key());
+            version++;
+            save();
+            renderAll();
+          },
+        },
+        icon('reset'),
+      ),
+      publishBtn,
+    );
+    const agentPanel =
+      link?.status === 'paired'
+        ? h(
+            'div',
+            { class: 'ed-agent' },
+            h(
+              'div',
+              { class: 'ed-agent-head' },
+              icon('agent'),
+              h('b', {}, agentName()),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'chip-btn' + (follow ? ' on' : ''),
+                  title: 'Follow',
+                  'aria-pressed': String(follow),
+                  onclick: () => {
+                    follow = !follow;
+                    renderRight();
+                  },
+                },
+                '👁',
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'chip-btn' + (paused ? ' on' : ''),
+                  title: paused ? 'Resume' : 'Pause',
+                  onclick: () => {
+                    paused = !paused;
+                    renderHead();
+                    renderRight();
+                  },
+                },
+                paused ? '▶' : '⏸',
+              ),
+            ),
+            rail,
+          )
+        : null;
+    right.innerHTML = '';
+    right.append(stage, h('div', { class: 'ed-score' }, ring, checks), price, actions);
+    if (agentPanel) {
+      right.appendChild(agentPanel);
+      renderRail();
+    }
+  };
+
+  const publish = async (btn: HTMLButtonElement) => {
+    app.audio.ui('click');
+    if (!app.arena.session) {
+      openAuthModal(app, { onSuccess: () => renderRight() });
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳';
+    try {
+      const res = await app.arena.publishCreation({ kind: 'unit', id: unitId, content: unitSource(raceId, unitId, cur(), false).map((l) => l.text).join('\n') + '\n', format: 'ts' });
+      btn.textContent = `✓ v${res.version}`;
+    } catch (e) {
+      btn.textContent = '⚠';
+      btn.title = (e as Error).message;
+      btn.disabled = false;
+    }
+  };
+
+  const renderAll = () => {
+    if (disposed) return;
+    renderLeft();
+    renderMain();
+    renderRight();
+  };
+
+  renderHead();
+  renderAll();
+
+  return {
+    el: root,
+    dispose: () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      link?.close();
+      closeConnect?.(true);
+    },
+  };
+}

@@ -11,7 +11,7 @@ import { GAME_TITLE, VERSION, toggleFullscreen } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { h } from './ui.ts';
 
-type NodeId = 'skirmish' | 'multiplayer' | 'manual' | 'replays';
+type NodeId = 'skirmish' | 'multiplayer' | 'editor' | 'manual' | 'replays';
 
 interface SpaceNode {
   id: NodeId;
@@ -66,6 +66,18 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       action: () => {
         app.audio.ui('click');
         app.multiplayerMenu();
+      },
+    },
+    {
+      id: 'editor',
+      label: 'Editor',
+      sub: 'UNITS · AGENT',
+      brief: 'Tune units live, or let your agent do it.',
+      x: 0.5,
+      y: 0.5,
+      action: () => {
+        app.audio.ui('click');
+        app.editorScreen();
       },
     },
     {
@@ -630,6 +642,64 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     ctx.restore();
   };
 
+  /** Editor: a blueprint hex with a live unit and tuning sliders that move on their own. */
+  const drawEditorConstruct = (cx: number, cy: number, sc: number, t: number, active: boolean) => {
+    ctx.save();
+    ctx.translate(cx, cy - 6 * sc);
+    const r = 46 * sc;
+    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.3);
+    glow.addColorStop(0, active ? 'rgba(199, 146, 234, 0.42)' : 'rgba(150, 110, 220, 0.24)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // blueprint hexagon + grid
+    ctx.strokeStyle = active ? 'rgba(214, 170, 255, 0.85)' : 'rgba(170, 140, 230, 0.5)';
+    ctx.lineWidth = active ? 2 : 1.3;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(140, 120, 220, 0.16)';
+    ctx.lineWidth = 1;
+    for (let g = -r; g <= r; g += r / 4) {
+      ctx.beginPath();
+      ctx.moveTo(g, -r * 0.8);
+      ctx.lineTo(g, r * 0.8);
+      ctx.stroke();
+    }
+
+    // the unit being tuned
+    const def = fleetDefs[(Math.floor(t / 6) % Math.max(1, fleetDefs.length))];
+    if (def?.sprite) drawSprite(ctx, def.sprite, { x: -r * 0.28, y: -r * 0.05, radius: r * 0.42, team: '#c792ea', anim: 'idle', time: t, facing: t * 0.6 });
+
+    // three sliders easing between values, like an agent tuning stats
+    for (let i = 0; i < 3; i++) {
+      const y = (i - 1) * r * 0.36;
+      const x0 = r * 0.22;
+      const x1 = r * 0.82;
+      ctx.strokeStyle = 'rgba(180, 200, 240, 0.35)';
+      ctx.lineWidth = 2 * sc;
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x1, y);
+      ctx.stroke();
+      const f = 0.5 + 0.4 * Math.sin(t * (active ? 1.6 : 0.8) + i * 2.1);
+      ctx.fillStyle = i === 1 ? '#c792ea' : '#4ecbff';
+      ctx.beginPath();
+      ctx.arc(x0 + (x1 - x0) * f, y, 4 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawReticle(ctx, 0, 0, r * 1.35, r * 1.15, active ? 1 : 0.4, active);
+    ctx.restore();
+  };
+
   /** Node 4: Replays — Swirling Cosmic Chrono-Vortex (SC1 lower-right spiral!) */
   const drawReplaysConstruct = (cx: number, cy: number, sc: number, t: number, active: boolean) => {
     ctx.save();
@@ -734,6 +804,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       if (n.id === 'skirmish') drawSkirmishConstruct(cx, cy - (compact ? 6 : 16) * scale, scale, t, active);
       else if (n.id === 'multiplayer') drawMultiplayerConstruct(cx, cy - (compact ? 6 : 16) * scale, scale, t, active);
       else if (n.id === 'manual') drawManualConstruct(cx, cy - (compact ? 6 : 16) * scale, scale, t, active);
+      else if (n.id === 'editor') drawEditorConstruct(cx, cy - (compact ? 6 : 16) * scale, scale, t, active);
       else if (n.id === 'replays') drawReplaysConstruct(cx, cy - (compact ? 6 : 16) * scale, scale, t, active);
     }
   };

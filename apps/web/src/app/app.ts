@@ -15,6 +15,7 @@ import { h, mapPreview, select } from './ui.ts';
 import { ReplaySession, downloadText, makeReplay, parseReplay, type ReplayFile } from '../net/replay.ts';
 import { createStartScreen } from './startscreen.ts';
 import { createManualScreen } from './manual.ts';
+import { createEditorScreen } from './editor.ts';
 import { battleReport, createArenaScreen, createReplayArchiveScreen, reportButton, type ArenaTab } from './arena.ts';
 import { emblemCanvas } from './emblem.ts';
 import { openAuthModal } from './auth.ts';
@@ -158,6 +159,11 @@ export class App {
 
   multiplayerMenu(tab: ArenaTab = 'bots'): void {
     this.show(createArenaScreen(this, tab));
+  }
+
+  editorScreen(start?: { race?: string; unit?: string }, back: () => void = () => this.mainMenu()): void {
+    const view = createEditorScreen(this, start);
+    this.show(view.el, view.dispose, back);
   }
 
   replayArchiveScreen(): void {
