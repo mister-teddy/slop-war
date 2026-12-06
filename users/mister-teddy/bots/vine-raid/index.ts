@@ -23,6 +23,10 @@ interface Mem {
   goalAt?: number;
   /** the Sproutling sent to the next base */
   walker?: number;
+  /** the base we last ordered a hall at */
+  tried?: { tx: number; ty: number; x: number; y: number };
+  /** bases a hall was refused at (an enemy building we never saw), by "tx,ty": until which tick to skip them */
+  skip?: Record<string, number>;
 }
 
 type Place = 'sunbulb' | 'nectar-well' | 'potting-grove' | 'podspitter';
@@ -120,11 +124,20 @@ export default defineBot<typeof plants>({
 
     // more halls on a schedule: the raiders live on minerals
     const hallsWanted = sup >= 80 ? 4 : sup >= 40 ? 3 : sup >= 20 ? 2 : 1;
+    const skip = (mem.skip ??= {});
+    if (mem.tried) {
+      const t = mem.tried;
+      mem.tried = undefined;
+      const accepted = workers.some((w) => w.order.buildType === 'sunbloom-heart') || halls.some((h) => ctx.math.dist(h, t) < 8);
+      if (!accepted) skip[`${t.tx},${t.ty}`] = ctx.tick + 3600;
+    }
     const expanding = halls.length < hallsWanted && !workers.some((w) => w.order.buildType === 'sunbloom-heart');
     if (expanding && minerals >= 400) {
       // nearest base nobody holds; one still in the fog gets a walk first (placing needs explored ground)
       const taken = (b: Vec2): boolean => ctx.buildings.some((x) => ctx.math.dist(x, b) < 8) || Object.values(seen).some((x) => ctx.math.dist(x, b) < 8);
-      const open = ctx.map.bases.filter((b) => !taken(b) && (!ctx.map.explored(b.tx, b.ty) || ctx.map.canPlace('sunbloom-heart', b.tx, b.ty)));
+      const open = ctx.map.bases.filter(
+        (b) => !taken(b) && (skip[`${b.tx},${b.ty}`] ?? -1) < ctx.tick && (!ctx.map.explored(b.tx, b.ty) || ctx.map.canPlace('sunbloom-heart', b.tx, b.ty)),
+      );
       // explored but blocked right now (units in the way): try a neighbouring tile
       const spotAt = (b: { tx: number; ty: number }): Vec2 | null => {
         for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (ctx.map.canPlace('sunbloom-heart', b.tx + dx, b.ty + dy)) return { x: b.tx + dx, y: b.ty + dy };
@@ -135,7 +148,10 @@ export default defineBot<typeof plants>({
       if (base && w) {
         mem.walker = w.id;
         const spot = ctx.map.explored(base.tx, base.ty) ? spotAt(base) : null;
-        if (spot) w.build('sunbloom-heart', spot);
+        if (spot) {
+          w.build('sunbloom-heart', spot);
+          mem.tried = { tx: base.tx, ty: base.ty, x: base.x, y: base.y };
+        }
         else if (w.order.kind !== 'move' && ctx.math.dist(w, base) > 3) w.move(base);
         minerals -= 400;
       }
