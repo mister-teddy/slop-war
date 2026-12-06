@@ -4,6 +4,7 @@
 // can pause and undo, so nobody needs to read code to follow along.
 
 import { TIER_LIMITS, UNIT_BOUNDS, type RaceDef, type Size, type UnitDef } from '@slopwar/api';
+import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
@@ -13,6 +14,7 @@ import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
+import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { emblemCanvas } from './emblem.ts';
@@ -20,6 +22,11 @@ import { h } from './ui.ts';
 
 type Tab = 'guided' | 'table' | 'code';
 type Def = UnitDef & Record<string, unknown>;
+/** An edited or new unit file: `replaces` names the race's unit it stands in for (none for a new unit). */
+interface Draft {
+  replaces?: string;
+  unit: Def;
+}
 
 const MCP_JSON = `{
   "mcpServers": {
@@ -34,7 +41,8 @@ const MCP_CLIENTS = [
   { id: 'json', label: 'JSON', file: 'mcp.json', text: MCP_JSON },
 ] as const;
 type McpClientId = (typeof MCP_CLIENTS)[number]['id'];
-const STORE_KEY = 'slopwar.editor.drafts.v1';
+const STORE_KEY = 'slopwar.editor.drafts.v2';
+const LEGACY_STORE_KEY = 'slopwar.editor.drafts.v1';
 const MCP_CLIENT_KEY = 'slopwar.editor.mcpClient';
 const SIZES: Size[] = ['small', 'medium', 'large', 'massive'];
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -68,6 +76,8 @@ const ICONS = {
   reset: svg('<path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M5 4v4h4" fill="none" stroke="#e6f0fa" stroke-width="2"/>'),
   browser: svg('<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="6.5" r=".9" fill="currentColor"/><circle cx="9.5" cy="6.5" r=".9" fill="currentColor"/>'),
   up: svg('<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  trash: svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
   edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
 } as const;
 type IconId = keyof typeof ICONS;
@@ -195,13 +205,9 @@ function inline(v: unknown): string | null {
   return parts.every((p) => p !== null) ? `{ ${parts.join(', ')} }` : null;
 }
 
-function emit(v: unknown, path: (string | number)[], key: string, indent: string, out: CodeLine[], collapse: boolean): void {
+function emit(v: unknown, path: (string | number)[], key: string, indent: string, out: CodeLine[]): void {
   const head = key ? `${indent}${key}: ` : indent;
   const p = joinPath(path);
-  if (collapse && (path[0] === 'art' || path[0] === 'sound') && path.length === 1) {
-    out.push({ text: `${head}{ … },`, path: p });
-    return;
-  }
   const one = inline(v);
   if (one !== null && (v === null || typeof v !== 'object' || head.length + one.length < 96)) {
     out.push({ text: `${head}${one},`, path: p });
@@ -211,31 +217,24 @@ function emit(v: unknown, path: (string | number)[], key: string, indent: string
   out.push({ text: `${head}${arr ? '[' : '{'}`, path: p });
   for (const [k, x] of Object.entries(v as object)) {
     if (x === undefined) continue;
-    emit(x, [...path, arr ? Number(k) : k], arr ? '' : IDENT.test(k) ? k : lit(k), indent + '  ', out, collapse);
+    emit(x, [...path, arr ? Number(k) : k], arr ? '' : IDENT.test(k) ? k : lit(k), indent + '  ', out);
   }
   out.push({ text: `${indent}${arr ? ']' : '}'},`, path: '' });
 }
 
-function unitSource(race: string, id: string, def: Def, collapse: boolean): CodeLine[] {
+function unitSource(race: string, id: string, replaces: string | undefined, def: Def): string {
   const out: CodeLine[] = [
     { text: `import { defineUnit } from '@slopwar/api';`, path: '' },
     { text: `import type ${race} from '../races/${race}/index.ts';`, path: '' },
     { text: '', path: '' },
     { text: `export default defineUnit<typeof ${race}>({`, path: '' },
-    { text: `  id: '${id}',`, path: '' },
-    { text: `  baseRace: '${race}',`, path: '' },
-    { text: `  replaces: '${id}',`, path: '' },
+    { text: `  id: ${lit(id)},`, path: '' },
+    { text: `  baseRace: ${lit(race)},`, path: '' },
+    ...(replaces ? [{ text: `  replaces: ${lit(replaces)},`, path: '' }] : []),
   ];
-  emit(def, [], 'unit', '  ', out, collapse);
+  emit(def, [], 'unit', '  ', out);
   out.push({ text: '});', path: '' });
-  return out;
-}
-
-const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function highlight(line: string): string {
-  return escapeHtml(line).replace(/('(?:[^'\\]|\\.)*')|(\b-?\d+(?:\.\d+)?\b)|(\b(?:import|export|default|from|type)\b)|([A-Za-z_$][\w$]*)(?=:)/g, (m, s, n, kw, key) =>
-    s ? `<span class="tk-s">${m}</span>` : n ? `<span class="tk-n">${m}</span>` : kw ? `<span class="tk-k">${m}</span>` : key ? `<span class="tk-p">${m}</span>` : m,
-  );
+  return out.map((l) => l.text).join('\n') + '\n';
 }
 
 // ------------------------------------------------------------------ sliders
@@ -290,37 +289,51 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   let tab: Tab = 'guided';
   let disposed = false;
 
-  // drafts: `${race}:${unit}` -> edited definition (art and sound always come from the base unit)
-  const drafts = new Map<string, Def>();
+  let code: { key: string; ed: CodeEditor; spans: Map<string, Span> } | null = null;
+
+  // drafts: `${race}:${unit id}` -> unit file; art and sound are stored only when they differ from the replaced unit
+  const drafts = new Map<string, Draft>();
+  const raceUnit = (r: string, id: string | undefined): Def | undefined => (id ? (races.get(r)?.units[id] as Def | undefined) : undefined);
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') as Record<string, Def>;
+    const v2 = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as Record<string, Draft> | null;
+    const saved: Record<string, Draft> =
+      v2 ?? Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(LEGACY_STORE_KEY) ?? '{}') as Record<string, Def>).map(([k, unit]) => [k, { replaces: k.split(':')[1], unit }]));
     for (const [k, d] of Object.entries(saved)) {
-      const [r, u] = k.split(':');
-      const base = races.get(r ?? '')?.units[u ?? ''];
-      if (base) drafts.set(k, { ...d, art: base.art, ...(base.sound ? { sound: base.sound } : {}) } as Def);
+      const r = k.slice(0, k.indexOf(':'));
+      const base = raceUnit(r, d?.replaces);
+      if (!races.has(r) || !d?.unit || (d.replaces && !base)) continue;
+      const unit = { ...d.unit, art: d.unit.art ?? base?.art, ...(d.unit.sound ?? base?.sound ? { sound: d.unit.sound ?? base?.sound } : {}) } as Def;
+      if (unit.art) drafts.set(k, { ...(d.replaces ? { replaces: d.replaces } : {}), unit });
     }
   } catch {
     /* ignore a corrupt store */
   }
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const save = () => {
-    const out: Record<string, unknown> = {};
+    const out: Record<string, Draft> = {};
     for (const [k, d] of drafts) {
-      const { art: _a, sound: _s, ...rest } = d;
-      out[k] = rest;
+      const base = raceUnit(k.slice(0, k.indexOf(':')), d.replaces);
+      const { art, sound, ...rest } = d.unit;
+      out[k] = { ...(d.replaces ? { replaces: d.replaces } : {}), unit: { ...rest, ...(same(art, base?.art) ? {} : { art }), ...(same(sound, base?.sound) ? {} : { sound }) } as Def };
     }
     localStorage.setItem(STORE_KEY, JSON.stringify(out));
   };
 
   const key = (r = raceId, u = unitId) => `${r}:${u}`;
-  const baseDef = (r = raceId, u = unitId) => races.get(r)!.units[u] as Def;
-  const cur = (r = raceId, u = unitId): Def => drafts.get(key(r, u)) ?? baseDef(r, u);
+  const replacesOf = (r = raceId, u = unitId): string | undefined => (drafts.has(key(r, u)) ? drafts.get(key(r, u))!.replaces : u);
+  /** The race's own unit this file stands in for; undefined for a new unit. */
+  const baseDef = (r = raceId, u = unitId) => raceUnit(r, replacesOf(r, u));
+  const cur = (r = raceId, u = unitId): Def => drafts.get(key(r, u))?.unit ?? (races.get(r)!.units[u] as Def);
   const isEdited = (r = raceId, u = unitId) => drafts.has(key(r, u));
+  const isNew = (r = raceId, u = unitId) => isEdited(r, u) && !replacesOf(r, u);
 
   const composed = (r = raceId): RaceDef => {
-    const base = races.get(r)!;
-    const units: Record<string, UnitDef> = { ...base.units };
-    for (const [k, d] of drafts) if (k.startsWith(`${r}:`)) units[k.slice(r.length + 1)] = d;
-    return { ...base, units };
+    let race = races.get(r)!;
+    for (const [k, d] of drafts) {
+      if (!k.startsWith(`${r}:`)) continue;
+      race = composeRaceWithUnit(race, { id: k.slice(r.length + 1), baseRace: r, ...(d.replaces ? { replaces: d.replaces } : {}), unit: d.unit });
+    }
+    return { ...race, id: r };
   };
   let evalCache: { r: string; version: number; ev: RaceEval } | null = null;
   let version = 0;
@@ -332,12 +345,52 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     return ev;
   };
 
-  const write = (path: string, value: Json, live = false) => {
-    const next = setPath(cur(), path, value);
-    drafts.set(key(), next);
+  /** Store `unit` as the current file, dropping the draft when it is the race's unit unchanged. */
+  const putDraft = (unit: Def, replaces = replacesOf(), live = false) => {
+    if (replaces === unitId && same(unit, raceUnit(raceId, replaces))) drafts.delete(key());
+    else drafts.set(key(), { ...(replaces ? { replaces } : {}), unit });
     version++;
     if (!live) save();
   };
+  const write = (path: string, value: Json, live = false) => putDraft(setPath(cur(), path, value), replacesOf(), live);
+
+  /** Rename the current unit file; returns why not, or null. */
+  const rename = (next: string, replaces = replacesOf()): string | null => {
+    if (next === unitId) return null;
+    if (!SLUG_RE.test(next)) return 'a-z, 0-9 and -';
+    if (composed().units[next] || (races.get(raceId)!.units[next] && replaces !== next)) return `'${next}' is taken`;
+    const d: Draft = drafts.get(key()) ?? { ...(replaces ? { replaces } : {}), unit: cur() };
+    const old = key();
+    drafts.delete(old);
+    unitId = next;
+    drafts.set(key(), d);
+    if (code?.key === old) code.key = key();
+    version++;
+    save();
+    return null;
+  };
+
+  const addUnit = () => {
+    const taken = (id: string) => !!composed().units[id] || !!races.get(raceId)!.units[id];
+    let id = 'new-unit';
+    for (let i = 2; taken(id); i++) id = `new-unit-${i}`;
+    const unit = { ...clone(cur()), name: 'New Unit' } as Def;
+    unitId = id;
+    drafts.set(key(), { unit });
+    version++;
+    save();
+  };
+
+  /** Back to the race's unit, or gone for a new one. */
+  const resetUnit = () => {
+    const replaces = replacesOf();
+    drafts.delete(key());
+    unitId = replaces ?? firstUnit(raceId);
+    version++;
+    save();
+  };
+
+  const source = () => unitSource(raceId, unitId, replacesOf(), cur());
 
   const state = (): EditorState => {
     const ev = evaluate();
@@ -385,7 +438,11 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     ctx.beginPath();
     ctx.arc(w / 2, hh / 2, radius, 0, Math.PI * 2);
     ctx.stroke();
-    drawSprite(ctx, def.art, { x: w / 2, y: hh / 2, radius, team: hex, anim: 'idle', time: now / 1000, facing: (now / 1000) * 0.5 });
+    try {
+      drawSprite(ctx, def.art, { x: w / 2, y: hh / 2, radius, team: hex, anim: 'idle', time: now / 1000, facing: (now / 1000) * 0.5 });
+    } catch {
+      /* art mid-edit */
+    }
   };
   raf = requestAnimationFrame(drawStage);
 
@@ -396,7 +453,11 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     c.style.width = c.style.height = `${px}px`;
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawSprite(ctx, def.art, { x: px / 2, y: px / 2, radius: px * 0.36, team: TEAM_COLORS[1]?.main ?? '#4ecbff', anim: 'idle', time: 0, facing: -0.6 });
+    try {
+      drawSprite(ctx, def.art, { x: px / 2, y: px / 2, radius: px * 0.36, team: TEAM_COLORS[1]?.main ?? '#4ecbff', anim: 'idle', time: 0, facing: -0.6 });
+    } catch {
+      /* art mid-edit */
+    }
     return c;
   };
 
@@ -553,7 +614,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     const q = (sel: string) => main.querySelector<HTMLElement>(sel);
     if (tab === 'guided') return q(`[data-path="${CSS.escape(path)}"]`);
     if (tab === 'table') return q(`tr[data-path="${CSS.escape(path)}"]`) ?? q(`tr[data-path^="${CSS.escape(path)}."]`);
-    return q(`.ed-line[data-path="${CSS.escape(path)}"]`);
+    const at = code?.spans.get(path);
+    return at ? code!.ed.lineAt(at.from) : null;
   };
 
   const agentSet = async (change: FieldChange) => {
@@ -623,8 +685,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     state: async () => state(),
     select: async ({ race, unit }: { race: string; unit: string }) => {
       await waitIfPaused();
-      const rd = races.get(race);
-      if (!rd) throw new Error(`Unknown race '${race}'. Races: ${raceIds.join(', ')}.`);
+      if (!races.has(race)) throw new Error(`Unknown race '${race}'. Races: ${raceIds.join(', ')}.`);
+      const rd = composed(race);
       if (!rd.units[unit]) throw new Error(`Race '${race}' has no unit '${unit}'. Units: ${Object.keys(rd.units).join(', ')}.`);
       pushStep({ icon: 'select', text: `${race} · ${unit}`, live: false });
       if (race !== raceId) {
@@ -646,16 +708,14 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       await waitIfPaused();
       pushStep({ icon: 'reset', text: `reset ${unitId}`, live: false });
       await moveCursor(right.querySelector('.ed-reset'));
-      drafts.delete(key());
-      version++;
-      save();
+      resetUnit();
       renderAll();
       return state();
     },
     code: async () => {
       if (follow) setTab('code');
       pushStep({ icon: 'code', text: 'read code', live: false });
-      return { file: `units/${unitId}.ts`, source: unitSource(raceId, unitId, cur(), false).map((l) => l.text).join('\n') + '\n' };
+      return { file: `units/${unitId}.ts`, source: source() };
     },
   };
 
@@ -686,7 +746,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         ),
       ),
     );
-    const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || a[1].name.localeCompare(b[1].name));
+    const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || String(a[1].name).localeCompare(String(b[1].name)));
     const list = h(
       'div',
       { class: 'ed-units' },
@@ -706,11 +766,28 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           },
           h('span', { class: `ed-tier t${u.tier}` }, `T${u.tier}`),
           thumb(u, 24),
-          h('span', { class: 'ed-unit-name' }, u.name),
+          h('span', { class: 'ed-unit-name' }, String(u.name ?? id)),
           isEdited(raceId, id) ? h('span', { class: 'ed-dot edited', title: 'Edited' }) : null,
           errs ? h('span', { class: 'ed-dot bad', title: 'Problems' }) : null,
         );
       }),
+    );
+    list.appendChild(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'ed-unit ed-add',
+          title: 'New unit',
+          'aria-label': 'New unit',
+          onclick: () => {
+            app.audio.ui('click');
+            addUnit();
+            renderAll();
+          },
+        },
+        icon('plus'),
+      ),
     );
     left.append(h('div', { class: 'ed-race-name' }, emblemCanvas(raceId as never, 18), races.get(raceId)!.name), strip, list);
   };
@@ -827,7 +904,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         'tbody',
         {},
         ...rows.map(([path, v]) => {
-          const changed = JSON.stringify(getPath(base, path)) !== JSON.stringify(v);
+          const changed = !!base && !same(getPath(base, path), v);
           const commit = (raw: string) => {
             let next: Json;
             if (typeof v === 'number') next = Number(raw);
@@ -858,46 +935,156 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     );
   };
 
-  let showArt = false;
-  const renderCode = (): HTMLElement => {
-    const lines = unitSource(raceId, unitId, cur(), !showArt);
-    const bad = badPaths();
-    const copy = h(
+  type CodeModule = typeof import('./code-editor.ts');
+  let codeMod: Promise<CodeModule> | null = null;
+  const loadCode = () => (codeMod ??= import('./code-editor.ts'));
+  let codeTimer = 0;
+
+  /** Mark parse errors, or the checks' issues on the fields they are about. */
+  const markCode = (m: CodeModule, text: string) => {
+    if (!code) return;
+    const res = m.parseUnitSource(text);
+    if (!res.ok) {
+      code.ed.setDiagnostics([{ from: res.error.from, to: res.error.to, severity: 'error', message: res.error.message }]);
+      return res;
+    }
+    code.spans = res.spans;
+    const where = (path: string) => {
+      for (let p = path; p; p = p.includes('.') ? p.slice(0, p.lastIndexOf('.')) : '') if (res.spans.has(p)) return res.spans.get(p)!;
+      return res.spans.get('@id') ?? { from: 0, to: 0 };
+    };
+    code.ed.setDiagnostics(
+      (evaluate().issues.get(unitId) ?? [])
+        .filter((i) => i.severity !== 'info')
+        .map((i) => ({ ...where(joinPath(i.path)), severity: i.severity === 'error' ? 'error' : 'warning', message: `${i.code} ${i.message}${i.fix ? `\n→ ${i.fix}` : ''}` }) as const),
+    );
+    return res;
+  };
+
+  const foldArt = () => {
+    if (!code) return;
+    code.ed.fold(['art', 'sound'].map((k) => code!.spans.get(k)).filter((x): x is Span => !!x));
+  };
+
+  /** What the player typed becomes the unit, once it reads as plain data. */
+  const applyCode = async (text: string) => {
+    const m = await loadCode();
+    if (!code || code.key !== key()) return;
+    const res = markCode(m, text);
+    if (!res?.ok) return;
+    const f = res.file;
+    const fail = (at: string, message: string) => code!.ed.setDiagnostics([{ ...(res.spans.get(at) ?? { from: 0, to: 0 }), severity: 'error', message }]);
+    if (f.baseRace !== raceId) return fail('@baseRace', `baseRace is '${raceId}' here.`);
+    const replaces = f.replaces ?? undefined;
+    const raceUnits = races.get(raceId)!.units;
+    if (replaces !== undefined && (typeof replaces !== 'string' || !raceUnits[replaces])) return fail('@replaces', `replaces: one of ${Object.keys(raceUnits).join(', ')}, or remove it for a new unit.`);
+    for (const [k, d] of drafts) if (k !== key() && k.startsWith(`${raceId}:`) && replaces && d.replaces === replaces) return fail('@replaces', `'${k.slice(raceId.length + 1)}' already replaces '${replaces}'.`);
+    if (typeof f.id !== 'string') return fail('@id', 'id is a string.');
+    const why = rename(f.id, replaces);
+    if (why) return fail('@id', why);
+    putDraft(f.unit as Def, replaces);
+    renderLeft();
+    renderRight();
+    renderTitle();
+    renderCodeBar();
+    markCode(m, text);
+  };
+
+  const codeBar = h('div', { class: 'ed-code-bar' });
+  const renderCodeBar = () => {
+    codeBar.innerHTML = '';
+    const file = h(
       'button',
       {
         type: 'button',
-        class: 'chip-btn',
-        onclick: () => void navigator.clipboard?.writeText(unitSource(raceId, unitId, cur(), false).map((l) => l.text).join('\n') + '\n').then(() => (copy.textContent = '✓ Copied')),
+        class: 'chip-btn ed-file',
+        title: 'Rename',
+        onclick: () => {
+          const input = h('input', { class: 'ed-file-input', value: unitId, spellcheck: false, 'aria-label': 'Unit id' }) as HTMLInputElement;
+          input.size = Math.max(6, unitId.length + 1);
+          const done = (commit: boolean) => {
+            if (!input.isConnected) return;
+            const why = commit ? rename(input.value.trim()) : null;
+            if (why) {
+              input.classList.add('bad');
+              input.dataset.tip = why;
+              input.focus();
+              return;
+            }
+            renderAll();
+          };
+          input.oninput = () => {
+            input.size = Math.max(6, input.value.length + 1);
+            input.classList.remove('bad');
+          };
+          input.onkeydown = (e) => {
+            if (e.key === 'Enter') done(true);
+            if (e.key === 'Escape') done(false);
+          };
+          input.onblur = () => done(true);
+          file.replaceWith(h('span', { class: 'chip-btn ed-file editing' }, icon('code'), h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), input, h('span', { class: 'muted' }, '.ts'))));
+          input.focus();
+          input.select();
+        },
       },
-      '⧉ Copy',
+      icon('code'),
+      h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), h('b', {}, unitId), h('span', { class: 'muted' }, '.ts')),
+      icon('edit'),
     );
-    return h(
-      'div',
-      { class: 'ed-code-wrap' },
-      h(
-        'div',
-        { class: 'ed-code-bar' },
-        h('span', { class: 'chip-btn static' }, icon('code'), `units/${unitId}.ts`),
-        h('button', { type: 'button', class: 'chip-btn' + (showArt ? ' on' : ''), onclick: () => { showArt = !showArt; renderMain(); } }, showArt ? '− art' : '+ art'),
-        copy,
-      ),
-      h(
-        'div',
-        { class: 'ed-code' },
-        ...lines.map((l, i) =>
-          h(
-            'div',
-            { class: 'ed-line' + (l.path && bad.includes(l.path) ? ' bad' : ''), 'data-path': l.path },
-            h('span', { class: 'ed-ln' }, String(i + 1)),
-            h('span', { class: 'ed-src', html: highlight(l.text) || ' ' }),
-          ),
-        ),
-      ),
-    );
+    const copy = h('button', { type: 'button', class: 'chip-btn', onclick: () => void navigator.clipboard?.writeText(code?.ed.text() ?? source()).then(() => (copy.textContent = '✓')) }, '⧉');
+    codeBar.append(file, copy);
+  };
+
+  const renderCode = (): HTMLElement => {
+    code?.ed.destroy();
+    code = null;
+    renderCodeBar();
+    const host = h('div', { class: 'ed-cm' });
+    const forKey = key();
+    void loadCode().then((m) => {
+      if (disposed || !host.isConnected || forKey !== key()) return;
+      const ed = m.mountCodeEditor(host, source(), (text) => {
+        window.clearTimeout(codeTimer);
+        codeTimer = window.setTimeout(() => void applyCode(text), 180);
+      });
+      code = { key: forKey, ed, spans: new Map() };
+      markCode(m, ed.text());
+      foldArt();
+    });
+    return h('div', { class: 'ed-code-wrap' }, codeBar, host);
+  };
+
+  /** An outside change (slider, agent, rename) while the code is open: rewrite the text only if it now says something else. */
+  const syncCode = async () => {
+    const m = await loadCode();
+    if (!code) return;
+    const res = m.parseUnitSource(code.ed.text());
+    const fresh = res.ok && res.file.id === unitId && (res.file.replaces ?? undefined) === replacesOf() && same(res.file.unit, cur());
+    if (!fresh) {
+      code.ed.setText(source());
+      markCode(m, code.ed.text());
+      foldArt();
+    } else markCode(m, code.ed.text());
+    renderCodeBar();
+  };
+
+  const title = h('div', { class: 'ed-title' });
+  const renderTitle = () => {
+    const def = cur();
+    title.innerHTML = '';
+    title.append(h('b', {}, String(def.name ?? unitId)), h('span', { class: `ed-tier t${def.tier}` }, `T${def.tier}`));
   };
 
   const renderMain = () => {
-    const def = cur();
+    renderTitle();
+    if (tab === 'code' && code && code.key === key() && main.contains(code.ed.view.dom)) {
+      void syncCode();
+      return;
+    }
+    if (tab !== 'code' && code) {
+      code.ed.destroy();
+      code = null;
+    }
     const scroll = main.querySelector('.ed-pane')?.scrollTop ?? 0;
     main.innerHTML = '';
     const tabs: [Tab, IconId, string][] = [
@@ -915,7 +1102,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           { class: 'seg-tabs' },
           ...tabs.map(([t, ic, label]) => h('button', { type: 'button', class: tab === t ? 'active' : '', onclick: () => { app.audio.ui('click'); setTab(t); } }, icon(ic), label)),
         ),
-        h('div', { class: 'ed-title' }, h('b', {}, def.name), h('span', { class: `ed-tier t${def.tier}` }, `T${def.tier}`)),
+        title,
       ),
       pane,
     );
@@ -998,16 +1185,14 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           type: 'button',
           class: 'mbtn compact ed-reset',
           disabled: !isEdited(),
-          title: 'Reset',
+          title: isNew() ? 'Delete' : 'Reset',
           onclick: () => {
             app.audio.ui('click');
-            drafts.delete(key());
-            version++;
-            save();
+            resetUnit();
             renderAll();
           },
         },
-        icon('reset'),
+        icon(isNew() ? 'trash' : 'reset'),
       ),
       publishBtn,
     );
@@ -1070,7 +1255,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     btn.disabled = true;
     btn.textContent = '⏳';
     try {
-      const res = await app.arena.publishCreation({ kind: 'unit', id: unitId, content: unitSource(raceId, unitId, cur(), false).map((l) => l.text).join('\n') + '\n', format: 'ts' });
+      const res = await app.arena.publishCreation({ kind: 'unit', id: unitId, content: source(), format: 'ts' });
       btn.textContent = `✓ v${res.version}`;
     } catch (e) {
       btn.textContent = '⚠';
@@ -1096,6 +1281,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       cancelAnimationFrame(raf);
       link?.close();
       closeConnect?.(true);
+      code?.ed.destroy();
+      window.clearTimeout(codeTimer);
     },
   };
 }
