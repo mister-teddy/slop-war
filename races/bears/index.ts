@@ -1,8 +1,8 @@
 // Bears: hard-working timber-country bears with steam machines, garrisons and siege.
 // Names and flavour adapted from Bear War's Ironpaw clan (MIT, same author).
 import { b } from './ids.ts';
-import { blazeRider, kodiak, sapper, tracker } from './units/vehicles.ts';
-import { grizzly, hardhat, honeyMedic, ranger } from './units/infantry.ts';
+import { blazeRider, kodiak, sapper, thunderpaw, tracker } from './units/vehicles.ts';
+import { grizzly, hardhat, honeyMedic, ranger, spiritBear } from './units/infantry.ts';
 import { barnstormer, bearloon, hoverbear, ironMama } from './units/air.ts';
 import {
   airfield, armory, bunkhouse, flakTurret, grandLodge, gunTower, larder, refinery, scienceLab, steamworks, workshop,
@@ -22,6 +22,7 @@ export default b.race({
     hardhat, ranger, 'honey-medic': honeyMedic, 'blaze-rider': blazeRider,
     grizzly, sapper, kodiak, tracker, barnstormer, bearloon,
     hoverbear, 'iron-mama': ironMama,
+    'spirit-bear': spiritBear, thunderpaw,
   },
   buildings: {
     'grand-lodge': grandLodge, larder, refinery, bunkhouse, steamworks, airfield,

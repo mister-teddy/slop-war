@@ -185,3 +185,51 @@ export const tracker = b.unit({
   },
   sound: { attack: S.cannon, death: S.crash, ready: S.steam, ability: { 'lock-on': S.whistle } },
 });
+
+export const thunderpaw = b.unit({
+  name: 'Thunderpaw',
+  desc: 'A walking steam fortress worked by a Kodiak crew. Piston fists pound the ground; overhead it fires honey flak at swarms of light fliers, or switches to a harpoon for big ones.',
+  tier: 3, from: 'steamworks', requires: ['science-lab'], gas: 'high',
+  supply: 6, hp: 400, armor: 1, speed: 2.6, sight: 11, size: 'massive', attributes: ['armored', 'mech', 'massive'],
+  weapons: [
+    { name: 'Piston Fists', damage: 30, hits: 2, cooldown: 0.91, range: 7, targets: 'ground', projectile: { speed: 22, look: 'shell' } },
+    { name: 'Honey Flak', damage: 6, hits: 4, cooldown: 2.14, range: 10, targets: 'air', bonus: { light: 6 }, splash: { radius: 0.5 } },
+  ],
+  modes: {
+    flak: { name: 'Flak', switchTime: 4 },
+    harpoon: {
+      name: 'Harpoon', switchTime: 4,
+      weapons: [
+        { name: 'Piston Fists', damage: 30, hits: 2, cooldown: 0.91, range: 7, targets: 'ground', projectile: { speed: 22, look: 'shell' } },
+        { name: 'Steam Harpoon', damage: 40, cooldown: 2.14, range: 11, targets: 'air', bonus: { massive: 15 }, projectile: { speed: 26, look: 'spike' } },
+      ],
+    },
+  },
+  abilities: {
+    harpoon: { name: 'Harpoon Mode', desc: 'Long-range harpoon against big fliers.', target: 'self', effect: mode('harpoon') },
+    flak: { name: 'Flak Mode', desc: 'Splash flak against swarms of light fliers.', target: 'self', effect: mode('flak') },
+  },
+  art: {
+    parts: [
+      { part: 'foot-l', shape: 'rect', x: -0.55, y: 0.6, w: 0.9, h: 0.38, round: 0.15, fill: C.darkSteel, stroke: C.brass, width: 0.04 },
+      { part: 'foot-r', shape: 'rect', x: -0.55, y: -0.98, w: 0.9, h: 0.38, round: 0.15, fill: C.darkSteel, stroke: C.brass, width: 0.04 },
+      { part: 'hull', shape: 'rect', x: -0.85, y: -0.7, w: 1.45, h: 1.4, round: 0.3, fill: linearGradient([-0.85, 0], [0.6, 0], [C.darkSteel, C.steel]), stroke: C.brass, width: 0.05 },
+      { part: 'hull', shape: 'rect', x: -0.7, y: -0.7, w: 0.3, h: 1.4, fill: 'team' },
+      { part: 'stack', shape: 'circle', x: -0.6, y: 0, r: 0.2, fill: C.nose, stroke: C.brass, width: 0.04 },
+      { part: 'flak', shape: 'rect', x: -0.2, y: -1.25, w: 0.7, h: 0.32, round: 0.1, fill: C.honey, stroke: C.darkSteel, width: 0.04 },
+      { part: 'flak', shape: 'rect', x: -0.2, y: 0.93, w: 0.7, h: 0.32, round: 0.1, fill: C.honey, stroke: C.darkSteel, width: 0.04 },
+      { part: 'fists', shape: 'rect', x: 0.45, y: -0.55, w: 0.95, h: 0.28, fill: C.darkSteel, stroke: C.brass, width: 0.03 },
+      { part: 'fists', shape: 'rect', x: 0.45, y: 0.27, w: 0.95, h: 0.28, fill: C.darkSteel, stroke: C.brass, width: 0.03 },
+      ...bearHead(0.25, 0, 0.9, C.kodiak),
+    ],
+    anim: {
+      idle: [breathe('hull', 3), { part: 'stack', period: 1.2, keys: [{ t: 0, scale: 1 }, { t: 0.5, scale: 1.15 }, { t: 1, scale: 1 }] }],
+      move: [
+        { part: 'foot-l', period: 0.9, keys: [{ t: 0, dx: 0.2 }, { t: 0.5, dx: -0.2 }, { t: 1, dx: 0.2 }] },
+        { part: 'foot-r', period: 0.9, keys: [{ t: 0, dx: -0.2 }, { t: 0.5, dx: 0.2 }, { t: 1, dx: -0.2 }] },
+      ],
+      attack: [recoil('fists', 0.4, 0.2), recoil('flak', 0.3, 0.1)],
+    },
+  },
+  sound: { attack: S.cannon, death: S.crash, ready: S.horn, ability: { harpoon: S.steam, flak: S.steam } },
+});

@@ -5,7 +5,8 @@ import { kit } from '@slopwar/api';
 export type Units =
   | 'hardhat' | 'ranger' | 'honey-medic' | 'blaze-rider'
   | 'grizzly' | 'sapper' | 'kodiak' | 'tracker' | 'barnstormer' | 'bearloon'
-  | 'hoverbear' | 'iron-mama';
+  | 'hoverbear' | 'iron-mama'
+  | 'spirit-bear' | 'thunderpaw';
 
 export type Buildings =
   | 'grand-lodge' | 'larder' | 'refinery' | 'bunkhouse' | 'steamworks' | 'airfield'

@@ -66,7 +66,7 @@ export const refinery = b.building({
 export const bunkhouse = b.building({
   name: 'Bunkhouse', desc: 'Barracks for the clan. Trains Rangers, Honey Medics and Grizzlies.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1, requires: ['larder'],
-  trains: ['ranger', 'honey-medic', 'grizzly'],
+  trains: ['ranger', 'honey-medic', 'grizzly', 'spirit-bear'],
   art: {
     parts: [
       ...cabin(1.2),
@@ -82,7 +82,7 @@ export const bunkhouse = b.building({
 export const steamworks = b.building({
   name: 'Steamworks', desc: 'Builds steam bikes, sappers, Kodiaks and Trackers.',
   role: 'production', footprint: 'large', hp: 1250, armor: 1, requires: ['bunkhouse'],
-  trains: ['blaze-rider', 'sapper', 'kodiak', 'tracker'],
+  trains: ['blaze-rider', 'sapper', 'kodiak', 'tracker', 'thunderpaw'],
   art: {
     parts: [
       { part: 'base', shape: 'rect', x: -1.5, y: -1.5, w: 3, h: 3, round: 0.1, fill: C.darkSteel, stroke: C.nose, width: 0.06 },

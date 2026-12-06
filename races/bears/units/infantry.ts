@@ -1,5 +1,5 @@
 // Bunkhouse bears: the worker, riflemen, medics and armored grizzlies.
-import { area, heal, status } from '@slopwar/api';
+import { area, damage, delay, drain, heal, sequence, shields, status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { C, S, bearHead, bob, breathe, lunge, paws, recoil, walk } from '../art.ts';
 
@@ -121,4 +121,43 @@ export const grizzly = b.unit({
     },
   },
   sound: { attack: S.sap, death: S.growl, ready: S.roar, ability: { roar: S.roar } },
+});
+
+export const spiritBear = b.unit({
+  name: 'Spirit Bear',
+  desc: 'White-furred ghost of the rainforest. Fades from sight, lines up a bio target for one deadly shot, and its Static Pulse strips shields and drains energy.',
+  tier: 3, from: 'bunkhouse', requires: ['science-lab'], gas: 'high',
+  supply: 3, hp: 100, armor: 0, speed: 3.94, sight: 11, size: 'medium', attributes: ['bio'],
+  energy: { max: 200, start: 75 },
+  weapons: [{ name: 'Spirit Rifle', damage: 10, cooldown: 1.07, range: 6, targets: 'both', bonus: { light: 10 } }],
+  abilities: {
+    shroud: {
+      name: 'Spirit Shroud', desc: 'Fades from sight for 12 seconds.', target: 'self', energy: 50,
+      effect: status({ cloak: true }, 12),
+    },
+    'steady-shot': {
+      name: 'Steady Shot', desc: 'Aims for 1.5 seconds, then deals 170 damage to a bio unit.',
+      target: 'enemy', range: 10, energy: 50, only: { attributes: ['bio'] }, effect: delay(1.5, damage(170)),
+    },
+    'static-pulse': {
+      name: 'Static Pulse', desc: 'Everything in the area, yours too, loses up to 100 shields and 100 energy.',
+      target: 'point', range: 10, energy: 75, effect: area(1.5, 'all', sequence(shields(-100), drain(100))),
+    },
+  },
+  art: {
+    parts: [
+      { part: 'body', shape: 'ellipse', x: -0.15, y: 0, rx: 0.58, ry: 0.52, fill: C.canvas },
+      { part: 'body', shape: 'rect', x: -0.55, y: -0.4, w: 0.5, h: 0.8, round: 0.25, fill: 'team' },
+      ...paws(0.3, 0.44, 0.14, C.canvas),
+      { part: 'rifle', shape: 'rect', x: 0.05, y: -0.5, w: 1.15, h: 0.09, fill: C.darkSteel },
+      { part: 'rifle', shape: 'rect', x: 0.35, y: -0.56, w: 0.32, h: 0.06, fill: C.glass },
+      ...bearHead(0.25, 0, 0.95, C.canvas, 'head', 'team-dark'),
+    ],
+    anim: {
+      idle: [bob('head'), breathe('body')],
+      move: walk(0.42),
+      attack: [recoil('rifle', 0.35, 0.12)],
+    },
+  },
+  sound: { attack: S.rifle, death: S.growl, ready: S.whistle, ability: { shroud: S.steam, 'steady-shot': S.cannon, 'static-pulse': S.sap } },
 });
