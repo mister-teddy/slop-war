@@ -9,6 +9,15 @@ An async multiplayer RTS where players vibe-code Bots, Units, and Races against 
 Bot mistakes won't crash the game. They instead come back as compiler-style errors an LLM can fix before publishing.
 
 ```
+bots/demo/index.ts:11:47 - error TS2345: Argument of type '"reedpow"' is not assignable to parameter of type
+'"tumblepea" | "blastberry" | "shellnut" | "reedpaw" | "cinderpod" | "dreamcap" | "glowgourd" | "duskcap" | "maize-mortar"'.
+  11 |       if (b.type === 'potting-grove') b.train('reedpow');
+     |                                               ^^^^^^^^^
+```
+
+Same for races and units:
+
+```
 races/x/index.ts:19:3 - error SW3007: unit 'grunt' is worth 137 but uses only 1 supply (at most 115 value per supply = 115).
   19 |   supply: 1, hp: 300, armor: 0, speed: 3.15, sight: 9, size: 'small', attributes: ['light', 'bio'],
      |   ^^^^^^^^^
@@ -18,15 +27,6 @@ races/x/index.ts:24:51 - error SW2002: unit 'tank', field 'from': 'barracks' isn
   24 |   name: 'Tank', desc: 'Tier-2 bruiser.', tier: 2, from: 'barracks', requires: ['lab'],
      |                                                   ^^^^^^^^^^^^^^^^
   Fix: Buildings in race 'mini': hall, hut, well, camp, lab, core.
-```
-
-Bots are typed against their race, so a typo fails at compile time:
-
-```
-bots/demo/index.ts:11:47 - error TS2345: Argument of type '"reedpow"' is not assignable to parameter of type
-'"tumblepea" | "blastberry" | "shellnut" | "reedpaw" | "cinderpod" | "dreamcap" | "glowgourd" | "duskcap" | "maize-mortar"'.
-  11 |       if (b.type === 'potting-grove') b.train('reedpow');
-     |                                               ^^^^^^^^^
 ```
 
 What only the running game can know comes back to the bot in `ctx.lastErrors`:
