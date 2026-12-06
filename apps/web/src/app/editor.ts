@@ -18,6 +18,7 @@ import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { emblemCanvas } from './emblem.ts';
+import { unitSourceUrl } from './source-link.ts';
 import { h } from './ui.ts';
 
 type Tab = 'guided' | 'table' | 'code';
@@ -1013,12 +1014,23 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const codeBar = h('div', { class: 'ed-code-bar' });
   const renderCodeBar = () => {
     codeBar.innerHTML = '';
-    const file = h(
+    const path = () => h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), h('b', {}, unitId), h('span', { class: 'muted' }, '.ts'));
+    const file = h('span', { class: 'chip-btn ed-file', 'data-tip': 'Local draft' }, icon('code'), path());
+    const base = isNew() ? undefined : baseDef();
+    if (base) {
+      const forKey = key();
+      void unitSourceUrl(raceId, base.name).then((url) => {
+        if (!url || forKey !== key() || !file.isConnected) return;
+        file.replaceWith(h('a', { class: 'chip-btn ed-file', href: url, target: '_blank', rel: 'noopener', 'data-tip': 'Open on GitHub' }, icon('code'), path(), h('span', { class: 'muted' }, '↗')));
+      });
+    }
+    const renameBtn = h(
       'button',
       {
         type: 'button',
-        class: 'chip-btn ed-file',
-        title: 'Rename',
+        class: 'chip-btn',
+        'data-tip': 'Rename',
+        'aria-label': 'Rename',
         onclick: () => {
           const input = h('input', { class: 'ed-file-input', value: unitId, spellcheck: false, 'aria-label': 'Unit id' }) as HTMLInputElement;
           input.size = Math.max(6, unitId.length + 1);
@@ -1042,17 +1054,16 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
             if (e.key === 'Escape') done(false);
           };
           input.onblur = () => done(true);
-          file.replaceWith(h('span', { class: 'chip-btn ed-file editing' }, icon('code'), h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), input, h('span', { class: 'muted' }, '.ts'))));
+          codeBar.firstElementChild!.replaceWith(h('span', { class: 'chip-btn ed-file editing' }, icon('code'), h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), input, h('span', { class: 'muted' }, '.ts'))));
+          renameBtn.remove();
           input.focus();
           input.select();
         },
       },
-      icon('code'),
-      h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), h('b', {}, unitId), h('span', { class: 'muted' }, '.ts')),
       icon('edit'),
     );
     const copy = h('button', { type: 'button', class: 'chip-btn', onclick: () => void navigator.clipboard?.writeText(code?.ed.text() ?? source()).then(() => (copy.textContent = '✓')) }, '⧉');
-    codeBar.append(file, copy);
+    codeBar.append(file, renameBtn, copy);
   };
 
   const renderCode = (): HTMLElement => {

@@ -4491,6 +4491,7 @@ input.switch:disabled {
 
 .ed-file {
   font-family: var(--mono);
+  text-decoration: none;
 }
 
 .ed-path {
@@ -4503,13 +4504,8 @@ input.switch:disabled {
   font-weight: 600;
 }
 
-.ed-file .ed-icon:last-child {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.ed-file:hover .ed-icon:last-child {
-  opacity: 0.7;
+a.ed-file:hover b {
+  color: var(--gold);
 }
 
 .ed-file.editing {
