@@ -10,6 +10,7 @@ import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { bootContent, botInfo, botName, defaultBotRef, houseBotRef, startGame } from './net/content.ts';
 import { LocalSession } from './net/session.ts';
+import { IS_COPY, STASH_REF, readStash } from './net/builds.ts';
 
 const contentError = await bootContent();
 const root = document.getElementById('app')!;
@@ -46,6 +47,11 @@ async function startRoute(): Promise<void> {
 
   // 2. Direct replay link from email or share URL (NO login required to watch!)
   const replayParam = q.get('replay');
+  const stash = replayParam === STASH_REF ? readStash() : null;
+  if (stash) {
+    await app.launchReplay(stash.replay, stash.sourceRef, stash.opts);
+    return;
+  }
   if (replayParam) {
     try {
       const rep = await app.arena.fetchReplay(replayParam);
@@ -135,7 +141,7 @@ async function startRoute(): Promise<void> {
 void startRoute();
 
 // offline support: cache the whole game once it has been loaded (production builds only)
-if ('serviceWorker' in navigator && (import.meta as unknown as { env: { PROD: boolean } }).env.PROD) {
+if (!IS_COPY && 'serviceWorker' in navigator && (import.meta as unknown as { env: { PROD: boolean } }).env.PROD) {
   const register = () => navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('service worker registration failed', err));
   // the awaited content boot above usually finishes after 'load' has already fired
   if (document.readyState === 'complete') void register();

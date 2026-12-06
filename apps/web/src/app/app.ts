@@ -8,6 +8,7 @@ import { botInfo, botName, defaultBotRef, houseBots, houseBotRef, startGame } fr
 import { catalogRef, HOUSE_OWNER } from '@slopwar/api';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
+import { BUILD, openOnRecordingBuild, type ReplayOpenOptions } from '../net/builds.ts';
 import { AudioEngine } from '../audio/audio.ts';
 import { SpriteCache } from '../render/sprites.ts';
 import { GameScreen, type GameResult } from './gamescreen.ts';
@@ -348,8 +349,9 @@ export class App {
   async launchReplay(
     replay: ReplayFile,
     sourceRef?: string,
-    opts?: { seekTick?: number; promptTakeover?: boolean; autoSeat?: number },
+    opts?: ReplayOpenOptions,
   ): Promise<void> {
+    if (await openOnRecordingBuild(replay, sourceRef, opts)) return;
     const rs = await ReplaySession.open(replay, sourceRef);
     if (opts?.seekTick && opts.seekTick > 0) await rs.seek(opts.seekTick);
     this.launch(rs);
@@ -470,7 +472,7 @@ export class App {
         s.localPlayer >= 0 && !s.online && s.log.length >= 0
           ? h('button', { class: 'mbtn', onclick: () => {
               const g = s.game;
-              downloadText(`slop-war-${g.tick}.json`, JSON.stringify(makeReplay(g, g.setups, s.log, VERSION)));
+              downloadText(`slop-war-${g.tick}.json`, JSON.stringify(makeReplay(g, g.setups, s.log, BUILD)));
             } }, '💾 Save replay so far')
           : null,
         h('button', { class: isReplay ? 'mbtn' : 'mbtn primary', onclick: () => close() }, 'Resume'),
@@ -591,11 +593,11 @@ export class App {
               'div',
               { class: 'row' },
               h('button', { class: 'mbtn', onclick: () => {
-                const rep = makeReplay(g, g.setups, r.session.log, VERSION, alt ? { meta: { forkedFrom: alt.fromMatch, forkedAtTick: alt.startedAtTick } } : undefined);
+                const rep = makeReplay(g, g.setups, r.session.log, BUILD, alt ? { meta: { forkedFrom: alt.fromMatch, forkedAtTick: alt.startedAtTick } } : undefined);
                 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
                 downloadText(`slop-war-${stamp}.json`, JSON.stringify(rep));
               } }, alt ? '💾 Save Forked Replay' : '💾 Save Replay'),
-              alt ? reportButton(() => battleReport({ replay: makeReplay(g, g.setups, r.session.log, VERSION), game: g })) : null,
+              alt ? reportButton(() => battleReport({ replay: makeReplay(g, g.setups, r.session.log, BUILD), game: g })) : null,
             )
           : null,
         h('div', { class: 'row' },

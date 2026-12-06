@@ -9,7 +9,7 @@ import { formatBattleReport, parseReplay, type ReplayFile } from '@slopwar/engin
 import type { Game } from '@slopwar/engine/game.ts';
 import { START_ELO, simulateInstantMatch, type ArenaBot, type ArenaMatch } from '../net/arena-api.ts';
 import type { App } from './app.ts';
-import { VERSION } from './app.ts';
+import { BUILD } from '../net/builds.ts';
 import { openAuthModal } from './auth.ts';
 import { emblemCanvas } from './emblem.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
@@ -197,7 +197,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
             challenger: { handle, name: myBot.name, entry: myBot.entry, race: myRace, bot: myBot.ref },
             defender: { handle: target.owner, name: target.name, entry: target.entry, race: theirRace, bot: target.ref },
             mapId,
-            gameVersion: VERSION,
+            gameVersion: BUILD,
             onProgress: (f) => {
               simProgress = f;
               const bar = overlay.querySelector<HTMLElement>('.sim-bar-fill');

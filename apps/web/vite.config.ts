@@ -7,16 +7,18 @@ import path from 'node:path';
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
- * Fingerprint of everything the lockstep simulation runs: the engine and the race data and
- * pricing it is built from. Clients with different fingerprints must not play together.
+ * Fingerprint of everything the lockstep simulation runs: the engine, the race data and pricing
+ * it is built from, the bot sandbox, and the locked QuickJS and TypeScript versions. Clients
+ * with different fingerprints must not play together, and each one is kept at v/<hash>/ for
+ * the replays it recorded.
  */
 function simHash(): string {
-  const dirs = ['packages/engine/src', 'packages/api/src', 'packages/check/src/pricing.ts', 'races'].map((d) => path.join(REPO, d));
+  const dirs = ['packages/engine/src', 'packages/api/src', 'packages/check/src/pricing.ts', 'packages/sandbox/src', 'races', 'pnpm-lock.yaml'].map((d) => path.join(REPO, d));
   const files: string[] = [];
   const walk = (p: string): void => {
     const st = fs.statSync(p);
     if (st.isFile()) {
-      if (p.endsWith('.ts')) files.push(p);
+      if (p.endsWith('.ts') || p.endsWith('.yaml')) files.push(p);
       return;
     }
     for (const f of fs.readdirSync(p).sort()) if (f !== 'node_modules') walk(path.join(p, f));
@@ -60,6 +62,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin || url.pathname.endsWith('/ws')) return;
+  // older builds kept for their replays run without a service worker
+  if (url.pathname.startsWith(new URL('v/', self.registration.scope).pathname)) return;
   if (req.mode === 'navigate') {
     // network first so updates arrive when online; fall back to the cached app shell
     e.respondWith(
@@ -116,29 +120,43 @@ function devContent(): Plugin {
   };
 }
 
-export default defineConfig(({ command }) => ({
-  base: './',
-  plugins: [serviceWorker(), devContent()],
-  define: {
-    // the multiplayer server only lets clients with the same simulation code play together
-    __SIM_HASH__: JSON.stringify(command === 'build' ? simHash() : 'dev'),
-  },
-  optimizeDeps: {
-    // QuickJS loads its .wasm via new URL(..., import.meta.url); pre-bundling would break that path.
-    exclude: ['quickjs-emscripten', 'quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync'],
-  },
-  server: {
-    host: true,
-    port: 5173,
-    proxy: {
-      // during development the multiplayer server runs separately (npm run dev:server)
-      '/ws': { target: 'ws://localhost:8787', ws: true },
+/** sim.txt names the build, for the deploy to file it under v/<hash>/ and for replays to find it there. */
+function simFile(hash: string): Plugin {
+  return {
+    name: 'slop-war-sim-file',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'sim.txt', source: hash });
     },
-  },
-  build: {
-    target: 'es2022',
-    outDir: 'dist',
-    assetsInlineLimit: 0,
-    chunkSizeWarningLimit: 1500,
-  },
-}));
+  };
+}
+
+export default defineConfig(({ command }) => {
+  const sim = command === 'build' ? simHash() : 'dev';
+  return {
+    base: './',
+    plugins: [serviceWorker(), devContent(), simFile(sim)],
+    define: {
+      // the multiplayer server only lets clients with the same simulation code play together
+      __SIM_HASH__: JSON.stringify(sim),
+    },
+    optimizeDeps: {
+      // QuickJS loads its .wasm via new URL(..., import.meta.url); pre-bundling would break that path.
+      exclude: ['quickjs-emscripten', 'quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync'],
+    },
+    server: {
+      host: true,
+      port: 5173,
+      proxy: {
+        // during development the multiplayer server runs separately (npm run dev:server)
+        '/ws': { target: 'ws://localhost:8787', ws: true },
+      },
+    },
+    build: {
+      target: 'es2022',
+      outDir: 'dist',
+      assetsInlineLimit: 0,
+      chunkSizeWarningLimit: 1500,
+    },
+  };
+});
