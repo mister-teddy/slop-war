@@ -2,14 +2,19 @@
 // data with the same syntax tree that highlights it, never evaluated, so only plain literals
 // count; anything else is marked where it stands.
 
+import { autocompletion, completionKeymap, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { typescriptLanguage } from '@codemirror/lang-javascript';
-import { HighlightStyle, LanguageSupport, bracketMatching, foldEffect, foldGutter, foldKeymap, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+import { HighlightStyle, LanguageSupport, bracketMatching, foldEffect, foldGutter, foldKeymap, indentOnInput, syntaxHighlighting, syntaxTree } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { EditorState } from '@codemirror/state';
-import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, hoverTooltip, keymap, lineNumbers } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
 import { tags as t } from '@lezer/highlight';
+import { defaultFor, fieldsOf, parseDocs, resolve, step, typeLabel, variantDoc, type FieldInfo } from '@slopwar/check/codex.ts';
+import type { Issue } from '@slopwar/check/issues.ts';
+import { UNIT, type Spec } from '@slopwar/check/schema.ts';
+import typesSource from '../../../../packages/api/src/types.ts?raw';
 
 export type Literal = string | number | boolean | null | Literal[] | { [k: string]: Literal };
 
@@ -139,6 +144,169 @@ export function parseUnitSource(src: string): ParseResult {
   }
 }
 
+// ------------------------------------------------------------------ codex assist
+
+const docs = parseDocs(typesSource);
+
+/** Source text for a plain value, in the file's own style. */
+export function literalText(v: unknown): string {
+  if (typeof v === 'string') return `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  if (Array.isArray(v)) return `[${v.map(literalText).join(', ')}]`;
+  if (v && typeof v === 'object') {
+    const e = Object.entries(v);
+    return e.length ? `{ ${e.map(([k, x]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`}: ${literalText(x)}`).join(', ')} }` : '{}';
+  }
+  return String(v);
+}
+
+type Where =
+  | { mode: 'key'; spec: Spec; obj: SyntaxNode; tag: unknown; on?: SyntaxNode }
+  | { mode: 'value'; spec: Spec; parent: Spec; key: string; tag: unknown; node?: SyntaxNode };
+
+const keyOf = (p: SyntaxNode, src: string): string | null => {
+  const k = p.firstChild;
+  if (!k) return null;
+  const text = src.slice(k.from, k.to);
+  return k.name === 'String' ? text.slice(1, -1) : text;
+};
+
+const tagOf = (obj: SyntaxNode, spec: Spec, src: string): unknown => {
+  const s = resolve(spec);
+  if (s.t !== 'tagged') return undefined;
+  for (const p of obj.getChildren('Property')) {
+    if (keyOf(p, src) !== s.tag) continue;
+    const v = kids(p)[1];
+    return v?.name === 'String' ? src.slice(v.from + 1, v.to - 1) : undefined;
+  }
+  return undefined;
+};
+
+/** Where `pos` is inside the `unit: { ... }` object, and what the schema says is there. */
+function locate(view: EditorView, pos: number, side: -1 | 1): Where | null {
+  const src = view.state.doc.toString();
+  const chain: SyntaxNode[] = [];
+  for (let n: SyntaxNode | null = syntaxTree(view.state).resolveInner(pos, side); n; n = n.parent) chain.unshift(n);
+  const root = chain.findIndex(
+    (n) => n.name === 'ObjectExpression' && n.parent?.name === 'Property' && keyOf(n.parent, src) === 'unit' && n.parent.parent?.parent?.name === 'ArgList',
+  );
+  if (root < 0) return null;
+  let spec: Spec = UNIT;
+  for (let j = root; j < chain.length; ) {
+    const n = chain[j]!;
+    const next = chain[j + 1];
+    if (n.name === 'ObjectExpression') {
+      const tag = tagOf(n, spec, src);
+      if (next?.name !== 'Property') return { mode: 'key', spec, obj: n, tag };
+      const key = keyOf(next, src);
+      const [k, v] = kids(next);
+      if (!key || !k) return { mode: 'key', spec, obj: n, tag };
+      if (pos <= k.to) return { mode: 'key', spec, obj: n, tag, on: k };
+      const child = step(spec, key, tag);
+      if (!child) return null;
+      if (!v || chain[j + 2] !== v) return { mode: 'value', spec: child, parent: spec, key, tag, node: v };
+      if (v.name !== 'ObjectExpression' && v.name !== 'ArrayExpression') return { mode: 'value', spec: child, parent: spec, key, tag, node: v };
+      spec = child;
+      j += 2;
+    } else if (n.name === 'ArrayExpression') {
+      const idx = next ? kids(n).indexOf(next) : -1;
+      const child = step(spec, Math.max(0, idx));
+      if (!child) return null;
+      if (!next || (next.name !== 'ObjectExpression' && next.name !== 'ArrayExpression')) return { mode: 'value', spec: child, parent: spec, key: String(idx), tag: undefined, node: next };
+      spec = child;
+      j += 1;
+    } else return null;
+  }
+  return null;
+}
+
+const info = (text: string | undefined) => (text ? () => Object.assign(document.createElement('div'), { className: 'cm-codex-doc', textContent: text }) : undefined);
+
+function complete(ctx: CompletionContext): CompletionResult | null {
+  const view = (ctx as CompletionContext & { view?: EditorView }).view;
+  if (!view) return null;
+  const word = ctx.matchBefore(/['"]?[\w-]*['"]?/);
+  if (!ctx.explicit && (!word || word.from === word.to)) return null;
+  const at = locate(view, ctx.pos, -1);
+  if (!at) return null;
+  const from = word?.from ?? ctx.pos;
+  const src = ctx.state.doc.toString();
+  if (at.mode === 'key') {
+    const have = new Set(at.obj.getChildren('Property').filter((p) => p.firstChild !== at.on).map((p) => keyOf(p, src)));
+    const s = resolve(at.spec);
+    const fields: FieldInfo[] = s.t === 'tagged' && at.tag === undefined ? [{ key: s.tag, spec: step(s, s.tag)!, required: true, type: typeLabel(step(s, s.tag)!) }] : fieldsOf(at.spec, docs, at.tag);
+    const options: Completion[] = fields
+      .filter((f) => !have.has(f.key))
+      .map((f) => ({ label: f.key, type: 'property', detail: f.type.length > 40 ? f.type.slice(0, 39) + '…' : f.type, info: info(f.doc), boost: f.required ? 1 : 0, apply: (view: EditorView, _c: Completion, from: number, to: number) => {
+          const next = view.state.sliceDoc(to).match(/^\s*(.)/)?.[1];
+          const insert = `${f.key}: ${literalText(defaultFor(f.spec))}${next === ',' || next === '}' ? '' : ','}`;
+          view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length - (next === ',' || next === '}' ? 0 : 1) } });
+        } }));
+    return { from, options, validFor: /^[\w-]*$/ };
+  }
+  const s = resolve(at.spec);
+  const tagged = resolve(at.parent);
+  const values = s.t === 'enum' ? s.values : s.t === 'boolean' ? ['true', 'false'] : [];
+  if (!values.length) return null;
+  return {
+    from: at.node && at.node.name === 'String' ? at.node.from : from,
+    to: at.node && at.node.name === 'String' ? at.node.to : undefined,
+    options: values.map((v) => ({
+      label: s.t === 'enum' ? `'${v}'` : v,
+      type: 'enum',
+      info: info(tagged.t === 'tagged' && at.key === tagged.tag ? variantDoc(tagged, v, docs) : undefined),
+    })),
+  };
+}
+
+const hover = hoverTooltip((view, pos, side) => {
+  const at = locate(view, pos, side);
+  let head: string | undefined;
+  let doc: string | undefined;
+  if (at?.mode === 'key' && at.on) {
+    const key = view.state.sliceDoc(at.on.from, at.on.to).replace(/^['"]|['"]$/g, '');
+    const s = resolve(at.spec);
+    const f = fieldsOf(at.spec, docs, at.tag).find((x) => x.key === key);
+    if (s.t === 'tagged' && key === s.tag) head = `${key}: ${typeLabel(step(s, key)!)}`;
+    else if (f) [head, doc] = [`${key}${f.required ? '' : '?'}: ${f.type}`, f.doc];
+    else head = `'${key}' is not a field here`;
+    return { pos: at.on.from, end: at.on.to, create: () => ({ dom: tip(head!, doc) }) };
+  }
+  if (at?.mode === 'value' && at.node?.name === 'String') {
+    const p = resolve(at.parent);
+    if (p.t !== 'tagged' || at.key !== p.tag) return null;
+    doc = variantDoc(p, view.state.sliceDoc(at.node.from + 1, at.node.to - 1), docs);
+    if (!doc) return null;
+    return { pos: at.node.from, end: at.node.to, create: () => ({ dom: tip(view.state.sliceDoc(at.node!.from, at.node!.to), doc) }) };
+  }
+  return null;
+});
+
+function tip(head: string, doc?: string): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'cm-codex';
+  el.append(Object.assign(document.createElement('code'), { textContent: head }));
+  if (doc) el.append(Object.assign(document.createElement('div'), { textContent: doc }));
+  return el;
+}
+
+/** A diagnostic for a check issue, with a one-click fix when the hint names the exact change. */
+export function issueDiagnostic(src: string, span: Span, i: Issue, exact: boolean): Diagnostic {
+  const d: Diagnostic = { ...span, severity: i.severity === 'error' ? 'error' : 'warning', message: `${i.code} ${i.message}${i.fix ? `\n→ ${i.fix}` : ''}` };
+  if (!exact || !i.fix) return d;
+  const replace = (from: number, to: number, insert: string, name: string): Diagnostic => ({
+    ...d,
+    actions: [{ name, apply: (view) => view.dispatch({ changes: { from, to, insert } }) }],
+  });
+  const use = /^Use (-?\d+(?:\.\d+)?)/.exec(i.fix);
+  if (use && (i.code === 'SW1003' || i.code === 'SW1002')) return replace(span.from, span.to, use[1]!, `Use ${use[1]}`);
+  const mean = /Did you mean '([^']+)'/.exec(i.fix);
+  if (mean && i.code === 'SW1005') return replace(span.from, span.to, `'${mean[1]}'`, `Use '${mean[1]}'`);
+  const key = String(i.path?.at(-1) ?? '');
+  const k = src.lastIndexOf(key, span.from);
+  if (mean && i.code === 'SW1004' && key && k >= 0) return replace(k, k + key.length, mean[1]!, `Rename to ${mean[1]}`);
+  return d;
+}
+
 const highlight = HighlightStyle.define([
   { tag: [t.string, t.special(t.string)], color: '#a5e88d' },
   { tag: [t.number, t.bool, t.null], color: '#ffb070' },
@@ -167,6 +335,12 @@ const theme = EditorView.theme(
     '.cm-lintRange-warning': { backgroundImage: 'none', textDecoration: 'underline wavy #f5c84c', textUnderlineOffset: '4px' },
     '.cm-tooltip': { backgroundColor: '#07101c', border: '1px solid var(--line-strong)', color: 'var(--text)', borderRadius: '4px' },
     '.cm-diagnostic': { fontFamily: 'var(--sans, system-ui)', fontSize: '12px', whiteSpace: 'pre-line' },
+    '.cm-diagnosticAction': { backgroundColor: '#ffbe4a', color: '#1a1206', borderRadius: '3px', fontWeight: '600' },
+    '.cm-codex': { maxWidth: '360px', padding: '6px 8px', fontSize: '12px', lineHeight: '1.5' },
+    '.cm-codex code': { display: 'block', color: '#82c8ff', fontFamily: 'var(--mono)', marginBottom: '2px' },
+    '.cm-codex-doc': { maxWidth: '300px', padding: '6px 8px', fontSize: '12px', lineHeight: '1.5' },
+    '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'rgba(78, 203, 255, 0.22)', color: 'var(--text)' },
+    '.cm-completionDetail': { color: '#5d7488', fontStyle: 'normal', marginLeft: '8px' },
   },
   { dark: true },
 );
@@ -209,7 +383,9 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
         EditorState.tabSize.of(2),
         new LanguageSupport(typescriptLanguage),
         syntaxHighlighting(highlight),
-        keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
+        autocompletion({ override: [complete], icons: false }),
+        hover,
+        keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
         theme,
         EditorView.updateListener.of((u) => {
           if (u.docChanged && !outside) onChange(u.state.doc.toString());

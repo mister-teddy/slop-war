@@ -129,6 +129,23 @@ export function fieldsOf(spec: Spec, docs: Docs, tag?: unknown): FieldInfo[] {
   return Object.entries(o.fields).map(([key, f]) => ({ key, spec: f.spec, required: !!f.required, type: typeLabel(f.spec), doc: (o.name && docs[o.name]?.[key]) || undefined }));
 }
 
+/** Type and doc of the field at `path` inside `value` (which picks Effect kinds and Shapes). */
+export function infoAt(root: Spec, path: (string | number)[], value: unknown, docs: Docs): { spec: Spec; type: string; doc?: string } | undefined {
+  let spec: Spec | undefined = root;
+  let doc: string | undefined;
+  let v = value as Record<string | number, unknown> | undefined;
+  for (const k of path) {
+    if (!spec) return undefined;
+    const s = resolve(spec);
+    const tag = s.t === 'tagged' ? v?.[s.tag] : undefined;
+    const o = objectOf(s, tag);
+    doc = (o?.name && docs[o.name]?.[k]) || undefined;
+    spec = step(s, k, tag);
+    v = v && typeof v === 'object' ? (v[k] as typeof v) : undefined;
+  }
+  return spec && { spec, type: typeLabel(spec), doc };
+}
+
 /** Doc for one choice of a tagged spec (an Effect kind, a Shape). */
 export function variantDoc(spec: Spec, value: string, docs: Docs): string | undefined {
   const s = resolve(spec);

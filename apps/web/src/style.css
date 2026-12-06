@@ -4306,6 +4306,31 @@ input.switch:disabled {
   gap: 10px;
 }
 
+.ed-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+}
+
+.ed-part {
+  gap: 4px;
+  font-family: var(--mono);
+  text-transform: none;
+  opacity: 0.75;
+}
+
+.ed-part:hover {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+.ed-part .ed-ic {
+  width: 11px;
+  height: 11px;
+}
+
 .ed-pills {
   display: inline-flex;
   align-items: center;

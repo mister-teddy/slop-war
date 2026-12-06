@@ -8,7 +8,9 @@ import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
-import { UNIT, validate } from '@slopwar/check/schema.ts';
+import { defaultFor, fieldsOf, infoAt, parseDocs } from '@slopwar/check/codex.ts';
+import { ABILITY, UNIT, WEAPON, validate } from '@slopwar/check/schema.ts';
+import typesSource from '../../../../packages/api/src/types.ts?raw';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, UnitSummary } from '@slopwar/mcp/protocol.ts';
@@ -90,6 +92,19 @@ const ICONS = {
 } as const;
 type IconId = keyof typeof ICONS;
 const icon = (id: IconId): HTMLElement => h('span', { class: 'ed-icon', html: ICONS[id] });
+
+const DOCS = parseDocs(typesSource);
+/** Hover text for a unit field: its path, type and range, and what it means. */
+const fieldTip = (def: Def, path: string): string => {
+  const at = infoAt(UNIT, splitPath(path), def, DOCS);
+  return at ? `${path}: ${at.type}${at.doc ? `\n${at.doc}` : ''}` : path;
+};
+/** Optional unit fields the Guided palette can add; art, sound and links to other ids are left to code. */
+const PART_SKIP = new Set(['from', 'morphFrom', 'requires', 'worker', 'sound', 'modes']);
+const NEW_PART: Record<string, { label: string; make: () => Json }> = {
+  weapons: { label: 'weapon', make: () => defaultFor(WEAPON) as Json },
+  abilities: { label: 'ability', make: () => ({ ...(defaultFor(ABILITY) as Record<string, Json>), cooldown: 10 }) },
+};
 
 // ------------------------------------------------------------------ paths
 
@@ -824,6 +839,28 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const badPaths = (): string[] => (evaluate().issues.get(unitId) ?? []).filter((i) => i.severity !== 'info').map((i) => joinPath(i.path));
   const isBad = (path: string, bad: string[]) => bad.some((b) => b === path || b.startsWith(path + '.') || (path && path.startsWith(b + '.') && b !== ''));
 
+  /** Chips for every optional part the unit doesn't have yet (or one more weapon / ability). */
+  const renderParts = (def: Def): HTMLElement => {
+    const add = (key: string) => {
+      app.audio.ui('click');
+      const now = getPath(def, key);
+      if (key === 'weapons') write(`weapons.${(def.weapons ?? []).length}`, NEW_PART.weapons!.make());
+      else if (key === 'abilities') {
+        let id = 'new-ability';
+        for (let n = 2; now && typeof now === 'object' && id in now; n++) id = `new-ability-${n}`;
+        write(`abilities.${id}`, NEW_PART.abilities!.make());
+      } else write(key, defaultFor(fieldsOf(UNIT, DOCS).find((f) => f.key === key)!.spec) as Json);
+      renderAll();
+    };
+    const chips = fieldsOf(UNIT, DOCS)
+      .filter((f) => !f.required && !PART_SKIP.has(f.key) && (f.key !== 'shields' || races.get(raceId)!.mechanics.sustain === 'shields'))
+      .filter((f) => f.key in NEW_PART ? f.key !== 'weapons' || (def.weapons ?? []).length < 3 : getPath(def, f.key) === undefined)
+      .map((f) =>
+        h('button', { type: 'button', class: 'chip-btn ed-part', 'data-tip': `${f.key}: ${f.type}${f.doc ? `\n${f.doc}` : ''}`, onclick: () => add(f.key) }, icon('plus'), NEW_PART[f.key]?.label ?? f.key),
+      );
+    return h('div', { class: 'ed-parts' }, ...chips);
+  };
+
   const renderGuided = (): HTMLElement => {
     const def = cur();
     const bad = badPaths();
@@ -873,7 +910,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       const weapon = /^weapons\.(\d+)\./.exec(s.path);
       return h(
         'label',
-        { class: 'ed-slider' + (isBad(s.path, bad) ? ' bad' : ''), 'data-path': s.path, title: s.path },
+        { class: 'ed-slider' + (isBad(s.path, bad) ? ' bad' : ''), 'data-path': s.path, 'data-tip': fieldTip(def, s.path) },
         icon(s.icon),
         h('span', { class: 'ed-slider-k' }, weapon ? `${s.path.split('.').pop()}` : s.path),
         input,
@@ -901,6 +938,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         pills('size', 'size', SIZES, (s) => s, (s) => tierSizes.includes(s)),
       ),
       ...groups,
+      renderParts(def),
     );
   };
 
@@ -914,8 +952,9 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
 
   const renderTable = (): HTMLElement => {
+    const def = cur();
     const rows: [string, unknown][] = [];
-    flatten(cur(), [], rows);
+    flatten(def, [], rows);
     const bad = badPaths();
     const base = baseDef();
     return h(
@@ -950,7 +989,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
                   step: 'any',
                   onchange: (e: Event) => commit((e.target as HTMLInputElement).value),
                 });
-          return h('tr', { 'data-path': path, class: (isBad(path, bad) ? 'bad ' : '') + (changed ? 'changed' : '') }, h('td', { class: 'ed-k' }, path), h('td', {}, input));
+          return h('tr', { 'data-path': path, class: (isBad(path, bad) ? 'bad ' : '') + (changed ? 'changed' : '') }, h('td', { class: 'ed-k', 'data-tip': fieldTip(def, path) }, path), h('td', {}, input));
         }),
       ),
     );
@@ -977,7 +1016,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     code.ed.setDiagnostics(
       (evaluate().issues.get(unitId) ?? [])
         .filter((i) => i.severity !== 'info')
-        .map((i) => ({ ...where(joinPath(i.path)), severity: i.severity === 'error' ? 'error' : 'warning', message: `${i.code} ${i.message}${i.fix ? `\n→ ${i.fix}` : ''}` }) as const),
+        .map((i) => m.issueDiagnostic(text, where(joinPath(i.path)), i, res.spans.has(joinPath(i.path)))),
     );
     return res;
   };
