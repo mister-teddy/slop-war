@@ -2,9 +2,9 @@
 // browser and edits units, buildings, research, races and bots there: every change shows in the Editor, is checked and priced
 // live, and can be paused or undone by the player. Nothing here talks to the Slop War backend.
 
-import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { CODEX, describeApi, parseDocs } from '@slopwar/check/codex.ts';
+import { apiTypesSource } from './api-docs.ts';
 import { BridgeError, startBridge, type Bridge } from './bridge.ts';
 import { BRIDGE_PORT, type EditorOp, type EditorOps, type FileKind, type FileRef, type Json } from './protocol.ts';
 
@@ -12,7 +12,7 @@ export const SERVER_NAME = 'slop-war';
 const VERSION = '0.1.0';
 const API_URI = 'slop-war://api';
 let docs: ReturnType<typeof parseDocs> | undefined;
-const codex = (only?: string) => describeApi((docs ??= parseDocs(readFileSync(new URL('./types.ts', import.meta.resolve('@slopwar/api')), 'utf8'))), only);
+const codex = (only?: string) => describeApi((docs ??= parseDocs(apiTypesSource())), only);
 
 const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor open in their browser.
 1. Ask the player for the 4-character code the Editor shows after they click Connect agent, then call pair_editor.

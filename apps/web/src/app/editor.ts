@@ -32,23 +32,28 @@ interface Draft {
   unit: Def;
 }
 
+/** The MCP server, served by the site (packages/mcp/scripts/pack.ts): needs Node, no clone. */
+const MCP_PACKAGE = 'https://slop-war.com/mcp.tgz';
 const MCP_JSON = `{
   "mcpServers": {
     "slop-war": {
-      "command": "pnpm",
-      "args": ["-s", "slop", "mcp"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "${MCP_PACKAGE}"
+      ]
     }
   }
 }`;
-/** How each coding agent adds the MCP server, run from a clone of the game repo. Agents that read an `mcpServers` JSON file share one tab. */
+/** How each coding agent adds the MCP server. Agents that read an `mcpServers` JSON file share one tab. */
 const MCP_CLIENTS = [
-  { id: 'claude', label: 'Claude Code', file: null, tip: null, text: 'claude mcp add slop-war -- pnpm -s slop mcp' },
-  { id: 'codex', label: 'Codex', file: null, tip: null, text: 'codex mcp add slop-war -- pnpm -s slop mcp' },
+  { id: 'claude', label: 'Claude Code', file: null, tip: null, text: `claude mcp add slop-war -- npx -y ${MCP_PACKAGE}` },
+  { id: 'codex', label: 'Codex', file: null, tip: null, text: `codex mcp add slop-war -- npx -y ${MCP_PACKAGE}` },
   {
     id: 'json',
     label: 'Antigravity / Cursor / JSON',
     file: 'mcp.json',
-    tip: 'In the game repo folder:\nCursor: .cursor/mcp.json\nAntigravity: .agents/mcp_config.json\nWindsurf, VS Code and others: their MCP config file',
+    tip: 'Cursor: ~/.cursor/mcp.json\nAntigravity: its mcp_config.json\nWindsurf, VS Code and others: their MCP config file\nNeeds Node 22+',
     text: MCP_JSON,
   },
 ] as const;

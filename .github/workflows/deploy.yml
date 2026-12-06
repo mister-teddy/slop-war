@@ -98,6 +98,7 @@ jobs:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
           pnpm build
+          node packages/mcp/scripts/pack.ts apps/web/dist https://slop-war.com
           pnpm --filter @slopwar/gallery build
           mkdir -p apps/web/dist/gallery
           cp -R apps/gallery/dist/. apps/web/dist/gallery/

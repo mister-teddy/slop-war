@@ -108,10 +108,10 @@ pnpm measure                    # Layer 2 pricing
 
 `?quick&race=birds&vs=fish&bot=commander` starts a skirmish. `?attract` runs a bot demo.
 
-Agent drives the Editor over MCP:
+Agent drives the Editor over MCP (served by the site, no clone needed; `pnpm -s slop mcp` runs it from the repo):
 
 ```bash
-claude mcp add slop-war -- pnpm -s slop mcp
+claude mcp add slop-war -- npx -y https://slop-war.com/mcp.tgz
 ```
 
 ## Layout
