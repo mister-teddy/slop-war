@@ -45,6 +45,9 @@ export interface EditorState {
   race: string;
   races: string[];
   units: UnitSummary[];
+  buildings: string[];
+  research: string[];
+  bots: string[];
   unit: string;
   /** The unit definition being edited, without art and sound. */
   def: { [k: string]: Json };
@@ -60,6 +63,20 @@ export interface FieldChange {
 }
 
 type NoArgs = Record<string, never>;
+
+/** A file the Code tab can open: a unit, building or research of a race, the race's own fields, or a bot. */
+export type FileRef =
+  | { kind: 'unit' | 'building' | 'research'; race?: string; id: string }
+  | { kind: 'race'; race?: string }
+  | { kind: 'bot'; id: string };
+export type FileKind = FileRef['kind'];
+
+export interface EditorFile {
+  file: string;
+  source: string;
+  /** Check issues after the write; a file that does not parse has one SW0000 error. */
+  issues: EditorIssue[];
+}
 
 /** A practice match: your race (drafts included) flown by a bot against a house bot. */
 export interface MatchReport {
@@ -89,7 +106,8 @@ export interface EditorOps {
   select: { args: { race: string; unit: string }; result: EditorState };
   set: { args: { changes: FieldChange[] }; result: EditorState };
   reset: { args: NoArgs; result: EditorState };
-  code: { args: NoArgs; result: { file: string; source: string } };
+  read: { args: FileRef; result: EditorFile };
+  write: { args: { file: FileRef; source: string }; result: EditorFile };
   match: { args: MatchArgs; result: MatchReport };
 }
 export type EditorOp = keyof EditorOps;

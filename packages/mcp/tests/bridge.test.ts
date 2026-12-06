@@ -3,7 +3,7 @@ import { startBridge, type Bridge } from '../src/bridge.ts';
 import { SlopMcp } from '../src/server.ts';
 import type { BridgeEvent, EditorReply, EditorState } from '../src/protocol.ts';
 
-const STATE: EditorState = { race: 'bears', races: ['bears'], units: [], unit: 'ranger', def: { hp: 45 }, price: null, issues: [] };
+const STATE: EditorState = { race: 'bears', races: ['bears'], units: [], buildings: [], research: [], bots: [], unit: 'ranger', def: { hp: 45 }, price: null, issues: [] };
 
 /** A fake Editor tab: reads the event stream and answers every request. */
 async function fakeEditor(port: number, code: string, answer: (op: string, args: unknown) => unknown) {

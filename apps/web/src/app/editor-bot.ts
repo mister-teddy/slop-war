@@ -329,11 +329,27 @@ export function createBotMode(d: BotModeDeps) {
     );
   };
 
+  /** Every bot slot: house bots and drafts. */
+  const slots = () => [...new Set([...house().map((b) => b.id), ...drafts.keys()])];
+  /** Open a bot's Code tab for an agent; a new id with `src` makes a new bot. */
+  const openFile = async (slot: string, showCode: boolean, src?: string): Promise<string> => {
+    await load(slot);
+    if (src !== undefined) put(src, slot);
+    const now = text(slot);
+    if (now === undefined) throw new Error(`No bot '${slot}'. Bots: ${slots().join(', ')}.`);
+    open = slot;
+    if (showCode) tab = 'code';
+    d.rerender();
+    return now;
+  };
+
   return {
     left,
     main,
     right,
     run,
+    slots,
+    openFile,
     dispose: () => code?.ed.destroy(),
   };
 }

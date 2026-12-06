@@ -8,12 +8,12 @@ import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
-import { defaultFor, fieldsOf, infoAt, parseDocs, resolve } from '@slopwar/check/codex.ts';
+import { defaultFor, describeApi, fieldsOf, infoAt, parseDocs, resolve } from '@slopwar/check/codex.ts';
 import { ABILITY, BUILDING, RACE, RESEARCH, UNIT, WEAPON, validate, type Obj, type Spec } from '@slopwar/check/schema.ts';
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
-import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, MatchArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
+import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
@@ -481,7 +481,19 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       edited: isEdited(raceId, id),
       errors: (ev.issues.get(id) ?? []).filter((i) => i.severity === 'error').length,
     }));
-    return { race: raceId, races: raceIds, units, unit: unitId, def: clone(def) as { [k: string]: Json }, price: ev.prices.get(unitId) ?? null, issues: ev.issues.get(unitId) ?? [] };
+    const rd = composed();
+    return {
+      race: raceId,
+      races: raceIds,
+      units,
+      buildings: Object.keys(rd.buildings),
+      research: Object.keys(rd.research),
+      bots: bots.slots(),
+      unit: unitId,
+      def: clone(def) as { [k: string]: Json },
+      price: ev.prices.get(unitId) ?? null,
+      issues: ev.issues.get(unitId) ?? [],
+    };
   };
 
   // ------------------------------------------------------------ DOM skeleton
@@ -816,11 +828,57 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       pushStep({ icon: 'agent', text: `test match vs ${args.vs ?? 'commander'}`, live: false });
       return (await bots.run(args)).report;
     },
-    code: async () => {
-      if (follow) setTab('code');
-      pushStep({ icon: 'code', text: 'read code', live: false });
-      return { file: `units/${unitId}.ts`, source: source() };
+    read: async (f: FileRef): Promise<EditorFile> => {
+      await openFile(f, follow, false);
+      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id, follow), issues: [] };
+      return openedFile();
     },
+    write: async ({ file: f, source: text }: { file: FileRef; source: string }): Promise<EditorFile> => {
+      await openFile(f, true, true);
+      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id, true, text), issues: [] };
+      for (let i = 0; i < 100 && !(code && code.key === viewKey()); i++) await sleep(30);
+      if (!code) throw new Error('The Code tab did not open.');
+      await moveCursor(code.ed.view.dom);
+      code.ed.setText(text);
+      const problem = part ? await applyPartCode(text) : await applyCode(text);
+      cursor.classList.remove('on');
+      const out = openedFile();
+      return problem ? { ...out, source: text, issues: [{ code: 'SW0000', severity: 'error', message: problem, path: [] }, ...out.issues] } : out;
+    },
+  };
+
+  /** Open a file in the Editor for an agent: a unit, building, research, race fields or a bot. */
+  const openFile = async (f: FileRef, showCode: boolean, create: boolean) => {
+    await waitIfPaused();
+    if (f.kind === 'bot') {
+      pushStep({ icon: 'code', text: `bots/${f.id}`, live: false });
+      botMode = true;
+      return;
+    }
+    const r = f.race ?? raceId;
+    if (!races.has(r)) throw new Error(`Unknown race '${r}'. Races: ${raceIds.join(', ')}.`);
+    const rd = composed(r);
+    if (f.kind === 'building' || f.kind === 'research') {
+      const have = f.kind === 'building' ? rd.buildings : rd.research;
+      if (!have[f.id]) throw new Error(`Race '${r}' has no ${f.kind} '${f.id}'. Ids: ${Object.keys(have).join(', ')}.`);
+    }
+    if (f.kind === 'unit' && !rd.units[f.id] && !create) throw new Error(`Race '${r}' has no unit '${f.id}'. Units: ${Object.keys(rd.units).join(', ')}.`);
+    botMode = false;
+    raceId = r;
+    if (f.kind === 'unit') {
+      part = null;
+      if (rd.units[f.id]) unitId = f.id;
+      else addUnit();
+    } else part = { kind: f.kind, id: f.kind === 'race' ? r : f.id };
+    pushStep({ icon: 'code', text: openedFile().file, live: false });
+    if (showCode) tab = 'code';
+    renderAll();
+  };
+
+  const openedFile = (): EditorFile => {
+    if (!part) return { file: `${raceId}/units/${unitId}.ts`, source: source(), issues: (evaluate().issues.get(unitId) ?? []).filter((i) => i.severity !== 'info') };
+    const name = part.kind === 'race' ? 'index' : `${part.kind === 'building' ? 'buildings' : 'research'}/${part.id}`;
+    return { file: `${raceId}/${name}.ts`, source: partSource(), issues: partIssues() };
   };
 
   // ------------------------------------------------------------ left: races + units
@@ -1143,13 +1201,17 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
 
   /** What the player typed becomes the unit, once it reads as plain data. */
-  const applyCode = async (text: string) => {
+  const applyCode = async (text: string): Promise<string | null> => {
     const m = await loadCode();
-    if (!code || code.key !== viewKey()) return;
+    if (!code || code.key !== viewKey()) return 'The Code tab closed.';
     const res = markCode(m, text);
-    if (!res?.ok) return;
+    if (!res) return 'The Code tab closed.';
+    if (!res.ok) return res.error.message;
     const f = res.file;
-    const fail = (at: string, message: string) => code!.ed.setDiagnostics([{ ...(res.spans.get(at) ?? { from: 0, to: 0 }), severity: 'error', message }]);
+    const fail = (at: string, message: string) => {
+      code!.ed.setDiagnostics([{ ...(res.spans.get(at) ?? { from: 0, to: 0 }), severity: 'error', message }]);
+      return message;
+    };
     if (f.baseRace !== raceId) return fail('@baseRace', `baseRace is '${raceId}' here.`);
     const replaces = f.replaces ?? undefined;
     const raceUnits = races.get(raceId)!.units;
@@ -1164,6 +1226,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     renderTitle();
     renderCodeBar();
     markCode(m, text);
+    return null;
   };
 
   const codeBar = h('div', { class: 'ed-code-bar' });
@@ -1374,11 +1437,12 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     return res;
   };
 
-  const applyPartCode = async (text: string) => {
+  const applyPartCode = async (text: string): Promise<string | null> => {
     const m = await loadCode();
-    if (!code || code.key !== viewKey()) return;
+    if (!code || code.key !== viewKey()) return 'The Code tab closed.';
     const res = markPartCode(m, text);
-    if (!res?.ok) return;
+    if (!res) return 'The Code tab closed.';
+    if (!res.ok) return res.error.message;
     if (same(res.value, partBase())) partEdits.delete(partKey());
     else partEdits.set(partKey(), res.value as PartDef);
     version++;
@@ -1387,6 +1451,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     renderRight();
     renderTitle();
     markPartCode(m, text);
+    return null;
   };
 
   const renderPartCode = (): HTMLElement => {
@@ -1724,6 +1789,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     renderRight();
   };
 
+  // The same operations for an agent driving this page in a browser, with no local MCP server.
+  const pageAgent = window as unknown as { slopwarAgent?: typeof handlers & { api: (topic?: string) => string } };
+  pageAgent.slopwarAgent = { ...handlers, api: (topic) => describeApi(DOCS, topic) };
+
   renderHead();
   renderAll();
 
@@ -1731,6 +1800,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     el: root,
     dispose: () => {
       disposed = true;
+      delete pageAgent.slopwarAgent;
       cancelAnimationFrame(raf);
       link?.close();
       closeConnect?.(true);

@@ -1,12 +1,12 @@
 // Slop War MCP server (stdio). A coding agent pairs with the Editor open in the player's
-// browser and edits units there: every change animates in the Editor, is checked and priced
+// browser and edits units, buildings, research, races and bots there: every change shows in the Editor, is checked and priced
 // live, and can be paused or undone by the player. Nothing here talks to the Slop War backend.
 
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { CODEX, describeApi, parseDocs } from '@slopwar/check/codex.ts';
 import { BridgeError, startBridge, type Bridge } from './bridge.ts';
-import { BRIDGE_PORT, type EditorOp, type EditorOps, type Json } from './protocol.ts';
+import { BRIDGE_PORT, type EditorOp, type EditorOps, type FileKind, type FileRef, type Json } from './protocol.ts';
 
 export const SERVER_NAME = 'slop-war';
 const VERSION = '0.1.0';
@@ -20,7 +20,38 @@ const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor
    never write costs. A unit fails SW3007 when price.budget > 1 (worth more than 115 value per supply).
 3. Change units with set_unit_fields. Every change shows live in the Editor and returns the new price and issues
    (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.
-4. Call test_match to see how the race plays; read its story, faults and refused commands before the next change.`;
+4. Buildings, research, race fields and bots: read_file, then write_file with the whole new source.
+5. Call test_match to see how the race plays; read its story, faults and refused commands before the next change.`;
+
+const FILE_KINDS: Record<FileKind, string> = {
+  unit: 'a unit of a race (id: unit id)',
+  building: 'a building of a race (id: building id)',
+  research: 'a research of a race (id: research id)',
+  race: "the race's own fields: name, mechanics, economy (no id)",
+  bot: 'a bot, TypeScript against @slopwar/api (id: bot id; a new id makes a new bot)',
+};
+const FILE_PROPS = {
+  kind: { type: 'string', enum: Object.keys(FILE_KINDS), description: Object.entries(FILE_KINDS).map(([k, v]) => `${k}: ${v}`).join('; ') },
+  race: { type: 'string', description: 'Race id. Default: the race open in the Editor.' },
+  id: { type: 'string' },
+};
+
+function fileRef(a: ToolArgs): FileRef {
+  const kind = a.kind as FileKind;
+  const race = typeof a.race === 'string' && a.race ? { race: a.race } : {};
+  switch (kind) {
+    case 'race':
+      return { kind, ...race };
+    case 'bot':
+      return { kind, id: str(a.id, 'id') };
+    case 'unit':
+    case 'building':
+    case 'research':
+      return { kind, ...race, id: str(a.id, 'id') };
+    default:
+      throw new BridgeError(`'kind' is one of ${Object.keys(FILE_KINDS).join(', ')}.`);
+  }
+}
 
 interface ToolDef {
   name: string;
@@ -103,9 +134,21 @@ const TOOLS: ToolDef[] = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
-    name: 'get_unit_code',
-    description: 'The open unit as a TypeScript defineUnit() file (what Publish uploads).',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    name: 'read_file',
+    description: 'Open a unit, building, research, race or bot in the Editor\'s Code tab and return its TypeScript source.',
+    inputSchema: { type: 'object', properties: FILE_PROPS, required: ['kind'], additionalProperties: false },
+  },
+  {
+    name: 'write_file',
+    description:
+      'Replace the whole source of a unit, building, research, race or bot, as if the player typed it in the Code tab. ' +
+      'Returns the check issues (SWxxxx with a fix). Read the file first and keep its shape. Bots are checked by test_match.',
+    inputSchema: {
+      type: 'object',
+      properties: { ...FILE_PROPS, source: { type: 'string', description: 'The whole file.' } },
+      required: ['kind', 'source'],
+      additionalProperties: false,
+    },
   },
 ];
 
@@ -192,8 +235,10 @@ export class SlopMcp {
           ...(typeof args.vs === 'string' ? { vs: args.vs } : {}),
           ...(typeof args.minutes === 'number' ? { minutes: Math.min(20, Math.max(1, args.minutes)) } : {}),
         });
-      case 'get_unit_code':
-        return this.ask('code', {});
+      case 'read_file':
+        return this.ask('read', fileRef(args));
+      case 'write_file':
+        return this.ask('write', { file: fileRef(args), source: str(args.source, 'source') });
       default:
         throw new BridgeError(`Unknown tool '${name}'.`);
     }
