@@ -20,6 +20,7 @@ import { ownContent } from '../net/content.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
+import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
 import { createBotMode } from './editor-bot.ts';
 import { emblemCanvas } from './emblem.ts';
 import { unitSourceUrl } from './source-link.ts';
@@ -345,7 +346,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const races = new Map<string, RaceDef>([...forks].map(([id, f]) => [id, f.race]));
   const raceIds = () => [...races.keys()];
   /** Races you can fork from: the house races and every race you have. */
-  const forkable = (): RaceDef[] => [...RACE_IDS.filter((id) => !id.includes('+') && !RACES[id]!.ref).map((id) => RACES[id]!.data), ...races.values()];
+  const forkable = (): RaceDef[] => [...BUILTIN_RACES, ...races.values()];
   /** Emblem of a race: a fork shows the one of the race it came from. */
   const emblem = (r: string, px: number) => emblemCanvas((RACES[r] ? r : forks.get(r)?.from ?? null) as never, px);
   let raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
@@ -992,9 +993,12 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       ),
     );
     if (botMode) {
-      const testRaces = [...new Set([...raceIds(), ...RACE_IDS.filter((r) => !r.includes('+') && !RACES[r]!.ref)])];
-      const testStrip = h('div', { class: 'ed-races' }, ...testRaces.map((r) => raceBtn(r, r === botRace, () => (botRace = r))));
-      left.append(modes, h('div', { class: 'ed-sec', 'data-tip': 'Race your bot plays in ⚔ Test' }, '🧬'), testStrip, bots.left());
+      const testRaces = [...new Set([...raceIds(), ...BUILTIN_RACES.map((r) => r.id)])];
+      const tied = bots.raceOf();
+      const testStrip = tied
+        ? h('div', { class: 'ed-races wrap locked', 'data-tip': '🔒' }, raceBtn(tied, true, () => {}))
+        : h('div', { class: 'ed-races wrap' }, ...testRaces.map((r) => raceBtn(r, r === botRace, () => (botRace = r))));
+      left.append(modes, testStrip, bots.left());
       return;
     }
     if (!races.has(raceId) || picking === 'race') {
@@ -1922,7 +1926,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const bots = createBotMode({
     app,
     loadCode,
-    race: () => (races.has(botRace) ? composed(botRace) : RACES[botRace]!.data),
+    raceDef: (id) => (races.has(id) ? composed(id) : RACES[id]?.data ?? null),
+    pickedRace: () => botRace,
     owner,
     mine: () => mineBots,
     rerender: () => renderAll(),

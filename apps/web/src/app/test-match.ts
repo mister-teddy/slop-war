@@ -13,35 +13,38 @@ import { prepareSeatsFor, startGame } from '../net/content.ts';
 
 
 const seated = new Map<string, string>();
-/** Your race under a private id, so its drafts never touch the real one. */
+/** A race under a private id, so its drafts never touch the real one. */
 function seatRace(race: RaceDef): string {
   const id = `draft-${race.id}`;
   const json = JSON.stringify({ ...race, id });
   if (seated.get(id) !== json) {
-    registerCheckedRace(JSON.parse(json) as RaceDef, `Your ${race.name}`);
+    registerCheckedRace(JSON.parse(json) as RaceDef, race.name);
     seated.set(id, json);
   }
   return id;
 }
 
-export async function testMatch(o: {
-  race: RaceDef;
+/** A bot and the race it plays, drafts applied. */
+export interface Contender {
   bot: string;
-  vs: string;
-  vsRace: string;
+  race: RaceDef;
+}
+
+export async function testMatch(o: {
+  you: Contender;
+  vs: Contender;
   map?: string;
   minutes?: number;
   onProgress?: (f: number) => void;
 }): Promise<{ report: MatchReport; replay: ReplayFile }> {
-  const mine = seatRace(o.race);
   const map = o.map ?? MAPS[0]!.id;
   const seed = ((Math.random() * 0x7fffffff) | 0) || 7;
   const g = await startGame({
     map: loadMap(map),
     seed,
     players: [
-      { name: 'You', race: mine, color: 1, team: 0, bot: o.bot },
-      { name: 'House', race: o.vsRace, color: 0, team: 1, bot: o.vs },
+      { name: 'You', race: seatRace(o.you.race), color: 1, team: 0, bot: o.you.bot },
+      { name: 'Them', race: seatRace(o.vs.race), color: 0, team: 1, bot: o.vs.bot },
     ],
   });
   const rec = new TranscriptRecorder();

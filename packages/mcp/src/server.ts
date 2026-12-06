@@ -117,13 +117,13 @@ const TOOLS: ToolDef[] = [
   {
     name: 'test_match',
     description:
-      'Play a practice match in the player\'s browser: the race open in the Editor, with every unsaved change, flown by a bot against a house bot. ' +
+      'Play a practice match in the player\'s browser: a bot against another, each on the race it names (drafts applied). A race-agnostic bot plays the race picked in the Editor, its opponent mirrors it. ' +
       'Returns result, minutes, the turning points, your bot\'s faults (with stack), commands the game refused (SW8xxx, with hints) and its console.log lines. Takes about a minute.',
     inputSchema: {
       type: 'object',
       properties: {
         bot: { type: 'string', description: 'Bot flying your race: a house bot id (cadet, captain, commander) or the bot open in the Editor\'s bot tab. Default: commander.' },
-        vs: { type: 'string', description: 'House bot to play against. Default: commander.' },
+        vs: { type: 'string', description: 'Bot to play against: a house bot or one of the player\'s. Default: commander.' },
         minutes: { type: 'number', minimum: 1, maximum: 20, description: 'Game minutes before it is decided on score. Default 20, the ranked length.' },
       },
       additionalProperties: false,

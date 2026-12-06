@@ -4181,6 +4181,16 @@ input.switch:disabled {
   gap: 4px;
 }
 
+.ed-races.wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  margin-top: 8px;
+}
+
+.ed-races.locked .ed-race {
+  cursor: default;
+}
+
 .ed-race {
   flex: 1;
   display: grid;
