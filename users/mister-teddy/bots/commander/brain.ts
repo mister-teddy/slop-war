@@ -2119,7 +2119,8 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
   if (!ab) return false;
   if (ab.requires && ctx.me.upgrades.indexOf(ab.requires) < 0) return false;
   if ((u.cooldowns[key] ?? 0) > 0 || u.energy < ab.energy) return false;
-  if (u.autocast && ab.energy > 0) return false;
+  // the engine already casts autocast abilities
+  if (ab.autocast && u.autocast) return false;
   const reach = ab.range + 2;
   // effects that hit both sides count our own units in the area against the cast
   const mine = ab.affects === 'all';
