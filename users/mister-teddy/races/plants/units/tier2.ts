@@ -1,8 +1,8 @@
-// Tier 2 mobile Plants (Elder Sunbloom): agile floating Reedpaws, Dreamcap casters, and Glowgourd detectors.
+// Tier 2 mobile Plants (Elder Sunbloom): floating Reedpaws, Dreamcap casters, Glowgourd detectors and Snapmaw biters.
 import { area, reveal, status, wall } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
-  chompSound, cinderpodArt, dreamcapArt, fumePuff, glowgourdArt, kaboom, podPlop, reedpawArt, sunny, voice, wiltDeath,
+  chompSound, cinderpodArt, dreamcapArt, fumePuff, glowgourdArt, kaboom, podPlop, reedpawArt, snapmawArt, sunny, voice, wiltDeath,
 } from '../art.ts';
 
 export const cinderpod = b.unit({
@@ -66,4 +66,14 @@ export const glowgourd = b.unit({
   },
   art: glowgourdArt,
   sound: voice(sunny(920), wiltDeath(650), sunny(960), { flare: sunny(1150) }),
+});
+
+export const snapmaw = b.unit({
+  name: 'Snapmaw',
+  desc: 'A purple flytrap hopping along in its pot. Its crushing bite devastates heavy armor up close.',
+  tier: 2, from: 'potting-grove', requires: ['elder-sunbloom'],
+  supply: 2, hp: 260, armor: 1, speed: 3.0, sight: 8, size: 'medium', attributes: ['armored', 'bio'],
+  weapons: [{ name: 'Crushing Bite', damage: 26, cooldown: 1.3, range: 0.6, targets: 'ground', bonus: { armored: 16 } }],
+  art: snapmawArt,
+  sound: voice(chompSound(240), wiltDeath(380), sunny(420)),
 });

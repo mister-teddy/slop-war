@@ -342,46 +342,26 @@ function rootedSpitterArt(light: Color, main: Color, dark: Color, frost = false)
 export const podspitterArt = rootedSpitterArt(C.leafLight, C.leaf, C.leafDark, false);
 export const frostpodArt = rootedSpitterArt(C.frostLight, C.frost, C.frostDark, true);
 
-/** Rooted Snapmaw Turret: giant purple toothy flytrap bursting from lush leaves! */
+/** Snapmaw: purple toothy flytrap hopping along in its clay pot. */
 export const snapmawArt: Sprite = {
   parts: [
-    ...turfBed(1.08),
-    { part: 'jawL', shape: 'curve', start: [-0.25, 0.08], segments: [{ cp1: [0.48, 1.12], cp2: [1.08, 0.94], to: [1.38, 0.18] }, { cp1: [0.6, 0.42], to: [-0.25, 0.08] }], closed: true, fill: C.maw, stroke: '#3d1452', width: 0.06 },
-    { part: 'jawL', shape: 'poly', points: [[0.34, 0.55], [0.48, 0.88], [0.64, 0.58], [0.82, 0.88], [0.96, 0.52], [1.16, 0.7], [1.18, 0.32]], fill: C.white },
-    { part: 'jawR', shape: 'curve', start: [-0.25, -0.08], segments: [{ cp1: [0.48, -1.12], cp2: [1.08, -0.94], to: [1.38, -0.18] }, { cp1: [0.6, -0.42], to: [-0.25, -0.08] }], closed: true, fill: C.maw, stroke: '#3d1452', width: 0.06 },
-    { part: 'jawR', shape: 'poly', points: [[0.34, -0.55], [0.48, -0.88], [0.64, -0.58], [0.82, -0.88], [0.96, -0.52], [1.16, -0.7], [1.18, -0.32]], fill: C.white },
-    { part: 'head', shape: 'ellipse', x: -0.22, y: 0, rx: 0.58, ry: 0.52, fill: { kind: 'radial', x: -0.12, y: 0, r: 0.6, stops: [C.mawLight, C.maw] }, stroke: '#3d1452', width: 0.06 },
-    { part: 'head', shape: 'ellipse', x: 0.48, y: 0, rx: 0.38, ry: 0.25, fill: C.mawInside },
-    { part: 'head', shape: 'poly', points: [[-0.64, 0.34], [-1.1, 0.42], [-0.78, 0], [-1.1, -0.42], [-0.64, -0.34]], fill: 'team' },
+    ...potBase(0.62),
+    { part: 'jawL', shape: 'curve', start: [-0.18, 0.06], segments: [{ cp1: [0.35, 0.81], cp2: [0.78, 0.68], to: [0.99, 0.13] }, { cp1: [0.43, 0.3], to: [-0.18, 0.06] }], closed: true, fill: C.maw, stroke: '#3d1452', width: 0.06 },
+    { part: 'jawL', shape: 'poly', points: [[0.24, 0.4], [0.35, 0.63], [0.46, 0.42], [0.59, 0.63], [0.69, 0.37], [0.84, 0.5], [0.85, 0.23]], fill: C.white },
+    { part: 'jawR', shape: 'curve', start: [-0.18, -0.06], segments: [{ cp1: [0.35, -0.81], cp2: [0.78, -0.68], to: [0.99, -0.13] }, { cp1: [0.43, -0.3], to: [-0.18, -0.06] }], closed: true, fill: C.maw, stroke: '#3d1452', width: 0.06 },
+    { part: 'jawR', shape: 'poly', points: [[0.24, -0.4], [0.35, -0.63], [0.46, -0.42], [0.59, -0.63], [0.69, -0.37], [0.84, -0.5], [0.85, -0.23]], fill: C.white },
+    { part: 'head', shape: 'ellipse', x: -0.16, y: 0.0, rx: 0.42, ry: 0.37, fill: { kind: 'radial', x: -0.09, y: 0.0, r: 0.43, stops: [C.mawLight, C.maw] }, stroke: '#3d1452', width: 0.06 },
+    { part: 'head', shape: 'ellipse', x: 0.35, y: 0.0, rx: 0.27, ry: 0.18, fill: C.mawInside },
+    { part: 'head', shape: 'poly', points: [[-0.46, 0.24], [-0.79, 0.3], [-0.56, 0.0], [-0.79, -0.3], [-0.46, -0.24]], fill: 'team' },
   ],
   anim: {
+    move: [bob('head', 0.4, 0.06)],
     idle: [sway('jawL', 1.6, 8), sway('jawR', 1.6, -8)],
     attack: [
       track('jawL', 0.4, [{ t: 0, rotate: 24 }, { t: 0.32, rotate: -28 }, { t: 1, rotate: 24 }]),
       track('jawR', 0.4, [{ t: 0, rotate: -24 }, { t: 0.32, rotate: 28 }, { t: 1, rotate: -24 }]),
       lunge('head', 0.4, 0.22),
     ],
-  },
-};
-
-/** Rooted Puffcap Turret: chunky purple mushroom blasting wide piercing spore lines! */
-export const puffcapArt: Sprite = {
-  parts: [
-    ...turfBed(1.06),
-    { part: 'nozzle', shape: 'rect', x: 0.42, y: -0.28, w: 0.68, h: 0.56, round: 0.25, fill: C.cap, stroke: C.capDark, width: 0.05 },
-    { part: 'nozzle', shape: 'ellipse', x: 1.12, y: 0, rx: 0.22, ry: 0.42, fill: C.capGas, stroke: C.capDark, width: 0.05 },
-    { part: 'nozzle', shape: 'ellipse', x: 1.15, y: 0, rx: 0.12, ry: 0.26, fill: C.capDark },
-    { part: 'cap', shape: 'circle', x: -0.04, y: 0, r: 0.78, fill: { kind: 'radial', x: 0.12, y: -0.1, r: 0.82, stops: [C.capGas, C.cap] }, stroke: C.capDark, width: 0.06 },
-    { part: 'cap', shape: 'circle', x: -0.4, y: 0.36, r: 0.18, fill: 'team' },
-    { part: 'cap', shape: 'circle', x: -0.4, y: -0.36, r: 0.18, fill: 'team' },
-    { part: 'cap', shape: 'circle', x: -0.52, y: 0, r: 0.16, fill: 'team-light' },
-    ...eyes('cap', 0.28, 0.26, 0.16),
-    { part: 'cap', shape: 'line', from: [0.18, 0.44], to: [0.42, 0.18], stroke: C.capDark, width: 0.06 },
-    { part: 'cap', shape: 'line', from: [0.18, -0.44], to: [0.42, -0.18], stroke: C.capDark, width: 0.06 },
-  ],
-  anim: {
-    idle: [pulse('cap', 2.0, 1.05), pulse('nozzle', 2.0, 1.06)],
-    attack: [recoil('nozzle', 0.35, -0.2), pulse('nozzle', 0.35, 1.26)],
   },
 };
 

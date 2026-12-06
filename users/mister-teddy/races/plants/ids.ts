@@ -4,13 +4,12 @@ import { kit } from '@slopwar/api';
 export type Units =
   | 'sproutling' | 'tumblepea' | 'blastberry' | 'shellnut'
   | 'reedpaw' | 'cinderpod' | 'dreamcap' | 'glowgourd'
-  | 'duskcap' | 'maize-mortar';
+  | 'snapmaw' | 'duskcap' | 'maize-mortar';
 
 export type Buildings =
   | 'sunbloom-heart' | 'elder-sunbloom' | 'solstice-crown'
   | 'sunbulb' | 'nectar-well' | 'potting-grove'
-  | 'podspitter' | 'frostpod' | 'snapmaw' | 'ironnut' | 'thornbed' | 'needle-cactus'
-  | 'puffcap' | 'frostmelon' | 'emberstump';
+  | 'podspitter' | 'frostpod' | 'ironnut' | 'frostmelon' | 'emberstump';
 
 export type Research = 'rapid-volley' | 'daze-spores' | 'lily-breeze' | 'hardened-rind' | 'deep-roots';
 

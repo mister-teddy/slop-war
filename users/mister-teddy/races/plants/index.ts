@@ -1,14 +1,12 @@
-// Plants: a special living turret-garden race! Almost every building is an expressive,
-// rooted garden plant that attacks or fortifies (Podspitter, Frostpod, Snapmaw, Ironnut
-// Bastion, Thornbed, Needle Cactus, Puffcap, Frostmelon Catapult, Emberstump), planted on
-// lush turf spread by Sunbulbs—paired with a tight mobile potted army to finish the fight.
+// Plants: a living turret-garden race. Rooted defenders (Podspitter, Frostpod, Ironnut Bastion,
+// Frostmelon Catapult, Emberstump) planted on turf spread by Sunbulbs, plus a mobile potted army.
 import { b } from './ids.ts';
 import { blastberry, shellnut, sproutling, tumblepea } from './units/tier1.ts';
-import { cinderpod, dreamcap, glowgourd, reedpaw } from './units/tier2.ts';
+import { cinderpod, dreamcap, glowgourd, reedpaw, snapmaw } from './units/tier2.ts';
 import { duskcap, maizeMortar } from './units/tier3.ts';
 import {
-  elderSunbloom, emberstump, frostmelon, frostpod, ironnut, nectarWell, needleCactus,
-  podspitter, pottingGrove, puffcap, snapmaw, solsticeCrown, sunbloomHeart, sunbulb, thornbed,
+  elderSunbloom, emberstump, frostmelon, frostpod, ironnut, nectarWell,
+  podspitter, pottingGrove, solsticeCrown, sunbloomHeart, sunbulb,
 } from './buildings.ts';
 import { research } from './research.ts';
 import { emblem } from './emblem.ts';
@@ -16,7 +14,7 @@ import { emblem } from './emblem.ts';
 export default b.race({
   id: 'plants',
   name: 'Plants',
-  desc: 'A living turret-garden! Sunbulbs spread green turf across the map so you can root attacking plants everywhere—Podspitters, Frostpods, Snapmaws, Puffcaps, Frostmelons, Ironnut Bastions and Emberstumps—backed by a punchy mobile potted army.',
+  desc: 'A living turret-garden: Sunbulbs spread turf where Podspitters, Frostpods, Ironnut Bastions, Frostmelons and Emberstumps take root, backed by a mobile potted army.',
   theme: 'turret-garden defenders, spreading sunbulb turf, flaming aura, garrison bastions, mobile potted finishers',
   emblem,
   mechanics: { build: 'summon', production: 'queue', placement: 'ground', sustain: 'regenerate' },
@@ -24,14 +22,13 @@ export default b.race({
   townhall: 'sunbloom-heart',
   units: {
     sproutling, tumblepea, blastberry, shellnut,
-    reedpaw, cinderpod, dreamcap, glowgourd,
+    reedpaw, cinderpod, dreamcap, glowgourd, snapmaw,
     duskcap, 'maize-mortar': maizeMortar,
   },
   buildings: {
     'sunbloom-heart': sunbloomHeart, 'elder-sunbloom': elderSunbloom, 'solstice-crown': solsticeCrown,
     sunbulb, 'nectar-well': nectarWell, 'potting-grove': pottingGrove,
-    podspitter, frostpod, snapmaw, ironnut, thornbed, 'needle-cactus': needleCactus,
-    puffcap, frostmelon, emberstump,
+    podspitter, frostpod, ironnut, frostmelon, emberstump,
   },
   research,
 });

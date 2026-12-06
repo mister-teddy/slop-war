@@ -1,13 +1,10 @@
-// Plants buildings: a true living turret-garden!
-// Only 6 lean core structures (Sunbloom Heart -> Elder Sunbloom -> Solstice Crown, Sunbulb,
-// Nectar Well, and one Potting Grove), plus 9 expressive rooted plant defenders (Podspitter,
-// Frostpod, Snapmaw, Ironnut Bastion, Thornbed, Needle Cactus, Puffcap, Frostmelon Catapult,
-// and Emberstump aura) you plant anywhere across your spreading turf!
+// Plants buildings: 6 core structures (Sunbloom Heart -> Elder Sunbloom -> Solstice Crown,
+// Sunbulb, Nectar Cup, Potting Grove) and 5 rooted defenders (Podspitter, Frostpod, Ironnut
+// Bastion, Frostmelon Catapult, Emberstump aura) planted anywhere on the spreading turf.
 import type { Shape } from '@slopwar/api';
 import { b } from './ids.ts';
 import {
-  buildingSounds, chompSound, frostmelonArt, frostpodArt, fumePuff, iceChime, podPlop,
-  podspitterArt, puffcapArt, pulse, snapmawArt, sunny, sway, turfBed,
+  buildingSounds, frostmelonArt, frostpodArt, iceChime, podPlop, podspitterArt, pulse, sunny, sway, turfBed,
 } from './art.ts';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -49,7 +46,7 @@ export const sunbloomHeart = b.building({
 
 export const elderSunbloom = b.building({
   name: 'Elder Sunbloom',
-  desc: 'A twin-ringed golden mother-flower spreading wider turf. Unlocks tier 2 units and Puffcap turrets.',
+  desc: 'A twin-ringed golden mother-flower spreading wider turf. Unlocks tier 2 units.',
   role: 'tech', techLevel: 2, upgradeOf: 'sunbloom-heart', footprint: 'large', hp: 2000, armor: 1, spread: 13,
   art: {
     parts: [
@@ -130,9 +127,9 @@ export const nectarWell = b.building({
 
 export const pottingGrove = b.building({
   name: 'Potting Grove',
-  desc: 'A bustling vine-draped arbor that pots all mobile Plants—from Volley Sprouts and Blastberries to Reedpaws, Duskcaps, and the Maize Mortar—and researches garden upgrades.',
+  desc: 'A bustling vine-draped arbor that pots every mobile Plant and researches garden upgrades.',
   role: 'production', footprint: 'medium', hp: 1100, armor: 1,
-  trains: ['tumblepea', 'blastberry', 'shellnut', 'cinderpod', 'reedpaw', 'dreamcap', 'glowgourd', 'duskcap', 'maize-mortar'],
+  trains: ['tumblepea', 'blastberry', 'shellnut', 'cinderpod', 'reedpaw', 'dreamcap', 'glowgourd', 'snapmaw', 'duskcap', 'maize-mortar'],
   art: {
     parts: [
       ...turfBed(1.26),
@@ -150,7 +147,7 @@ export const pottingGrove = b.building({
 });
 
 // ---------------------------------------------------------------------------
-// 9 Living Attacking & Fortifying Garden Turrets!
+// 5 Rooted Garden Defenders
 // ---------------------------------------------------------------------------
 
 export const podspitter = b.building({
@@ -174,15 +171,6 @@ export const frostpod = b.building({
   sound: { attack: iceChime(860), ...buildingSounds(780) },
 });
 
-export const snapmaw = b.building({
-  name: 'Snapmaw',
-  desc: 'A huge purple toothed flytrap rooted in the front row. Devastates heavy armor and melee rushers up close.',
-  role: 'defense', footprint: 'small', hp: 620, armor: 2,
-  weapons: [{ name: 'Crushing Bite', damage: 38, cooldown: 1.35, range: 2.4, targets: 'ground', bonus: { armored: 20 } }],
-  art: snapmawArt,
-  sound: { attack: chompSound(240), ...buildingSounds(380) },
-});
-
 export const ironnut = b.building({
   name: 'Ironnut Bastion',
   desc: 'A towering armored nut-barricade that holds the front row and garrisons up to 4 mobile plants inside to fire safely!',
@@ -200,53 +188,6 @@ export const ironnut = b.building({
     anim: { idle: [pulse('shell', 2.8, 1.03)] },
   },
   sound: buildingSounds(320),
-});
-
-export const thornbed = b.building({
-  name: 'Thornbed',
-  desc: 'A bristling steel-spiked bramble patch that shreds and slows ground enemies marching across your turf.',
-  role: 'defense', footprint: 'small', hp: 520, armor: 2,
-  weapons: [{ name: 'Ground Spikes', damage: 13, cooldown: 1.0, range: 3.8, targets: 'ground', splash: { radius: 1.4, falloff: 'linear' }, slow: { amount: 0.35, duration: 2 } }],
-  art: {
-    parts: [
-      { part: 'mat', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#335e28', stroke: 'team', width: 0.08 },
-      ...[[0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5], [0, 0]].map(([x, y]): Shape => ({
-        part: 'spikes', shape: 'poly', points: [[x! - 0.2, y!], [x!, y! - 0.32], [x! + 0.2, y!], [x!, y! + 0.2]], fill: '#dce4ec', stroke: '#4a5568', width: 0.04,
-      })),
-    ],
-    anim: { idle: [pulse('spikes', 2.2, 1.05)], attack: [pulse('spikes', 0.3, 1.24)] },
-  },
-  sound: { attack: chompSound(420), ...buildingSounds(460) },
-});
-
-export const needleCactus = b.building({
-  name: 'Needle Cactus',
-  desc: 'A tall grinning cactus spire. Detects cloaked enemies and snipes flyers out of the sky from 8.5 tiles.',
-  role: 'defense', footprint: 'small', hp: 420, armor: 1, detector: true,
-  weapons: [{ name: 'Sky Needles', damage: 12, hits: 2, cooldown: 1.05, range: 8.5, targets: 'air', bonus: { light: 6 }, projectile: { speed: 20, look: 'spike' } }],
-  art: {
-    parts: [
-      ...turfBed(0.95),
-      { part: 'arms', shape: 'rect', x: -1.18, y: -0.26, w: 2.36, h: 0.52, round: 0.4, fill: '#3b9636', stroke: '#1d591b', width: 0.06 },
-      { part: 'body', shape: 'circle', x: 0, y: 0, r: 0.82, fill: '#6bd138', stroke: '#1d591b', width: 0.07 },
-      { part: 'flower', shape: 'circle', x: 0, y: -0.35, r: 0.34, fill: 'team', stroke: '#ffd838', width: 0.06 },
-      { part: 'body', shape: 'circle', x: -0.24, y: 0.16, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
-      { part: 'body', shape: 'circle', x: 0.24, y: 0.16, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
-      { part: 'body', shape: 'circle', x: -0.22, y: 0.16, r: 0.06, fill: '#141418' },
-      { part: 'body', shape: 'circle', x: 0.26, y: 0.16, r: 0.06, fill: '#141418' },
-    ],
-    anim: { idle: [sway('arms', 2.8, 5)], attack: [pulse('flower', 0.3, 1.25)] },
-  },
-  sound: { attack: podPlop(780), ...buildingSounds(620) },
-});
-
-export const puffcap = b.building({
-  name: 'Puffcap',
-  desc: 'A grumpy violet mushroom turret that blasts wide piercing lines of purple spores straight through dense ground armies.',
-  role: 'defense', footprint: 'small', hp: 540, armor: 2, requires: ['elder-sunbloom'],
-  weapons: [{ name: 'Piercing Fumes', damage: 24, cooldown: 1.4, range: 6.5, targets: 'ground', line: { width: 1.2 }, bonus: { armored: 8 } }],
-  art: puffcapArt,
-  sound: { attack: fumePuff(640), ...buildingSounds(480) },
 });
 
 export const frostmelon = b.building({
