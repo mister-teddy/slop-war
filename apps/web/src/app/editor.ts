@@ -960,14 +960,17 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
 
   // ------------------------------------------------------------ left: races + units
 
+  const raceBtn = (r: string, on: boolean, pick: () => void) =>
+    h(
+      'button',
+      { type: 'button', class: 'ed-race' + (on ? ' on' : ''), 'data-race': r, 'data-tip': races.get(r)?.name ?? RACES[r]?.name ?? r, onclick: () => { app.audio.ui('click'); pick(); renderAll(); } },
+      emblem(r, 26),
+    );
+  /** Races a bot can play in ⚔ Test: yours, then the house ones. */
+  const testRaces = () => [...new Set([...raceIds(), ...HOUSE_RACES])];
+
   const renderLeft = () => {
     left.innerHTML = '';
-    const raceBtn = (r: string, on: boolean, pick: () => void) =>
-      h(
-        'button',
-        { type: 'button', class: 'ed-race' + (on ? ' on' : ''), 'data-race': r, 'data-tip': races.get(r)?.name ?? RACES[r]?.name ?? r, onclick: () => { app.audio.ui('click'); pick(); renderAll(); } },
-        emblem(r, 26),
-      );
     const strip = h(
       'div',
       { class: 'ed-races' },
@@ -992,11 +995,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       ),
     );
     if (botMode) {
-      const testRaces = [...new Set([...raceIds(), ...HOUSE_RACES])];
       const tied = bots.raceOf();
       const testStrip = tied
         ? h('div', { class: 'ed-races wrap locked', 'data-tip': '🔒' }, raceBtn(tied, true, () => {}))
-        : h('div', { class: 'ed-races wrap' }, ...testRaces.map((r) => raceBtn(r, r === botRace, () => (botRace = r))));
+        : h('div', { class: 'ed-races wrap' }, ...testRaces().map((r) => raceBtn(r, r === botRace, () => (botRace = r))));
       left.append(modes, testStrip, bots.left());
       return;
     }
@@ -1927,6 +1929,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     loadCode,
     raceDef: (id) => (races.has(id) ? composed(id) : RACES[id]?.data ?? null),
     pickedRace: () => botRace,
+    testRaces,
+    raceBtn,
     owner,
     mine: () => mineBots,
     rerender: () => renderAll(),

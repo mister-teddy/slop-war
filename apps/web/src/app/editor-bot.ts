@@ -21,6 +21,8 @@ export interface BotModeDeps {
   raceDef: (id: string) => RaceDef | null;
   /** The race a race-agnostic bot plays in ⚔ Test. */
   pickedRace: () => string;
+  testRaces: () => readonly string[];
+  raceBtn: (id: string, on: boolean, pick: () => void) => HTMLElement;
   /** The signed-in player and their published bots. */
   owner: () => string | null;
   mine: () => readonly BotCatalogEntry[];
@@ -53,6 +55,8 @@ export function createBotMode(d: BotModeDeps) {
   let tab: 'guided' | 'code' | 'test' = 'guided';
   let code: { slot: string; ed: CodeEditor } | null = null;
   let vs = 'commander';
+  /** The race a race-agnostic opponent plays; null mirrors yours. */
+  let vsRace: string | null = null;
   let running = false;
   let progress = 0;
   let last: { slot: string; report: MatchReport; replay: ReplayFile } | null = null;
@@ -115,7 +119,7 @@ export function createBotMode(d: BotModeDeps) {
     const you = await contender(args.bot ?? (text() !== undefined ? open : 'commander'), d.pickedRace());
     const opp = args.vs ?? vs;
     if (!opponents().includes(opp)) throw new Error(`No bot '${opp}'. Pick one of: ${opponents().join(', ')}.`);
-    const them = await contender(opp, you.race.id);
+    const them = await contender(opp, vsRace ?? you.race.id);
     return testMatch({ you, vs: them, ...(args.minutes ? { minutes: args.minutes } : {}), onProgress: (f) => (progress = f) });
   };
 
@@ -296,6 +300,16 @@ export function createBotMode(d: BotModeDeps) {
         h('span', { class: 'ed-pills-k' }, 'vs'),
         ...opponents().map((id) => h('button', { type: 'button', class: 'ed-pill' + (id === vs ? ' on' : ''), onclick: () => { vs = id; d.rerender(); } }, botName(id))),
         h('button', { type: 'button', class: 'mbtn primary compact', disabled: running, onclick: () => void go() }, running ? '⏳' : '⚔ Test'),
+      ),
+      h(
+        'div',
+        { class: 'ed-races wrap' + (raceOf(vs) ? ' locked' : '') },
+        ...(raceOf(vs)
+          ? [d.raceBtn(raceOf(vs)!, true, () => {})]
+          : [
+              h('button', { type: 'button', class: 'ed-race' + (vsRace ? '' : ' on'), 'data-tip': 'Mirror', onclick: () => { vsRace = null; d.rerender(); } }, '⇆'),
+              ...d.testRaces().map((r) => d.raceBtn(r, r === vsRace, () => (vsRace = r))),
+            ]),
       ),
       running ? h('div', { class: 'sim-bar' }, h('div', { class: 'sim-bar-fill', style: `width:${Math.round(progress * 100)}%` })) : null,
       error ? h('div', { class: 'ed-issue error' }, error) : null,
