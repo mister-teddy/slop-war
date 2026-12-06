@@ -3,6 +3,7 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { HOUSE_OWNER } from '@slopwar/api';
 import { TICK_RATE, runBotMatch, type BotMatchSeat, type PlayerStats, type ReplayMilestone } from '@slopwar/engine';
 
 interface Challenge {
@@ -80,6 +81,17 @@ function onScore(stats: PlayerStats[]): 0 | 1 | -1 {
   return a === b ? -1 : a > b ? 0 : 1;
 }
 
+/** A house bot is entered as `bots/<id>/v<n>` under the player's own handle. */
+async function seatOrHouse(seat: (spec: string, idx: number) => Promise<BotMatchSeat>, spec: string, idx: number): Promise<BotMatchSeat> {
+  try {
+    return await seat(spec, idx);
+  } catch (e) {
+    const house = spec.replace(/^[^/]+\//, `${HOUSE_OWNER}/`);
+    if (house === spec) throw e;
+    return seat(house, idx);
+  }
+}
+
 export async function playQueue(
   ledger: string,
   rawBase: string,
@@ -96,9 +108,13 @@ export async function playQueue(
   for (const f of files) {
     const c = readJson<Challenge>(join(qdir, f), null as unknown as Challenge);
     const specs = [botSpec(c.challenger, c.challenger_entry), botSpec(c.defender, c.defender_entry)];
+    // TODO: unit and race entries need a house bot flying the composed race, and replays that can rebuild it.
+    if (!specs[0] || !specs[1]) {
+      console.log(`waiting ${c.id}: ${c.challenger_entry} vs ${c.defender_entry}`);
+      continue;
+    }
     try {
-      if (!specs[0] || !specs[1]) throw new Error(`only bots can play: ${c.challenger_entry} vs ${c.defender_entry}`);
-      const seats = [await seat(specs[0], 0), await seat(specs[1], 1)];
+      const seats = [await seatOrHouse(seat, specs[0], 0), await seatOrHouse(seat, specs[1], 1)];
       const map = c.map ?? DEFAULT_MAP;
       const r = runBotMatch({ mapId: map, seed: seedOf(c.id), seats, matchId: c.id });
       const winner = r.winners.length === 1 ? (r.winners[0] as 0 | 1) : onScore(r.game.players.map((p) => p.stats));
