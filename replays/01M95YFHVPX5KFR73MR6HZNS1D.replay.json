@@ -1,0 +1,196 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-06T19:28:09.961Z",
+  "map": "twin-craters",
+  "seed": 1317737739,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Cadet (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@2"
+    }
+  ],
+  "log": [],
+  "ticks": 8951,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M95YFHVPX5KFR73MR6HZNS1D",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/cadet@2",
+        "botHash": "097ecc232be60f13",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 444355238,
+    "turningPointTick": 8234,
+    "summary": "Sky Talon (Birds) won in 7m27s — decisive moment at 7:03: Cadet (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2538,
+      "time": 126,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Bunkhouse",
+      "x": 2352,
+      "y": 2544
+    },
+    {
+      "tick": 3258,
+      "time": 162,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet (Bears) expanded (Grand Lodge)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 3468,
+      "time": 173,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 3678,
+      "time": 183,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Steamworks",
+      "x": 2512,
+      "y": 2320
+    },
+    {
+      "tick": 4039,
+      "time": 201,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 4447,
+      "time": 222,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 496,
+      "y": 720
+    },
+    {
+      "tick": 5909,
+      "time": 295,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Workshop",
+      "x": 2672,
+      "y": 2256
+    },
+    {
+      "tick": 5997,
+      "time": 299,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Armory",
+      "x": 2256,
+      "y": 2672
+    },
+    {
+      "tick": 6924,
+      "time": 346,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Cadet (Bears) lost ~543 value",
+      "x": 2398.8870126784204,
+      "y": 1729.4589121018948
+    },
+    {
+      "tick": 7686,
+      "time": 384,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Cadet (Bears) lost ~523 value",
+      "x": 2396.6801007257977,
+      "y": 2409.9902906903085
+    },
+    {
+      "tick": 7739,
+      "time": 386,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 8386,
+      "time": 419,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Cadet (Bears) lost ~525 value",
+      "x": 2720.58859338929,
+      "y": 2334.3514543015913
+    },
+    {
+      "tick": 8474,
+      "time": 423,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet (Bears) lost a Grand Lodge!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 8532,
+      "time": 426,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet (Bears) lost a Grand Lodge!",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 8951,
+      "time": 447,
+      "kind": "gg",
+      "player": 1,
+      "text": "Cadet (Bears) was defeated"
+    }
+  ]
+}

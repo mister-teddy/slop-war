@@ -1,0 +1,178 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-06T19:30:13.532Z",
+  "map": "frostline",
+  "seed": 1884874860,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9041,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M968B4X99HCH2M0AAATBD7FA",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@1",
+        "botHash": "3857ca00117a6bf0",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2041063069,
+    "turningPointTick": 8699,
+    "summary": "Sky Talon (Birds) won in 7m32s — decisive moment at 7:27: Timber Blitz (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2709,
+      "time": 135,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 2896,
+      "y": 1328
+    },
+    {
+      "tick": 3214,
+      "time": 160,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 3024,
+      "y": 1424
+    },
+    {
+      "tick": 3596,
+      "time": 179,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4080,
+      "time": 204,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 3024,
+      "y": 1200
+    },
+    {
+      "tick": 4168,
+      "time": 208,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 688,
+      "y": 1136
+    },
+    {
+      "tick": 4593,
+      "time": 229,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 464,
+      "y": 1104
+    },
+    {
+      "tick": 5371,
+      "time": 268,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 2768,
+      "y": 1104
+    },
+    {
+      "tick": 6582,
+      "time": 329,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~493 value",
+      "x": 2721.5117677382846,
+      "y": 1332.2271217921043
+    },
+    {
+      "tick": 7494,
+      "time": 374,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~498 value",
+      "x": 2722.7319569604297,
+      "y": 1287.7297176846578
+    },
+    {
+      "tick": 8239,
+      "time": 411,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~573 value",
+      "x": 2887.137427008987,
+      "y": 1419.361353100255
+    },
+    {
+      "tick": 8939,
+      "time": 446,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~1000 value",
+      "x": 3275.191648634273,
+      "y": 1385.450138104175
+    },
+    {
+      "tick": 8945,
+      "time": 447,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 9041,
+      "time": 452,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz (Bears) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-06T19:29:11.339Z",
+  "map": "twin-craters",
+  "seed": 532119232,
+  "players": [
+    {
+      "name": "Captain (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@2"
+    },
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9491,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M95YFJTYA9R6ANPY66XNANHW",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/captain@2",
+        "botHash": "588d14511eabe775",
+        "faults": 0,
+        "rejectedCommands": 6,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 26,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2565754873,
+    "turningPointTick": 8695,
+    "summary": "Sky Talon (Birds) won in 7m54s — decisive moment at 5:55: Captain (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 3019,
+      "time": 150,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Bunkhouse",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 3804,
+      "time": 190,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 4304,
+      "time": 215,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 4359,
+      "time": 217,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 2576,
+      "y": 2352
+    },
+    {
+      "tick": 4676,
+      "time": 233,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Steamworks",
+      "x": 816,
+      "y": 400
+    },
+    {
+      "tick": 4835,
+      "time": 241,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 2320,
+      "y": 2416
+    },
+    {
+      "tick": 5562,
+      "time": 278,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Armory",
+      "x": 624,
+      "y": 752
+    },
+    {
+      "tick": 5564,
+      "time": 278,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Workshop",
+      "x": 816,
+      "y": 560
+    },
+    {
+      "tick": 6130,
+      "time": 306,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 7101,
+      "time": 355,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 7535,
+      "time": 376,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~480 value",
+      "x": 711.2184272925774,
+      "y": 672.9588014556929
+    },
+    {
+      "tick": 8010,
+      "time": 400,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 8235,
+      "time": 411,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~793 value",
+      "x": 1367.2275601007807,
+      "y": 368.56291979096943
+    },
+    {
+      "tick": 8935,
+      "time": 446,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~1025 value",
+      "x": 647.2964823198226,
+      "y": 429.3916518431918
+    },
+    {
+      "tick": 9348,
+      "time": 467,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9491,
+      "time": 474,
+      "kind": "gg",
+      "player": 0,
+      "text": "Captain (Bears) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-06T19:27:17.448Z",
+  "map": "twin-craters",
+  "seed": 2017985500,
+  "players": [
+    {
+      "name": "Cadet (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/cadet@2"
+    },
+    {
+      "name": "Cadet (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@2"
+    }
+  ],
+  "log": [],
+  "ticks": 16131,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M95TSKS4JFXBEJG4NMKF2JP2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Cadet (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/cadet@2",
+        "botHash": "097ecc232be60f13",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/cadet@2",
+        "botHash": "097ecc232be60f13",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3937500569,
+    "turningPointTick": 14613,
+    "summary": "Cadet (Bears) won in 13m26s — decisive moment at 12:01: Cadet (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2531,
+      "time": 126,
+      "kind": "tech",
+      "player": 0,
+      "text": "Cadet (Bears) teched to Bunkhouse",
+      "x": 2352,
+      "y": 2544
+    },
+    {
+      "tick": 2762,
+      "time": 138,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Bunkhouse",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 3262,
+      "time": 163,
+      "kind": "expand",
+      "player": 0,
+      "text": "Cadet (Bears) expanded (Grand Lodge)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 3498,
+      "time": 174,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 3565,
+      "time": 178,
+      "kind": "tech",
+      "player": 0,
+      "text": "Cadet (Bears) teched to Steamworks",
+      "x": 2512,
+      "y": 2320
+    },
+    {
+      "tick": 3878,
+      "time": 193,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Steamworks",
+      "x": 496,
+      "y": 720
+    },
+    {
+      "tick": 5797,
+      "time": 289,
+      "kind": "tech",
+      "player": 0,
+      "text": "Cadet (Bears) teched to Workshop",
+      "x": 2672,
+      "y": 2256
+    },
+    {
+      "tick": 6001,
+      "time": 300,
+      "kind": "tech",
+      "player": 0,
+      "text": "Cadet (Bears) teched to Armory",
+      "x": 2256,
+      "y": 2672
+    },
+    {
+      "tick": 6144,
+      "time": 307,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Workshop",
+      "x": 816,
+      "y": 528
+    },
+    {
+      "tick": 6944,
+      "time": 347,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Armory",
+      "x": 880,
+      "y": 336
+    },
+    {
+      "tick": 9378,
+      "time": 468,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet (Bears) expanded (Grand Lodge)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 9502,
+      "time": 475,
+      "kind": "expand",
+      "player": 0,
+      "text": "Cadet (Bears) expanded (Grand Lodge)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 9938,
+      "time": 496,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Cadet (Bears) lost ~280 value",
+      "x": 1612.1749719806098,
+      "y": 1085.7411500957921
+    },
+    {
+      "tick": 11196,
+      "time": 559,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Cadet (Bears) lost ~478 value",
+      "x": 2198.4539044627522,
+      "y": 1833.237000686948
+    },
+    {
+      "tick": 11544,
+      "time": 577,
+      "kind": "tech",
+      "player": 0,
+      "text": "Cadet (Bears) teched to Science Lab",
+      "x": 2352,
+      "y": 2800
+    },
+    {
+      "tick": 12031,
+      "time": 601,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Cadet (Bears) lost ~480 value",
+      "x": 2338.3338639253598,
+      "y": 2387.4386026382326
+    },
+    {
+      "tick": 12064,
+      "time": 603,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet (Bears) teched to Science Lab",
+      "x": 336,
+      "y": 720
+    },
+    {
+      "tick": 13402,
+      "time": 670,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Cadet (Bears) lost ~735 value",
+      "x": 2435.073175936934,
+      "y": 2402.1151898972043
+    },
+    {
+      "tick": 13780,
+      "time": 689,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet (Bears) expanded (Grand Lodge)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 14153,
+      "time": 707,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Cadet (Bears) lost ~550 value",
+      "x": 2375.1133992386785,
+      "y": 2453.034309006836
+    },
+    {
+      "tick": 14422,
+      "time": 721,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Cadet (Bears) lost a Grand Lodge!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 14853,
+      "time": 742,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Cadet (Bears) lost ~925 value",
+      "x": 2320.3283682087067,
+      "y": 2586.767694205843
+    },
+    {
+      "tick": 15260,
+      "time": 763,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Cadet (Bears) lost a Grand Lodge!",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 15967,
+      "time": 798,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Cadet (Bears) lost a Grand Lodge!",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 16075,
+      "time": 803,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Cadet (Bears) lost ~575 value",
+      "x": 2800.4172354100883,
+      "y": 1589.1189655756295
+    },
+    {
+      "tick": 16131,
+      "time": 806,
+      "kind": "gg",
+      "player": 0,
+      "text": "Cadet (Bears) was defeated"
+    }
+  ]
+}

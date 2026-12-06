@@ -1,0 +1,70 @@
+{
+  "bots": [
+    {
+      "owner": "amber-wren",
+      "id": "sky-talon",
+      "version": 1,
+      "entry": "bots/sky-talon/v1",
+      "name": "Sky Talon",
+      "race": "birds",
+      "elo": 1285,
+      "wins": 7,
+      "losses": 1
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "captain",
+      "version": 2,
+      "entry": "bots/captain/v2",
+      "name": "Captain",
+      "race": "bears",
+      "elo": 1228,
+      "wins": 4,
+      "losses": 2
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "commander",
+      "version": 2,
+      "entry": "bots/commander/v2",
+      "name": "Commander",
+      "race": "bears",
+      "elo": 1187,
+      "wins": 1,
+      "losses": 2
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "vine-raid",
+      "version": 1,
+      "entry": "bots/vine-raid/v1",
+      "name": "Vine Raid",
+      "race": "plants",
+      "elo": 1186,
+      "wins": 1,
+      "losses": 2
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "cadet",
+      "version": 2,
+      "entry": "bots/cadet/v2",
+      "name": "Cadet",
+      "race": "bears",
+      "elo": 1167,
+      "wins": 1,
+      "losses": 3
+    },
+    {
+      "owner": "copper-moth",
+      "id": "timber-blitz",
+      "version": 1,
+      "entry": "bots/timber-blitz/v1",
+      "name": "Timber Blitz",
+      "race": "bears",
+      "elo": 1147,
+      "wins": 1,
+      "losses": 5
+    }
+  ]
+}

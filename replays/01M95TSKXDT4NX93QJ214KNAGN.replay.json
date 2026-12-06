@@ -1,0 +1,268 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-06T19:27:46.662Z",
+  "map": "frostline",
+  "seed": 581378862,
+  "players": [
+    {
+      "name": "Captain (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@2"
+    },
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 18000,
+  "winners": [],
+  "meta": {
+    "matchId": "01M95TSKXDT4NX93QJ214KNAGN",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/captain@2",
+        "botHash": "588d14511eabe775",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1381531786,
+    "turningPointTick": 16504,
+    "summary": "Match ended in a draw after 15m00s."
+  },
+  "milestones": [
+    {
+      "tick": 2479,
+      "time": 123,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Bunkhouse",
+      "x": 720,
+      "y": 1136
+    },
+    {
+      "tick": 3754,
+      "time": 187,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 4017,
+      "time": 200,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Steamworks",
+      "x": 752,
+      "y": 1296
+    },
+    {
+      "tick": 4141,
+      "time": 207,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Workshop",
+      "x": 560,
+      "y": 1424
+    },
+    {
+      "tick": 5330,
+      "time": 266,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 5759,
+      "time": 287,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Armory",
+      "x": 560,
+      "y": 1008
+    },
+    {
+      "tick": 7137,
+      "time": 356,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9419,
+      "time": 470,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Science Lab",
+      "x": 816,
+      "y": 1456
+    },
+    {
+      "tick": 9504,
+      "time": 475,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Airfield",
+      "x": 432,
+      "y": 848
+    },
+    {
+      "tick": 9758,
+      "time": 487,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 12409,
+      "time": 620,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~510 value",
+      "x": 1694.815248348315,
+      "y": 898.8819260622346
+    },
+    {
+      "tick": 13109,
+      "time": 655,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~375 value",
+      "x": 2336.644860622213,
+      "y": 1657.9691164272285
+    },
+    {
+      "tick": 13400,
+      "time": 670,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 13705,
+      "time": 685,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 13809,
+      "time": 690,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~505 value",
+      "x": 2018.8600043051308,
+      "y": 1890.2659031784385
+    },
+    {
+      "tick": 14120,
+      "time": 706,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 14509,
+      "time": 725,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~1100 value",
+      "x": 1484.406823615241,
+      "y": 2075.861399000715
+    },
+    {
+      "tick": 15209,
+      "time": 760,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~790 value",
+      "x": 2828.8748150714164,
+      "y": 1036.5001859206145
+    },
+    {
+      "tick": 15417,
+      "time": 770,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 16044,
+      "time": 802,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~460 value",
+      "x": 2521.666531558544,
+      "y": 1110.8634614758303
+    },
+    {
+      "tick": 16744,
+      "time": 837,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~1155 value",
+      "x": 2000.3785522519909,
+      "y": 1866.4635481434802
+    },
+    {
+      "tick": 16795,
+      "time": 839,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 17677,
+      "time": 883,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    }
+  ]
+}
