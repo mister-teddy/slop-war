@@ -331,12 +331,10 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
 
   // ------------------------------------------------------------------ replays
 
-  const openMatchReplay = async (m: ArenaMatch, takeover = false) => {
+  const openMatchReplay = async (m: ArenaMatch) => {
     try {
       const rep = m.localReplay ?? (await app.arena.fetchReplay(m.replayUrl ?? m.id));
-      const ref = m.replayUrl ?? m.id;
-      const tick = takeover ? (m.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
-      await app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
+      await app.launchReplay(rep, m.replayUrl ?? m.id);
     } catch (e) {
       showToast(`Replay unavailable: ${(e as Error).message}`, 'err');
     }
@@ -488,8 +486,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           h(
             'div',
             { class: 'match-actions' },
-            h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void openMatchReplay(m, false) }, '▶ Watch'),
-            h('button', { type: 'button', class: 'mbtn compact', onclick: () => void openMatchReplay(m, true) }, '⚔ Take Control'),
+            h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void openMatchReplay(m) }, '▶ Watch'),
             reportButton(() => battleReport({ match: m }), true),
             m.source === 'official'
               ? h('button', { type: 'button', class: 'mbtn compact', onclick: () => { void navigator.clipboard?.writeText(shareUrl); showToast('🔗 Copied', 'ok'); } }, '🔗 Link')
@@ -661,12 +658,11 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
 
   const urlIn = h('input', { type: 'text', placeholder: '🔗 Replay link or match ID', spellcheck: false }) as HTMLInputElement;
 
-  const open = async (ref: string, m?: ArenaMatch, takeover = false) => {
+  const open = async (ref: string, m?: ArenaMatch) => {
     err = '';
     try {
       const rep = m?.localReplay ?? (await app.arena.fetchReplay(ref));
-      const tick = takeover ? (m?.turningPointTick ?? rep.meta?.turningPointTick ?? Math.floor(rep.ticks * 0.5)) : 0;
-      await app.launchReplay(rep, ref, { seekTick: tick, promptTakeover: takeover });
+      await app.launchReplay(rep, ref);
     } catch (e) {
       err = (e as Error).message;
       render();
@@ -741,7 +737,6 @@ export function createReplayArchiveScreen(app: App): HTMLElement {
             'div',
             { class: 'match-actions' },
             h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void open(ref, m) }, '▶ Watch'),
-            h('button', { type: 'button', class: 'mbtn compact', onclick: () => void open(ref, m, true) }, '⚔ Take Control'),
           ),
         ),
       );
