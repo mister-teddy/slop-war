@@ -3,7 +3,7 @@
 // result, the game's story, bot faults, rejected commands and console.log lines.
 
 import type { RaceDef } from '@slopwar/api';
-import { TICK_RATE } from '@slopwar/engine/constants.ts';
+import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { TranscriptRecorder, makeReplay, simulateReplay, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
@@ -45,7 +45,7 @@ export async function testMatch(o: {
     ],
   });
   const rec = new TranscriptRecorder();
-  const maxTicks = Math.floor((o.minutes ?? 12) * 60 * TICK_RATE);
+  const maxTicks = Math.floor((o.minutes ?? MATCH_MINUTES) * 60 * TICK_RATE);
   while (g.tick < maxTicks && !g.over) {
     const end = Math.min(maxTicks, g.tick + 240);
     while (g.tick < end && !g.over) {

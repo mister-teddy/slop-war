@@ -92,7 +92,7 @@ export function createBotMode(d: BotModeDeps) {
     await load(slot);
     const opp = house().find((b) => b.id === (args.vs ?? vs)) ?? house()[0]!;
     const race = d.race();
-    return testMatch({ race, bot: refFor(slot), vs: catalogRef(HOUSE_OWNER, opp), vsRace: opp.race ?? race.id, minutes: args.minutes ?? 10, onProgress: (f) => (progress = f) });
+    return testMatch({ race, bot: refFor(slot), vs: catalogRef(HOUSE_OWNER, opp), vsRace: opp.race ?? race.id, ...(args.minutes ? { minutes: args.minutes } : {}), onProgress: (f) => (progress = f) });
   };
 
   /** A new bot of yours, copied from a house bot or another of yours. */

@@ -11,6 +11,8 @@ export const CELLS_PER_TILE = TILE / CELL;
 /** Simulation ticks per game second. */
 export const TICK_RATE = 20;
 export const TICK_MS = 1000 / TICK_RATE;
+/** Game minutes before a bot match is decided on score. */
+export const MATCH_MINUTES = 20;
 /** Ticks per network turn (lockstep). */
 export const TICKS_PER_TURN = 2;
 

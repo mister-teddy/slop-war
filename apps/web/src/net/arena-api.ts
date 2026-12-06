@@ -1,7 +1,7 @@
 // Arena API client (talks to services/api Lambda), public ledger reader (GitHub ledger
 // branch), the house bots, and a local instant-match simulator for any published bots.
 
-import { TICK_RATE } from '@slopwar/engine/constants.ts';
+import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
@@ -606,7 +606,7 @@ export interface InstantMatchOptions {
  */
 export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<ArenaMatch> {
   const seed = ((Math.random() * 0x7fffffff) | 0) || 42;
-  const maxTicks = Math.floor((opts.maxMinutes ?? 12) * 60 * TICK_RATE);
+  const maxTicks = Math.floor((opts.maxMinutes ?? MATCH_MINUTES) * 60 * TICK_RATE);
   const setups: PlayerSetup[] = [
     { name: opts.challenger.name, race: opts.challenger.race, color: 1, team: 0, bot: opts.challenger.bot },
     { name: opts.defender.name, race: opts.defender.race, color: 0, team: 1, bot: opts.defender.bot },

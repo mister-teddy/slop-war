@@ -24,6 +24,7 @@ import {
   DEFS,
   RACE_IDS,
   RACES,
+  MATCH_MINUTES,
   TICK_RATE,
   computeUnitCounters,
   hashContent,
@@ -244,7 +245,7 @@ async function cmdMatch(): Promise<number> {
   }
   const mapId = opt('map', 'twin-craters')!;
   const seed = Number(opt('seed', '7'));
-  const maxTicks = Number(opt('ticks', String(15 * 60 * TICK_RATE)));
+  const maxTicks = Number(opt('ticks', String(MATCH_MINUTES * 60 * TICK_RATE)));
   const outFile = opt('out');
   const verify = flag('verify');
 

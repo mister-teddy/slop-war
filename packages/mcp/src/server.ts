@@ -124,7 +124,7 @@ const TOOLS: ToolDef[] = [
       properties: {
         bot: { type: 'string', description: 'Bot flying your race: a house bot id (cadet, captain, commander) or the bot open in the Editor\'s bot tab. Default: commander.' },
         vs: { type: 'string', description: 'House bot to play against. Default: commander.' },
-        minutes: { type: 'number', minimum: 1, maximum: 20, description: 'Game minutes before it is decided on score. Default 10.' },
+        minutes: { type: 'number', minimum: 1, maximum: 20, description: 'Game minutes before it is decided on score. Default 20, the ranked length.' },
       },
       additionalProperties: false,
     },

@@ -36,7 +36,7 @@ import {
   type WeaponDataView,
 } from '@slopwar/api';
 import { applyCommand, applyCommandDetailed } from './commands.ts';
-import { TICK_RATE, TILE } from './constants.ts';
+import { MATCH_MINUTES, TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
 import type { EntityDef, WeaponDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
@@ -1201,7 +1201,7 @@ export function runBotMatch(opts: {
   maxTicks?: number;
   matchId?: string;
 }): BotMatchResult {
-  const maxTicks = opts.maxTicks ?? 15 * 60 * TICK_RATE;
+  const maxTicks = opts.maxTicks ?? MATCH_MINUTES * 60 * TICK_RATE;
   const players: PlayerSetup[] = opts.seats.map((s) => ({
     name: s.name,
     race: s.race,
