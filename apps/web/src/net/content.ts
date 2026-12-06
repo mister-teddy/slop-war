@@ -2,7 +2,7 @@
 // branch (the house ones from users/mister-teddy), pinned to a version, through the same
 // loader as `slop match`. Versioned files never change, so they are cached for offline play.
 
-import { CATALOG_FILE, HOUSE_OWNER, catalogRef, parseRef, type BotCatalogEntry, type Catalog } from '@slopwar/api';
+import { CATALOG_FILE, HOUSE_OWNER, botFilePath, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog } from '@slopwar/api';
 import { RACES } from '@slopwar/engine/data/index.ts';
 import { Game, type SeatDrivers } from '@slopwar/engine/game.ts';
 import type { GameMap } from '@slopwar/engine/map/gamemap.ts';
@@ -46,6 +46,24 @@ const source: ContentSource = DEV ? devSource : {
   },
 };
 
+/** Bots that only exist in the Editor, seated as `draft/<id>@<n>` and read like any published file. */
+const DRAFT_OWNER = 'draft';
+const draftFiles = new Map<string, string>();
+let draftCount = 0;
+export function draftBotRef(id: string, text: string): string {
+  const ref = { owner: DRAFT_OWNER, id, version: ++draftCount };
+  draftFiles.set(botFilePath(ref), text);
+  return formatRef(ref);
+}
+const seatSource: ContentSource = {
+  read: (owner, path) => (owner === DRAFT_OWNER ? Promise.resolve(draftFiles.get(path) ?? Promise.reject(new Error(`No draft ${path}`))) : source.read(owner, path)),
+};
+/** The published source of a bot, to start a draft from. */
+export const botSourceText = (ref: string): Promise<string> => {
+  const r = parseRef(ref)!;
+  return seatSource.read(r.owner, botFilePath(r));
+};
+
 let house: Catalog = { bots: [], races: [] };
 
 /**
@@ -85,7 +103,7 @@ export const pinRaces = <T extends PlayerSetup>(players: T[]): T[] =>
   players.map((p) => (p.raceRef || !RACES[p.race]?.ref ? p : { ...p, raceRef: RACES[p.race]!.ref! }));
 
 /** Load the seats' pinned races and start their bots. */
-export const prepareSeatsFor = (players: readonly PlayerSetup[]): Promise<SeatDrivers> => prepareSeats(typescript, source, players);
+export const prepareSeatsFor = (players: readonly PlayerSetup[]): Promise<SeatDrivers> => prepareSeats(typescript, seatSource, players);
 
 /** The one way the client builds a game: pinned races registered, every bot running in the sandbox. */
 export async function startGame(init: { map: GameMap; players: PlayerSetup[]; seed: number }): Promise<Game> {
