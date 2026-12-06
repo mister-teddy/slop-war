@@ -6,7 +6,7 @@
 //    narrowing `if (u.type === 'kodiak')` restricts `u.cast(...)` ONLY to Kodiak's own
 //    abilities with exact target types (self vs point vs unit). Same for `b.train(...)`
 //    and `b.research(...)` on buildings.
-//  - Race-agnostic bots (`defineBot({ ... })`) can inspect any built-in or custom race
+//  - Race-agnostic bots (`defineBot({ ... })`) can inspect any house or custom race
 //    at runtime via `ctx.data`.
 //  - Strict fog-of-war observation: bots see only what their own Vision reveals.
 //  - Deterministic execution: no Math.random / Date / network; use `ctx.rng`, `ctx.tick`.

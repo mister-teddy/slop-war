@@ -8,7 +8,7 @@ import { abilityMeta, effectText, n, weaponMeta } from './format.ts';
 type Anim = 'idle' | 'move' | 'attack';
 
 // ---- data --------------------------------------------------------------------------
-const modules = import.meta.glob<RaceDef>(['../../../races/*/index.ts', '../../../users/*/races/*/index.ts'], { eager: true, import: 'default' });
+const modules = import.meta.glob<RaceDef>('../../../users/*/races/*/index.ts', { eager: true, import: 'default' });
 const races: RaceDef[] = Object.values(modules).filter((r) => r && r.id).sort((a, b) => a.name.localeCompare(b.name));
 
 // ---- page state ----------------------------------------------------------------------

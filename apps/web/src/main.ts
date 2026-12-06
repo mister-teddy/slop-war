@@ -1,5 +1,3 @@
-// register the built-in races, then the house user races, before anything reads the registries
-import '@slopwar/engine/races.ts';
 import './style.css';
 import { App } from './app/app.ts';
 import { openMultiplayer as openLiveLobby } from './app/lobby.ts';

@@ -19,7 +19,6 @@ import {
   typecheck,
   type Issue,
 } from '@slopwar/check';
-import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
 import {
   DEFS,
   RACE_IDS,
@@ -42,7 +41,7 @@ import { contentEntries, loadBotFile, nodeSource, prepareNodeSeats, readCatalog,
 const userDirs = (): string[] =>
   existsSync('users') ? readdirSync('users', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join('users', d.name)) : [];
 
-// The repo's user races (the house Plants and Birds), registered through the same checks as a
+// The repo's user races (the house ones included), registered through the same checks as a
 // downloaded race, so check, duel and --local matches know them.
 for (const u of userDirs()) for (const r of contentEntries(u, 'races')) await registerLocalRace(r.entry);
 
@@ -93,11 +92,8 @@ function usage(): void {
 async function cmdCheck(): Promise<number> {
   let targets = positional();
   if (!targets.length) {
-    // every race in races/ and every user's races and bots in users/
-    targets = [
-      ...contentEntries('.', 'races').map((e) => e.entry),
-      ...userDirs().flatMap((u) => [...contentEntries(u, 'races'), ...contentEntries(u, 'bots')].map((e) => e.entry)),
-    ];
+    // every user's races and bots in users/
+    targets = userDirs().flatMap((u) => [...contentEntries(u, 'races'), ...contentEntries(u, 'bots')].map((e) => e.entry));
   }
   const entries = targets.map((t) => (existsSync(t) && statSync(t).isDirectory() ? join(t, 'index.ts') : t));
   const doTc = !flag('no-typecheck');
@@ -200,11 +196,9 @@ async function seatRace(spec: string | undefined, fallback: string | undefined):
     const raceRef = parseRef(s) ? s : await latestRef(s.split('/')[0]!, 'races', s.split('/')[1]!);
     return { race: parseRef(raceRef)!.id, raceRef };
   }
-  if (!RACES[s] || (!flag('local') && !BUILTIN_RACES.some((r) => r.id === s))) {
-    if (flag('local')) throw new Error(`Unknown race '${s}'. Races: ${RACE_IDS.join(', ')}`);
-    return seatRace(await latestRef(HOUSE_OWNER, 'races', s), undefined);
-  }
-  return { race: s, ...(RACES[s]!.ref ? { raceRef: RACES[s]!.ref } : {}) };
+  if (!flag('local')) return seatRace(await latestRef(HOUSE_OWNER, 'races', s), undefined);
+  if (!RACES[s]) throw new Error(`Unknown race '${s}'. Races: ${RACE_IDS.join(', ')}`);
+  return { race: s };
 }
 
 /**

@@ -39,7 +39,7 @@ describe('bot static & determinism checker (SW6xxx)', () => {
     writeFileSync(
       file,
       `import { defineBot } from '@slopwar/api';
-       import type bears from '../../../../races/bears/index.ts';
+       import type bears from '../../races/bears/index.ts';
        export default defineBot<typeof bears>({
          id: 'wordy', name: 'Wordy', race: 'bears', avatar: 'dragon',
          desc: 'This description is far too long to fit on one Arena card line',
@@ -90,7 +90,7 @@ describe('bot static & determinism checker (SW6xxx)', () => {
     const file = makeTempFile(
       'wrong-ability.ts',
       `import { defineBot } from '${join(root, 'packages/api/src/index.ts')}';
-       import type bears from '${join(root, 'races/bears/index.ts')}';
+       import type bears from '${join(root, 'users/mister-teddy/races/bears/index.ts')}';
        export default defineBot<typeof bears>({
          id: 'wrong-cast', name: 'Wrong Cast', race: 'bears',
          onStep(ctx) {

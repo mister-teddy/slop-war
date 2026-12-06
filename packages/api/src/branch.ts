@@ -2,10 +2,11 @@
 // versioned file on its owner's `users/<handle>` branch of the game repo. A ContentRef pins one
 // exact version, so replays and lockstep rooms run the same content on every machine.
 
-/** Owner of the house bots, published on their branch next to their own content. */
+/** Owner of the house content, published on their branch next to their own. */
 export const HOUSE_OWNER = 'mister-teddy';
-/** The house bots everyone plays against and forks from; the rest of HOUSE_OWNER's content is personal. */
+/** The house bots and races everyone plays and forks from; the rest of HOUSE_OWNER's content is personal. */
 export const HOUSE_BOTS: readonly string[] = ['cadet', 'captain', 'commander'];
+export const HOUSE_RACES: readonly string[] = ['bears', 'fish', 'bugs'];
 /** Catalog of an owner's published content, at the root of their branch. */
 export const CATALOG_FILE = 'index.json';
 

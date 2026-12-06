@@ -129,15 +129,6 @@ importers:
       '@slopwar/check':
         specifier: workspace:*
         version: link:../check
-      '@slopwar/race-bears':
-        specifier: workspace:*
-        version: link:../../races/bears
-      '@slopwar/race-bugs':
-        specifier: workspace:*
-        version: link:../../races/bugs
-      '@slopwar/race-fish':
-        specifier: workspace:*
-        version: link:../../races/fish
 
   packages/mcp:
     dependencies:
@@ -174,24 +165,6 @@ importers:
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
-
-  races/bears:
-    dependencies:
-      '@slopwar/api':
-        specifier: workspace:*
-        version: link:../../packages/api
-
-  races/bugs:
-    dependencies:
-      '@slopwar/api':
-        specifier: workspace:*
-        version: link:../../packages/api
-
-  races/fish:
-    dependencies:
-      '@slopwar/api':
-        specifier: workspace:*
-        version: link:../../packages/api
 
 packages:
 

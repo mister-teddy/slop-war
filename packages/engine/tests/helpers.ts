@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-import '../src/races.ts';
 import { contentEntries, localSource, prepareNodeSeats, registerLocalRace } from '../../sandbox/src/node.ts';
 import { Game } from '../src/game.ts';
 import { MapBuilder, rect } from '../src/map/builder.ts';
@@ -8,7 +7,7 @@ import type { Command, GameEvent } from '../src/types.ts';
 import { TILE } from '../src/constants.ts';
 import type { Entity } from '../src/entity.ts';
 
-// The house user races (Plants, Birds), from this repo's users/ folder through the same checks
+// The house races, from this repo's users/ folder through the same checks
 // as a downloaded race; bots likewise come through the sandbox loader.
 const USERS = resolve(import.meta.dirname, '../../../users');
 for (const r of contentEntries(resolve(USERS, 'mister-teddy'), 'races')) await registerLocalRace(r.entry);

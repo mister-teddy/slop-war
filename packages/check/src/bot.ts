@@ -310,8 +310,8 @@ export async function checkBotFile(
               file,
               line: 1,
               column: 1,
-              message: `Bot targets race '${def.race}', which is not a built-in race (${opts.knownRaces.join(', ')}).`,
-              fix: `Make sure custom race '${def.race}' is loaded when running matches, or use a built-in race id.`,
+              message: `Bot targets race '${def.race}', which is not a known race (${opts.knownRaces.join(', ')}).`,
+              fix: `Make sure custom race '${def.race}' is loaded when running matches, or use a known race id.`,
             });
           }
         }

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Layer 2 headless pricing benchmark:
-//   node packages/engine/scripts/measure.ts                 measure every built-in race
+//   node packages/engine/scripts/measure.ts                 measure every house race
 //   node packages/engine/scripts/measure.ts bears           measure one race
 //   node packages/engine/scripts/measure.ts bears kodiak    measure one unit
-import '../src/races.ts';
+import { resolve } from 'node:path';
+import { contentEntries, registerLocalRace } from '../../sandbox/src/node.ts';
 import { RACE_IDS, RACES } from '../src/data/index.ts';
 import { measureRace, measureUnit, type UnitMeasurement } from '../src/measure.ts';
+
+for (const r of contentEntries(resolve(import.meta.dirname, '../../../users/mister-teddy'), 'races')) await registerLocalRace(r.entry);
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const json = process.argv.includes('--json');

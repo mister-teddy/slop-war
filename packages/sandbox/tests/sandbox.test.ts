@@ -1,7 +1,6 @@
 import { resolve } from 'node:path';
 import { formatRef } from '@slopwar/api';
 import { describe, expect, it } from 'vitest';
-import '@slopwar/engine/races.ts';
 import {
   computeUnitCounters,
   registerStandaloneUnit,

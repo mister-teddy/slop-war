@@ -2,7 +2,7 @@
 // auto-priced, counter-simulated (`slop duel units/frost-kodiak.ts`), and played in matches.
 
 import { defineUnit, linearGradient, radialGradient } from '@slopwar/api';
-import type bears from '../races/bears/index.ts';
+import type bears from '../users/mister-teddy/races/bears/index.ts';
 
 export default defineUnit<typeof bears>({
   id: 'frost-kodiak',

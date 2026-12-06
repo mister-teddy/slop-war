@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwar/api';
 import { priceRace } from '../../check/src/pricing.ts';
-import bearsData from '../../../races/bears/index.ts';
+import bearsData from '../../../users/mister-teddy/races/bears/index.ts';
 import mini from '../../check/tests/fixtures/mini/index.ts';
 import { Game } from '../src/game.ts';
 import { loadMap } from '../src/map/maps.ts';

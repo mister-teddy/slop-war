@@ -12,9 +12,6 @@
   },
   "dependencies": {
     "@slopwar/api": "workspace:*",
-    "@slopwar/check": "workspace:*",
-    "@slopwar/race-bears": "workspace:*",
-    "@slopwar/race-bugs": "workspace:*",
-    "@slopwar/race-fish": "workspace:*"
+    "@slopwar/check": "workspace:*"
   }
 }

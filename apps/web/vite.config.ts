@@ -7,13 +7,13 @@ import path from 'node:path';
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
- * Fingerprint of everything the lockstep simulation runs: the engine, the race data and pricing
- * it is built from, the bot sandbox, and the locked QuickJS and TypeScript versions. Clients
+ * Fingerprint of everything the lockstep simulation runs: the engine, the pricing races are built
+ * with, the bot sandbox, and the locked QuickJS and TypeScript versions. Clients
  * with different fingerprints must not play together, and each one is kept at v/<hash>/ for
  * the replays it recorded.
  */
 function simHash(): string {
-  const dirs = ['packages/engine/src', 'packages/api/src', 'packages/check/src/pricing.ts', 'packages/sandbox/src', 'races', 'pnpm-lock.yaml'].map((d) => path.join(REPO, d));
+  const dirs = ['packages/engine/src', 'packages/api/src', 'packages/check/src/pricing.ts', 'packages/sandbox/src', 'pnpm-lock.yaml'].map((d) => path.join(REPO, d));
   const files: string[] = [];
   const walk = (p: string): void => {
     const st = fs.statSync(p);

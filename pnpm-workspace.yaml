@@ -1,6 +1,5 @@
 packages:
   - packages/*
-  - races/*
   - apps/*
 
 # esbuild (via vitest) has an install script that only verifies its binary; not needed.

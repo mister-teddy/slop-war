@@ -2,7 +2,7 @@
 // (built-in or custom) and runs the full @slopwar/check schema, reference, pricing,
 // art/sound and mechanics checks against the resulting unit.
 
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { RaceDef, StandaloneUnitDef } from '@slopwar/api';
@@ -27,11 +27,13 @@ async function resolveBaseRace(baseRaceId: string, explicitRacePath?: string): P
     const mod = (await import(pathToFileURL(full).href)) as { default?: RaceDef };
     return mod.default;
   }
-  // Search upward for `races/<baseRaceId>/index.ts`
+  // Search upward for `races/<baseRaceId>/index.ts`, also in each users/<handle>/
   let cur = resolve('.');
   for (let i = 0; i < 6; i++) {
-    const candidate = join(cur, 'races', baseRaceId, 'index.ts');
-    if (existsSync(candidate)) {
+    const users = join(cur, 'users');
+    const homes = [cur, ...(existsSync(users) ? readdirSync(users).map((u) => join(users, u)) : [])];
+    const candidate = homes.map((d) => join(d, 'races', baseRaceId, 'index.ts')).find(existsSync);
+    if (candidate) {
       const mod = (await import(pathToFileURL(candidate).href)) as { default?: RaceDef };
       return mod.default;
     }
@@ -42,7 +44,7 @@ async function resolveBaseRace(baseRaceId: string, explicitRacePath?: string): P
   return undefined;
 }
 
-/** Load and validate a standalone unit file against its base race (built-in or `--race <path>`). */
+/** Load and validate a standalone unit file against its base race (a known race or `--race <path>`). */
 export async function checkUnitFile(
   entry: string,
   opts: { typecheck?: boolean; baseRace?: RaceDef; baseRacePath?: string; typecheckFn?: (f: string) => Issue[] } = {},
@@ -119,7 +121,7 @@ export async function checkUnitFile(
         line: 1,
         column: 1,
         message: `Unknown baseRace '${standalone.baseRace}'.`,
-        fix: `Set baseRace to one of the built-in races ('bears', 'fish', 'birds', 'bugs', 'plants') or pass --race <path> for a custom race.`,
+        fix: `Set baseRace to a known race ('bears', 'fish', 'birds', 'bugs', 'plants') or pass --race <path> for a custom race.`,
       });
     } else {
       if (standalone.replaces && !baseRace.units[standalone.replaces]) {

@@ -3,7 +3,7 @@
 // here too: its cursor drags the same sliders, every step lands in an activity rail the player
 // can pause and undo, so nobody needs to read code to follow along.
 
-import { TIER_LIMITS, UNIT_BOUNDS, type BotCatalogEntry, type RaceDef, type Size, type Sprite, type UnitDef } from '@slopwar/api';
+import { HOUSE_RACES, TIER_LIMITS, UNIT_BOUNDS, type BotCatalogEntry, type RaceDef, type Size, type Sprite, type UnitDef } from '@slopwar/api';
 import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
@@ -16,11 +16,10 @@ import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
-import { ownContent } from '../net/content.ts';
+import { houseRaceList, ownContent } from '../net/content.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
-import { BUILTIN_RACES } from '@slopwar/engine/races.ts';
 import { createBotMode } from './editor-bot.ts';
 import { emblemCanvas } from './emblem.ts';
 import { unitSourceUrl } from './source-link.ts';
@@ -346,7 +345,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const races = new Map<string, RaceDef>([...forks].map(([id, f]) => [id, f.race]));
   const raceIds = () => [...races.keys()];
   /** Races you can fork from: the house races and every race you have. */
-  const forkable = (): RaceDef[] => [...BUILTIN_RACES, ...races.values()];
+  const forkable = (): RaceDef[] => [...houseRaceList(), ...races.values()];
   /** Emblem of a race: a fork shows the one of the race it came from. */
   const emblem = (r: string, px: number) => emblemCanvas((RACES[r] ? r : forks.get(r)?.from ?? null) as never, px);
   let raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
@@ -993,7 +992,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       ),
     );
     if (botMode) {
-      const testRaces = [...new Set([...raceIds(), ...BUILTIN_RACES.map((r) => r.id)])];
+      const testRaces = [...new Set([...raceIds(), ...HOUSE_RACES])];
       const tied = bots.raceOf();
       const testStrip = tied
         ? h('div', { class: 'ed-races wrap locked', 'data-tip': '🔒' }, raceBtn(tied, true, () => {}))

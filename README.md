@@ -126,6 +126,5 @@ packages/mcp      MCP server + 127.0.0.1 bridge to the Editor
 packages/render   sprites and sounds
 apps/web          the game
 apps/gallery      unit gallery
-races/            bears, fish, bugs (built in)
-users/mister-teddy/   cadet, captain, commander, vine-raid + birds, plants
+users/mister-teddy/   house bots cadet, captain, commander + races bears, fish, bugs; personal vine-raid, birds, plants
 ```

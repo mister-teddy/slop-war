@@ -1,5 +1,5 @@
 // Standalone unit authoring contract: lets a player vibe-code a single custom unit
-// that attaches to either a built-in base race (e.g. 'bears') or a custom race,
+// that attaches to either a house base race (e.g. 'bears') or a custom race,
 // optionally replacing an existing unit in that race.
 
 import type { RaceDef, UnitDef } from './types.ts';
@@ -35,7 +35,7 @@ export type RaceResearchId<Race extends RaceDef> = Extract<keyof Race['research'
  *
  * ```ts
  * import { defineUnit } from '@slopwar/api';
- * import type bears from '../../races/bears/index.ts';
+ * import type bears from '../races/bears/index.ts';
  *
  * export default defineUnit<typeof bears>({
  *   id: 'frost-kodiak',

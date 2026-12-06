@@ -8,7 +8,6 @@
 //
 // Every game is run twice with the same seed; the state hashes must match (determinism).
 import { resolve } from 'node:path';
-import '../src/races.ts';
 import { contentEntries, localSource, prepareNodeSeats, registerLocalRace } from '../../sandbox/src/node.ts';
 import { Game } from '../src/game.ts';
 import { loadMap } from '../src/map/maps.ts';

@@ -2,7 +2,7 @@
 // branch (the house ones from users/mister-teddy), pinned to a version, through the same
 // loader as `slop match`. Versioned files never change, so they are cached for offline play.
 
-import { CATALOG_FILE, HOUSE_BOTS, HOUSE_OWNER, botFilePath, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
+import { CATALOG_FILE, HOUSE_BOTS, HOUSE_OWNER, HOUSE_RACES, botFilePath, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
 import { RACES } from '@slopwar/engine/data/index.ts';
 import { Game, type SeatDrivers } from '@slopwar/engine/game.ts';
 import type { GameMap } from '@slopwar/engine/map/gamemap.ts';
@@ -67,8 +67,7 @@ export const botSourceText = (ref: string): Promise<string> => {
 let house: Catalog = { bots: [], races: [] };
 
 /**
- * Load the house catalog and register the house races (Plants, Birds) before anything reads
- * the race registry. Returns an error message when it could not (offline on first visit).
+ * Load the house catalog and register its races before anything reads the race registry. Returns an error message when it could not (offline on first visit).
  */
 export async function bootContent(): Promise<string | null> {
   try {
@@ -83,6 +82,8 @@ export async function bootContent(): Promise<string | null> {
 export const houseBots = (): readonly BotCatalogEntry[] => house.bots;
 /** What `owner` has published on their user branch. */
 export const userCatalog = (owner: string): Promise<Catalog> => (owner === HOUSE_OWNER ? Promise.resolve(house) : readCatalog(source, owner));
+/** The house races, the ones everyone forks from. */
+export const houseRaceList = (): readonly RaceDef[] => HOUSE_RACES.flatMap((id) => (RACES[id] ? [RACES[id]!.data] : []));
 /** The house bots, the ones everyone plays against and forks from. */
 export const houseBotList = (): readonly BotCatalogEntry[] => house.bots.filter((b) => HOUSE_BOTS.includes(b.id));
 /** An owner's own published races (registered, so games can seat them) and bots. */
@@ -90,7 +91,8 @@ export async function ownContent(owner: string): Promise<{ races: RaceDef[]; bot
   const cat = await userCatalog(owner);
   const races: RaceDef[] = [];
   for (const r of cat.races) {
-    if (RACES[r.id] && !RACES[r.id]!.ref) continue;
+    if (owner === HOUSE_OWNER && HOUSE_RACES.includes(r.id)) continue;
+    if (RACES[r.id] && !RACES[r.id]!.ref?.startsWith(`${owner}/`)) continue;
     if (!RACES[r.id]) await loadRace(source, parseRef(catalogRef(owner, r))!);
     if (RACES[r.id]) races.push(RACES[r.id]!.data);
   }
