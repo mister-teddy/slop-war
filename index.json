@@ -1,0 +1,42 @@
+{
+  "bots": [
+    {
+      "id": "cadet",
+      "name": "Cadet",
+      "desc": "Slow build, one big wave",
+      "version": 1
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "desc": "Steady macro and timed pushes",
+      "version": 1
+    },
+    {
+      "id": "commander",
+      "name": "Commander",
+      "desc": "Macro, tech, counter, push",
+      "version": 1
+    },
+    {
+      "id": "vine-raid",
+      "name": "Vine Raid",
+      "desc": "Shellnuts taunt, sprouts shoot",
+      "race": "plants",
+      "avatar": "tumblepea",
+      "version": 1
+    }
+  ],
+  "races": [
+    {
+      "id": "birds",
+      "version": 1,
+      "name": "Birds"
+    },
+    {
+      "id": "plants",
+      "version": 1,
+      "name": "Plants"
+    }
+  ]
+}
