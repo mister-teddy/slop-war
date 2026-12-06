@@ -7,6 +7,7 @@
 import {
   defineBot,
   type BotContext,
+  type AbilityDataView,
   type BotDef,
   type BuildingDataView,
   type EnemyView,
@@ -15,6 +16,7 @@ import {
   type ResourceView,
   type UnitDataView,
   type Vec2,
+  type WeaponDataView,
 } from '@slopwar/api';
 
 type Ctx = BotContext;
@@ -49,7 +51,8 @@ interface Prof {
   defense: string;
   defenses: string[];
   detectorUnit: string;
-  growth: [string, string][];
+  /** sources (one: morph, several: merge) -> unit they become */
+  growth: [string[], string][];
   /** building key -> building it is morphed from */
   upgradeOf: Record<string, string>;
   /** unit key -> [deploy, undeploy] mode toggles */
@@ -196,6 +199,10 @@ const d2 = (a: Vec2, b: Vec2): number => {
 };
 const dist = (a: Vec2, b: Vec2): number => Math.sqrt(d2(a, b));
 
+/** Unit types that morph or merge into `u`. */
+const sourcesOf = (u: UnitDataView): string[] => (u.morphFrom ? [u.morphFrom] : u.mergeFrom ? [...u.mergeFrom] : []);
+const grown = (u: UnitDataView | undefined): boolean => !!u && sourcesOf(u).length > 0;
+
 // ------------------------------------------------------------------ profile from data
 
 function buildProfile(ctx: Ctx): Prof | null {
@@ -228,9 +235,11 @@ function buildProfile(ctx: Ctx): Prof | null {
       const p = u.from.find((f) => !bd(f)?.townhall && !upgradeOf[f]) ?? u.from[0];
       if (p) addB(p);
     }
-    if (u.morphFrom && depth < 4) {
-      const src = unitByKey[u.morphFrom];
-      if (src) for (const x of needsOf(src, seen, depth + 1)) if (out.indexOf(x) < 0) out.push(x);
+    if (depth < 4) {
+      for (const k of sourcesOf(u)) {
+        const src = unitByKey[k];
+        if (src) for (const x of needsOf(src, seen, depth + 1)) if (out.indexOf(x) < 0) out.push(x);
+      }
     }
     return out;
   };
@@ -239,16 +248,16 @@ function buildProfile(ctx: Ctx): Prof | null {
 
   const comp: Comp[] = [];
   const needs: Record<string, string[]> = {};
-  const growth: [string, string][] = [];
+  const growth: [string[], string][] = [];
   const toggles: Record<string, [string, string]> = {};
   const spells: Record<string, string[]> = {};
   let detectorUnit = '';
   let detTier = 9;
   for (const u of allU) {
     if (u.worker) continue;
-    if (!u.trainable && !u.morphFrom) continue;
+    if (!u.trainable && !grown(u)) continue;
     needs[u.type] = needsOf(u, {}, 0);
-    if (u.morphFrom) growth.push([u.morphFrom, u.type]);
+    if (grown(u)) growth.push([sourcesOf(u), u.type]);
     const on = u.abilities.find((a) => isMode(a) && ctx.data.ability(a)?.mode !== 'base');
     const off = u.abilities.find((a) => ctx.data.ability(a)?.mode === 'base');
     if (on && off) toggles[u.type] = [on, off];
@@ -299,7 +308,7 @@ function buildProfile(ctx: Ctx): Prof | null {
     return u ? unitEff(ctx, u, mix).eff : 0;
   };
   const t1 = comp
-    .filter((c) => c.tier === 1 && c.core && !unitByKey[c.unit]?.morphFrom && (unitByKey[c.unit]?.weapons ?? []).some((w) => w.targets !== 'air'))
+    .filter((c) => c.tier === 1 && c.core && !grown(unitByKey[c.unit]) && (unitByKey[c.unit]?.weapons ?? []).some((w) => w.targets !== 'air'))
     .sort((a, b) => effOf(b.unit) - effOf(a.unit) || (a.unit < b.unit ? -1 : 1));
   // the first production building must be buildable straight away (needs nothing but the townhall)
   const openNow = (b: string): boolean => (bd(b)?.requires ?? []).every((r) => !!bd(r)?.townhall);
@@ -402,14 +411,16 @@ function unitEff(ctx: Ctx, u: UnitDataView, mix: Mix): { eff: number; air: numbe
   const d = unitDps(u, mix);
   const dps = d.ground * (1 - mix.air) + d.air * mix.air;
   const hp = (u.hp + u.shields) * (1 + u.armor * 0.08);
-  // an evolved unit also costs what it grew from
-  let c = 0;
-  let cur: UnitDataView | undefined = u;
-  for (let i = 0; cur && i < 4; i++) {
-    c += cur.minerals + 0.8 * cur.gas;
-    cur = cur.morphFrom ? ctx.data.unit(cur.morphFrom) : undefined;
-  }
-  c = Math.max(10, c);
+  // an evolved or merged unit also costs what it grew from
+  const costOf = (x: UnitDataView, depth: number): number => {
+    let c = x.minerals + 0.8 * x.gas;
+    if (depth < 4) for (const k of sourcesOf(x)) {
+      const src = ctx.data.unit(k);
+      if (src) c += costOf(src, depth + 1);
+    }
+    return c;
+  };
+  const c = Math.max(10, costOf(u, 0));
   return { eff: (dps * hp * 100) / (c * c), air: d.air };
 }
 
@@ -565,6 +576,9 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
     if (p.needs[u.type] !== undefined || u.detector) {
       army.push(u);
       armySupply += unitData(u.type)?.supply ?? 1;
+    } else {
+      const d = unitData(u.type);
+      if (d && d.weapons.length && d.summonedBy.length) army.push(u);
     }
   }
   for (const e of ctx.eggs) if (e.hatching) inc(unitCount, e.hatching);
@@ -1337,7 +1351,7 @@ function pickUnit(ctx: Ctx, m: Mem, s: Snap, options: readonly string[]): string
   const avail: Comp[] = [];
   for (const c of p.comp) {
     const u = ctx.data.unit(c.unit);
-    if (!u || u.morphFrom || !techMet(ctx, u.requires)) continue;
+    if (!u || grown(u) || !techMet(ctx, u.requires)) continue;
     if (!p.eggs && !u.from.some((b) => techHas(ctx, b))) continue;
     if ((m.bad['u:' + c.unit] ?? 0) > 6) continue;
     avail.push(c);
@@ -1456,7 +1470,7 @@ function eggProduction(ctx: Ctx, m: Mem, s: Snap): void {
   const wd = ctx.data.unit(p.worker);
   const threatened = m.state === 'defend';
   let supplyUsed = ctx.me.supplyUsed;
-  const opts = p.comp.filter((c) => !ctx.data.unit(c.unit)?.morphFrom).map((c) => c.unit);
+  const opts = p.comp.filter((c) => !grown(ctx.data.unit(c.unit))).map((c) => c.unit);
   if (p.detectorUnit && m.cloakSeen) opts.push(p.detectorUnit);
   const hatch = (unit: string): boolean => {
     for (let i = 0; i < hives.length; i++) {
@@ -1518,20 +1532,62 @@ function eggProduction(ctx: Ctx, m: Mem, s: Snap): void {
 
 function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
   for (const [from, to] of m.prof.growth) {
-    if (!m.prof.comp.some((c) => c.unit === to)) continue;
+    const c = m.prof.comp.find((x) => x.unit === to);
+    if (!c) continue;
     const d = ctx.data.unit(to);
     if (!d || !techMet(ctx, d.requires) || !afford(s, d.minerals + 35, d.gas + 15)) continue;
-    const c = m.prof.comp.find((x) => x.unit === to);
     const have = s.unitCount[to] ?? 0;
-    if (c && have >= c.max) continue;
-    const src = ctx.units.filter((u) => u.type === from && !u.morphingTo);
+    if (have >= c.max) continue;
+    if (from.length > 1) {
+      if (mergeUnits(ctx, s, from, to, have)) {
+        spend(s, d.minerals, d.gas);
+        s.unitCount[to] = have + 1;
+      }
+      continue;
+    }
+    const src = ctx.units.filter((u) => u.type === from[0] && !u.morphingTo);
     if (have >= src.length * 0.35) continue;
-    const pick = src.slice(0, c && c.max < 5 ? 1 : 2);
+    const pick = src.slice(0, c.max < 5 ? 1 : 2);
     if (!pick.length) continue;
     for (const u of pick) u.morph(to);
     spend(s, d.minerals * pick.length, d.gas * pick.length);
     s.unitCount[to] = have + pick.length;
   }
+}
+
+/** Merge one group into `to` (the engine pulls in partners within 4 tiles); else walk a group together. */
+function mergeUnits(ctx: Ctx, s: Snap, recipe: readonly string[], to: string, have: number): boolean {
+  // spent casters first, and keep about half the sources unmerged
+  const free = ctx.units
+    .filter((u) => recipe.indexOf(u.type) >= 0 && !u.morphingTo && !u.inside && !u.stunned && u.order.kind !== 'ability')
+    .sort((a, b) => a.energy - b.energy || a.id - b.id);
+  if (have >= Math.floor(free.length / recipe.length)) return false;
+  const groupAt = (lead: U, r: number): U[] | null => {
+    const used: number[] = [lead.id];
+    const out: U[] = [lead];
+    for (let i = 1; i < recipe.length; i++) {
+      const mate = free.find((u) => used.indexOf(u.id) < 0 && u.type === recipe[i] && d2(u, lead) <= r * r);
+      if (!mate) return null;
+      used.push(mate.id);
+      out.push(mate);
+    }
+    return out;
+  };
+  for (const lead of free) {
+    if (lead.type !== recipe[0]) continue;
+    if (groupAt(lead, 3.5)) {
+      lead.morph(to);
+      return true;
+    }
+  }
+  const lead = free.find((u) => u.type === recipe[0]);
+  const group = lead && groupAt(lead, 1e4);
+  if (lead && group) {
+    const ids = group.slice(1).map((u) => u.id);
+    ctx.act.move(ids, { x: lead.x, y: lead.y });
+    s.cmds++;
+  }
+  return false;
 }
 
 // ------------------------------------------------------------------ military
@@ -1936,22 +1992,35 @@ function micro(ctx: Ctx, m: Mem, s: Snap): void {
     for (const u of s.army) if (u.mode && m.prof.toggles[u.type]) modeIdleTick(ctx, m, s, u, false);
     return;
   }
+  casts += steerBursts(ctx, foes);
   for (const u of s.army) {
     if (casts >= Math.min(10, s.lv.apm * 2)) return;
     if (u.stunned || u.morphingTo || u.inside) continue;
     const tg = m.prof.toggles[u.type];
     if (tg) {
-      const r = (ctx.data.unit(u.type)?.weapons.reduce((a, w) => Math.max(a, w.range), 0) ?? 0) + 3;
+      const d = ctx.data.unit(u.type);
+      const baseW = d?.weapons ?? [];
+      const modeW = d?.modes.find((md) => md.key === ctx.data.ability(tg[0])?.mode)?.weapons ?? [];
+      const r = baseW.reduce((a, w) => Math.max(a, w.range), 0) + 3;
       const near = Math.max(r, 8);
       let n = 0;
       for (const e of foes) if (d2(e, u) < near * near) n++;
       let bld = false;
-      for (const e of ctx.enemies) if (e.isBuilding && d2(e, u) < 81) bld = true;
+      if (!modeW.length || modeW.some((w) => w.targets !== 'air')) for (const e of ctx.enemies) if (e.isBuilding && d2(e, u) < 81) bld = true;
+      // a mode with its own weapons is only worth it while they beat the normal ones here
+      const modeVal = modeW.length ? volley(modeW, u, foes) : 1;
+      const baseVal = modeW.length ? volley(baseW, u, foes) : 0;
       if (u.mode) {
+        if (n > 0 && baseVal > modeVal) {
+          u.cast(tg[1]);
+          m.modeIdle[String(u.id)] = 0;
+          casts++;
+          continue;
+        }
         if (modeIdleTick(ctx, m, s, u, n > 0 || bld)) casts++;
         continue;
       }
-      if (n >= 2 || (n >= 1 && (ctx.data.unit(u.type)?.weapons.length ?? 0) === 0) || bld) {
+      if ((n >= 2 || (n >= 1 && baseW.length === 0) || bld) && (n === 0 || modeVal > baseVal)) {
         u.cast(tg[0]);
         m.modeIdle[String(u.id)] = 0;
         casts++;
@@ -1966,6 +2035,70 @@ function micro(ctx: Ctx, m: Mem, s: Snap): void {
       }
     }
   }
+}
+
+/** Damage per second these weapons would put on the foes within their reach (+3) of u. */
+function volley(ws: readonly WeaponDataView[], u: Vec2, foes: readonly EnemyView[]): number {
+  let t = 0;
+  for (const w of ws) {
+    const r = w.range + 3;
+    for (const e of foes) {
+      if (w.targets !== 'both' && (w.targets === 'air') !== e.air) continue;
+      if (d2(e, u) > r * r) continue;
+      let dmg = w.damage;
+      for (const a of e.attributes) dmg += w.bonus[a] ?? 0;
+      t += (dmg * Math.max(1, w.hits)) / Math.max(0.1, w.cooldown);
+    }
+  }
+  return t;
+}
+
+/** Own units and buildings an effect of radius r at p would also hit. */
+function friendsNear(ctx: Ctx, p: Vec2, r: number, skip = 0): number {
+  let n = 0;
+  for (const o of ctx.units) if (o.id !== skip && d2(o, p) <= r * r) n += o.worker ? 0.5 : 1;
+  for (const b of ctx.buildings) if (d2(b, p) <= (r + 1) * (r + 1)) n += 0.5;
+  return n;
+}
+
+/** Steer units that do their work by dying (steerable blasts) onto the best clump. */
+function steerBursts(ctx: Ctx, foes: readonly EnemyView[]): number {
+  let n = 0;
+  for (const u of ctx.units) {
+    const d = ctx.data.unit(u.type);
+    const burst = d?.onDeath;
+    if (!d || !burst || d.weapons.length || u.speed <= 0) continue;
+    const r = burst.radius + 0.3;
+    const mine = burst.affects === 'all';
+    let best: EnemyView | undefined;
+    let bs = 0;
+    for (const c of foes) {
+      if (d2(c, u) > 144) continue;
+      let sc = 0;
+      for (const o of foes) if (d2(o, c) <= r * r) sc += o.worker ? 0.5 : 1;
+      if (mine) sc -= friendsNear(ctx, c, r + 0.5, u.id) * 1.5;
+      sc -= dist(c, u) * 0.05;
+      if (sc > bs) {
+        bs = sc;
+        best = c;
+      }
+    }
+    if (best) {
+      ctx.act.move([u.id], { x: best.x, y: best.y });
+      n++;
+    }
+  }
+  return n;
+}
+
+/** Does an enemy pass the ability's `only` filter (same rule as the engine)? */
+function allowed(ab: AbilityDataView, e: EnemyView): boolean {
+  const o = ab.only;
+  if (!o) return true;
+  if (o.units && e.isBuilding) return false;
+  if ((o.air !== undefined || o.ground !== undefined) && (e.air ? !o.air : !o.ground)) return false;
+  if (o.attributes?.length && !o.attributes.some((a) => e.attributes.indexOf(a) >= 0)) return false;
+  return true;
 }
 
 function modeIdleTick(ctx: Ctx, m: Mem, s: Snap, u: U, busy: boolean): boolean {
@@ -1988,11 +2121,14 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
   if ((u.cooldowns[key] ?? 0) > 0 || u.energy < ab.energy) return false;
   if (u.autocast && ab.energy > 0) return false;
   const reach = ab.range + 2;
+  // effects that hit both sides count our own units in the area against the cast
+  const mine = ab.affects === 'all';
   if (ab.target === 'self') {
     const big = ab.energy >= 75;
     const R = big ? 7 : 6;
     let n = 0;
-    for (const e of foes) if (!e.worker && d2(e, u) < R * R) n++;
+    for (const e of foes) if (!e.worker && allowed(ab, e) && d2(e, u) < R * R) n++;
+    if (mine && ab.radius > 0) n -= friendsNear(ctx, u, ab.radius, u.id) * 1.5;
     if (n >= (big ? 3 : 2)) {
       u.cast(key);
       return true;
@@ -2017,13 +2153,16 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
     return false;
   }
   if (ab.target === 'point') {
-    const cands = foes.filter((e) => d2(e, u) <= (reach + 2) * (reach + 2));
+    const cands = foes.filter((e) => allowed(ab, e) && d2(e, u) <= (reach + 2) * (reach + 2));
     if (!cands.length) return false;
+    const R = ab.radius > 0 ? ab.radius + 0.5 : 2.5;
     let best: EnemyView | undefined;
     let bn = 0;
     for (const c of cands) {
       let n = 0;
-      for (const o of cands) if (d2(o, c) <= 6.25) n += o.worker ? 0.5 : 1;
+      for (const o of cands) if (d2(o, c) <= R * R) n += o.worker ? 0.5 : 1;
+      // zones linger, so give our units a step of margin to walk in
+      if (mine) n -= friendsNear(ctx, c, R + (ab.duration > 0 ? 1 : 0)) * 1.5;
       if (n > bn) {
         bn = n;
         best = c;
@@ -2036,23 +2175,26 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
     }
     return false;
   }
-  // enemy / unit targeted
+  // enemy / unit targeted; energy drains go for whoever has the most energy to lose
+  const drains = ab.effects.indexOf('energy') >= 0 && ab.effects.indexOf('damage') < 0;
   let best: EnemyView | undefined;
   let bs = -1;
   for (const e of foes) {
     const dd = dist(e, u);
-    if (dd > reach) continue;
-    const sc = e.hp + e.shields + (e.worker ? 0 : 40) - dd * 2;
+    if (dd > reach || !allowed(ab, e)) continue;
+    if (drains && e.energy < Math.max(25, ab.energy * 0.5)) continue;
+    let sc = (drains ? e.energy * 3 : e.hp + e.shields) + (e.worker ? 0 : 40) - dd * 2;
+    if (mine && ab.radius > 0) sc -= friendsNear(ctx, e, ab.radius) * 60;
     if (sc > bs) {
       bs = sc;
       best = e;
     }
   }
   if (!best && ab.energy === 0) {
-    for (const e of ctx.enemies) if (e.isBuilding && dist(e, u) <= ab.range + 1) best = e;
+    for (const e of ctx.enemies) if (e.isBuilding && allowed(ab, e) && dist(e, u) <= ab.range + 1) best = e;
   }
   if (!best) return false;
-  if (ab.energy >= 100 && best.hp + best.shields < 100) return false;
+  if (ab.energy >= 100 && !drains && best.hp + best.shields < 100) return false;
   u.cast(key, best.id);
   return true;
 }
