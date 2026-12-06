@@ -2,4 +2,4 @@
 import { defineBot } from '@slopwar/api';
 import { commander } from '../commander/brain.ts';
 
-export default defineBot(commander('easy', { id: 'cadet', name: 'Cadet', desc: 'Plays any race: slow build, one big wave' }));
+export default defineBot(commander('easy', { id: 'cadet', name: 'Cadet', desc: 'Slow build, one big wave' }));

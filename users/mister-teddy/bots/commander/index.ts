@@ -2,4 +2,4 @@
 import { defineBot } from '@slopwar/api';
 import { commander } from './brain.ts';
 
-export default defineBot(commander('hard', { id: 'commander', name: 'Commander', desc: 'Plays any race: macro, tech, counter, push' }));
+export default defineBot(commander('hard', { id: 'commander', name: 'Commander', desc: 'Macro, tech, counter, push' }));
