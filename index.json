@@ -29,9 +29,24 @@
   ],
   "races": [
     {
+      "id": "bears",
+      "version": 1,
+      "name": "Bears"
+    },
+    {
       "id": "birds",
       "version": 1,
       "name": "Birds"
+    },
+    {
+      "id": "bugs",
+      "version": 1,
+      "name": "Bugs"
+    },
+    {
+      "id": "fish",
+      "version": 1,
+      "name": "Fish"
     },
     {
       "id": "plants",
