@@ -43,7 +43,7 @@ export const skyreef = b.building({
 export const abyssForge = b.building({
   name: 'Abyss Forge', desc: 'A trench-heart that calls up the great creatures of the deep.',
   role: 'production', footprint: 'large', requires: ['leviathan-sanctum'],
-  trains: ['hammerhead', 'turtle', 'pistol-shrimp'],
+  trains: ['hammerhead', 'turtle', 'oyster'],
   hp: 1000, shields: 1000, armor: 1, art: abyssForgeArt, sound: hum,
 });
 

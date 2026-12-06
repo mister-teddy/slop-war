@@ -3,7 +3,7 @@
 import { b } from './ids.ts';
 import { archer, crab, minnow, shrimp } from './units/tier1.ts';
 import { eel, flyingfish, jelly, manta, octopus, puffer, siphonophore, torpedoRay } from './units/tier2.ts';
-import { bubble, hammerhead, oarfish, pistolShrimp, turtle, whale } from './units/tier3.ts';
+import { hammerhead, oarfish, oyster, pearl, turtle, whale } from './units/tier3.ts';
 import {
   abyssForge, beacon, coralSpire, grotto, nacreForge, sanctum, skyreef, sonarPolyp, throne, tideArchive, vent,
 } from './buildings.ts';
@@ -21,7 +21,7 @@ export default b.race({
   townhall: 'throne',
   units: {
     shrimp, crab, archer, minnow, puffer, eel, octopus, jelly, flyingfish, manta, hammerhead, whale, turtle,
-    'torpedo-ray': torpedoRay, siphonophore, 'pistol-shrimp': pistolShrimp, bubble, oarfish,
+    'torpedo-ray': torpedoRay, siphonophore, oyster, pearl, oarfish,
   },
   buildings: {
     throne, beacon, vent, grotto, skyreef,

@@ -5,7 +5,7 @@ export type Units =
   | 'shrimp' | 'crab' | 'archer' | 'minnow'
   | 'puffer' | 'eel' | 'octopus' | 'jelly' | 'flyingfish' | 'manta'
   | 'hammerhead' | 'whale' | 'turtle'
-  | 'torpedo-ray' | 'siphonophore' | 'pistol-shrimp' | 'bubble' | 'oarfish';
+  | 'torpedo-ray' | 'siphonophore' | 'oyster' | 'pearl' | 'oarfish';
 
 export type Buildings =
   | 'throne' | 'beacon' | 'vent'

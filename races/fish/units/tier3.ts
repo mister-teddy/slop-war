@@ -1,7 +1,7 @@
 // Tier 3: the hammerhead siege-breaker, the Brood Whale carrier and the one Worldshell.
 import { area, b, barrier, damage, heal, pull, push, sequence, status } from '../ids.ts';
 import { area as blast } from '@slopwar/api';
-import { bubbleArt, hammerheadArt, oarfishArt, pistolShrimpArt, sounds, turtleArt, whaleArt } from '../art.ts';
+import { hammerheadArt, oarfishArt, oysterArt, pearlArt, sounds, turtleArt, whaleArt } from '../art.ts';
 
 export const hammerhead = b.unit({
   name: 'Hammerhead Breaker',
@@ -59,28 +59,28 @@ export const turtle = b.unit({
   sound: { attack: sounds.ping(180, 0.4), death: sounds.song(60), ready: sounds.song(80), ability: { sanctuary: sounds.ping(900), undertow: sounds.song(70) } },
 });
 
-export const pistolShrimp = b.unit({
-  name: 'Pistol Shrimp',
-  desc: 'Unarmed sniper of the reef. Cavitation Snap launches a bubble you steer for 2 seconds; it collapses for 145 damage to everything nearby, your own units too.',
+export const oyster = b.unit({
+  name: 'Pearl Oyster',
+  desc: 'Unarmed reef artillery. Pearl Shot spits a pearl you steer for 2 seconds; it bursts for 145 damage to everything nearby, your own units too.',
   tier: 3, from: 'abyss-forge', gas: 'high',
   supply: 3, hp: 100, shields: 100, armor: 1, speed: 3.15, sight: 9, size: 'medium', attributes: ['armored', 'bio'],
   abilities: {
-    snap: {
-      name: 'Cavitation Snap', desc: 'Launches a steerable cavitation bubble that bursts after 2 seconds, hurting friend and foe.',
-      target: 'self', cooldown: 21, effect: b.summon('bubble', 1, 2.1),
+    shot: {
+      name: 'Pearl Shot', desc: 'Spits a steerable pearl that bursts after 2 seconds, hurting friend and foe.',
+      target: 'self', cooldown: 21, effect: b.summon('pearl', 1, 2.1),
     },
   },
-  art: pistolShrimpArt,
-  sound: { death: sounds.death(700), ready: sounds.snap(500), ability: { snap: sounds.snap(260) } },
+  art: oysterArt,
+  sound: { death: sounds.death(700), ready: sounds.snap(500), ability: { shot: sounds.snap(260) } },
 });
 
-export const bubble = b.unit({
-  name: 'Cavitation Bubble',
-  desc: 'A collapsing bubble of superheated water. Untouchable; steer it onto enemies before it bursts.',
+export const pearl = b.unit({
+  name: 'Abyss Pearl',
+  desc: 'A pearl charged with the deep. Untouchable; steer it onto enemies before it bursts.',
   tier: 1, invulnerable: true,
   supply: 0, hp: 1, shields: 1, armor: 0, speed: 5.9, sight: 4, size: 'small', attributes: ['light'],
   onDeath: blast(1.5, 'all', damage(145)),
-  art: bubbleArt,
+  art: pearlArt,
   sound: { death: [{ wave: 'noise', duration: 0.5, gain: 0.6, filter: { type: 'lowpass', freq: 900 } }, { wave: 'sine', freq: [600, 80], duration: 0.4, gain: 0.5 }] },
 });
 
