@@ -152,7 +152,7 @@ const TOOLS: ToolDef[] = [
   },
   {
     name: 'read_file',
-    description: 'Open a unit, building, research, race or bot in the Editor\'s Code tab and return its TypeScript source.',
+    description: 'Open a unit, building, research, race or bot in the Editor\'s Code tab and return its TypeScript source. House races (bears, fish, bugs) and other loaded races are read-only: their source comes back without opening.',
     inputSchema: { type: 'object', properties: FILE_PROPS, required: ['kind'], additionalProperties: false },
   },
   {

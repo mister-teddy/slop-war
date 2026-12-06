@@ -425,7 +425,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
   const partKey = (r = raceId, p = part!) => `${r}:${p.kind}:${p.id}`;
   const partBase = (r = raceId, p = part!): PartDef => {
-    const race = races.get(r)!;
+    const race = races.get(r) ?? RACES[r]!.data;
     if (p.kind === 'race') {
       const { units: _u, buildings: _b, research: _r, ...own } = race;
       return own as unknown as PartDef;
@@ -906,6 +906,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       return { ...report, player: sides[pi]!.handle, bot: replay.players[pi]?.bot ?? '', opponent: `${them.name} (@${them.handle})` };
     },
     read: async (f: FileRef): Promise<EditorFile> => {
+      if (f.kind !== 'bot') {
+        const r = f.race ?? raceId;
+        if (!races.has(r) && RACES[r]) return readOnly(r, f);
+      }
       await openFile(f, follow, false);
       if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id, follow), issues: [] };
       return openedFile();
@@ -924,6 +928,20 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     },
   };
 
+  /** A file of a race that is not yours (a house race to copy from): its source, not opened. */
+  const readOnly = (r: string, f: Exclude<FileRef, { kind: 'bot' }>): EditorFile => {
+    const rd = RACES[r]!.data;
+    if (f.kind === 'unit') {
+      const def = rd.units[f.id];
+      if (!def) throw new Error(`Race '${r}' has no unit '${f.id}'. Units: ${Object.keys(rd.units).join(', ')}.`);
+      return { file: `${r}/units/${f.id}.ts`, source: unitSource(r, f.id, undefined, def as Def), issues: [] };
+    }
+    if (f.kind === 'race') return { file: `${r}/index.ts`, source: partSource(r, { kind: 'race', id: r }), issues: [] };
+    const have = f.kind === 'building' ? rd.buildings : rd.research;
+    if (!have[f.id]) throw new Error(`Race '${r}' has no ${f.kind} '${f.id}'. Ids: ${Object.keys(have).join(', ')}.`);
+    return { file: `${r}/${f.kind === 'building' ? 'buildings' : 'research'}/${f.id}.ts`, source: partSource(r, { kind: f.kind, id: f.id }), issues: [] };
+  };
+
   /** Open a file in the Editor for an agent: a unit, building, research, race fields or a bot. */
   const openFile = async (f: FileRef, showCode: boolean, create: boolean) => {
     await waitIfPaused();
@@ -933,7 +951,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       return;
     }
     const r = f.race ?? raceId;
-    if (!races.has(r)) throw new Error(`Unknown race '${r}'. Races: ${raceIds().join(', ')}.`);
+    if (!races.has(r)) throw new Error(`'${r}' is not one of your races (${raceIds().join(', ')}): ${RACES[r] ? 'read_file it, or have the player copy it with + in the race strip to edit it' : 'no such race'}.`);
     const rd = composed(r);
     if (f.kind === 'building' || f.kind === 'research') {
       const have = f.kind === 'building' ? rd.buildings : rd.research;
@@ -1494,14 +1512,14 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     return h('div', { class: 'ed-guided' }, pillRow, ...groups.filter((g) => g.children.length > (g === top ? 0 : 1)), chips.length ? h('div', { class: 'ed-parts' }, ...chips) : null);
   };
 
-  const partSource = (): string => {
-    const type = PART_TYPE[part!.kind];
+  const partSource = (r = raceId, p = part!): string => {
+    const type = PART_TYPE[p.kind];
     const out: CodeLine[] = [
       { text: `import type { ${type.replace(/^Partial<(.*)>$/, '$1')} } from '@slopwar/api';`, path: '' },
       { text: '', path: '' },
       { text: 'export default {', path: '' },
     ];
-    for (const [k, v] of Object.entries(partCur())) if (v !== undefined) emit(v, [k], IDENT.test(k) ? k : lit(k), '  ', out);
+    for (const [k, v] of Object.entries(partCur(r, p))) if (v !== undefined) emit(v, [k], IDENT.test(k) ? k : lit(k), '  ', out);
     out.push({ text: `} satisfies ${type};`, path: '' });
     return out.map((l) => l.text).join('\n') + '\n';
   };
