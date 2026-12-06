@@ -3,13 +3,13 @@
 // here too: its cursor drags the same sliders, every step lands in an activity rail the player
 // can pause and undo, so nobody needs to read code to follow along.
 
-import { TIER_LIMITS, UNIT_BOUNDS, type RaceDef, type Size, type UnitDef } from '@slopwar/api';
+import { HOUSE_OWNER, TIER_LIMITS, UNIT_BOUNDS, type RaceDef, type Size, type Sprite, type UnitDef } from '@slopwar/api';
 import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
-import { defaultFor, fieldsOf, infoAt, parseDocs } from '@slopwar/check/codex.ts';
-import { ABILITY, UNIT, WEAPON, validate } from '@slopwar/check/schema.ts';
+import { defaultFor, fieldsOf, infoAt, parseDocs, resolve } from '@slopwar/check/codex.ts';
+import { ABILITY, BUILDING, RACE, RESEARCH, UNIT, WEAPON, validate, type Obj, type Spec } from '@slopwar/check/schema.ts';
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
@@ -101,6 +101,16 @@ const fieldTip = (def: Def, path: string): string => {
 };
 /** Optional unit fields the Guided palette can add; art, sound and links to other ids are left to code. */
 const PART_SKIP = new Set(['from', 'morphFrom', 'requires', 'worker', 'sound', 'modes']);
+/** A race's own entries besides units. `race` is its top-level fields (name, mechanics, ...). */
+type PartKind = 'race' | 'building' | 'research';
+type PartDef = Record<string, Json>;
+const RACE_FIELDS: Obj = { ...RACE, fields: Object.fromEntries(Object.entries(RACE.fields).filter(([k]) => !['units', 'buildings', 'research'].includes(k))) };
+const PART_SPEC: Record<PartKind, Spec> = { race: RACE_FIELDS, building: BUILDING, research: RESEARCH };
+const PART_TYPE: Record<PartKind, string> = { race: 'Partial<RaceDef>', building: 'BuildingDef', research: 'ResearchDef' };
+const PARTS_KEY = 'slopwar.editor.parts.v1';
+const FIELD_ICON: Record<string, IconId> = { hp: 'hp', armor: 'armor', shields: 'shields', speed: 'speed', sight: 'sight', damage: 'damage', cooldown: 'cooldown', range: 'range', tier: 'tier', supply: 'supply' };
+const niceStep = (min: number, max: number, int?: boolean) => (int ? 1 : 10 ** Math.floor(Math.log10((max - min) / 100 || 0.01)));
+
 const NEW_PART: Record<string, { label: string; make: () => Json }> = {
   weapons: { label: 'weapon', make: () => defaultFor(WEAPON) as Json },
   abilities: { label: 'ability', make: () => ({ ...(defaultFor(ABILITY) as Record<string, Json>), cooldown: 10 }) },
@@ -121,12 +131,12 @@ function getPath(obj: unknown, path: string): unknown {
 }
 
 /** A copy of `def` with `path` set to `value` (null removes it). */
-function setPath(def: Def, path: string, value: Json): Def {
+function setPath<T extends object>(def: T, path: string, value: Json): T {
   const keys = splitPath(path);
   if (!keys.length) throw new Error('Empty path.');
   if (keys[0] === 'art' || keys[0] === 'sound') throw new Error('Art and sound are edited in code, not here.');
   const out = clone(def);
-  let cur: Record<string | number, unknown> = out;
+  let cur = out as Record<string | number, unknown>;
   for (let i = 0; i < keys.length - 1; i++) {
     const k = keys[i]!;
     let next = cur[k];
@@ -166,11 +176,15 @@ function objectPaths(def: object): Map<object, (string | number)[]> {
   return out;
 }
 
-function evaluateRace(race: RaceDef, edited: Set<string>): RaceEval {
+function evaluateRace(race: RaceDef, edited: Set<string>, parts: { kind: PartKind; id: string }[] = []): RaceEval {
   const issues = new Issues();
   for (const id of edited) {
     const u = race.units[id];
     if (u) validate(u, UNIT, issues, u, [], `unit '${id}'`);
+  }
+  for (const p of parts) {
+    const v = p.kind === 'race' ? race : (p.kind === 'building' ? race.buildings : race.research)[p.id];
+    if (v) validate(v, p.kind === 'race' ? RACE_FIELDS : PART_SPEC[p.kind], issues, v, [], `${p.kind} '${p.id}'`);
   }
   try {
     checkRace(race, issues);
@@ -178,11 +192,15 @@ function evaluateRace(race: RaceDef, edited: Set<string>): RaceEval {
     issues.error('SW0000', undefined, [], `Check crashed: ${(e as Error).message}`);
   }
   const owners = new Map<object, { unit: string; path: (string | number)[] }>();
+  for (const [id, b] of Object.entries(race.buildings)) for (const [o, p] of objectPaths(b)) owners.set(o, { unit: `@building:${id}`, path: p });
+  for (const [id, r] of Object.entries(race.research)) for (const [o, p] of objectPaths(r)) owners.set(o, { unit: `@research:${id}`, path: p });
+  owners.set(race, { unit: '@race:', path: [] });
+  owners.set(race.mechanics, { unit: '@race:', path: ['mechanics'] });
   for (const [id, u] of Object.entries(race.units)) for (const [o, p] of objectPaths(u)) owners.set(o, { unit: id, path: p });
   const byUnit = new Map<string, EditorIssue[]>();
   for (const i of issues.list) {
     if (i.severity === 'info') continue;
-    const o = i.owner ? owners.get(i.owner) : undefined;
+    const o = i.owner ? owners.get(i.owner) : { unit: '@race:', path: [] };
     if (!o) continue;
     const list = byUnit.get(o.unit) ?? [];
     const issue: EditorIssue = { code: i.code, severity: i.severity, message: i.message, path: [...o.path, ...(i.path ?? [])] };
@@ -350,8 +368,43 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const isEdited = (r = raceId, u = unitId) => drafts.has(key(r, u));
   const isNew = (r = raceId, u = unitId) => isEdited(r, u) && !replacesOf(r, u);
 
+  // race parts: edits to a race's own fields, buildings and research, keyed `${race}:${kind}:${id}`
+  let part = null as { kind: PartKind; id: string } | null;
+  const partEdits = new Map<string, PartDef>();
+  try {
+    for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PARTS_KEY) ?? '{}') as Record<string, PartDef>)) if (races.has(k.slice(0, k.indexOf(':')))) partEdits.set(k, v);
+  } catch {
+    /* ignore a corrupt store */
+  }
+  const saveParts = () => localStorage.setItem(PARTS_KEY, JSON.stringify(Object.fromEntries(partEdits)));
+  const partKey = (r = raceId, p = part!) => `${r}:${p.kind}:${p.id}`;
+  const partBase = (r = raceId, p = part!): PartDef => {
+    const race = races.get(r)!;
+    if (p.kind === 'race') {
+      const { units: _u, buildings: _b, research: _r, ...own } = race;
+      return own as unknown as PartDef;
+    }
+    return (p.kind === 'building' ? race.buildings : race.research)[p.id] as unknown as PartDef;
+  };
+  const partCur = (r = raceId, p = part!): PartDef => partEdits.get(partKey(r, p)) ?? partBase(r, p);
+  const writePart = (path: string, value: Json, live = false) => {
+    const next = setPath(partCur(), path, value);
+    if (same(next, partBase())) partEdits.delete(partKey());
+    else partEdits.set(partKey(), next);
+    version++;
+    if (!live) saveParts();
+  };
+  /** Where the open file lives, for the Code tab. */
+  const viewKey = () => (part ? `@${partKey()}` : key());
+
   const composed = (r = raceId): RaceDef => {
     let race = races.get(r)!;
+    for (const [k, v] of partEdits) {
+      const [pr, kind, id] = k.split(':') as [string, PartKind, string];
+      if (pr !== r) continue;
+      if (kind === 'race') race = { ...race, ...(v as object) };
+      else race = { ...race, [kind === 'building' ? 'buildings' : 'research']: { ...(kind === 'building' ? race.buildings : race.research), [id]: v } };
+    }
     for (const [k, d] of drafts) {
       if (!k.startsWith(`${r}:`)) continue;
       race = composeRaceWithUnit(race, { id: k.slice(r.length + 1), baseRace: r, ...(d.replaces ? { replaces: d.replaces } : {}), unit: d.unit });
@@ -363,7 +416,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const evaluate = (r = raceId): RaceEval => {
     if (evalCache && evalCache.r === r && evalCache.version === version) return evalCache.ev;
     const edited = new Set([...drafts.keys()].filter((k) => k.startsWith(`${r}:`)).map((k) => k.slice(r.length + 1)));
-    const ev = evaluateRace(composed(r), edited);
+    const parts = [...partEdits.keys()].filter((k) => k.startsWith(`${r}:`)).map((k) => ({ kind: k.split(':')[1] as PartKind, id: k.split(':')[2]! }));
+    const ev = evaluateRace(composed(r), edited, parts);
     evalCache = { r, version, ev };
     return ev;
   };
@@ -438,6 +492,13 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const cursor = h('div', { class: 'ed-cursor', html: `${ICONS.select}<span class="ed-cursor-tag"></span>` });
   root.append(head, h('div', { class: 'ed-body' }, left, main, right), cursor);
 
+  const stageArt = (): Sprite | undefined => {
+    if (!part) return cur().art;
+    const v = partCur() as Record<string, unknown>;
+    if (part.kind === 'research') return composed().units[String(v.unit)]?.art;
+    return (part.kind === 'race' ? v.emblem : v.art) as Sprite | undefined;
+  };
+
   // stage canvas, animated
   const stage = h('canvas', { class: 'ed-stage' }) as HTMLCanvasElement;
   let raf = 0;
@@ -454,7 +515,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, hh);
-    const def = cur();
+    const art = stageArt();
     const hex = TEAM_COLORS[1]?.main ?? '#4ecbff';
     const radius = Math.min(w, hh) / 2 / 1.6;
     ctx.strokeStyle = `${hex}33`;
@@ -462,7 +523,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     ctx.arc(w / 2, hh / 2, radius, 0, Math.PI * 2);
     ctx.stroke();
     try {
-      drawSprite(ctx, def.art, { x: w / 2, y: hh / 2, radius, team: hex, anim: 'idle', time: now / 1000, facing: (now / 1000) * 0.5 });
+      if (art) drawSprite(ctx, art, { x: w / 2, y: hh / 2, radius, team: hex, anim: 'idle', time: now / 1000, facing: part ? 0 : (now / 1000) * 0.5 });
     } catch {
       /* art mid-edit */
     }
@@ -732,6 +793,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       }
       await moveCursor(left.querySelector(`[data-unit="${unit}"]`));
       unitId = unit;
+      part = null;
       renderAll();
       return state();
     },
@@ -775,6 +837,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
               app.audio.ui('click');
               raceId = r;
               unitId = firstUnit(r);
+              part = null;
               renderAll();
             },
           },
@@ -792,11 +855,12 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           'button',
           {
             type: 'button',
-            class: 'ed-unit' + (id === unitId ? ' on' : ''),
+            class: 'ed-unit' + (id === unitId && !part ? ' on' : ''),
             'data-unit': id,
             onclick: () => {
               app.audio.ui('click');
               unitId = id;
+              part = null;
               renderAll();
             },
           },
@@ -818,6 +882,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           'aria-label': 'New unit',
           onclick: () => {
             app.audio.ui('click');
+            part = null;
             addUnit();
             renderAll();
           },
@@ -825,7 +890,36 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         icon('plus'),
       ),
     );
-    left.append(h('div', { class: 'ed-race-name' }, emblemCanvas(raceId as never, 18), races.get(raceId)!.name), strip, list);
+    const race = composed();
+    const partBtn = (kind: PartKind, id: string, label: string, art: Sprite | undefined, badge: string) => {
+      const p = { kind, id };
+      const errs = (ev.issues.get(kind === 'race' ? '@race:' : `@${kind}:${id}`) ?? []).some((i) => i.severity === 'error');
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: (kind === 'race' ? 'ed-race-name' : 'ed-unit') + (part?.kind === kind && part.id === id ? ' on' : ''),
+          'data-part': `${kind}:${id}`,
+          onclick: () => {
+            app.audio.ui('click');
+            part = p;
+            renderAll();
+          },
+        },
+        kind === 'race' ? emblemCanvas(raceId as never, 18) : art ? thumb({ art } as UnitDef, 24) : h('span', { class: 'ed-tier' }, badge),
+        h('span', { class: 'ed-unit-name' }, label),
+        partEdits.has(partKey(raceId, p)) ? h('span', { class: 'ed-dot edited', 'data-tip': 'Edited' }) : null,
+        errs ? h('span', { class: 'ed-dot bad', 'data-tip': 'Problems' }) : null,
+      );
+    };
+    const section = (badge: string, entries: HTMLElement[]) => h('div', { class: 'ed-units' }, h('div', { class: 'ed-sec' }, badge), ...entries);
+    left.append(
+      partBtn('race', raceId, String(race.name), undefined, ''),
+      strip,
+      list,
+      section('🏛', Object.entries(race.buildings).map(([id, b]) => partBtn('building', id, String(b.name ?? id), b.art, '🏛'))),
+      section('📜', Object.entries(race.research).map(([id, r]) => partBtn('research', id, String(r.name ?? id), undefined, '📜'))),
+    );
   };
 
   // ------------------------------------------------------------ main: guided / table / code
@@ -943,7 +1037,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
 
   const flatten = (v: unknown, p: (string | number)[], out: [string, unknown][]) => {
-    if (p[0] === 'art' || p[0] === 'sound') return;
+    if (p[0] === 'art' || p[0] === 'sound' || p[0] === 'emblem') return;
     if (v && typeof v === 'object' && !(Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object'))) {
       for (const [k, x] of Object.entries(v)) flatten(x, [...p, Array.isArray(v) ? Number(k) : k], out);
       return;
@@ -951,12 +1045,12 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     out.push([joinPath(p), v]);
   };
 
-  const renderTable = (): HTMLElement => {
-    const def = cur();
+  const renderTable = (): HTMLElement => tableFor(cur(), baseDef(), write, badPaths(), (path) => fieldTip(cur(), path));
+
+  /** Every plain field as an editable row; art and sound stay in code. */
+  const tableFor = (def: object, base: object | undefined, onWrite: (path: string, v: Json) => void, bad: string[], tipOf: (path: string) => string): HTMLElement => {
     const rows: [string, unknown][] = [];
     flatten(def, [], rows);
-    const bad = badPaths();
-    const base = baseDef();
     return h(
       'table',
       { class: 'ed-table' },
@@ -977,7 +1071,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
                 return;
               }
             }
-            write(path, next);
+            onWrite(path, next);
             renderAll();
           };
           const input =
@@ -989,7 +1083,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
                   step: 'any',
                   onchange: (e: Event) => commit((e.target as HTMLInputElement).value),
                 });
-          return h('tr', { 'data-path': path, class: (isBad(path, bad) ? 'bad ' : '') + (changed ? 'changed' : '') }, h('td', { class: 'ed-k', 'data-tip': fieldTip(def, path) }, path), h('td', {}, input));
+          return h('tr', { 'data-path': path, class: (isBad(path, bad) ? 'bad ' : '') + (changed ? 'changed' : '') }, h('td', { class: 'ed-k', 'data-tip': tipOf(path) }, path), h('td', {}, input));
         }),
       ),
     );
@@ -1029,7 +1123,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   /** What the player typed becomes the unit, once it reads as plain data. */
   const applyCode = async (text: string) => {
     const m = await loadCode();
-    if (!code || code.key !== key()) return;
+    if (!code || code.key !== viewKey()) return;
     const res = markCode(m, text);
     if (!res?.ok) return;
     const f = res.file;
@@ -1139,15 +1233,282 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
 
   const title = h('div', { class: 'ed-title' });
+  // ------------------------------------------------------------ race parts: the same panes, driven by the schema
+
+  const partIssueKey = () => (part!.kind === 'race' ? '@race:' : `@${part!.kind}:${part!.id}`);
+  const partIssues = () => (evaluate().issues.get(partIssueKey()) ?? []).filter((i) => i.severity !== 'info');
+  const partTip = (path: string) => {
+    const at = infoAt(PART_SPEC[part!.kind], splitPath(path), partCur(), DOCS);
+    return at ? `${path}: ${at.type}${at.doc ? `\n${at.doc}` : ''}` : path;
+  };
+
+  const autoSlider = (path: string, min: number, max: number, stepBy: number, v: number, bad: string[]): HTMLElement => {
+    const val = h('span', { class: 'ed-val' }, fmt(v));
+    const input = h('input', {
+      type: 'range',
+      min: String(min),
+      max: String(Math.max(max, v)),
+      step: String(stepBy),
+      value: String(v),
+      'aria-label': path,
+      oninput: (e: Event) => {
+        const n = Math.max(min, snap(Number((e.target as HTMLInputElement).value), stepBy));
+        writePart(path, Math.round(n * 1000) / 1000, true);
+        val.textContent = fmt(n);
+        renderRight();
+      },
+      onchange: () => {
+        saveParts();
+        renderAll();
+      },
+    });
+    const name = path.split('.').pop()!;
+    return h(
+      'label',
+      { class: 'ed-slider' + (isBad(path, bad) ? ' bad' : ''), 'data-path': path, 'data-tip': partTip(path) },
+      icon(FIELD_ICON[name] ?? 'size'),
+      h('span', { class: 'ed-slider-k' }, name),
+      input,
+      h('span', { class: 'ed-val-wrap' }, h('span', { class: 'ed-delta' }), val),
+    );
+  };
+
+  const autoPills = (path: string, values: readonly string[], on: string, bad: string[], set: (v: string) => Json): HTMLElement =>
+    h(
+      'div',
+      { class: 'ed-pills' + (isBad(path, bad) ? ' bad' : ''), 'data-path': path, 'data-tip': partTip(path) },
+      h('span', { class: 'ed-pills-k' }, path.split('.').pop()),
+      ...values.map((v) =>
+        h('button', { type: 'button', class: 'ed-pill' + (v === on ? ' on' : ''), onclick: () => { app.audio.ui('click'); writePart(path, set(v)); renderAll(); } }, v),
+      ),
+    );
+
+  /** Guided, generated from the schema: numbers are sliders, choices are pills, missing optional fields are chips. */
+  const renderPartGuided = (): HTMLElement => {
+    const bad = partIssues().map((i) => joinPath(i.path));
+    const top = h('div', { class: 'ed-group' });
+    const pillRow = h('div', { class: 'ed-pill-row' });
+    const groups: HTMLElement[] = [top];
+    const chips: HTMLElement[] = [];
+    const skip = new Set(['art', 'sound', 'emblem', 'id']);
+    const walk = (spec: Spec, v: Record<string, unknown>, prefix: string, group: HTMLElement) => {
+      const t = resolve(spec);
+      for (const f of fieldsOf(spec, DOCS, t.t === 'tagged' ? v[t.tag] : undefined)) {
+        const path = prefix + f.key;
+        const r = resolve(f.spec);
+        const now = v[f.key];
+        if (skip.has(f.key) || r.t === 'record' || r.t === 'string') continue;
+        if (f.key === 'shields' && composed().mechanics.sustain !== 'shields') continue;
+        if (now === undefined) {
+          if (!f.required && r.t !== 'array' && r.t !== 'paint')
+            chips.push(h('button', { type: 'button', class: 'chip-btn ed-part', 'data-tip': `${path}: ${f.type}${f.doc ? `\n${f.doc}` : ''}`, onclick: () => { app.audio.ui('click'); writePart(path, defaultFor(f.spec) as Json); renderAll(); } }, icon('plus'), path));
+          continue;
+        }
+        if (r.t === 'number' && r.min !== undefined && r.max !== undefined && typeof now === 'number') group.append(autoSlider(path, r.min, r.max, niceStep(r.min, r.max, r.int), now, bad));
+        else if (r.t === 'enum' && typeof now === 'string') (prefix ? group : pillRow).append(autoPills(path, r.values, now, bad, (x) => x));
+        else if (r.t === 'boolean') (prefix ? group : pillRow).append(autoPills(path, ['true', 'false'], String(now), bad, (x) => x === 'true'));
+        else if ((r.t === 'object' || r.t === 'tagged') && now && typeof now === 'object') {
+          const g = h('div', { class: 'ed-group' }, h('div', { class: 'ed-group-head' }, f.key));
+          walk(r, now as Record<string, unknown>, `${path}.`, g);
+          groups.push(g);
+        } else if (r.t === 'array' && Array.isArray(now) && resolve(r.of).t === 'object')
+          now.forEach((item, i) => {
+            const g = h('div', { class: 'ed-group' }, h('div', { class: 'ed-group-head' }, String((item as { name?: string }).name ?? `${f.key} ${i + 1}`)));
+            walk(r.of, item as Record<string, unknown>, `${path}.${i}.`, g);
+            groups.push(g);
+          });
+      }
+    };
+    walk(PART_SPEC[part!.kind], partCur(), '', top);
+    return h('div', { class: 'ed-guided' }, pillRow, ...groups.filter((g) => g.children.length > (g === top ? 0 : 1)), chips.length ? h('div', { class: 'ed-parts' }, ...chips) : null);
+  };
+
+  const partSource = (): string => {
+    const type = PART_TYPE[part!.kind];
+    const out: CodeLine[] = [
+      { text: `import type { ${type.replace(/^Partial<(.*)>$/, '$1')} } from '@slopwar/api';`, path: '' },
+      { text: '', path: '' },
+      { text: 'export default {', path: '' },
+    ];
+    for (const [k, v] of Object.entries(partCur())) if (v !== undefined) emit(v, [k], IDENT.test(k) ? k : lit(k), '  ', out);
+    out.push({ text: `} satisfies ${type};`, path: '' });
+    return out.map((l) => l.text).join('\n') + '\n';
+  };
+
+  const markPartCode = (m: CodeModule, text: string) => {
+    if (!code) return null;
+    const res = m.parseObjectSource(text);
+    if (!res.ok) {
+      code.ed.setDiagnostics([{ from: res.error.from, to: res.error.to, severity: 'error', message: res.error.message }]);
+      return res;
+    }
+    code.spans = res.spans;
+    const first = res.spans.values().next().value ?? { from: 0, to: 0 };
+    const where = (path: string) => {
+      for (let p = path; p; p = p.includes('.') ? p.slice(0, p.lastIndexOf('.')) : '') if (res.spans.has(p)) return res.spans.get(p)!;
+      return first;
+    };
+    code.ed.setDiagnostics(partIssues().map((i) => m.issueDiagnostic(text, where(joinPath(i.path)), i, res.spans.has(joinPath(i.path)))));
+    return res;
+  };
+
+  const applyPartCode = async (text: string) => {
+    const m = await loadCode();
+    if (!code || code.key !== viewKey()) return;
+    const res = markPartCode(m, text);
+    if (!res?.ok) return;
+    if (same(res.value, partBase())) partEdits.delete(partKey());
+    else partEdits.set(partKey(), res.value as PartDef);
+    version++;
+    saveParts();
+    renderLeft();
+    renderRight();
+    renderTitle();
+    markPartCode(m, text);
+  };
+
+  const renderPartCode = (): HTMLElement => {
+    code?.ed.destroy();
+    code = null;
+    const host = h('div', { class: 'ed-cm' });
+    const forKey = viewKey();
+    void loadCode().then((m) => {
+      if (disposed || !host.isConnected || forKey !== viewKey()) return;
+      const ed = m.mountCodeEditor(
+        host,
+        partSource(),
+        (text) => {
+          window.clearTimeout(codeTimer);
+          codeTimer = window.setTimeout(() => void applyPartCode(text), 180);
+        },
+        { kind: 'default', spec: PART_SPEC[part!.kind] },
+      );
+      code = { key: forKey, ed, spans: new Map() };
+      markPartCode(m, ed.text());
+      ed.fold(['art', 'sound', 'emblem'].map((k) => code!.spans.get(k)).filter((x): x is Span => !!x));
+    });
+    const file = part!.kind === 'race' ? 'index' : `${part!.kind === 'building' ? 'buildings' : 'research'}/${part!.id}`;
+    return h(
+      'div',
+      { class: 'ed-code-wrap' },
+      h('div', { class: 'ed-code-bar' }, h('span', { class: 'chip-btn ed-file' }, icon('code'), h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, `${raceId}/`), h('b', {}, file), h('span', { class: 'muted' }, '.ts')))),
+      host,
+    );
+  };
+
+  const renderPartMain = () => {
+    renderTitle();
+    if (tab === 'code' && code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
+      if (code.ed.text() !== partSource()) {
+        const text = code.ed.text();
+        void loadCode().then((m) => {
+          const res = m.parseObjectSource(text);
+          if (!code) return;
+          if (!res.ok || !same(res.value, partCur())) code.ed.setText(partSource());
+          markPartCode(m, code.ed.text());
+        });
+      }
+      return;
+    }
+    if (tab !== 'code' && code) {
+      code.ed.destroy();
+      code = null;
+    }
+    const bad = partIssues().map((i) => joinPath(i.path));
+    const pane = h('div', { class: 'ed-pane' }, tab === 'guided' ? renderPartGuided() : tab === 'table' ? tableFor(partCur(), partBase(), (p, v) => writePart(p, v), bad, partTip) : renderPartCode());
+    main.innerHTML = '';
+    main.append(h('div', { class: 'ed-tabs' }, tabBar(), title), pane);
+  };
+
+  const raceOwnId = () => String(partCur(raceId, { kind: 'race', id: raceId }).id ?? raceId);
+  /** Why the open race can't be published under its id, or null. */
+  const raceIdProblem = (): string | null => {
+    const id = raceOwnId();
+    if (!SLUG_RE.test(id)) return 'id: a-z, 0-9 and -';
+    const mine = app.arena.session?.handle;
+    if (raceIds.includes(id) && !(mine === HOUSE_OWNER && RACES[id]?.ref)) return `'${id}' is taken: give the race your own id`;
+    return null;
+  };
+
+  const publishRace = async (btn: HTMLButtonElement) => {
+    app.audio.ui('click');
+    if (!app.arena.session) {
+      openAuthModal(app, { onSuccess: () => renderRight() });
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳';
+    try {
+      const id = raceOwnId();
+      const res = await app.arena.publishCreation({ kind: 'race', id, content: JSON.stringify({ ...composed(), id }), format: 'json' });
+      btn.textContent = `✓ v${res.version}`;
+    } catch (e) {
+      btn.textContent = '⚠';
+      btn.dataset.tip = (e as Error).message;
+      btn.disabled = false;
+    }
+  };
+
+  const renderPartRight = () => {
+    const issues = partIssues();
+    const reset = h(
+      'button',
+      {
+        type: 'button',
+        class: 'mbtn compact ed-reset',
+        disabled: !partEdits.has(partKey()),
+        'data-tip': 'Reset',
+        onclick: () => {
+          app.audio.ui('click');
+          partEdits.delete(partKey());
+          version++;
+          saveParts();
+          renderAll();
+        },
+      },
+      icon('reset'),
+    );
+    const actions = h('div', { class: 'ed-actions' }, reset);
+    if (part!.kind === 'race') {
+      const raceErrors = [...evaluate().issues.values()].flat().filter((i) => i.severity === 'error').length;
+      const why = raceIdProblem() ?? (raceErrors ? `${raceErrors} problem${raceErrors === 1 ? '' : 's'} in this race` : null);
+      const btn = h(
+        'button',
+        { type: 'button', class: 'mbtn primary compact', disabled: !!why, 'data-tip': why ?? `Publish race '${raceOwnId()}'`, onclick: () => void publishRace(btn) },
+        app.arena.session ? '⬆ Publish race' : '🔑 Publish race',
+      );
+      actions.append(btn);
+    }
+    right.innerHTML = '';
+    right.append(stage, h('div', { class: 'ed-score' }, issueChips(issues)), actions);
+  };
+
+  const PART_BADGE: Record<PartKind, string> = { race: '🧬', building: '🏛', research: '📜' };
   const renderTitle = () => {
-    const def = cur();
     title.innerHTML = '';
+    if (part) {
+      title.append(h('b', {}, String(partCur().name ?? part.id)), h('span', { class: 'ed-tier' }, PART_BADGE[part.kind]));
+      return;
+    }
+    const def = cur();
     title.append(h('b', {}, String(def.name ?? unitId)), h('span', { class: `ed-tier t${def.tier}` }, `T${def.tier}`));
   };
 
+  const tabBar = () =>
+    h(
+      'div',
+      { class: 'seg-tabs' },
+      ...([
+        ['guided', 'speed', 'Guided'],
+        ['table', 'size', 'Table'],
+        ['code', 'code', 'Code'],
+      ] as [Tab, IconId, string][]).map(([t, ic, label]) => h('button', { type: 'button', class: tab === t ? 'active' : '', onclick: () => { app.audio.ui('click'); setTab(t); } }, icon(ic), label)),
+    );
+
   const renderMain = () => {
+    if (part) return renderPartMain();
     renderTitle();
-    if (tab === 'code' && code && code.key === key() && main.contains(code.ed.view.dom)) {
+    if (tab === 'code' && code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
       void syncCode();
       return;
     }
@@ -1157,23 +1518,9 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     }
     const scroll = main.querySelector('.ed-pane')?.scrollTop ?? 0;
     main.innerHTML = '';
-    const tabs: [Tab, IconId, string][] = [
-      ['guided', 'speed', 'Guided'],
-      ['table', 'size', 'Table'],
-      ['code', 'code', 'Code'],
-    ];
     const pane = h('div', { class: 'ed-pane' }, tab === 'guided' ? renderGuided() : tab === 'table' ? renderTable() : renderCode());
     main.append(
-      h(
-        'div',
-        { class: 'ed-tabs' },
-        h(
-          'div',
-          { class: 'seg-tabs' },
-          ...tabs.map(([t, ic, label]) => h('button', { type: 'button', class: tab === t ? 'active' : '', onclick: () => { app.audio.ui('click'); setTab(t); } }, icon(ic), label)),
-        ),
-        title,
-      ),
+      h('div', { class: 'ed-tabs' }, tabBar(), title),
       pane,
     );
     pane.scrollTop = scroll;
@@ -1200,20 +1547,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     rail.scrollTop = 1e6;
   };
 
-  const renderRight = () => {
-    const ev = evaluate();
-    const p = ev.prices.get(unitId);
-    const issues = (ev.issues.get(unitId) ?? []).filter((i) => i.severity !== 'info');
-    const ratio = p?.budget ?? 0;
-    const C = 2 * Math.PI * 44;
-    const color = ratio > 1.0001 ? 'var(--bad)' : ratio > 0.9 ? 'var(--warn)' : 'var(--good)';
-    const ring = h('div', {
-      class: 'ed-ring',
-      'data-tip': `Strength ${p?.value ?? 0} of ${Math.round(K.valuePerSupply * cur().supply)} allowed for ${cur().supply} supply.\nOver 100% fails SW3007.`,
-      tabindex: 0,
-      html: `<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="rgba(96,168,224,.22)" stroke-width="10"/><circle cx="55" cy="55" r="44" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, ratio))}"/><text x="55" y="62" text-anchor="middle">${Math.round(ratio * 100)}%</text></svg>`,
-    });
-    const checks = h(
+  const issueChips = (issues: EditorIssue[]): HTMLElement =>
+    h(
       'div',
       { class: 'ed-checks' },
       ...(issues.length
@@ -1227,6 +1562,22 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           )
         : [h('span', { class: 'ed-issue ok' }, icon('check'), h('code', {}, '0'))]),
     );
+
+  const renderRight = () => {
+    if (part) return renderPartRight();
+    const ev = evaluate();
+    const p = ev.prices.get(unitId);
+    const issues = (ev.issues.get(unitId) ?? []).filter((i) => i.severity !== 'info');
+    const ratio = p?.budget ?? 0;
+    const C = 2 * Math.PI * 44;
+    const color = ratio > 1.0001 ? 'var(--bad)' : ratio > 0.9 ? 'var(--warn)' : 'var(--good)';
+    const ring = h('div', {
+      class: 'ed-ring',
+      'data-tip': `Strength ${p?.value ?? 0} of ${Math.round(K.valuePerSupply * cur().supply)} allowed for ${cur().supply} supply.\nOver 100% fails SW3007.`,
+      tabindex: 0,
+      html: `<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="rgba(96,168,224,.22)" stroke-width="10"/><circle cx="55" cy="55" r="44" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, ratio))}"/><text x="55" y="62" text-anchor="middle">${Math.round(ratio * 100)}%</text></svg>`,
+    });
+    const checks = issueChips(issues);
     const price = h(
       'div',
       { class: 'ed-price' },
