@@ -144,6 +144,31 @@ export function parseUnitSource(src: string): ParseResult {
   }
 }
 
+export type ObjectParse = { ok: true; value: { [k: string]: Literal }; spans: Map<string, Span> } | { ok: false; error: Span & { message: string } };
+
+/** The root object of an `export default { ... } satisfies T` file. */
+const defaultObject = (top: SyntaxNode): SyntaxNode | null => {
+  const exp = top.getChildren('ExportDeclaration').find((e) => e.getChild('default'));
+  const body = exp?.getChild('ObjectExpression') ?? exp?.getChild('BinaryExpression')?.getChild('ObjectExpression');
+  return body ?? null;
+};
+
+/** Read an `export default { ... }` file (a building, a research, a race's own fields) back into data. */
+export function parseObjectSource(src: string): ObjectParse {
+  const top = typescriptLanguage.parser.parse(src).topNode;
+  try {
+    const bad = findErrorNode(top);
+    if (bad) throw new ParseError({ from: bad.from, to: Math.max(bad.to, bad.from + 1) }, 'Syntax error.');
+    const body = defaultObject(top);
+    if (!body) throw new ParseError({ from: 0, to: Math.min(src.length, 1) }, 'Expected `export default { ... }`.');
+    const spans = new Map<string, Span>();
+    return { ok: true, value: literal(body, src, '', spans) as { [k: string]: Literal }, spans };
+  } catch (e) {
+    if (e instanceof ParseError) return { ok: false, error: { ...e.span, message: e.message } };
+    throw e;
+  }
+}
+
 // ------------------------------------------------------------------ codex assist
 
 const docs = parseDocs(typesSource);
@@ -182,15 +207,22 @@ const tagOf = (obj: SyntaxNode, spec: Spec, src: string): unknown => {
 };
 
 /** Where `pos` is inside the `unit: { ... }` object, and what the schema says is there. */
-function locate(view: EditorView, pos: number, side: -1 | 1): Where | null {
+/** Which object of the file the codex describes: a unit file's `unit: { ... }`, or the default export. */
+export type CodexRoot = { kind: 'unit' } | { kind: 'default'; spec: Spec };
+
+const isRoot = (n: SyntaxNode, src: string, root: CodexRoot): boolean =>
+  n.name === 'ObjectExpression' &&
+  (root.kind === 'unit'
+    ? n.parent?.name === 'Property' && keyOf(n.parent, src) === 'unit' && n.parent.parent?.parent?.name === 'ArgList'
+    : n.parent?.name === 'ExportDeclaration' || (n.parent?.name === 'BinaryExpression' && n.parent.parent?.name === 'ExportDeclaration'));
+
+function locate(view: EditorView, pos: number, side: -1 | 1, rootDef: CodexRoot): Where | null {
   const src = view.state.doc.toString();
   const chain: SyntaxNode[] = [];
   for (let n: SyntaxNode | null = syntaxTree(view.state).resolveInner(pos, side); n; n = n.parent) chain.unshift(n);
-  const root = chain.findIndex(
-    (n) => n.name === 'ObjectExpression' && n.parent?.name === 'Property' && keyOf(n.parent, src) === 'unit' && n.parent.parent?.parent?.name === 'ArgList',
-  );
+  const root = chain.findIndex((n) => isRoot(n, src, rootDef));
   if (root < 0) return null;
-  let spec: Spec = UNIT;
+  let spec: Spec = rootDef.kind === 'unit' ? UNIT : rootDef.spec;
   for (let j = root; j < chain.length; ) {
     const n = chain[j]!;
     const next = chain[j + 1];
@@ -221,12 +253,12 @@ function locate(view: EditorView, pos: number, side: -1 | 1): Where | null {
 
 const info = (text: string | undefined) => (text ? () => Object.assign(document.createElement('div'), { className: 'cm-codex-doc', textContent: text }) : undefined);
 
-function complete(ctx: CompletionContext): CompletionResult | null {
+const complete = (root: CodexRoot) => (ctx: CompletionContext): CompletionResult | null => {
   const view = (ctx as CompletionContext & { view?: EditorView }).view;
   if (!view) return null;
   const word = ctx.matchBefore(/['"]?[\w-]*['"]?/);
   if (!ctx.explicit && (!word || word.from === word.to)) return null;
-  const at = locate(view, ctx.pos, -1);
+  const at = locate(view, ctx.pos, -1, root);
   if (!at) return null;
   const from = word?.from ?? ctx.pos;
   const src = ctx.state.doc.toString();
@@ -256,10 +288,10 @@ function complete(ctx: CompletionContext): CompletionResult | null {
       info: info(tagged.t === 'tagged' && at.key === tagged.tag ? variantDoc(tagged, v, docs) : undefined),
     })),
   };
-}
+};
 
-const hover = hoverTooltip((view, pos, side) => {
-  const at = locate(view, pos, side);
+const hover = (root: CodexRoot) => hoverTooltip((view, pos, side) => {
+  const at = locate(view, pos, side, root);
   let head: string | undefined;
   let doc: string | undefined;
   if (at?.mode === 'key' && at.on) {
@@ -364,7 +396,8 @@ export interface CodeEditor {
   destroy(): void;
 }
 
-export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (text: string) => void): CodeEditor {
+/** `root` null: plain TypeScript, no codex (a bot). */
+export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (text: string) => void, root: CodexRoot | null = { kind: 'unit' }): CodeEditor {
   let outside = false;
   const view = new EditorView({
     parent,
@@ -383,8 +416,7 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
         EditorState.tabSize.of(2),
         new LanguageSupport(typescriptLanguage),
         syntaxHighlighting(highlight),
-        autocompletion({ override: [complete], icons: false }),
-        hover,
+        ...(root ? [autocompletion({ override: [complete(root)], icons: false }), hover(root)] : []),
         keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
         theme,
         EditorView.updateListener.of((u) => {
