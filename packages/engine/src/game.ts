@@ -247,13 +247,24 @@ export class Game {
     // bunkers let their units out; transports take theirs down with them
     if (e.cargo.length) releaseCargo(this, e, killer, true);
     this.onRemoved(e);
-    if (e.def.onDeath && this.deathDepth < 4) {
-      this.deathDepth++;
-      try {
-        triggerDeathEffect(this, e);
-      } finally {
-        this.deathDepth--;
-      }
+    this.deathEffect(e);
+  }
+
+  /** A timed summon running out: gone without counting as a loss, but its `onDeath` still fires. */
+  expire(e: Entity): void {
+    if (!e.alive) return;
+    this.events.push({ k: 'death', id: e.id, def: e.def.id, owner: e.owner, x: e.x, y: e.y, air: e.air, building: false, r: e.r });
+    this.removeSilently(e);
+    this.deathEffect(e);
+  }
+
+  private deathEffect(e: Entity): void {
+    if (!e.def.onDeath || this.deathDepth >= 4) return;
+    this.deathDepth++;
+    try {
+      triggerDeathEffect(this, e);
+    } finally {
+      this.deathDepth--;
     }
   }
 

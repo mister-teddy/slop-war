@@ -211,17 +211,18 @@ function unitCard(race: RaceDef, id: string, u: UnitDef, price: Price | undefine
     let note: string | undefined;
     let budget: number | undefined;
     if (u.worker) note = 'Worker: fixed price.';
-    else if (summoned && !u.from && !u.morphFrom) note = `Summon-only: no supply; its value (${Math.round(price.full)}) is paid by the summoning ability.`;
+    else if (summoned && !u.from && !u.morphFrom && !u.mergeFrom) note = `Summon-only: no supply; its value (${Math.round(price.full)}) is paid by the summoning ability.`;
     else {
       const max = K_VALUE_PER_SUPPLY * u.supply;
       budget = price.full / max;
       note = `Strength ${Math.round(price.full)} of ${Math.round(max)} budget (${u.supply} supply).`;
       if (u.morphFrom) note += ` Morph from ${u.morphFrom}: pays the difference.`;
+      if (u.mergeFrom) note += ` Merge from ${u.mergeFrom.join(' + ')}: pays the difference.`;
     }
     priceEl = priceBox(cost(price.minerals, price.gas, price.time), note, budget);
   }
 
-  const origin = u.morphFrom ? `morphs from ${u.morphFrom}` : u.from ? `from ${u.from}` : race.mechanics.production === 'eggs' ? 'hatches from eggs' : 'summoned';
+  const origin = u.mergeFrom ? `merges from ${u.mergeFrom.join(' + ')}` : u.morphFrom ? `morphs from ${u.morphFrom}` : u.from ? `from ${u.from}` : race.mechanics.production === 'eggs' ? 'hatches from eggs' : 'summoned';
   const stats = h('dl', { class: 'stats' },
     stat('Supply', n(u.supply)),
     stat('HP', u.shields ? `${u.hp} + ${u.shields} sh` : u.hp),

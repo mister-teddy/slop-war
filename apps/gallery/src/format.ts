@@ -53,7 +53,8 @@ export function effectText(e: Effect<string>): string {
     case 'damage': return `damage ${n(e.amount)}`;
     case 'heal': return `heal ${n(e.amount)}`;
     case 'barrier': return `barrier ${n(e.amount)} for ${n(e.duration)} s`;
-    case 'energy': return `energy ${n(e.amount)}`;
+    case 'energy': return `energy ${n(e.amount)}${e.damage ? `, ${n(e.damage)} damage per energy` : ''}`;
+    case 'shields': return `shields ${n(e.amount)}`;
     case 'status': return `${statusText(e.status)} for ${n(e.duration)} s`;
     case 'area': return `area ${n(e.radius)} (${e.affects}): ${effectText(e.effect)}`;
     case 'cone': return `cone ${n(e.radius)} ${n(e.arc)}° (${e.affects}): ${effectText(e.effect)}`;

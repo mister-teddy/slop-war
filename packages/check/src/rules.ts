@@ -111,14 +111,21 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     if ('effect' in e) walkEffects(e.effect, fn, [...path, 'effect']);
     if (e.kind === 'sequence') e.effects?.forEach((x, i) => walkEffects(x, fn, [...path, 'effects', i]));
   };
+  const summonedForever = new Set<string>();
+  const noteSummon = (e: Effect<string>) => {
+    if (e.kind !== 'summon') return;
+    summoned.add(e.unit);
+    if (e.duration === undefined) summonedForever.add(e.unit);
+  };
   for (const id of unitIds) {
     const u = U(id);
-    for (const a of Object.values(u.abilities ?? {})) walkEffects(a.effect as Effect<string>, (e) => { if (e.kind === 'summon') summoned.add(e.unit); }, []);
-    if (u.onDeath) walkEffects(u.onDeath as Effect<string>, (e) => { if (e.kind === 'summon') summoned.add(e.unit); }, []);
+    for (const a of Object.values(u.abilities ?? {})) walkEffects(a.effect as Effect<string>, noteSummon, []);
+    if (u.onDeath) walkEffects(u.onDeath as Effect<string>, noteSummon, []);
   }
 
   const eggs = race.mechanics?.production === 'eggs';
-  const summonOnly = (id: string) => U(id).from === undefined && U(id).morphFrom === undefined && summoned.has(id);
+  const grows = (u: UnitDef) => u.morphFrom !== undefined || u.mergeFrom !== undefined;
+  const summonOnly = (id: string) => U(id).from === undefined && !grows(U(id)) && summoned.has(id);
   for (const id of unitIds) {
     const u = U(id);
     const label = unitLabel(id);
@@ -147,8 +154,20 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
       derived = Math.max(derived, U(u.morphFrom).tier ?? 1);
       if (u.morphFrom === id) issues.error('SW2013', u, ['morphFrom'], `${label} morphs from itself.`, `Name a different unit, or remove morphFrom.`);
     }
-    if (u.from === undefined && u.morphFrom === undefined && !summoned.has(id) && !eggs) {
-      issues.error('SW2016', u, [], `${label} can't be obtained: it has no 'from', no 'morphFrom', and no ability summons it.`,
+    u.mergeFrom?.forEach((m, i) => {
+      if (!refUnit(u, ['mergeFrom', i], m, `${label}, field 'mergeFrom'`)) return;
+      derived = Math.max(derived, U(m).tier ?? 1);
+      if (m === id) issues.error('SW2013', u, ['mergeFrom', i], `${label} merges from itself.`, `Name different units in mergeFrom.`);
+    });
+    if (u.mergeFrom && u.morphFrom !== undefined) {
+      issues.error('SW2022', u, ['mergeFrom'], `${label} has both morphFrom and mergeFrom.`, `Keep one: morphFrom grows from one unit, mergeFrom from several.`);
+    }
+    if (u.invulnerable && (!summonOnly(id) || summonedForever.has(id) || u.weapons?.length)) {
+      issues.error('SW2020', u, ['invulnerable'], `${label} is invulnerable, so it must be summon-only, always summoned with a duration, and unarmed.`,
+        `Remove from/morphFrom and weapons, and give every summon('${id}', ...) a duration.`);
+    }
+    if (u.from === undefined && !grows(u) && !summoned.has(id) && !eggs) {
+      issues.error('SW2016', u, [], `${label} can't be obtained: it has no 'from', no 'morphFrom' or 'mergeFrom', and no ability summons it.`,
         `Add from: '<production building>' (e.g. '${bIds.find((b) => Bd(b).role === 'production') ?? race.townhall}').`);
     }
     // Tier must match its tech gate. Declaring a higher tier than the gate would let a
@@ -210,12 +229,12 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
         // Combat value grows with sqrt(hp), so scaling value by r scales hp by r^2.
         const r = maxValue / p.full;
         const hpFit = Math.max(1, Math.floor(u.hp * r * r));
-        issues.error('SW3007', u, ['supply'], `${label} is worth ${Math.round(p.full)}${u.morphFrom ? ` (including the '${u.morphFrom}' it grows from)` : ''} but uses only ${u.supply} supply (at most ${K.valuePerSupply} value per supply = ${Math.round(maxValue)}).`,
+        issues.error('SW3007', u, ['supply'], `${label} is worth ${Math.round(p.full)}${grows(u) ? ` (including the ${(u.mergeFrom ?? [u.morphFrom]).map((m) => `'${m}'`).join(' + ')} it grows from)` : ''} but uses only ${u.supply} supply (at most ${K.valuePerSupply} value per supply = ${Math.round(maxValue)}).`,
           need <= lim.supply[1]
             ? `Raise supply to ${need}, or weaken it (e.g. hp ${u.hp} -> ${hpFit}).`
             : `Tier ${u.tier} allows at most ${lim.supply[1]} supply, which still isn't enough. Weaken it (biggest parts: ${topParts(p)}; e.g. hp ${u.hp} -> ${hpFit} at this supply)${u.tier < 3 ? ', or move it to a higher tier' : ''}.`);
       }
-      issues.info('SW3001', u, [], `${label}: ${p.minerals} minerals, ${p.gas} gas, ${p.time}s, ${u.supply} supply${u.morphFrom ? ` (morph cost; full value ${Math.round(p.full)})` : ''}  (${topParts(p)})`);
+      issues.info('SW3001', u, [], `${label}: ${p.minerals} minerals, ${p.gas} gas, ${p.time}s, ${u.supply} supply${grows(u) ? ` (${u.mergeFrom ? 'merge' : 'morph'} cost; full value ${Math.round(p.full)})` : ''}  (${topParts(p)})`);
     }
   }
 
@@ -364,6 +383,9 @@ function abilitiesCheck(race: RaceDef, id: string, u: UnitDef, issues: Issues, r
     if (e.kind === 'status') {
       if (e.status?.control && lim && !lim.effects.control) issues.error('SW3006', u, [...path, 'status', 'control'], `Control is tier 3 only; unit '${id}' is tier ${u.tier}.`, `Remove control: true, or use stun/root.`);
       if (e.status?.stun && lim && !lim.effects.stun) issues.error('SW3006', u, [...path, 'status', 'stun'], `Stun is tier 2+; unit '${id}' is tier ${u.tier}.`, `Use slow (speed: -0.5) or root instead.`);
+    }
+    if (e.kind === 'energy' && e.damage !== undefined && e.amount >= 0) {
+      issues.error('SW2021', u, [...path, 'damage'], `${ctxName} deals damage per energy drained, but its amount (${e.amount}) restores energy.`, `Use drain(${Math.abs(e.amount) || 50}, ${e.damage}).`);
     }
     if (e.kind === 'mode') {
       if (!allowMode) issues.error('SW2012', u, path, `${ctxName} cannot switch modes.`, `Remove mode('${e.to}').`);

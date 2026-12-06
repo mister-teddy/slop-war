@@ -57,6 +57,7 @@ export function isHarmful(e: Effect<string>, depth = 0): boolean {
     case 'push':
       return true;
     case 'energy':
+    case 'shields':
       return e.amount < 0;
     case 'status': {
       const s = e.status;
@@ -217,6 +218,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
   if (depth > 12) return;
   const caster = g.get(cast.src);
   const t = tgt.e && tgt.e.alive ? tgt.e : undefined;
+  if (t?.def.invulnerable) return;
   switch (eff.kind) {
     case 'damage': {
       if (!t || t.isResource || t.inside) return;
@@ -241,10 +243,18 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       t.bubbleT = Math.max(t.bubbleT, ticks(eff.duration));
       emit(g, cast, 'barrier', t.x, t.y, t.r, false, t.id);
       return;
-    case 'energy':
+    case 'energy': {
       if (!t || !t.def.energy) return;
+      const before = t.energy;
       t.energy = Math.max(0, Math.min(t.def.energy, t.energy + eff.amount));
+      if (eff.damage && before > t.energy) dealDamage(g, t, (before - t.energy) * eff.damage, 1, caster, cast.owner, false);
       return;
+    }
+    case 'shields': {
+      if (!t || t.isResource) return;
+      t.shields = Math.max(0, Math.min(maxShields(t, g.players[t.owner]), t.shields + eff.amount));
+      return;
+    }
     case 'status':
       if (!t || !t.isUnit || t.inside) return;
       applyStatus(g, t, eff.status, ticks(eff.duration), cast);

@@ -136,6 +136,10 @@ export interface EntityDef {
   bunker?: number;
   /** evolution source */
   morphFrom?: string;
+  /** units that merge into this one */
+  mergeFrom?: string[];
+  /** can't be targeted, damaged or affected */
+  invulnerable?: boolean;
   /** alternate mode of this unit id */
   base?: string;
   /** mode name (for modes) */

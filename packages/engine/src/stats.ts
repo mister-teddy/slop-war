@@ -75,7 +75,7 @@ export function cooldownTicks(e: Entity, w: WeaponDef): number {
 }
 
 export function canTarget(w: WeaponDef, t: Entity): boolean {
-  if (w.unitsOnly && t.isBuilding) return false;
+  if (t.def.invulnerable || (w.unitsOnly && t.isBuilding)) return false;
   if (w.targets === 'both') return true;
   return w.targets === 'air' ? t.air : !t.air;
 }

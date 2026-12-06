@@ -78,7 +78,8 @@ export const EFFECT: Spec = {
     damage: obj({ kind: req(str), amount: req(num(1, 500)), bonus }),
     heal: obj({ kind: req(str), amount: req(num(1, 500)) }),
     barrier: obj({ kind: req(str), amount: req(num(1, 500)), duration: req(dur) }),
-    energy: obj({ kind: req(str), amount: req(num(1, 200)) }),
+    energy: obj({ kind: req(str), amount: req(num(-200, 200)), damage: num(0.1, 3) }),
+    shields: obj({ kind: req(str), amount: req(num(-500, 500)) }),
     status: obj({ kind: req(str), status: req(STATUS), duration: req(dur) }),
     area: obj({ kind: req(str), radius: req(bound(B.effectRadius)), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }) }),
     cone: obj({ kind: req(str), radius: req(num(1, 10)), arc: req(num(15, 180)), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }) }),
@@ -166,7 +167,7 @@ export const SOUNDS: Obj = shape<Sounds>('Sounds', { attack: SOUND, death: SOUND
 
 export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   name: req(str), desc: req(str), tier: req(num(1, 3, true)),
-  from: str, morphFrom: str, requires: arr(str),
+  from: str, morphFrom: str, mergeFrom: arr(str, 2, 4), requires: arr(str),
   supply: req(num(0, 8)), hp: req(bound(B.hp)), armor: req(bound(B.armor)), shields: bound(B.shields),
   energy: obj({ max: req(bound(B.energyMax)), start: req(num(0, 250)) }),
   speed: req(bound(B.speed)), sight: req(bound(B.sight)),
@@ -176,6 +177,7 @@ export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   abilities: { t: 'record', of: ABILITY },
   modes: { t: 'record', of: MODE },
   onDeath: EFFECT,
+  invulnerable: bool,
   aura: AURA,
   cargo: num(B.cargo[0], B.cargo[1], true), detector: bool, cloaked: bool, worker: bool,
   gas: en('none', 'low', 'normal', 'high', 'only'), limit: num(B.limit[0], B.limit[1], true),

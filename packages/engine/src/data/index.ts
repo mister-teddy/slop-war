@@ -171,6 +171,7 @@ export function validateData(): void {
     for (const r of d.researches ?? []) if (!RESEARCH_DEFS[r]) errors.push(`${d.id}.researches -> ${r}`);
     for (const a of d.abilities ?? []) if (!ABILITY_DEFS[a]) errors.push(`${d.id}.abilities -> ${a}`);
     if (d.morphFrom && !has(d.morphFrom)) errors.push(`${d.id}.morphFrom -> ${d.morphFrom}`);
+    for (const m of d.mergeFrom ?? []) if (!has(m)) errors.push(`${d.id}.mergeFrom -> ${m}`);
     if (d.base && !has(d.base)) errors.push(`${d.id}.base -> ${d.base}`);
     if ((d.kind === 'unit' || d.kind === 'cub' || d.kind === 'cocoon') && !d.radius) errors.push(`${d.id} missing radius`);
     if ((d.kind === 'building' || d.kind === 'mineral' || d.kind === 'geyser') && !d.size) errors.push(`${d.id} missing size`);

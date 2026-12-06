@@ -249,8 +249,7 @@ function updateUnitTimers(g: Game, e: Entity, p: Player | undefined): void {
   if (e.blindT > 0) e.blindT--;
   if (e.def.drain) drainUpdate(g, e);
   if (e.lifeT > 0 && --e.lifeT === 0) {
-    g.events.push({ k: 'death', id: e.id, def: e.def.id, owner: e.owner, x: e.x, y: e.y, air: e.air, building: false, r: e.r });
-    g.removeSilently(e);
+    g.expire(e);
     return;
   }
   if (e.morphTo) {
@@ -275,14 +274,19 @@ export function finishMorph(g: Game, e: Entity, p: Player | undefined): void {
   }
   const oldMax = maxHp(e, p);
   const ratio = e.hp / Math.max(1, oldMax);
+  const oldShields = maxShields(e, p);
+  const shieldRatio = oldShields > 0 ? e.shields / oldShields : 1;
   e.def = td;
   e.r = td.radius ?? e.r;
   e.air = !!td.air;
   e.hp = Math.max(1, ratio * maxHp(e, p));
+  e.shields = shieldRatio * maxShields(e, p);
+  e.energy = Math.min(e.energy, td.energy ?? 0);
   e.morphTo = null;
   e.morphCost = null;
+  e.mergedIn = [];
   e.cds = [0, 0];
-  if (td.morphFrom) g.events.push({ k: 'trained', id: e.id, owner: e.owner, def: to, x: e.x, y: e.y });
+  if (td.morphFrom || td.mergeFrom) g.events.push({ k: 'trained', id: e.id, owner: e.owner, def: to, x: e.x, y: e.y });
 }
 
 /** Queue production/research/morph on a building. Returns an error message or null. */
@@ -379,6 +383,8 @@ export function cancelSlot(g: Game, b: Entity, slot: number): void {
         else g.removeSilently(b);
         return;
       }
+      b.mergedIn.forEach((id, i) => { g.spawnUnit(id, b.owner, b.x + b.r * 2 * (i + 1), b.y).orders = []; });
+      b.mergedIn = [];
       b.morphTo = null;
       b.morphCost = null;
     }

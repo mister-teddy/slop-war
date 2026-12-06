@@ -277,7 +277,7 @@ export function applyHit(g: Game, owner: number, w: WeaponDef, t: Entity | undef
  * Shields absorb damage first (reduced by shield armor). `pure` ignores armor.
  */
 export function dealDamage(g: Game, t: Entity, dmg: number, hits: number, attacker: Entity | undefined, owner: number, pure: boolean): void {
-  if (!t.alive || dmg <= 0) return;
+  if (!t.alive || dmg <= 0 || t.def.invulnerable) return;
   const tp = g.players[t.owner];
   const armor = pure ? 0 : armorOf(t, tp);
   const sArmor = pure ? 0 : shieldArmorOf(t, tp);

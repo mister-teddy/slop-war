@@ -76,6 +76,9 @@ export const damage = (amount: number, bonus?: Extract<Effect, { kind: 'damage' 
 export const heal = (amount: number): Effect => ({ kind: 'heal', amount });
 export const barrier = (amount: number, duration: number): Effect => ({ kind: 'barrier', amount, duration });
 export const energy = (amount: number): Effect => ({ kind: 'energy', amount });
+export const drain = (amount: number, damagePerEnergy?: number): Effect =>
+  damagePerEnergy === undefined ? { kind: 'energy', amount: -amount } : { kind: 'energy', amount: -amount, damage: damagePerEnergy };
+export const shields = (amount: number): Effect => ({ kind: 'shields', amount });
 export const status = (s: Status, duration: number): Effect => ({ kind: 'status', status: s, duration });
 export const area = <U extends string = never>(radius: number, affects: 'enemies' | 'allies' | 'all', effect: Effect<U>): Effect<U> =>
   ({ kind: 'area', radius, affects, effect });

@@ -41,13 +41,16 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW2010 | Requirement cycle between buildings. |
 | SW2011 | Tech level 3 doesn't require tech level 2 (tiers must unlock in order). |
 | SW2012 | Research unlocks / mode switch refers to an ability or mode that doesn't exist or isn't wired back. |
-| SW2013 | Unit morphs from itself. |
+| SW2013 | Unit morphs or merges from itself. |
 | SW2014 | Ability summons the unit itself. |
 | SW2015 | (warning) Unit's `from` building doesn't list it in `trains`. |
 | SW2016 | Unit can't be obtained (no `from`, no `morphFrom`, not summoned). |
 | SW2017 | Research at a building that can't research. |
 | SW2018 | Ability costs energy but the unit has no energy pool. |
 | SW2019 | (warning) A mode can never be entered, or a unit can enter a mode but never switch back. |
+| SW2020 | `invulnerable` unit that isn't summon-only, is summoned without a duration, or has weapons. |
+| SW2021 | `energy` with `damage` (Feedback) whose amount restores instead of drains. |
+| SW2022 | A unit with both `morphFrom` and `mergeFrom`. |
 | SW3001 | (info) The computed price, with its biggest parts. |
 | SW3002 | Declared tier doesn't match the tech gate of the production chain. |
 | SW3003 | Supply outside the tier's range. |

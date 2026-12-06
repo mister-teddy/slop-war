@@ -15,6 +15,7 @@ import { canBoard, canCarry, focusBunker, unloadAll, unloadOne } from './systems
 const MAX_IDS = 400;
 /** queued (shift) orders per unit */
 const MAX_ORDERS = 32;
+const MERGE_REACH = 4 * TILE;
 
 /** Structured SW8xxx command rejection returned to bots in `ctx.lastErrors`. */
 export interface CommandRejection {
@@ -519,9 +520,13 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         return null;
       }
       let morphed = 0;
-      for (const u of sel) {
-        if (!u.isUnit || !u.def.unitMorphs?.includes(d.id) || u.morphTo) continue;
-        const more = (d.supply ?? 0) - (u.def.supply ?? 0);
+      const ready = sel.filter((u) => u.isUnit && u.def.unitMorphs?.includes(d.id) && !u.morphTo);
+      const taken = new Set<number>();
+      for (const u of ready) {
+        if (taken.has(u.id)) continue;
+        const partners = d.mergeFrom ? mergePartners(g, u, d.mergeFrom, ready, taken) : [];
+        if (!partners) continue;
+        const more = (d.supply ?? 0) - (u.def.supply ?? 0) - partners.reduce((a, o) => a + (o.def.supply ?? 0), 0);
         const err =
           (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`) ??
           limitError(g, pi, d.id) ??
@@ -533,6 +538,12 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         }
         g.spend(p, d.cost);
         p.supplyUsed += Math.max(0, more);
+        taken.add(u.id);
+        for (const o of partners) {
+          taken.add(o.id);
+          g.removeSilently(o);
+        }
+        u.mergedIn = partners.map((o) => o.def.base ?? o.def.id);
         u.morphTo = d.id;
         u.morphT = 0;
         u.morphTotal = Math.round(d.time * TICK_RATE);
@@ -541,6 +552,10 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         u.path = null;
         u.target = 0;
         morphed++;
+      }
+      if (morphed === 0 && d.mergeFrom && ready.length) {
+        const recipe = d.mergeFrom.map((m) => DEFS[m]?.key ?? m).join(' + ');
+        return rej('SW8005', 'morph', `'morph ${d.key}' rejected: '${d.key}' needs ${recipe} within ${MERGE_REACH / TILE} tiles of each other.`);
       }
       return morphed > 0 ? null : rej('SW8005', 'morph', `'morph ${d.key}' rejected: no selected unit/building can morph into '${d.key}'.`);
     }
@@ -773,4 +788,22 @@ export function formation(units: Entity[], x: number, y: number): [number, numbe
   const compact = maxX - minX < 10 * TILE && maxY - minY < 10 * TILE;
   if (inside || !compact) return units.map(() => [x, y]);
   return units.map((u) => [x + (u.x - cx), y + (u.y - cy)]);
+}
+
+/** Units that join `u` in a merge: selected ones first, then any of the owner's within reach; null if one is missing. */
+function mergePartners(g: Game, u: Entity, recipe: readonly string[], selected: Entity[], taken: Set<number>): Entity[] | null {
+  const kind = (e: Entity) => e.def.base ?? e.def.id;
+  const need = [...recipe];
+  need.splice(need.indexOf(kind(u)), 1);
+  const near = (o: Entity) => o !== u && o.alive && o.isUnit && !o.inside && !o.morphTo && !taken.has(o.id) && dist(u.x, u.y, o.x, o.y) <= MERGE_REACH;
+  const byDist = (a: Entity, b: Entity) => dist(u.x, u.y, a.x, a.y) - dist(u.x, u.y, b.x, b.y) || a.id - b.id;
+  const mine = g.unitsNear(u.x, u.y, MERGE_REACH, []).filter((o) => o.owner === u.owner && near(o));
+  const pool = [...selected.filter(near).sort(byDist), ...mine.filter((o) => !selected.includes(o)).sort(byDist)];
+  const out: Entity[] = [];
+  for (const id of need) {
+    const o = pool.find((x) => kind(x) === id && !out.includes(x));
+    if (!o) return null;
+    out.push(o);
+  }
+  return out;
 }

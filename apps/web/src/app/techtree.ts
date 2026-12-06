@@ -65,7 +65,7 @@ function buildTechGraph(raceId: RaceId): { rows: TreeNode[][]; edges: { from: st
   }
 
   // Also attach morph-from units to the building that unlocks them (or their base unit's building)
-  const morphUnits = Object.values(DEFS).filter((d) => d.race === raceId && d.kind === 'unit' && !d.base && d.morphFrom);
+  const morphUnits = Object.values(DEFS).filter((d) => d.race === raceId && d.kind === 'unit' && !d.base && (d.morphFrom || d.mergeFrom));
   for (const u of morphUnits) {
     const rawU = raw.units[u.key];
     const hostKey = rawU?.requires?.[rawU.requires.length - 1] ?? raw.townhall;

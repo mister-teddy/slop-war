@@ -41,7 +41,7 @@ export const UNIT_BOUNDS = {
   energyMax: [25, 250],
   speed: [0, 6],
   sight: [2, 14],
-  weaponRange: [0.1, 12],
+  weaponRange: [0.1, 14],
   weaponCooldown: [0.1, 30],
   weaponDamage: [1, 300],
   weaponHits: [1, 8],

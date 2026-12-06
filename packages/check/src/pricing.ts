@@ -95,10 +95,11 @@ function statusValue(s: Status, duration: number, buffScale = 1): number {
   return perSec * duration;
 }
 
-/** Value of one cast of an effect, in mineral-equivalents. */
-export function effectValue(e: Effect<string>, priceOf: (unit: string) => number, depth = 0, buffScale = 1): number {
+/** Value of one cast of an effect, in mineral-equivalents. `burstOf` is the part of a unit's
+ * price that comes from its `onDeath`, which a timed summon always delivers. */
+export function effectValue(e: Effect<string>, priceOf: (unit: string) => number, depth = 0, buffScale = 1, burstOf: (unit: string) => number = () => 0): number {
   if (depth > 8) return 0;
-  const inner = (x: Effect<string>) => effectValue(x, priceOf, depth + 1, buffScale);
+  const inner = (x: Effect<string>) => effectValue(x, priceOf, depth + 1, buffScale, burstOf);
   switch (e.kind) {
     case 'damage': {
       const bonus = Object.values(e.bonus ?? {}).reduce((a, b) => a + (b ?? 0), 0);
@@ -106,7 +107,9 @@ export function effectValue(e: Effect<string>, priceOf: (unit: string) => number
     }
     case 'heal': return e.amount * 0.7;
     case 'barrier': return e.amount * 0.5;
-    case 'energy': return e.amount * 0.6;
+    // Drained energy is often less than asked (half on average); Feedback damage scales with it.
+    case 'energy': return Math.abs(e.amount) * 0.6 + (e.amount < 0 ? -e.amount * 0.5 * (e.damage ?? 0) * 0.9 : 0);
+    case 'shields': return Math.abs(e.amount) * 0.5;
     case 'status': return statusValue(e.status, e.duration, buffScale);
     case 'area': return inner(e.effect) * (1 + e.radius * e.radius * 0.9) * (e.affects === 'all' ? 0.8 : 1);
     case 'cone': return inner(e.effect) * (1 + e.radius * e.radius * (e.arc / 360) * 1.4) * (e.affects === 'all' ? 0.8 : 1);
@@ -120,7 +123,11 @@ export function effectValue(e: Effect<string>, priceOf: (unit: string) => number
     case 'projectile': return inner(e.effect) * 0.95;
     case 'channel': return inner(e.effect) * Math.max(1, e.duration / e.every);
     case 'sequence': return e.effects.reduce((a, x) => a + inner(x), 0);
-    case 'summon': return e.count * priceOf(e.unit) * (e.duration ? clamp(e.duration / 30, 0.15, 1) : 1);
+    case 'summon': {
+      const each = priceOf(e.unit);
+      const burst = e.duration ? Math.min(each, burstOf(e.unit)) : 0;
+      return e.count * (burst + (each - burst) * (e.duration ? clamp(e.duration / 30, 0.15, 1) : 1));
+    }
     case 'pull':
     case 'push': return e.distance * 4;
     case 'blink': return e.distance * 3;
@@ -162,7 +169,7 @@ function auraValue(a: Aura, buffScale = 1): number {
 }
 
 /** Price a unit. `priceOf` prices other units of the race (for summons and morphs). */
-export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf: (unit: string) => number = priceOf): Price {
+export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf: (unit: string) => number = priceOf, burstOf?: (unit: string) => number): Price {
   if (u.worker) {
     return { value: K.workerValue, full: K.workerValue, minerals: K.workerValue, gas: 0, time: 12, parts: { worker: K.workerValue } };
   }
@@ -184,15 +191,16 @@ export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf:
     const cadence = Math.max(a.cooldown ?? 0, (a.energy ?? 0) / K.energyRegen, 1);
     const startUses = a.energy && u.energy ? Math.floor(u.energy.start / a.energy) : 0;
     const uses = clamp(K.fightSeconds / cadence + startUses, 0.5, 6);
-    let v = effectValue(a.effect as Effect<string>, priceOf, 0, a.target === 'self' || a.target === 'ally' ? buffScale : 1);
+    let v = effectValue(a.effect as Effect<string>, priceOf, 0, a.target === 'self' || a.target === 'ally' ? buffScale : 1, burstOf);
     if (a.only) v *= 0.75;
     v = Math.max(v * 0.25, v - (a.hp ?? 0) * 0.5);
     parts[`ability ${id}`] = v * uses * 0.5;
   }
-  if (u.onDeath) parts.onDeath = effectValue(u.onDeath as Effect<string>, priceOf, 0, 1) * 0.75;
+  if (u.onDeath) parts.onDeath = effectValue(u.onDeath as Effect<string>, priceOf, 0, 1, burstOf) * 0.75;
   if (u.aura) parts.aura = auraValue(u.aura, u.aura.affects !== 'enemies' ? buffScale : 1);
   if (u.detector) parts.detector = 25;
   if (u.cloaked) parts.cloak = combat * 0.4 + 20;
+  if (u.invulnerable) parts.invulnerable = 15;
   if (u.cargo) parts.cargo = u.cargo * 10;
   if (u.sight > 8) parts.sight = (u.sight - 8) * 3;
   if (u.energy) parts.energy = u.energy.max * 0.1;
@@ -202,10 +210,11 @@ export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf:
   const premium = TIER_LIMITS[u.tier]?.premium ?? 0;
   const full = Math.max(20, raw / (1 + premium));
   let value = full;
-  if (u.morphFrom) {
-    // Evolutions pay the difference to what they grow from (at least 10).
-    const from = fullOf(u.morphFrom);
-    parts[`morph from ${u.morphFrom}`] = -from * (1 + premium);
+  const sources = u.mergeFrom ?? (u.morphFrom ? [u.morphFrom] : []);
+  if (sources.length) {
+    // Evolutions and merges pay the difference to what they grow from (at least 10).
+    const from = sources.reduce((a, s) => a + fullOf(s), 0);
+    parts[`${u.mergeFrom ? 'merge' : 'morph'} from ${sources.join(' + ')}`] = -from * (1 + premium);
     value = Math.max(10, full - from);
   }
   return { value, full, ...split(value, u.gas ?? 'normal', u.tier), parts };
@@ -238,7 +247,12 @@ export function priceRace(race: RaceDef): Map<string, Price> {
     const u = race.units[id];
     if (!u || visiting.has(id)) return undefined;
     visiting.add(id);
-    const p = priceUnit(u, (x) => get(x)?.full ?? 0, (x) => get(x)?.full ?? 0);
+    const burst = (x: string) => {
+      const q = get(x);
+      const raw = q ? Object.values(q.parts).reduce((a, b) => a + Math.max(0, b), 0) : 0;
+      return q && raw > 0 ? (q.full * Math.max(0, q.parts.onDeath ?? 0)) / raw : 0;
+    };
+    const p = priceUnit(u, (x) => get(x)?.full ?? 0, (x) => get(x)?.full ?? 0, burst);
     visiting.delete(id);
     prices.set(id, p);
     return p;

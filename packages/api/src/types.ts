@@ -121,7 +121,10 @@ export type Effect<U extends string = never> =
   | { kind: 'damage'; amount: number; bonus?: Partial<Record<Attribute | 'structure', number>> }
   | { kind: 'heal'; amount: number }
   | { kind: 'barrier'; amount: number; duration: number }
-  | { kind: 'energy'; amount: number }
+  /** Negative `amount` drains energy; `damage` then hurts the target per point actually drained (Feedback). */
+  | { kind: 'energy'; amount: number; damage?: number }
+  /** Positive `amount` restores shields; negative strips them without touching health (EMP). */
+  | { kind: 'shields'; amount: number }
   | { kind: 'status'; status: Status; duration: number }
   | { kind: 'area'; radius: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
   | { kind: 'cone'; radius: number; arc: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
@@ -292,6 +295,8 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   from?: B;
   /** Grows from another unit of the race instead of being trained (costs the difference). */
   morphFrom?: U;
+  /** Grows from 2 to 4 units (any mix, repeats allowed) merging within 4 tiles of each other; pays the difference. */
+  mergeFrom?: readonly U[];
   /** Buildings that must exist first. */
   requires?: readonly B[];
   supply: number;
@@ -311,6 +316,8 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   modes?: Readonly<Record<string, Mode>>;
   /** Effect triggered at the unit's position when it dies. */
   onDeath?: Effect<U>;
+  /** Can't be targeted, damaged or affected. Summon-only units with a `duration` (e.g. a steerable blast whose `onDeath` fires when its time runs out). */
+  invulnerable?: boolean;
   /** Continuous status aura around this unit. */
   aura?: Aura;
   /** Transport capacity in slots (small 1, medium 2, large 4). */

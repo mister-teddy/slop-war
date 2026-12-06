@@ -218,7 +218,7 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     return out;
   };
   const trainable = (k: string, u: UnitDef): boolean => {
-    if (u.morphFrom) return false;
+    if (u.morphFrom || u.mergeFrom) return false;
     if (u.worker) return true;
     if (eggs) return !!u.from || !summoned.has(k);
     return !!u.from && !!buildings[u.from];
@@ -341,7 +341,7 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     const price = prices.get(k);
     const id = uid(k);
     const canTrain = trainable(k, u);
-    const summonOnly = !canTrain && !u.morphFrom;
+    const summonOnly = !canTrain && !u.morphFrom && !u.mergeFrom;
     const d: EntityDef = {
       id, key: k, name: u.name, race: R, kind: 'unit', desc: u.desc,
       cost: { m: price?.minerals ?? 50, g: price?.gas ?? 0 },
@@ -373,13 +373,16 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     if (u.cargo && u.air) d.cargo = u.cargo;
     if (!u.air && SIZE_CARGO[u.size]) d.cargoSize = SIZE_CARGO[u.size];
     if (u.morphFrom) d.morphFrom = uid(u.morphFrom);
+    if (u.mergeFrom) d.mergeFrom = u.mergeFrom.map(uid);
+    if (u.invulnerable) d.invulnerable = true;
     uDefs.set(k, d);
   });
   // evolutions
   for (const [k, u] of Object.entries(units)) {
-    if (!u.morphFrom) continue;
-    const src = uDefs.get(u.morphFrom);
-    if (src) (src.unitMorphs ??= []).push(uid(k));
+    for (const from of new Set(u.mergeFrom ?? (u.morphFrom ? [u.morphFrom] : []))) {
+      const src = uDefs.get(from);
+      if (src) (src.unitMorphs ??= []).push(uid(k));
+    }
   }
   // abilities and modes
   for (const [k, u] of Object.entries(units)) {

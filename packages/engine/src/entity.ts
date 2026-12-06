@@ -145,6 +145,8 @@ export class Entity {
   morphT = 0;
   morphTotal = 0;
   morphCost: { m: number; g: number } | null = null;
+  /** unit types merged into this one while it morphs, given back on cancel */
+  mergedIn: string[] = [];
   /** ticks until each cooldown ability can be used again */
   cooldowns: Record<string, number> = {};
   /** active status effects (see systems/abilities.ts) */

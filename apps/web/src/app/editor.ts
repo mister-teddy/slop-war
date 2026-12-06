@@ -101,7 +101,7 @@ const fieldTip = (def: Def, path: string): string => {
   return at ? `${path}: ${at.type}${at.doc ? `\n${at.doc}` : ''}` : path;
 };
 /** Optional unit fields the Guided palette can add; art, sound and links to other ids are left to code. */
-const PART_SKIP = new Set(['from', 'morphFrom', 'requires', 'worker', 'sound', 'modes']);
+const PART_SKIP = new Set(['from', 'morphFrom', 'mergeFrom', 'requires', 'worker', 'sound', 'modes']);
 /** A race's own entries besides units. `race` is its top-level fields (name, mechanics, ...). */
 type PartKind = 'race' | 'building' | 'research';
 type PartDef = Record<string, Json>;
