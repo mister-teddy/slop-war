@@ -721,7 +721,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         value: String(v ?? s.min),
         'aria-label': s.path,
         oninput: (e: Event) => {
-          const n = snap(Number((e.target as HTMLInputElement).value), s.step);
+          const n = Math.max(s.min, snap(Number((e.target as HTMLInputElement).value), s.step));
           write(s.path, Math.round(n * 100) / 100, true);
           val.textContent = fmt(n);
           renderRight();
