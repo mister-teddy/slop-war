@@ -21,8 +21,21 @@ import { h } from './ui.ts';
 type Tab = 'guided' | 'table' | 'code';
 type Def = UnitDef & Record<string, unknown>;
 
-export const MCP_ADD_COMMAND = 'claude mcp add slop-war -- pnpm -s slop mcp';
+const MCP_JSON = `{
+  "mcpServers": {
+    "slop-war": { "command": "pnpm", "args": ["-s", "slop", "mcp"] }
+  }
+}`;
+/** How each coding agent adds the MCP server, run from a clone of the game repo. */
+const MCP_CLIENTS = [
+  { id: 'claude', label: 'Claude Code', file: null, text: 'claude mcp add slop-war -- pnpm -s slop mcp' },
+  { id: 'codex', label: 'Codex', file: null, text: 'codex mcp add slop-war -- pnpm -s slop mcp' },
+  { id: 'cursor', label: 'Cursor', file: '.cursor/mcp.json', text: MCP_JSON },
+  { id: 'json', label: 'JSON', file: 'mcp.json', text: MCP_JSON },
+] as const;
+type McpClientId = (typeof MCP_CLIENTS)[number]['id'];
 const STORE_KEY = 'slopwar.editor.drafts.v1';
+const MCP_CLIENT_KEY = 'slopwar.editor.mcpClient';
 const SIZES: Size[] = ['small', 'medium', 'large', 'massive'];
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => structuredClone(v);
@@ -53,6 +66,8 @@ const ICONS = {
   select: svg('<path d="M5 4l13 7-6 1.5L9 19z" fill="#c792ea"/>'),
   code: svg('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linecap="round"/>'),
   reset: svg('<path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M5 4v4h4" fill="none" stroke="#e6f0fa" stroke-width="2"/>'),
+  browser: svg('<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="6.5" r=".9" fill="currentColor"/><circle cx="9.5" cy="6.5" r=".9" fill="currentColor"/>'),
+  up: svg('<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
   edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
 } as const;
 type IconId = keyof typeof ICONS;
@@ -422,15 +437,41 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
 
   const connectBody = h('div', { class: 'ed-connect-body' });
+  let mcpClient = (localStorage.getItem(MCP_CLIENT_KEY) ?? 'claude') as McpClientId;
   const renderConnect = () => {
     if (!link) return;
     const s = link.status;
     connectBody.innerHTML = '';
-    const cmd = h('div', { class: 'ed-cmd' }, h('span', { class: 'muted' }, '$'), h('code', {}, MCP_ADD_COMMAND));
-    const copy = h('button', { type: 'button', class: 'chip-btn', onclick: () => void navigator.clipboard?.writeText(MCP_ADD_COMMAND).then(() => (copy.textContent = '✓')) }, '⧉');
-    cmd.appendChild(copy);
+    const client = MCP_CLIENTS.find((c) => c.id === mcpClient) ?? MCP_CLIENTS[0];
+    const copy = h('button', { type: 'button', class: 'chip-btn ed-cmd-copy', title: 'Copy', onclick: () => void navigator.clipboard?.writeText(client.text).then(() => (copy.textContent = '✓')) }, '⧉');
+    const cmd = h(
+      'div',
+      { class: 'ed-cmd' + (client.file ? ' file' : '') },
+      client.file ? h('span', { class: 'ed-cmd-file' }, client.file) : h('span', { class: 'muted' }, '$'),
+      h('code', {}, client.text),
+      copy,
+    );
+    const clients = h(
+      'div',
+      { class: 'seg-tabs ed-clients' },
+      ...MCP_CLIENTS.map((c) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: c.id === client.id ? 'active' : '',
+            onclick: () => {
+              mcpClient = c.id;
+              localStorage.setItem(MCP_CLIENT_KEY, c.id);
+              renderConnect();
+            },
+          },
+          c.label,
+        ),
+      ),
+    );
     connectBody.append(
-      h('div', { class: 'ed-step' }, h('span', { class: 'ed-step-n' }, '1'), cmd),
+      h('div', { class: 'ed-step top' }, h('span', { class: 'ed-step-n' }, '1'), h('div', { class: 'ed-step-body' }, clients, cmd)),
       h(
         'div',
         { class: 'ed-step' },
@@ -443,7 +484,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         ...(s === 'paired'
           ? [icon('check'), h('b', {}, agentName())]
           : s === 'unreachable'
-            ? [icon('warn'), h('span', {}, 'No MCP server on this device yet. Allow local network access if asked.')]
+            ? [h('span', { class: 'ed-allow' }, icon('browser'), icon('up')), h('span', {}, 'Allow in browser')]
             : [h('span', { class: 'ed-pulse' }), h('span', {}, `Tell your agent: pair ${link.code}`)]),
       ),
     );
