@@ -3,10 +3,12 @@
 // checker re-validates everything at load time with messages that say exactly what to change.
 
 import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwar/api';
+import type { Ability, Aura, BuildingDef, CurveSegment, Keyframe, Mode, RaceDef, RaceMechanics, ResearchDef, Sounds, Sprite, Status, Tone, Track, UnitDef, Weapon } from '@slopwar/api';
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };
-type Obj = { t: 'object'; fields: Record<string, { spec: Spec; required?: boolean; doc?: string }> };
+/** `name` is the interface in @slopwar/api's types.ts that documents the fields. */
+export type Obj = { t: 'object'; fields: Record<string, { spec: Spec; required?: boolean }>; name?: string };
 export type Spec =
   | Num
   | { t: 'string'; nonEmpty?: boolean }
@@ -15,7 +17,7 @@ export type Spec =
   | { t: 'array'; of: Spec; min?: number; max?: number }
   | Obj
   | { t: 'record'; of: Spec }
-  | { t: 'tagged'; tag: string; variants: Record<string, Obj> }
+  | { t: 'tagged'; tag: string; variants: Record<string, Obj>; name?: string }
   | { t: 'tuple'; of: Spec[] }
   | { t: 'numOrPair'; min: number; max: number }
   | { t: 'paint' }
@@ -32,6 +34,9 @@ const obj = (fields: Record<string, Spec | [Spec, 'required']>): Obj => ({
   fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, Array.isArray(v) ? { spec: v[0], required: true } : { spec: v }])),
 });
 const req = (s: Spec): [Spec, 'required'] => [s, 'required'];
+/** Every field of `T`, required ones wrapped in req(): the schema can't drift from types.ts without a compile error. */
+type FieldsOf<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? Spec : [Spec, 'required'] };
+const shape = <T>(name: string, fields: FieldsOf<T>): Obj => ({ ...obj(fields as Record<string, Spec | [Spec, 'required']>), name });
 
 const ATTR = ['light', 'armored', 'bio', 'mech', 'massive', 'psionic'];
 const LOOKS = ['bullet', 'shell', 'spit', 'feather', 'bubble', 'spike', 'orb', 'beam'];
@@ -39,12 +44,12 @@ const B = UNIT_BOUNDS;
 
 const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure'].map((a) => [a, num(0, 200)])));
 
-const STATUS = obj({
+export const STATUS = shape<Status>('Status', {
   speed: num(-0.9, 1), attackSpeed: num(-0.9, 1), damage: num(-0.9, 1), armor: num(-5, 5),
   root: bool, stun: bool, blind: bool, cloak: bool, dot: num(0, 100), hot: num(0, 100), control: bool, taunt: bool,
 });
 
-export const WEAPON: Obj = obj({
+export const WEAPON: Obj = shape<Weapon>('Weapon', {
   name: req(str),
   damage: req(bound(B.weaponDamage)),
   hits: num(B.weaponHits[0], B.weaponHits[1], true),
@@ -68,6 +73,7 @@ const dur = bound(B.effectDuration);
 export const EFFECT: Spec = {
   t: 'tagged',
   tag: 'kind',
+  name: 'Effect',
   variants: {
     damage: obj({ kind: req(str), amount: req(num(1, 500)), bonus }),
     heal: obj({ kind: req(str), amount: req(num(1, 500)) }),
@@ -94,14 +100,14 @@ export const EFFECT: Spec = {
 
 const ONLY = obj({ air: bool, ground: bool, attributes: arr(en(...ATTR), 1, 4), units: bool });
 
-export const AURA: Obj = obj({
+export const AURA: Obj = shape<Aura>('Aura', {
   radius: req(num(1, 10)),
   affects: req(en('allies', 'enemies', 'all')),
   status: req(STATUS),
   only: ONLY,
 });
 
-export const ABILITY: Obj = obj({
+export const ABILITY: Obj = shape<Ability>('Ability', {
   name: req(str), desc: req(str),
   target: req(en('self', 'point', 'unit', 'ally', 'enemy')),
   range: bound(B.abilityRange), energy: bound(B.abilityEnergy), cooldown: bound(B.abilityCooldown),
@@ -115,24 +121,26 @@ export const ABILITY: Obj = obj({
 const coord = num(-16, 16);
 const point: Spec = { t: 'tuple', of: [coord, coord] };
 const partBase = { part: str, fill: { t: 'paint' } as Spec, stroke: { t: 'paint' } as Spec, width: num(0.01, 5) };
-const CURVE_SEG = obj({ cp1: req(point), cp2: point, to: req(point) });
+const withName = (name: string, variants: Record<string, Obj>): Record<string, Obj> => Object.fromEntries(Object.entries(variants).map(([k, o]) => [k, { ...o, name }]));
+const CURVE_SEG = shape<CurveSegment>('CurveSegment', { cp1: req(point), cp2: point, to: req(point) });
 const SHAPE: Spec = {
   t: 'tagged',
   tag: 'shape',
-  variants: {
+  name: 'Shape',
+  variants: withName('PartBase', {
     circle: obj({ shape: req(str), ...partBase, x: req(coord), y: req(coord), r: req(num(0.01, 16)) }),
     ellipse: obj({ shape: req(str), ...partBase, x: req(coord), y: req(coord), rx: req(num(0.01, 16)), ry: req(num(0.01, 16)), rotate: num(-360, 360) }),
     rect: obj({ shape: req(str), ...partBase, x: req(coord), y: req(coord), w: req(num(0.01, 32)), h: req(num(0.01, 32)), round: num(0, 1), rotate: num(-360, 360) }),
     poly: obj({ shape: req(str), ...partBase, points: req(arr(point, 3, 24)) }),
     line: obj({ shape: req(str), ...partBase, from: req(point), to: req(point) }),
     curve: obj({ shape: req(str), ...partBase, start: req(point), segments: req(arr(CURVE_SEG, 1, 16)), closed: bool }),
-  },
+  }),
 };
-const TRACK = obj({
+const TRACK = shape<Track>('Track', {
   part: req(str), period: req(num(0.1, 10)),
-  keys: req(arr(obj({ t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
+  keys: req(arr(shape<Keyframe>('Keyframe', { t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
 });
-export const SPRITE: Obj = obj({
+export const SPRITE: Obj = shape<Sprite>('Sprite', {
   parts: req(arr(SHAPE, 1, ART_LIMITS.parts)),
   scale: num(0.1, 2),
   anim: obj({
@@ -143,20 +151,20 @@ export const SPRITE: Obj = obj({
   }),
 });
 
-const MODE: Obj = obj({
+export const MODE: Obj = shape<Mode>('Mode', {
   name: req(str), switchTime: req(num(0, 10)), speed: bound(B.speed), armor: bound(B.armor),
   weapons: arr(WEAPON, 0, 3), air: bool, hidden: bool, art: SPRITE,
 });
-const TONE = obj({
+const TONE = shape<Tone>('Tone', {
   wave: req(en('sine', 'square', 'saw', 'triangle', 'noise')),
   freq: { t: 'numOrPair', min: SOUND_LIMITS.freq[0], max: SOUND_LIMITS.freq[1] },
   duration: req(num(0.01, SOUND_LIMITS.duration)), delay: num(0, 1.5), attack: num(0, 1), gain: num(0, 1),
   filter: obj({ type: req(en('lowpass', 'highpass', 'bandpass')), freq: req(num(20, 12000)) }),
 });
 const SOUND = arr(TONE, 1, SOUND_LIMITS.tones);
-export const SOUNDS: Obj = obj({ attack: SOUND, death: SOUND, ready: SOUND, ability: { t: 'record', of: SOUND } });
+export const SOUNDS: Obj = shape<Sounds>('Sounds', { attack: SOUND, death: SOUND, ready: SOUND, ability: { t: 'record', of: SOUND } });
 
-export const UNIT: Obj = obj({
+export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   name: req(str), desc: req(str), tier: req(num(1, 3, true)),
   from: str, morphFrom: str, requires: arr(str),
   supply: req(num(0, 8)), hp: req(bound(B.hp)), armor: req(bound(B.armor)), shields: bound(B.shields),
@@ -174,7 +182,7 @@ export const UNIT: Obj = obj({
   art: req(SPRITE), sound: SOUNDS,
 });
 
-export const BUILDING: Obj = obj({
+export const BUILDING: Obj = shape<BuildingDef>('BuildingDef', {
   name: req(str), desc: req(str),
   role: req(en('townhall', 'supply', 'gas', 'production', 'tech', 'research', 'defense', 'utility')),
   footprint: req(en('small', 'medium', 'large')),
@@ -185,15 +193,15 @@ export const BUILDING: Obj = obj({
   art: req(SPRITE), sound: SOUNDS,
 });
 
-export const RESEARCH: Obj = obj({
+export const RESEARCH: Obj = shape<ResearchDef>('ResearchDef', {
   name: req(str), desc: req(str), at: req(str), tier: req(num(1, 3, true)), requires: arr(str), unit: req(str),
   stats: obj({ hp: num(1, 300), armor: num(1, 3), shields: num(1, 200), speed: num(0.1, 2), sight: num(1, 4), range: num(0.5, 3) }),
   unlocks: str,
 });
 
-export const RACE: Obj = obj({
+export const RACE: Obj = shape<RaceDef>('RaceDef', {
   id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: SPRITE,
-  mechanics: req(obj({
+  mechanics: req(shape<RaceMechanics>('RaceMechanics', {
     build: req(en('construct', 'summon', 'morph')),
     production: req(en('queue', 'eggs')),
     placement: req(en('anywhere', 'field', 'ground')),
