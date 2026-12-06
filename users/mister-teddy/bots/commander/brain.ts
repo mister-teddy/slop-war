@@ -155,9 +155,7 @@ interface Snap {
   acts: number;
 }
 
-export type LevelName = 'easy' | 'normal' | 'hard';
-
-/** Knobs a level turns. */
+/** The knobs a commander bot turns; each bot sets them in its `params`. */
 export interface Level {
   /** ticks between decisions */
   think: number;
@@ -190,12 +188,6 @@ export interface Level {
   /** weighs the enemy army before attacking and retreats when outmatched */
   cautious: boolean;
 }
-
-export const LEVELS: Readonly<Record<LevelName, Level>> = {
-  easy: { think: 40, maxWorkers: 22, attackSupply: 24, firstAttack: 480, micro: false, scout: false, maxBases: 2, slow: 1.4, prodScale: 0.5, apm: 3, queue: 1, gasPer: 2, armyFirst: false, expandSupply: 36, defense: false, pull: false, cautious: false },
-  normal: { think: 20, maxWorkers: 44, attackSupply: 44, firstAttack: 200, micro: true, scout: true, maxBases: 3, slow: 1.1, prodScale: 0.8, apm: 6, queue: 1, gasPer: 3, armyFirst: true, expandSupply: 0, defense: false, pull: false, cautious: true },
-  hard: { think: 4, maxWorkers: 70, attackSupply: 60, firstAttack: 180, micro: true, scout: true, maxBases: 4, slow: 1, prodScale: 1, apm: 16, queue: 2, gasPer: 3, armyFirst: true, expandSupply: 0, defense: true, pull: true, cautious: true },
-};
 
 const d2 = (a: Vec2, b: Vec2): number => {
   const dx = a.x - b.x;
@@ -2166,8 +2158,7 @@ function learn(ctx: Ctx, m: Mem): void {
 }
 
 /** A built-in bot on this brain at `level`. */
-export function commander(level: LevelName, meta: Pick<BotDef, 'id' | 'name' | 'desc'>): BotDef {
-  const lv = LEVELS[level];
+export function commander(lv: Level, meta: Pick<BotDef, 'id' | 'name' | 'desc'>): BotDef {
   const every = Math.max(1, Math.round(lv.think / 4));
   return defineBot({
     ...meta,
