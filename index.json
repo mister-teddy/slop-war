@@ -1,4 +1,13 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "sky-talon",
+      "name": "Sky Talon",
+      "desc": "Magpies and Hawks into Skytalon Eagles",
+      "race": "birds",
+      "avatar": "eagle",
+      "version": 1
+    }
+  ],
   "races": []
 }
