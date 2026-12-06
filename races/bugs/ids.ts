@@ -4,7 +4,8 @@ import { kit } from '@slopwar/api';
 export type Units =
   | 'grub' | 'mantid' | 'bombardier' | 'spitter'
   | 'scarab' | 'antlion' | 'cicada' | 'wasp' | 'june-bug' | 'firefly'
-  | 'dragonfly' | 'rhino' | 'moth-queen';
+  | 'dragonfly' | 'rhino' | 'moth-queen'
+  | 'cricket' | 'locust';
 
 export type Buildings =
   | 'hive-heart' | 'brood-lair' | 'queen-hive'

@@ -322,6 +322,48 @@ export const mothQueenArt: Sprite = {
 
 // ---------------------------------------------------------------------------
 // Sounds: chittering clicks, wasp buzzes, acid pops and beetle slams.
+/** Swarm Cricket: a fat brood cricket with a swollen egg-sac abdomen and long hind legs. */
+export const cricketArt: Sprite = {
+  parts: [
+    { part: 'hind', shape: 'line', from: [-0.2, 0.3], to: [-1.0, 0.85], stroke: C.chitin, width: 0.12 },
+    { part: 'hind', shape: 'line', from: [-0.2, -0.3], to: [-1.0, -0.85], stroke: C.chitin, width: 0.12 },
+    ...legs6(0.62, C.chitinDark, 0.06),
+    { part: 'sac', shape: 'ellipse', x: -0.55, y: 0, rx: 0.62, ry: 0.5, fill: 'team-dark', stroke: C.chitinDark, width: 0.05 },
+    { part: 'sac', shape: 'circle', x: -0.7, y: 0.18, r: 0.12, fill: C.amberGlow },
+    { part: 'sac', shape: 'circle', x: -0.45, y: -0.2, r: 0.1, fill: C.amberGlow },
+    { part: 'sac', shape: 'circle', x: -0.85, y: -0.12, r: 0.09, fill: C.amberGlow },
+    { part: 'body', shape: 'ellipse', x: 0.15, y: 0, rx: 0.38, ry: 0.3, fill: 'team', stroke: C.chitinDark, width: 0.04 },
+    { part: 'head', shape: 'circle', x: 0.55, y: 0, r: 0.22, fill: C.chitinLight, stroke: C.chitinDark, width: 0.04 },
+    { part: 'feelers', shape: 'line', from: [0.7, 0.08], to: [1.4, 0.6], stroke: C.amber, width: 0.03 },
+    { part: 'feelers', shape: 'line', from: [0.7, -0.08], to: [1.4, -0.6], stroke: C.amber, width: 0.03 },
+    { part: 'head', shape: 'circle', x: 0.65, y: 0.12, r: 0.05, fill: C.eye },
+    { part: 'head', shape: 'circle', x: 0.65, y: -0.12, r: 0.05, fill: C.eye },
+  ],
+  anim: {
+    idle: [pulse('sac', 1.4, 1.06), sway('feelers', 1.6, 10)],
+    move: [sway('legs', 0.3, 18), sway('hind', 0.4, 10)],
+    attack: [pulse('sac', 0.5, 1.2)],
+  },
+};
+
+/** Locust: a lean green hopper that spits acid. */
+export const locustArt: Sprite = {
+  parts: [
+    ...legs6(0.55, C.chitinDark, 0.05),
+    { part: 'wings', shape: 'ellipse', x: -0.35, y: 0.16, rx: 0.55, ry: 0.14, rotate: 8, fill: C.wing, stroke: C.wingEdge, width: 0.02 },
+    { part: 'wings', shape: 'ellipse', x: -0.35, y: -0.16, rx: 0.55, ry: 0.14, rotate: -8, fill: C.wing, stroke: C.wingEdge, width: 0.02 },
+    { part: 'body', shape: 'ellipse', x: -0.1, y: 0, rx: 0.65, ry: 0.2, fill: 'team', stroke: C.chitinDark, width: 0.04 },
+    { part: 'head', shape: 'circle', x: 0.55, y: 0, r: 0.18, fill: C.acid, stroke: C.chitinDark, width: 0.03 },
+    { part: 'head', shape: 'circle', x: 0.62, y: 0.1, r: 0.05, fill: C.eye },
+    { part: 'head', shape: 'circle', x: 0.62, y: -0.1, r: 0.05, fill: C.eye },
+  ],
+  anim: {
+    idle: [sway('wings', 0.8, 4)],
+    move: [sway('legs', 0.2, 20), sway('wings', 0.15, 10)],
+    attack: [lunge('head', 0.25, 0.15)],
+  },
+};
+
 // ---------------------------------------------------------------------------
 
 export const chitter = (f: number): Sound => [

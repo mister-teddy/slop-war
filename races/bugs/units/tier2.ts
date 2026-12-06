@@ -4,8 +4,8 @@
 import { area, damage, mode, reveal, sequence, status, zone } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
-  antlionArt, antlionBurrowedArt, buzz, chitter, cicadaArt, fireflyArt, hiss, juneBugArt,
-  pop, scarabArt, squishDeath, thud, voice, waspArt,
+  antlionArt, antlionBurrowedArt, buzz, chitter, cicadaArt, cricketArt, fireflyArt, hiss, juneBugArt,
+  locustArt, pop, scarabArt, squishDeath, thud, voice, waspArt,
 } from '../art.ts';
 
 export const scarab = b.unit({
@@ -118,4 +118,29 @@ export const firefly = b.unit({
   },
   art: fireflyArt,
   sound: voice(chitter(1200), squishDeath(900), pop(520), { flare: pop(720) }),
+});
+
+export const cricket = b.unit({
+  name: 'Swarm Cricket',
+  desc: 'A brood cricket bloated with eggs. It never fights itself: every so often its sac bursts and two Locusts hop out to fight for 18 seconds.',
+  tier: 2, requires: ['resin-chamber'],
+  supply: 3, hp: 160, armor: 1, speed: 3.15, sight: 10, size: 'medium', attributes: ['armored', 'bio'],
+  abilities: {
+    locusts: b.ability({
+      name: 'Release Locusts', desc: 'Two Locusts hatch and fight for 18 seconds.',
+      target: 'self', cooldown: 43, autocast: true, effect: b.summon('locust', 2, 18),
+    }),
+  },
+  art: cricketArt,
+  sound: voice(chitter(520), squishDeath(420), chitter(600), { locusts: pop(700) }),
+});
+
+export const locust = b.unit({
+  name: 'Locust',
+  desc: 'A short-lived acid-spitting hopper released by a Swarm Cricket.',
+  tier: 1,
+  supply: 0.5, hp: 50, armor: 0, speed: 3.6, sight: 6, size: 'small', attributes: ['light', 'bio'],
+  weapons: [{ name: 'Acid Spit', damage: 10, cooldown: 0.6, range: 3, targets: 'ground', projectile: { speed: 14, look: 'spit' } }],
+  art: locustArt,
+  sound: voice(hiss(1800), squishDeath(900), chitter(1400)),
 });

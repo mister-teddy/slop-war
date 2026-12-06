@@ -3,7 +3,7 @@
 // and bugs evolve into deadlier forms (Mantid -> Bombardier, Wasp -> Dragonfly).
 import { b } from './ids.ts';
 import { bombardier, grub, mantid, spitter } from './units/tier1.ts';
-import { antlion, cicada, firefly, juneBug, scarab, wasp } from './units/tier2.ts';
+import { antlion, cicada, cricket, firefly, juneBug, locust, scarab, wasp } from './units/tier2.ts';
 import { dragonfly, mothQueen, rhino } from './units/tier3.ts';
 import {
   acidNest, beetleCavern, broodLair, hiveHeart, larvaPod, mantidDen, nectarVat, queenHive,
@@ -25,6 +25,7 @@ export default b.race({
     grub, mantid, bombardier, spitter,
     scarab, antlion, cicada, wasp, 'june-bug': juneBug, firefly,
     dragonfly, rhino, 'moth-queen': mothQueen,
+    cricket, locust,
   },
   buildings: {
     'hive-heart': hiveHeart, 'brood-lair': broodLair, 'queen-hive': queenHive, 'larva-pod': larvaPod, 'nectar-vat': nectarVat,
