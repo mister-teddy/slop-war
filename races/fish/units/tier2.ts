@@ -1,6 +1,7 @@
 // Tier 2: splash, stealth, spells, detection and the first gliders.
+import { drain, zone } from '@slopwar/api';
 import { area, b, barrier, damage, status } from '../ids.ts';
-import { eelArt, flyingfishArt, jellyArt, mantaArt, octopusArt, pufferArt, sounds } from '../art.ts';
+import { eelArt, flyingfishArt, jellyArt, mantaArt, octopusArt, pufferArt, siphonophoreArt, sounds, torpedoRayArt } from '../art.ts';
 
 export const puffer = b.unit({
   name: 'Spinepuffer',
@@ -90,4 +91,37 @@ export const manta = b.unit({
   },
   art: mantaArt,
   sound: { attack: sounds.beam(220), death: sounds.death(350), ready: sounds.ready(400), ability: { surge: sounds.beam(440) } },
+});
+
+export const torpedoRay = b.unit({
+  name: 'Torpedo Ray',
+  desc: 'Electric caster. Ion Storm shocks everything in an area, friend or foe; Feedback Shock drains an enemy caster and burns it with its own energy. Two rays fuse into a Storm Siphonophore.',
+  tier: 2, from: 'grotto', requires: ['tide-archive'], gas: 'high',
+  supply: 2, hp: 40, shields: 40, armor: 0, speed: 2.6, sight: 10, size: 'small', attributes: ['light', 'bio', 'psionic'],
+  energy: { max: 200, start: 50 },
+  abilities: {
+    storm: {
+      name: 'Ion Storm', desc: 'Charges the water over an area: everything inside, yours too, takes about 80 damage over 3 seconds.',
+      target: 'point', range: 9, energy: 75, effect: zone(1.5, 2.85, 'all', damage(14), 0.5),
+    },
+    feedback: {
+      name: 'Feedback Shock', desc: 'Drains all energy from an enemy and deals half of it as damage.',
+      target: 'enemy', range: 10, energy: 50, effect: drain(200, 0.5),
+    },
+  },
+  art: torpedoRayArt,
+  sound: { death: sounds.death(520), ready: sounds.ready(620), ability: { storm: sounds.beam(180), feedback: sounds.beam(520) } },
+});
+
+export const siphonophore = b.unit({
+  name: 'Storm Siphonophore',
+  desc: 'Two Torpedo Rays fused into one colony of stinging zooids. Almost all shield; its charged lashes arc through clumps, hardest on bio.',
+  tier: 2, mergeFrom: ['torpedo-ray', 'torpedo-ray'],
+  supply: 4, hp: 10, shields: 350, armor: 0, speed: 3.9, sight: 9, size: 'large', attributes: ['psionic'],
+  weapons: [{
+    name: 'Charged Lash', damage: 25, cooldown: 1.25, range: 3, targets: 'both', bonus: { bio: 10 },
+    splash: { radius: 1, falloff: 'linear' }, projectile: { speed: 30, look: 'beam' },
+  }],
+  art: siphonophoreArt,
+  sound: { attack: sounds.beam(260), death: sounds.death(300), ready: sounds.song(300) },
 });

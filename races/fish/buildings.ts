@@ -29,21 +29,21 @@ export const vent = b.building({
 export const grotto = b.building({
   name: 'Spawning Grotto', desc: 'Raises the ground forces of the reef.',
   role: 'production', footprint: 'medium', requires: ['throne'],
-  trains: ['crab', 'archer', 'puffer', 'eel', 'octopus'],
+  trains: ['crab', 'archer', 'puffer', 'eel', 'octopus', 'torpedo-ray'],
   hp: 500, shields: 500, armor: 1, art: grottoArt, sound: hum,
 });
 
 export const skyreef = b.building({
   name: 'Skyreef Roost', desc: 'Floating coral arch where gliders learn to leave the water.',
   role: 'production', footprint: 'medium', requires: ['tide-archive'],
-  trains: ['jelly', 'flyingfish', 'manta', 'whale'],
+  trains: ['jelly', 'flyingfish', 'manta', 'whale', 'oarfish'],
   hp: 600, shields: 600, armor: 1, art: skyreefArt, sound: hum,
 });
 
 export const abyssForge = b.building({
   name: 'Abyss Forge', desc: 'A trench-heart that calls up the great creatures of the deep.',
   role: 'production', footprint: 'large', requires: ['leviathan-sanctum'],
-  trains: ['hammerhead', 'turtle'],
+  trains: ['hammerhead', 'turtle', 'pistol-shrimp'],
   hp: 1000, shields: 1000, armor: 1, art: abyssForgeArt, sound: hum,
 });
 

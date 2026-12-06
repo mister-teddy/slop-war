@@ -1,6 +1,7 @@
 // Tier 3: the hammerhead siege-breaker, the Brood Whale carrier and the one Worldshell.
 import { area, b, barrier, damage, heal, pull, push, sequence, status } from '../ids.ts';
-import { hammerheadArt, sounds, turtleArt, whaleArt } from '../art.ts';
+import { area as blast } from '@slopwar/api';
+import { bubbleArt, hammerheadArt, oarfishArt, pistolShrimpArt, sounds, turtleArt, whaleArt } from '../art.ts';
 
 export const hammerhead = b.unit({
   name: 'Hammerhead Breaker',
@@ -56,4 +57,42 @@ export const turtle = b.unit({
   },
   art: turtleArt,
   sound: { attack: sounds.ping(180, 0.4), death: sounds.song(60), ready: sounds.song(80), ability: { sanctuary: sounds.ping(900), undertow: sounds.song(70) } },
+});
+
+export const pistolShrimp = b.unit({
+  name: 'Pistol Shrimp',
+  desc: 'Unarmed sniper of the reef. Cavitation Snap launches a bubble you steer for 2 seconds; it collapses for 145 damage to everything nearby, your own units too.',
+  tier: 3, from: 'abyss-forge', gas: 'high',
+  supply: 3, hp: 100, shields: 100, armor: 1, speed: 3.15, sight: 9, size: 'medium', attributes: ['armored', 'bio'],
+  abilities: {
+    snap: {
+      name: 'Cavitation Snap', desc: 'Launches a steerable cavitation bubble that bursts after 2 seconds, hurting friend and foe.',
+      target: 'self', cooldown: 21, effect: b.summon('bubble', 1, 2.1),
+    },
+  },
+  art: pistolShrimpArt,
+  sound: { death: sounds.death(700), ready: sounds.snap(500), ability: { snap: sounds.snap(260) } },
+});
+
+export const bubble = b.unit({
+  name: 'Cavitation Bubble',
+  desc: 'A collapsing bubble of superheated water. Untouchable; steer it onto enemies before it bursts.',
+  tier: 1, invulnerable: true,
+  supply: 0, hp: 1, shields: 1, armor: 0, speed: 5.9, sight: 4, size: 'small', attributes: ['light'],
+  onDeath: blast(1.5, 'all', damage(145)),
+  art: bubbleArt,
+  sound: { death: [{ wave: 'noise', duration: 0.5, gain: 0.6, filter: { type: 'lowpass', freq: 900 } }, { wave: 'sine', freq: [600, 80], duration: 0.4, gain: 0.5 }] },
+});
+
+export const oarfish = b.unit({
+  name: 'Abyssal Oarfish',
+  desc: 'Ribbon-long sea serpent gliding high above the reef. Its lightning crest strikes fliers 14 tiles away, hardest on massive ones; a slower bolt hits the ground.',
+  tier: 3, from: 'skyreef', requires: ['leviathan-sanctum'], air: true,
+  supply: 5, hp: 200, shields: 125, armor: 2, speed: 3.15, sight: 12, size: 'massive', attributes: ['armored', 'bio', 'massive'],
+  weapons: [
+    { name: 'Crest Lightning', damage: 30, cooldown: 2.36, range: 14, targets: 'air', bonus: { massive: 22 }, projectile: { speed: 30, look: 'beam' } },
+    { name: 'Undertow Bolt', damage: 40, cooldown: 2.36, range: 10, targets: 'ground', projectile: { speed: 16, look: 'orb' } },
+  ],
+  art: oarfishArt,
+  sound: { attack: sounds.beam(140), death: sounds.death(120), ready: sounds.song(160) },
 });

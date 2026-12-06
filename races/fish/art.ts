@@ -298,6 +298,100 @@ export const turtleArt: Sprite = {
 // Buildings (footprint-sized; still drawn in -1.6..1.6)
 // ---------------------------------------------------------------------------
 
+/** Pistol Shrimp: slim body, one huge snapping claw that fires cavitation bubbles. */
+export const pistolShrimpArt: Sprite = {
+  parts: [
+    { part: 'legs', shape: 'line', from: [-0.1, 0.2], to: [-0.25, 0.55], stroke: C.coral, width: 0.04 },
+    { part: 'legs', shape: 'line', from: [-0.35, 0.2], to: [-0.5, 0.5], stroke: C.coral, width: 0.04 },
+    { part: 'legs', shape: 'line', from: [-0.1, -0.2], to: [-0.25, -0.55], stroke: C.coral, width: 0.04 },
+    { part: 'legs', shape: 'line', from: [-0.35, -0.2], to: [-0.5, -0.5], stroke: C.coral, width: 0.04 },
+    { part: 'tail', shape: 'poly', points: [[-0.75, 0], [-1.2, 0.32], [-1.05, 0], [-1.2, -0.32]], fill: 'team-dark', stroke: C.pearl, width: 0.03 },
+    { part: 'body', shape: 'ellipse', x: -0.2, y: 0, rx: 0.62, ry: 0.27, fill: 'team', stroke: C.pearl, width: 0.04 },
+    { part: 'body', shape: 'line', from: [-0.45, -0.25], to: [-0.45, 0.25], stroke: 'team-dark', width: 0.03 },
+    { part: 'body', shape: 'line', from: [-0.15, -0.27], to: [-0.15, 0.27], stroke: 'team-dark', width: 0.03 },
+    { part: 'pincer', shape: 'ellipse', x: 0.4, y: -0.28, rx: 0.22, ry: 0.08, fill: 'team-light' },
+    { part: 'claw', shape: 'ellipse', x: 0.6, y: 0.36, rx: 0.5, ry: 0.28, fill: C.coral, stroke: C.pearl, width: 0.04 },
+    { part: 'claw', shape: 'poly', points: [[0.95, 0.2], [1.3, 0.3], [0.95, 0.42]], fill: 'team-light', stroke: C.pearl, width: 0.03 },
+    { part: 'claw', shape: 'circle', x: 1.2, y: 0.3, r: 0.07, fill: C.glow },
+    { part: 'feelers', shape: 'line', from: [0.35, 0.06], to: [1.35, -0.55], stroke: C.sand, width: 0.025 },
+    { part: 'feelers', shape: 'line', from: [0.35, -0.06], to: [1.25, -0.8], stroke: C.sand, width: 0.025 },
+    ...eyes(0.38, 0.12, 0.07),
+  ],
+  anim: {
+    idle: [sway('feelers', 1.8, 8), sway('tail', 2.2, 6)],
+    move: [sway('legs', 0.3, 14), sway('tail', 0.4, 12)],
+    attack: [pulse('claw', 0.35, 1.25), lunge('claw', 0.35, 0.15)],
+  },
+};
+
+/** Cavitation Bubble: a shimmering, collapsing sphere of superheated water. */
+export const bubbleArt: Sprite = {
+  parts: [
+    { part: 'halo', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#9ff3ff22', stroke: 'team-light', width: 0.05 },
+    { part: 'bubble', shape: 'circle', x: 0, y: 0, r: 0.8, fill: { kind: 'radial', x: -0.25, y: -0.25, r: 0.9, stops: [C.white, C.glow] }, stroke: C.white, width: 0.06 },
+    { part: 'bubble', shape: 'circle', x: -0.3, y: -0.3, r: 0.16, fill: C.white },
+  ],
+  anim: {
+    idle: [pulse('bubble', 0.35, 1.12), pulse('halo', 0.5, 1.2)],
+    move: [pulse('bubble', 0.25, 1.15), pulse('halo', 0.3, 1.25)],
+  },
+};
+
+/** Torpedo Ray: a flat electric disc with two glowing kidney organs and a whip tail. */
+export const torpedoRayArt: Sprite = {
+  parts: [
+    { part: 'tail', shape: 'curve', start: [-0.6, 0], segments: [{ cp1: [-1.0, 0.3], to: [-1.45, 0] }], stroke: 'team-dark', width: 0.08 },
+    { part: 'disc', shape: 'ellipse', x: 0.05, y: 0, rx: 0.72, ry: 0.9, fill: 'team', stroke: C.pearl, width: 0.04 },
+    { part: 'organs', shape: 'ellipse', x: 0.1, y: 0.42, rx: 0.3, ry: 0.18, fill: C.glow, stroke: C.white, width: 0.02 },
+    { part: 'organs', shape: 'ellipse', x: 0.1, y: -0.42, rx: 0.3, ry: 0.18, fill: C.glow, stroke: C.white, width: 0.02 },
+    { part: 'disc', shape: 'circle', x: 0.25, y: 0, r: 0.16, fill: 'team-light' },
+    ...eyes(0.5, 0.18, 0.06),
+  ],
+  anim: {
+    idle: [pulse('organs', 1.2, 1.15), pulse('disc', 2.6, 1.03), sway('tail', 1.6, 12)],
+    move: [pulse('disc', 0.6, 0.94), sway('tail', 0.5, 18)],
+    attack: [pulse('organs', 0.3, 1.5)],
+  },
+};
+
+/** Storm Siphonophore: a ring of fused zooid bells around a crackling charge, trailing stingers. */
+export const siphonophoreArt: Sprite = {
+  parts: [
+    { part: 'stingers', shape: 'line', from: [-0.5, 0.45], to: [-1.45, 0.75], stroke: C.glow, width: 0.035 },
+    { part: 'stingers', shape: 'line', from: [-0.6, 0.15], to: [-1.5, 0.25], stroke: C.glow, width: 0.035 },
+    { part: 'stingers', shape: 'line', from: [-0.6, -0.15], to: [-1.5, -0.25], stroke: C.glow, width: 0.035 },
+    { part: 'stingers', shape: 'line', from: [-0.5, -0.45], to: [-1.45, -0.75], stroke: C.glow, width: 0.035 },
+    { part: 'bells', shape: 'circle', x: 0.55, y: 0, r: 0.3, fill: '#9ff3ff55', stroke: 'team', width: 0.06 },
+    { part: 'bells', shape: 'circle', x: 0.17, y: 0.52, r: 0.3, fill: '#9ff3ff55', stroke: 'team', width: 0.06 },
+    { part: 'bells', shape: 'circle', x: 0.17, y: -0.52, r: 0.3, fill: '#9ff3ff55', stroke: 'team', width: 0.06 },
+    { part: 'bells', shape: 'circle', x: -0.45, y: 0.32, r: 0.3, fill: '#9ff3ff55', stroke: 'team', width: 0.06 },
+    { part: 'bells', shape: 'circle', x: -0.45, y: -0.32, r: 0.3, fill: '#9ff3ff55', stroke: 'team', width: 0.06 },
+    { part: 'core', shape: 'circle', x: 0, y: 0, r: 0.42, fill: { kind: 'radial', x: 0, y: 0, r: 0.42, stops: [C.white, 'team-light'] } },
+  ],
+  anim: {
+    idle: [{ part: 'bells', period: 6, keys: [{ t: 0, rotate: 0 }, { t: 1, rotate: 360 }] }, pulse('core', 0.8, 1.18), sway('stingers', 2, 8)],
+    move: [{ part: 'bells', period: 3, keys: [{ t: 0, rotate: 0 }, { t: 1, rotate: 360 }] }, sway('stingers', 0.6, 14)],
+    attack: [pulse('core', 0.3, 1.45), pulse('bells', 0.3, 1.1)],
+  },
+};
+
+/** Abyssal Oarfish: a ribbon-long silver serpent with a crimson crest that crackles with lightning. */
+export const oarfishArt: Sprite = {
+  parts: [
+    { part: 'ribbon', shape: 'curve', start: [0.9, 0], segments: [{ cp1: [0.2, 0.55], to: [-0.4, 0] }, { cp1: [-0.95, -0.55], to: [-1.5, 0] }], stroke: 'team', width: 0.34 },
+    { part: 'ribbon', shape: 'curve', start: [0.9, 0], segments: [{ cp1: [0.2, 0.55], to: [-0.4, 0] }, { cp1: [-0.95, -0.55], to: [-1.5, 0] }], stroke: C.pearl, width: 0.08 },
+    { part: 'crest', shape: 'poly', points: [[1.05, 0.1], [0.55, 0.62], [0.65, 0.18], [0.2, 0.5], [0.4, 0.05]], fill: C.coral, stroke: C.glow, width: 0.03 },
+    { part: 'head', shape: 'ellipse', x: 1.0, y: 0, rx: 0.32, ry: 0.2, fill: 'team-light', stroke: C.pearl, width: 0.04 },
+    { part: 'head', shape: 'circle', x: 1.25, y: 0, r: 0.06, fill: C.glow },
+    ...eyes(1.08, 0.1, 0.05),
+  ],
+  anim: {
+    idle: [sway('ribbon', 2.4, 6), pulse('crest', 1.4, 1.08)],
+    move: [sway('ribbon', 0.9, 10)],
+    attack: [pulse('crest', 0.4, 1.35), pulse('head', 0.4, 1.12)],
+  },
+};
+
 const coralBranch = (part: string, x: number, y: number, dx: number, dy: number): Shape => ({
   part, shape: 'line', from: [x, y], to: [x + dx, y + dy], stroke: C.coral, width: 0.1,
 });
