@@ -136,7 +136,14 @@ importers:
         specifier: workspace:*
         version: link:../../races/fish
 
-  packages/mcp: {}
+  packages/mcp:
+    dependencies:
+      '@slopwar/api':
+        specifier: workspace:*
+        version: link:../api
+      '@slopwar/check':
+        specifier: workspace:*
+        version: link:../check
 
   packages/render:
     dependencies:

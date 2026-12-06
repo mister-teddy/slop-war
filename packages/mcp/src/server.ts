@@ -2,16 +2,21 @@
 // browser and edits units there: every change animates in the Editor, is checked and priced
 // live, and can be paused or undone by the player. Nothing here talks to the Slop War backend.
 
+import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { CODEX, describeApi, parseDocs } from '@slopwar/check/codex.ts';
 import { BridgeError, startBridge, type Bridge } from './bridge.ts';
 import { BRIDGE_PORT, type EditorOp, type EditorOps, type Json } from './protocol.ts';
 
 export const SERVER_NAME = 'slop-war';
 const VERSION = '0.1.0';
+const API_URI = 'slop-war://api';
+let docs: ReturnType<typeof parseDocs> | undefined;
+const codex = (only?: string) => describeApi((docs ??= parseDocs(readFileSync(new URL('./types.ts', import.meta.resolve('@slopwar/api')), 'utf8'))), only);
 
 const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor open in their browser.
 1. Ask the player for the 4-character code the Editor shows after they click Connect agent, then call pair_editor.
-2. Use get_editor_state / select_unit to look at a race's units. Units are priced automatically from their stats:
+2. Call describe_api once to learn every field, its range and meaning. Use get_editor_state / select_unit to look at a race's units. Units are priced automatically from their stats:
    never write costs. A unit fails SW3007 when price.budget > 1 (worth more than 115 value per supply).
 3. Change units with set_unit_fields. Every change shows live in the Editor and returns the new price and issues
    (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.`;
@@ -23,6 +28,15 @@ interface ToolDef {
 }
 
 const TOOLS: ToolDef[] = [
+  {
+    name: 'describe_api',
+    description: 'Every field a unit (and its weapons, abilities, effects, auras, art, sounds), building, research or race accepts: type, allowed range or choices, required (*) and meaning. Read from the game\'s own checker, so always current.',
+    inputSchema: {
+      type: 'object',
+      properties: { topic: { type: 'string', enum: CODEX.map((c) => c.title), description: 'Only this part. Omit for all.' } },
+      additionalProperties: false,
+    },
+  },
   {
     name: 'pair_editor',
     description: 'Connect to the Slop War Editor open in the player\'s browser, using the 4-character code it shows after Connect agent.',
@@ -134,6 +148,8 @@ export class SlopMcp {
 
   async callTool(name: string, args: ToolArgs): Promise<unknown> {
     switch (name) {
+      case 'describe_api':
+        return codex(typeof args.topic === 'string' ? args.topic : undefined);
       case 'pair_editor': {
         const b = await this.getBridge();
         await b.pair(str(args.code, 'code'), this.agent);
@@ -173,7 +189,7 @@ export class SlopMcp {
         this.agent = prettyAgent(info.title ?? info.name);
         return ok({
           protocolVersion: typeof p.protocolVersion === 'string' ? p.protocolVersion : '2025-06-18',
-          capabilities: { tools: {} },
+          capabilities: { tools: {}, resources: {} },
           serverInfo: { name: SERVER_NAME, version: VERSION },
           instructions: INSTRUCTIONS,
         });
@@ -182,11 +198,16 @@ export class SlopMcp {
         return ok({});
       case 'tools/list':
         return ok({ tools: TOOLS });
+      case 'resources/list':
+        return ok({ resources: [{ uri: API_URI, name: 'Slop War content API', description: 'Every field, range and meaning (same as describe_api).', mimeType: 'text/plain' }] });
+      case 'resources/read':
+        if (msg.params?.uri !== API_URI) return { jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown resource ${String(msg.params?.uri)}` } };
+        return ok({ contents: [{ uri: API_URI, mimeType: 'text/plain', text: codex() }] });
       case 'tools/call': {
         const p = msg.params ?? {};
         try {
           const result = await this.callTool(String(p.name), (p.arguments ?? {}) as ToolArgs);
-          return ok({ content: [{ type: 'text', text: JSON.stringify(result, null, 1) }] });
+          return ok({ content: [{ type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result, null, 1) }] });
         } catch (e) {
           return ok({ content: [{ type: 'text', text: (e as Error).message }], isError: true });
         }

@@ -10,5 +10,9 @@
   },
   "bin": {
     "slop-mcp": "./src/main.ts"
+  },
+  "dependencies": {
+    "@slopwar/api": "workspace:*",
+    "@slopwar/check": "workspace:*"
   }
 }
