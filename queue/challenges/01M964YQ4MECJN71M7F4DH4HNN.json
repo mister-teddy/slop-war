@@ -1,0 +1,9 @@
+{
+  "id": "01M964YQ4MECJN71M7F4DH4HNN",
+  "challenger": "cobalt-lynx",
+  "defender": "amber-wren",
+  "challenger_entry": "bots/commander/v2",
+  "defender_entry": "bots/sky-talon/v1",
+  "map": "frostline",
+  "created_at": "2026-12-06T17:03:19Z"
+}
