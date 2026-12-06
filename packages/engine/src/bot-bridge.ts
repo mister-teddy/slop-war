@@ -176,6 +176,18 @@ function summonOf(e: Effect<string>): string | undefined {
   return 'effect' in e ? summonOf(e.effect) : undefined;
 }
 
+function areaOf(e: Effect<string>): { radius: number; affects: 'enemies' | 'allies' | 'all' } | undefined {
+  if ((e.kind === 'area' || e.kind === 'zone' || e.kind === 'cone') && e.radius > 0) return { radius: e.radius, affects: e.affects };
+  if (e.kind === 'sequence') {
+    for (const x of e.effects) {
+      const a = areaOf(x);
+      if (a) return a;
+    }
+    return undefined;
+  }
+  return 'effect' in e ? areaOf(e.effect) : undefined;
+}
+
 /** Connected ramp patches with the walkable tiles just above and below each one. */
 function findRamps(m: GameMap): { ramp: number[]; ramps: RampView[] } {
   const total = m.w * m.h;
@@ -343,6 +355,7 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
     if (d.kind === 'unit' && !d.base) {
       const rawUnit = rawRace?.units[d.key];
       const tier: Tier = rawUnit?.tier ?? 1;
+      const burst = d.onDeath ? areaOf(d.onDeath) : undefined;
       units[d.id] = {
         type: d.key,
         defId: d.id,
@@ -368,6 +381,9 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
         from: (PRODUCERS[d.id] ?? []).map((pid) => DEFS[pid]?.key ?? pid),
         requires: (d.requires ?? []).map((rid) => DEFS[rid]?.key ?? rid),
         ...(d.morphFrom ? { morphFrom: DEFS[d.morphFrom]?.key ?? d.morphFrom } : {}),
+        ...(d.mergeFrom ? { mergeFrom: d.mergeFrom.map((m) => DEFS[m]?.key ?? m) } : {}),
+        ...(d.invulnerable ? { invulnerable: true } : {}),
+        ...(burst ? { onDeath: burst } : {}),
         trainable: d.trainable !== false,
         summonedBy: summonedBy[d.id] ?? [],
         ...(d.limit ? { limit: d.limit } : {}),
@@ -432,6 +448,7 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
       duration: ab.duration ?? 0,
       ...(ab.mode ? { mode: modeTo?.base ? modeTo.id.slice(modeTo.id.indexOf('@') + 1) : 'base' } : {}),
       ...(summons ? { summons } : {}),
+      ...(ab.only ? { only: ab.only } : {}),
       autocast: !!ab.autocast,
     };
   }
@@ -862,6 +879,7 @@ export function buildBotStepSnapshot(
         maxHp: round2(maxHp(e, ep)),
         shields: round2(e.shields),
         maxShields: round2(maxShields(e, ep)),
+        energy: round2(e.energy),
         air: e.air,
         worker: !!e.def.worker,
         cloaked: isCloaked(e),

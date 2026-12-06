@@ -98,7 +98,9 @@ type UpgradesFrom<R, B> = {
 }[BotBuildingType<R>];
 
 type MorphsFrom<R, U> = {
-  [K in BotUnitType<R>]: UnitMap<R>[K & keyof UnitMap<R>] extends { readonly morphFrom: U } ? K : never;
+  [K in BotUnitType<R>]: UnitMap<R>[K & keyof UnitMap<R>] extends { readonly morphFrom: U } ? K
+    : UnitMap<R>[K & keyof UnitMap<R>] extends { readonly mergeFrom: readonly (infer M)[] } ? (U extends M ? K : never)
+    : never;
 }[BotUnitType<R>];
 
 type IsGenericRace<R> = string extends BotUnitType<R> ? true : false;
@@ -240,6 +242,7 @@ export interface EnemyView extends EntityRef {
   readonly maxHp: number;
   readonly shields: number;
   readonly maxShields: number;
+  readonly energy: number;
   readonly air: boolean;
   readonly worker: boolean;
   readonly cloaked: boolean;
@@ -398,6 +401,12 @@ export interface UnitDataView {
   readonly from: readonly string[];
   readonly requires: readonly string[];
   readonly morphFrom?: string;
+  /** Units that merge into this one; `morph` on one of them pulls in the others from within 4 tiles. */
+  readonly mergeFrom?: readonly string[];
+  /** Can't be targeted or damaged (e.g. a steerable blast). */
+  readonly invulnerable?: boolean;
+  /** Area its death effect covers, if it has one. */
+  readonly onDeath?: { readonly radius: number; readonly affects: 'enemies' | 'allies' | 'all' };
   /** Can be trained or hatched (false: summon-only or evolution-only). */
   readonly trainable: boolean;
   /** Ability keys whose `summon` effect creates this unit. */
@@ -473,6 +482,8 @@ export interface AbilityDataView {
   readonly mode?: string;
   /** Unit type it summons. */
   readonly summons?: string;
+  /** What it may target or affect. */
+  readonly only?: { readonly air?: boolean; readonly ground?: boolean; readonly attributes?: readonly Attribute[]; readonly units?: boolean };
   readonly autocast: boolean;
 }
 
