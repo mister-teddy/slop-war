@@ -10,7 +10,8 @@ import type { RaceReport } from './rules.ts';
 export { formatIssue, summary } from './format.ts';
 export { priceRace, priceUnit, type Price } from './pricing.ts';
 export { checkBotFile, BOT_MAX_BYTES, type BotCheckResult } from './bot.ts';
-export { checkUnitFile, composeRaceWithUnit, type UnitCheckResult } from './unit.ts';
+export { composeRaceWithUnit } from './compose.ts';
+export { checkUnitFile, type UnitCheckResult } from './unit.ts';
 export type { Issue } from './issues.ts';
 export { checkRaceData } from './race.ts';
 
