@@ -1,0 +1,9 @@
+{
+  "id": "01M95YFK2R02PXQXB9HH180FGZ",
+  "challenger": "moss-badger",
+  "defender": "copper-moth",
+  "challenger_entry": "bots/commander/v2",
+  "defender_entry": "bots/timber-blitz/v1",
+  "map": "frostline",
+  "created_at": "2026-12-06T15:10:12Z"
+}
