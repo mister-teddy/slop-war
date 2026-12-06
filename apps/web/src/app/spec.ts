@@ -34,18 +34,18 @@ export function renderSpecTab(): HTMLElement {
     const parts = type.split(/\b/);
     return h(
       'code',
-      { class: 'spec-type' },
-      ...parts.map((p) => (titles.has(p) ? h('button', { type: 'button', class: 'spec-link', onclick: () => jump(p) }, `${ICON[p] ?? ''} ${p}`) : p)),
+      { class: 'codex-type' },
+      ...parts.map((p) => (titles.has(p) ? h('button', { type: 'button', class: 'codex-link', onclick: () => jump(p) }, `${ICON[p] ?? ''} ${p}`) : p)),
     );
   };
 
   const row = (f: FieldInfo) =>
     h(
       'div',
-      { class: 'spec-row' + (f.required ? ' req' : '') },
-      h('b', { class: 'spec-key', 'data-tip': f.required ? 'Required' : 'Optional' }, f.key),
+      { class: 'codex-row' + (f.required ? ' req' : '') },
+      h('b', { class: 'codex-key', 'data-tip': f.required ? 'Required' : 'Optional' }, f.key),
       typeEl(f.type),
-      f.doc ? h('span', { class: 'spec-doc' }, f.doc) : h('span'),
+      f.doc ? h('span', { class: 'codex-doc' }, f.doc) : h('span'),
     );
 
   const card = (title: Title) => {
@@ -57,17 +57,17 @@ export function renderSpecTab(): HTMLElement {
         body.push(
           h(
             'div',
-            { class: 'spec-variant' },
-            h('div', { class: 'spec-variant-head' }, h('code', {}, `${s.tag}: '${v}'`), doc ? h('span', { class: 'spec-doc' }, doc) : null),
+            { class: 'codex-variant' },
+            h('div', { class: 'codex-variant-head' }, h('code', {}, `${s.tag}: '${v}'`), doc ? h('span', { class: 'codex-doc' }, doc) : null),
             ...fieldsOf(o, DOCS).filter((f) => f.key !== s.tag).map(row),
           ),
         );
       }
     } else body.push(...fieldsOf(s, DOCS).map(row));
-    return h('section', { class: 'spec-card rts-bezel', id: anchor(title) }, h('h2', {}, h('span', { class: 'spec-ico' }, ICON[title] ?? '•'), title), ...body);
+    return h('section', { class: 'codex-card rts-bezel', id: anchor(title) }, h('h2', {}, h('span', { class: 'codex-ico' }, ICON[title] ?? '•'), title), ...body);
   };
 
-  const nav = h('nav', { class: 'spec-nav' }, ...CODEX.map((c) => h('button', { type: 'button', class: 'chip-btn', onclick: () => jump(c.title) }, ICON[c.title] ?? '•', ' ', c.title)));
+  const nav = h('nav', { class: 'codex-nav' }, ...CODEX.map((c) => h('button', { type: 'button', class: 'chip-btn', onclick: () => jump(c.title) }, ICON[c.title] ?? '•', ' ', c.title)));
   // the page header is sticky too: pin the jump bar right under it
   requestAnimationFrame(() => {
     const head = nav.closest('.screen')?.querySelector('header');
@@ -77,7 +77,7 @@ export function renderSpecTab(): HTMLElement {
     'div',
     { class: 'man-content spec' },
     nav,
-    h('div', { class: 'spec-legend muted' }, h('b', { class: 'spec-key req-dot' }, 'key'), ' required · tiles, tiles/s, seconds, 0..1 · costs are computed'),
+    h('div', { class: 'codex-legend muted' }, h('b', { class: 'codex-key req-dot' }, 'key'), ' required · tiles, tiles/s, seconds, 0..1 · costs are computed'),
     ...CODEX.map((c) => card(c.title)),
   );
 }

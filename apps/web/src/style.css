@@ -5101,7 +5101,7 @@ a.ed-file:hover b {
 }
 
 /* Field Manual: Spec */
-.spec-nav {
+.codex-nav {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -5111,10 +5111,10 @@ a.ed-file:hover b {
   padding: 8px 0;
   background: var(--bg, #0b1018);
 }
-.spec-legend {
+.codex-legend {
   font-size: 12px;
 }
-.spec-card {
+.codex-card {
   padding: 14px 16px;
   border-radius: 4px;
   scroll-margin-top: 120px;
@@ -5122,17 +5122,17 @@ a.ed-file:hover b {
   flex-direction: column;
   gap: 2px;
 }
-.spec-card h2 {
+.codex-card h2 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
   font-size: 18px;
 }
-.spec-ico {
+.codex-ico {
   font-size: 20px;
 }
-.spec-row {
+.codex-row {
   display: grid;
   grid-template-columns: minmax(120px, 180px) minmax(160px, 300px) 1fr;
   gap: 12px;
@@ -5141,11 +5141,11 @@ a.ed-file:hover b {
   border-top: 1px solid rgba(96, 168, 224, 0.12);
   font-size: 13px;
 }
-.spec-key {
+.codex-key {
   font-family: var(--mono, ui-monospace, monospace);
 }
-.spec-row.req .spec-key::after,
-.spec-key.req-dot::after {
+.codex-row.req .codex-key::after,
+.codex-key.req-dot::after {
   content: '';
   display: inline-block;
   width: 6px;
@@ -5155,39 +5155,39 @@ a.ed-file:hover b {
   background: #f0b84a;
   vertical-align: middle;
 }
-.spec-type {
+.codex-type {
   color: #8fc1ec;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.spec-link {
+.codex-link {
   all: unset;
   cursor: pointer;
   color: #c792ea;
   text-decoration: underline dotted;
 }
-.spec-doc {
+.codex-doc {
   color: var(--muted, #9aa7b8);
 }
-.spec-variant {
+.codex-variant {
   margin: 8px 0 4px;
   padding-left: 12px;
   border-left: 2px solid rgba(199, 146, 234, 0.4);
 }
-.spec-variant-head {
+.codex-variant-head {
   display: flex;
   gap: 10px;
   align-items: baseline;
   padding: 4px 0;
 }
-.spec-variant-head code {
+.codex-variant-head code {
   color: #c792ea;
 }
 @media (max-width: 760px) {
-  .spec-row {
+  .codex-row {
     grid-template-columns: 1fr 1fr;
   }
-  .spec-row .spec-doc {
+  .codex-row .codex-doc {
     grid-column: 1 / -1;
   }
 }
