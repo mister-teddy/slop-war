@@ -29,14 +29,6 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
 
   const render = () => {
     overlay.innerHTML = '';
-    const configured = app.arena.configured;
-
-    const apiIn = h('input', {
-      type: 'url',
-      placeholder: 'https://<id>.lambda-url.<region>.on.aws',
-      value: app.settings.apiUrl,
-      spellcheck: false,
-    }) as HTMLInputElement;
 
     const handleIn = h('input', {
       type: 'text',
@@ -63,22 +55,11 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       autocomplete: tab === 'register' ? 'new-password' : 'current-password',
     }) as HTMLInputElement;
 
-    const saveApiUrl = () => {
-      app.settings.apiUrl = apiIn.value.trim().replace(/\/+$/, '');
-      saveSettings(app.settings);
-      error = '';
-      render();
-    };
-
     const submit = async (ev?: Event) => {
       ev?.preventDefault();
       if (busy) return;
-      if (!app.arena.configured && apiIn.value.trim()) {
-        app.settings.apiUrl = apiIn.value.trim().replace(/\/+$/, '');
-        saveSettings(app.settings);
-      }
       if (!app.arena.configured) {
-        error = 'Set the API URL first.';
+        error = 'No Arena server in this build.';
         render();
         return;
       }
@@ -107,13 +88,9 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
     };
 
     const startGithub = () => {
-      if (!app.arena.configured && apiIn.value.trim()) {
-        app.settings.apiUrl = apiIn.value.trim().replace(/\/+$/, '');
-        saveSettings(app.settings);
-      }
       const url = app.arena.githubAuthUrl();
       if (!url) {
-        error = 'Set the API URL first.';
+        error = 'No Arena server in this build.';
         render();
         return;
       }
@@ -146,13 +123,6 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         h('button', { class: 'qbtn', type: 'button', title: 'Close', onclick: () => close(true) }, '✕'),
       ),
       opts.reason ? h('div', { class: 'notice info' }, opts.reason) : null,
-      !configured
-        ? h(
-            'div',
-            { class: 'notice warn' },
-            h('div', { class: 'row' }, apiIn, h('button', { class: 'mbtn compact', type: 'button', onclick: saveApiUrl }, 'Save API URL')),
-          )
-        : null,
       h(
         'div',
         { class: 'seg-tabs fill' },

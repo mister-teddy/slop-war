@@ -263,7 +263,7 @@ export class ArenaClient {
     auth = false,
   ): Promise<T> {
     const base = this.apiUrl;
-    if (!base) throw new Error('Arena API URL is not configured yet (set it in Settings or VITE_API_URL).');
+    if (!base) throw new Error('No Arena server in this build (set VITE_API_URL or open with ?api=).');
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (auth) {
       if (!this.session) throw new Error('Please sign in first.');
