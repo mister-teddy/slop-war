@@ -4,19 +4,19 @@
       "id": "cadet",
       "name": "Cadet",
       "desc": "Slow build, one big wave",
-      "version": 1
+      "version": 2
     },
     {
       "id": "captain",
       "name": "Captain",
       "desc": "Steady macro and timed pushes",
-      "version": 1
+      "version": 2
     },
     {
       "id": "commander",
       "name": "Commander",
       "desc": "Macro, tech, counter, push",
-      "version": 1
+      "version": 2
     },
     {
       "id": "vine-raid",
