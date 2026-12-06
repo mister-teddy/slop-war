@@ -46,6 +46,8 @@ export class App {
   private screenDispose: (() => void) | null = null;
   /** what Browser Back does on the current screen (same as its in-app back button) */
   private screenBack: (() => void) | null = null;
+  /** the screen a game was launched over, kept alive to return to (the Editor after a test replay) */
+  private parked: { el: HTMLElement; dispose: (() => void) | null; back: (() => void) | null } | null = null;
   /** open overlays, topmost last; Browser Back closes the topmost first */
   private layers: (() => void)[] = [];
   game: GameScreen | null = null;
@@ -141,6 +143,8 @@ export class App {
   }
 
   show(el: HTMLElement, dispose?: () => void, back: (() => void) | null = () => this.mainMenu()): void {
+    if (this.parked && this.parked.el !== el) this.parked.dispose?.();
+    this.parked = null;
     this.screenDispose?.();
     this.screenDispose = dispose ?? null;
     this.screenBack = back;
@@ -324,8 +328,9 @@ export class App {
     this.launch(session);
   }
 
-  launch(session: Session, opts?: { initialCamera?: { x: number; y: number; zoom: number } }): void {
-    this.screenDispose?.();
+  launch(session: Session, opts?: { initialCamera?: { x: number; y: number; zoom: number }; park?: boolean }): void {
+    if (opts?.park && this.screen) this.parked = { el: this.screen, dispose: this.screenDispose, back: this.screenBack };
+    else this.screenDispose?.();
     this.screenDispose = null;
     this.screen?.remove();
     this.screen = null;
@@ -349,12 +354,12 @@ export class App {
   async launchReplay(
     replay: ReplayFile,
     sourceRef?: string,
-    opts?: ReplayOpenOptions,
+    opts?: ReplayOpenOptions & { returnHere?: boolean },
   ): Promise<void> {
     if (await openOnRecordingBuild(replay, sourceRef, opts)) return;
     const rs = await ReplaySession.open(replay, sourceRef);
     if (opts?.seekTick && opts.seekTick > 0) await rs.seek(opts.seekTick);
-    this.launch(rs);
+    this.launch(rs, { park: !!opts?.returnHere });
     if (opts?.promptTakeover && this.game) {
       rs.paused = true;
       if (opts.autoSeat !== undefined && this.arena.session) {
@@ -480,7 +485,7 @@ export class App {
         h('button', { class: 'mbtn', onclick: () => { close(true); this.settingsScreen(() => this.ingameMenu(gs, wasPaused), true); } }, 'Settings'),
         h('button', { class: 'mbtn', onclick: () => { close(true); this.manualScreen(true, () => this.ingameMenu(gs, wasPaused)); } }, 'Field Manual'),
         s.localPlayer >= 0 ? h('button', { class: 'mbtn danger', onclick: () => { s.issue({ c: 'surrender' }); close(); } }, 'Surrender') : null,
-        h('button', { class: 'mbtn danger', onclick: () => { if (s.online) s.issue({ c: 'leave' }); close(true); this.quitGame(); } }, 'Quit to Star Map'),
+        h('button', { class: 'mbtn danger', onclick: () => { if (s.online) s.issue({ c: 'leave' }); close(true); this.quitGame(); } }, this.parked ? '⬅ Back' : 'Quit to Star Map'),
       ),
     );
     close = this.modal(overlay, { onClose: () => { if (!s.online) s.paused = wasPaused; } });
@@ -506,7 +511,9 @@ export class App {
   quitGame(): void {
     this.game?.dispose();
     this.game = null;
-    this.mainMenu();
+    const p = this.parked;
+    if (p) this.show(p.el, p.dispose ?? undefined, p.back);
+    else this.mainMenu();
   }
 
   // ------------------------------------------------------------------ end screen
@@ -603,7 +610,7 @@ export class App {
         h('div', { class: 'row' },
           h('button', { class: 'mbtn', onclick: () => close() }, 'Keep watching'),
           h('button', { class: 'mbtn', onclick: () => { close(true); this.game?.dispose(); this.game = null; this.multiplayerMenu('history'); } }, 'Multiplayer'),
-          h('button', { class: 'mbtn primary', onclick: () => { close(true); this.quitGame(); } }, 'Star Map'),
+          h('button', { class: 'mbtn primary', onclick: () => { close(true); this.quitGame(); } }, this.parked ? '⬅ Back' : 'Star Map'),
         ),
       ),
     );
