@@ -155,7 +155,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         : null,
       h(
         'div',
-        { class: 'seg-tabs' },
+        { class: 'seg-tabs fill' },
         h('button', { type: 'button', class: tab === 'login' ? 'active' : '', onclick: () => { tab = 'login'; error = ''; render(); } }, 'Sign In'),
         h('button', { type: 'button', class: tab === 'register' ? 'active' : '', onclick: () => { tab = 'register'; error = ''; render(); } }, 'Create Account'),
       ),

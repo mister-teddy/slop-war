@@ -1,4 +1,4 @@
-// Multiplayer: the bot ladder, challenges (spar built-in bots locally or send ranked
+// Multiplayer: the bot ladder, challenges (simulated locally right away, or sent ranked
 // challenges), match history with no-login replays and Take Control, the account, and the
 // replay archive.
 
@@ -13,6 +13,7 @@ import { BUILD } from '../net/builds.ts';
 import { openAuthModal } from './auth.ts';
 import { emblemCanvas } from './emblem.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
+import { mpScreen, type MpNav } from './mp-shell.ts';
 import { h, mapPreview, select } from './ui.ts';
 
 export type ArenaTab = 'bots' | 'history' | 'account';
@@ -46,8 +47,9 @@ function raceTag(race: RaceId | null, px = 16): HTMLElement {
 /** Elo with a tooltip explaining it and the record. */
 function eloBadge(b: { elo: number; wins: number; losses: number }): HTMLElement {
   const games = b.wins + b.losses;
-  const tip = `Elo rating: skill from ranked results. Everyone starts at ${START_ELO}; beating stronger bots gains more.\n${b.wins}W-${b.losses}L${games ? ` (${Math.round((b.wins / games) * 100)}% wins)` : ', unranked'}`;
-  return h('div', { class: 'bot-elo', 'data-tip': tip, tabindex: 0 }, h('b', {}, String(b.elo)), h('small', {}, 'ELO'));
+  const pct = games ? `${Math.round((b.wins / games) * 100)}%` : '–%';
+  const tip = `Elo rating: skill from ranked results. Everyone starts at ${START_ELO}; beating stronger bots gains more.`;
+  return h('div', { class: 'bot-elo', 'data-tip': tip, tabindex: 0 }, h('b', {}, String(b.elo)), h('small', {}, 'ELO'), h('span', { class: 'bot-record' }, `${b.wins}W-${b.losses}L · ${pct}`));
 }
 
 /** The text a coding agent needs to improve a bot after a match. */
@@ -131,7 +133,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
 
   const openChallengeModal = (target: ArenaBot) => {
     const myHandle = app.arena.session?.handle;
-    // you field one of your published bots (ranked) or a built-in bot (spar right away)
+    // you field one of your published bots (ranked) or a house bot (simulated right away)
     const mine = bots.filter((b) => myHandle && b.owner === myHandle && !b.builtin);
     const builtins = bots.filter((b) => b.builtin);
     const options = [...mine, ...builtins];
@@ -186,7 +188,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         }
       };
 
-      const spar = async () => {
+      const simulate = async () => {
         busy = true;
         err = '';
         simProgress = 0.02;
@@ -228,29 +230,62 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         return h('button', { type: 'button', class: cls, disabled: busy || !ready, title: why, onclick: () => void sendRanked() }, '⚔ Send ranked');
       };
 
-      const side = (b: ArenaBot, race: RaceId, color: number, right: boolean, picker: HTMLElement | null, racePick: HTMLElement | null) =>
+      const raceRow = (cur: RaceId, fixed: boolean, set: (r: RaceId) => void) =>
         h(
           'div',
-          { class: 'vs-side' + (right ? ' right' : '') },
-          avatar(b, race, color, 56),
-          h('div', { class: 'vs-who' }, picker ?? h('b', {}, b.name), h('div', { class: 'muted small' }, `@${b.owner}`), racePick ?? raceTag(race)),
+          { class: 'duel-races' },
+          ...(fixed ? [cur] : RACE_IDS).map((r) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'duel-race' + (r === cur ? ' on' : ''),
+                title: RACES[r].name,
+                'aria-label': RACES[r].name,
+                disabled: fixed || busy,
+                onclick: () => {
+                  app.audio.ui('click');
+                  set(r);
+                  renderModal();
+                },
+              },
+              emblemCanvas(r, 26),
+            ),
+          ),
         );
 
-      const raceSelect = (cur: RaceId, set: (r: RaceId) => void) =>
-        select(RACE_IDS.map((r) => ({ value: r, label: RACES[r].name })), cur, (v) => {
-          set(v as RaceId);
-          renderModal();
-        });
-
-      const botPicker = select(
-        options.map((b, i) => ({ value: String(i), label: `${b.builtin ? '🤖' : '★'} ${b.name}` })),
-        String(options.indexOf(myBot)),
-        (v) => {
-          myBot = options[Number(v)] ?? myBot;
-          myRace = pickRace(myBot, myRace);
-          renderModal();
-        },
+      const botRow = h(
+        'div',
+        { class: 'duel-bots' },
+        ...options.map((b) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'duel-bot' + (b === myBot ? ' on' : ''),
+              title: `${b.name} @${b.owner}`,
+              disabled: busy,
+              onclick: () => {
+                app.audio.ui('click');
+                myBot = b;
+                myRace = pickRace(myBot, myRace);
+                renderModal();
+              },
+            },
+            avatar(b, b.race ?? myRace, 1, 22),
+            h('span', {}, b.name),
+          ),
+        ),
       );
+
+      const side = (b: ArenaBot, race: RaceId, color: number, right: boolean, setRace: (r: RaceId) => void) =>
+        h(
+          'div',
+          { class: 'duel-side' + (right ? ' right' : '') },
+          avatar(b, race, color, 64),
+          h('div', { class: 'duel-name' }, h('b', {}, b.name), h('span', { class: 'muted small' }, `@${b.owner}`)),
+          raceRow(race, !!b.race, setRace),
+        );
 
       overlay.appendChild(
         h(
@@ -262,12 +297,13 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
             h('h2', {}, '⚔ Challenge'),
             h('button', { type: 'button', class: 'qbtn', disabled: busy, onclick: () => close() }, '✕'),
           ),
+          options.length > 1 ? botRow : null,
           h(
             'div',
-            { class: 'vs-banner' },
-            side(myBot, myRace, 1, false, botPicker, myBot.race ? null : raceSelect(myRace, (r) => (myRace = r))),
+            { class: 'vs-banner duel' },
+            side(myBot, myRace, 1, false, (r) => (myRace = r)),
             h('div', { class: 'vs-mid' }, 'VS'),
-            side(target, theirRace, 0, true, null, target.race ? null : raceSelect(theirRace, (r) => (theirRace = r))),
+            side(target, theirRace, 0, true, (r) => (theirRace = r)),
           ),
           h(
             'div',
@@ -285,7 +321,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           h(
             'div',
             { class: 'row' },
-            h('button', { type: 'button', class: 'mbtn primary', disabled: busy, title: 'Simulate now and watch the replay', onclick: () => void spar() }, busy ? '⏳' : '▶ Spar'),
+            h('button', { type: 'button', class: 'mbtn primary', disabled: busy, title: 'Simulate now and watch the replay', onclick: () => void simulate() }, busy ? '⏳' : '⚔ Challenge'),
             rankedButton(),
           ),
         ),
@@ -396,10 +432,10 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           ['all', `All ${matches.length}`],
           ['sent', '↗ Sent'],
           ['received', '↙ Received'],
-          ['instant', '▶ Spars'],
+          ['instant', '▶ Instant'],
         ] as [HistoryFilter, string][]
       ).map(([k, lbl]) =>
-        h('button', { type: 'button', class: 'chip-btn' + (historyFilter === k ? ' active' : ''), onclick: () => { historyFilter = k; render(); } }, lbl),
+        h('button', { type: 'button', class: 'chip-btn race-chip' + (historyFilter === k ? ' active' : ''), onclick: () => { historyFilter = k; render(); } }, lbl),
       ),
     );
 
@@ -464,7 +500,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         ),
       );
     }
-    return h('div', { class: 'arena-section' }, filterRow, list);
+    return h('div', { class: 'arena-section' }, h('div', { class: 'arena-bar' }, filterRow), list);
   };
 
   // ------------------------------------------------------------------ account
@@ -483,9 +519,9 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
           h('h2', {}, 'Sign in to vibe code your bots, units and races'),
           h(
             'div',
-            { class: 'row' },
-            h('button', { type: 'button', class: 'mbtn primary', onclick: () => openAuthModal(app, { initialTab: 'login', onSuccess: () => void refresh(true) }) }, 'Sign In'),
-            h('button', { type: 'button', class: 'mbtn', onclick: () => openAuthModal(app, { initialTab: 'register', onSuccess: () => void refresh(true) }) }, 'Create Account'),
+            { class: 'bot-actions' },
+            h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => openAuthModal(app, { initialTab: 'login', onSuccess: () => void refresh(true) }) }, 'Sign In'),
+            h('button', { type: 'button', class: 'mbtn compact', onclick: () => openAuthModal(app, { initialTab: 'register', onSuccess: () => void refresh(true) }) }, 'Create Account'),
           ),
         ),
       );
@@ -526,9 +562,9 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       ),
       h(
         'label',
-        { class: 'card toggle digest-toggle', title: 'One email a day when your bots were challenged' },
-        h('span', {}, '✉ Daily battle digest'),
-        h('input', { type: 'checkbox', checked: digestOn, disabled: !app.arena.configured, onchange: () => void toggleDigest() }),
+        { class: 'card setting-row', 'data-tip': 'One email a day when your bots were challenged' },
+        h('h3', {}, '✉ Daily battle digest'),
+        h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: digestOn, disabled: !app.arena.configured, onchange: () => void toggleDigest() }),
       ),
       h(
         'div',
@@ -547,44 +583,24 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
 
   // ------------------------------------------------------------------ main render
 
-  const render = () => {
-    root.innerHTML = '';
-    const s = app.arena.session;
-    const tabBtn = (key: ArenaTab, label: string) =>
-      h('button', { type: 'button', class: tab === key ? 'active' : '', onclick: () => { app.audio.ui('click'); tab = key; render(); } }, label);
+  const go = (to: MpNav) => {
+    if (to === 'home') app.mainMenu();
+    else if (to === 'live') openLiveLobby(app);
+    else {
+      tab = to;
+      render();
+    }
+  };
 
-    root.appendChild(
-      h(
-        'header',
-        { class: 'page-head rts-bezel' },
-        h(
-          'div',
-          { class: 'page-head-left' },
-          h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); app.mainMenu(); } }, '← Star Map'),
-          h('h1', { class: 'page-title' }, 'Multiplayer'),
-        ),
-        h(
-          'div',
-          { class: 'page-head-right' },
-          h(
-            'div',
-            { class: 'seg-tabs' },
-            tabBtn('bots', '🏆 Ladder'),
-            tabBtn('history', '⚔ History'),
-            tabBtn('account', s ? `@${s.handle}` : '🔑 Account'),
-            h('button', { type: 'button', onclick: () => { app.audio.ui('click'); openLiveLobby(app); } }, '📡 Live Room'),
-          ),
-        ),
-      ),
+  const render = () => {
+    const next = mpScreen(
+      app,
+      tab,
+      go,
+      toastMsg ? h('div', { class: `notice ${toastMsg.kind === 'ok' ? 'ok' : 'err'}` }, toastMsg.text) : null,
+      tab === 'bots' ? renderBotsTab() : tab === 'history' ? renderHistoryTab() : renderAccountTab(),
     );
-    root.appendChild(
-      h(
-        'div',
-        { class: 'arena-wrap' },
-        toastMsg ? h('div', { class: `notice ${toastMsg.kind === 'ok' ? 'ok' : 'err'}` }, toastMsg.text) : null,
-        tab === 'bots' ? renderBotsTab() : tab === 'history' ? renderHistoryTab() : renderAccountTab(),
-      ),
-    );
+    root.replaceChildren(...next.childNodes);
   };
 
   render();

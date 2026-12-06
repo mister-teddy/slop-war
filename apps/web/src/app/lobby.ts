@@ -9,6 +9,7 @@ import type { RoomInfo, RoomState, S2C } from '../net/protocol.ts';
 import type { App } from './app.ts';
 import { saveSettings } from './settings.ts';
 import { h, mapPreview, select } from './ui.ts';
+import { mpScreen, type MpNav } from './mp-shell.ts';
 
 export function openMultiplayer(app: App): void {
   new Lobby(app).connectScreen();
@@ -63,34 +64,20 @@ class Lobby {
       else this.browse();
     };
     this.app.show(
-      h(
-        'div',
-        { class: 'screen arena-screen' },
-        h(
-          'header',
-          { class: 'page-head rts-bezel' },
-          h(
-            'div',
-            { class: 'page-head-left' },
-            h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => this.app.multiplayerMenu('bots') }, '← Arena'),
-            h('h1', { class: 'page-title' }, 'Live Room'),
-          ),
-        ),
+      mpScreen(
+        this.app,
+        'live',
+        this.go,
         h(
           'div',
-          { class: 'menu', style: { maxWidth: '560px' } },
-          h('div', { class: 'card' },
-            h('h3', {}, 'Relay Server'),
-            h('label', { class: 'field' }, 'Your name', nameIn),
-            h('div', { style: { height: '10px' } }),
-            h('label', { class: 'field' }, 'Server', urlIn),
-            status,
-          ),
-          h('button', { class: 'mbtn primary', onclick: go }, '📡 Connect'),
+          { class: 'card' },
+          h('h3', {}, '📡 Relay'),
+          h('div', { class: 'live-connect' }, h('label', { class: 'field' }, 'Name', nameIn), h('label', { class: 'field grow' }, 'Server', urlIn), h('button', { class: 'mbtn primary compact', onclick: go }, 'Connect')),
+          status,
         ),
       ),
       undefined,
-      () => this.app.multiplayerMenu('bots'),
+      () => this.go('bots'),
     );
     // auto-connect when the page was opened through an invite link
     if (new URLSearchParams(location.search).has('join') && !msg) void go();
@@ -162,33 +149,29 @@ class Lobby {
       );
     }
     this.app.show(
-      h(
-        'div',
-        { class: 'screen' },
-        h(
-          'div',
-          { class: 'menu', style: { maxWidth: '620px' } },
-          h('div', { class: 'title' }, h('h1', { style: { fontSize: '30px' } }, 'Multiplayer'), this.client?.motd ? h('p', {}, this.client.motd) : null),
-          this.error ? h('p', { style: { color: 'var(--bad)', textAlign: 'center' } }, this.error) : null,
-          h('div', { class: 'card' },
-            h('h3', {}, 'Create a game'),
-            h('div', { class: 'row' },
-              h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), map, (v) => (map = v))),
-              h('label', { class: 'toggle', style: { flex: '0 0 auto' } }, 'Public', h('input', { type: 'checkbox', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) })),
-            ),
-            h('div', { style: { height: '8px' } }),
-            h('button', { class: 'mbtn primary', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: MAPS.find((m) => m.id === map)?.players ?? 2, public: isPublic }) }, 'Create game'),
+      mpScreen(
+        this.app,
+        'live',
+        this.go,
+        this.client?.motd ? h('div', { class: 'notice info' }, this.client.motd) : null,
+        this.error ? h('div', { class: 'notice err' }, this.error) : null,
+        h('div', { class: 'card' },
+          h('h3', {}, 'Create a game'),
+          h('div', { class: 'row' },
+            h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), map, (v) => (map = v))),
+            h('label', { class: 'toggle', style: { flex: '0 0 auto' } }, 'Public', h('input', { type: 'checkbox', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) })),
           ),
-          h('div', { class: 'card' },
-            h('h3', {}, 'Join with a code'),
-            h('div', { class: 'row' }, codeIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: codeIn.value }) }, 'Join')),
-          ),
-          h('div', { class: 'card' }, h('h3', {}, 'Open games'), list),
-          h('button', { class: 'mbtn', onclick: () => this.quit() }, '← Back'),
+          h('div', { style: { height: '8px' } }),
+          h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: MAPS.find((m) => m.id === map)?.players ?? 2, public: isPublic }) }, 'Create game'),
         ),
+        h('div', { class: 'card' },
+          h('h3', {}, 'Join with a code'),
+          h('div', { class: 'row' }, codeIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: codeIn.value }) }, 'Join')),
+        ),
+        h('div', { class: 'card' }, h('h3', {}, 'Open games'), list),
       ),
       undefined,
-      () => this.quit(),
+      () => this.go('bots'),
     );
   }
 
@@ -254,34 +237,31 @@ class Lobby {
       if (e.key === 'Enter') send();
     });
     const link = `${location.origin}${location.pathname}?join=${r.code}${this.s.server ? `&server=${encodeURIComponent(this.s.server)}` : ''}`;
-    const el = h(
-      'div',
-      { class: 'screen' },
-      h(
-        'div',
-        { class: 'menu' },
-        h('div', { class: 'title' }, h('h1', { style: { fontSize: '26px' } }, r.name), h('p', {}, `Game code `, h('b', { style: { color: 'var(--accent)', letterSpacing: '0.2em' } }, r.code))),
-        this.error ? h('p', { style: { color: 'var(--bad)', textAlign: 'center' } }, this.error) : null,
-        h('div', { class: 'row' },
-          h('button', { class: 'mbtn', onclick: () => { void navigator.clipboard?.writeText(link); this.chat.push({ from: '', text: 'Invite link copied to clipboard', sys: true }); this.renderRoom(); } }, '🔗 Copy invite link'),
-          navigator.share ? h('button', { class: 'mbtn', onclick: () => void navigator.share({ title: 'Slop War', text: `Join my Slop War game (code ${r.code})`, url: link }).catch(() => {}) }, '📤 Share') : null,
-        ),
-        h('div', { class: 'card' },
-          h('h3', {}, 'Settings'),
-          isHost
-            ? h('div', { class: 'row' },
-                h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), r.map, (v) => c.send({ t: 'settings', map: v }))),
-                h('label', { class: 'field' }, 'Speed', select([{ value: '0.75', label: 'Slower' }, { value: '1', label: 'Normal' }, { value: '1.4', label: 'Faster' }], String(r.speed), (v) => c.send({ t: 'settings', speed: Number(v) }))),
-              )
-            : h('p', {}, `${MAPS.find((m) => m.id === r.map)?.name ?? r.map} · speed ${r.speed}×`),
-          h('div', { class: 'map-row' }, mapPreview(r.map, 130), h('p', { class: 'muted small' }, MAPS.find((m) => m.id === r.map)?.desc ?? '')),
-        ),
-        h('div', { class: 'card' }, h('h3', {}, 'Players'), slots),
-        h('div', { class: 'card' }, h('h3', {}, 'Chat'), chatBox, h('div', { class: 'row', style: { marginTop: '8px' } }, chatIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: send }, 'Send'))),
-        h('div', { class: 'row' },
-          h('button', { class: 'mbtn', onclick: () => c.send({ t: 'leaveRoom' }) }, 'Leave'),
-          isHost ? h('button', { class: 'mbtn primary', onclick: () => c.send({ t: 'start' }) }, 'Start game ▶') : h('div', { class: 'muted', style: { textAlign: 'center' } }, 'Waiting for the host to start…'),
-        ),
+    const el = mpScreen(
+      this.app,
+      'live',
+      this.go,
+      h('div', { class: 'card live-room-head' }, h('h3', {}, r.name), h('b', { class: 'live-code' }, r.code)),
+      this.error ? h('div', { class: 'notice err' }, this.error) : null,
+      h('div', { class: 'bot-actions' },
+        h('button', { class: 'mbtn compact', onclick: () => { void navigator.clipboard?.writeText(link); this.chat.push({ from: '', text: 'Invite link copied to clipboard', sys: true }); this.renderRoom(); } }, '🔗 Copy invite link'),
+        navigator.share ? h('button', { class: 'mbtn compact', onclick: () => void navigator.share({ title: 'Slop War', text: `Join my Slop War game (code ${r.code})`, url: link }).catch(() => {}) }, '📤 Share') : null,
+      ),
+      h('div', { class: 'card' },
+        h('h3', {}, 'Settings'),
+        isHost
+          ? h('div', { class: 'row' },
+              h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), r.map, (v) => c.send({ t: 'settings', map: v }))),
+              h('label', { class: 'field' }, 'Speed', select([{ value: '0.75', label: 'Slower' }, { value: '1', label: 'Normal' }, { value: '1.4', label: 'Faster' }], String(r.speed), (v) => c.send({ t: 'settings', speed: Number(v) }))),
+            )
+          : h('p', {}, `${MAPS.find((m) => m.id === r.map)?.name ?? r.map} · speed ${r.speed}×`),
+        h('div', { class: 'map-row' }, mapPreview(r.map, 130), h('p', { class: 'muted small' }, MAPS.find((m) => m.id === r.map)?.desc ?? '')),
+      ),
+      h('div', { class: 'card' }, h('h3', {}, 'Players'), slots),
+      h('div', { class: 'card' }, h('h3', {}, 'Chat'), chatBox, h('div', { class: 'row', style: { marginTop: '8px' } }, chatIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: send }, 'Send'))),
+      h('div', { class: 'bot-actions' },
+        isHost ? h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'start' }) }, 'Start game ▶') : h('div', { class: 'muted' }, 'Waiting for the host to start…'),
+        h('button', { class: 'mbtn compact', onclick: () => c.send({ t: 'leaveRoom' }) }, 'Leave'),
       ),
     );
     this.app.show(el, undefined, () => c.send({ t: 'leaveRoom' }));
@@ -310,11 +290,13 @@ class Lobby {
     this.app.launch(session);
   }
 
-  private quit(): void {
+  private go = (to: MpNav): void => {
+    if (to === 'live') return;
     this.stopList();
     this.unsub?.();
     this.client?.close();
     this.client = null;
-    this.app.multiplayerMenu('bots');
-  }
+    if (to === 'home') this.app.mainMenu();
+    else this.app.multiplayerMenu(to);
+  };
 }
