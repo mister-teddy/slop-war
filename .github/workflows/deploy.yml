@@ -73,6 +73,8 @@ jobs:
   build:
     needs: publish-house
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -100,6 +102,39 @@ jobs:
           mkdir -p apps/web/dist/gallery
           cp -R apps/gallery/dist/. apps/web/dist/gallery/
           touch apps/web/dist/.nojekyll
+
+      # A replay only reproduces on the simulation that recorded it, so every simulation build
+      # stays served at v/<sim hash>/ (newest 60, on the site-builds branch).
+      - name: Keep this simulation build under v/
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SIM=$(cat apps/web/dist/sim.txt)
+          REMOTE="https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads "$REMOTE" site-builds >/dev/null; then
+            git clone -q --depth 1 --branch site-builds "$REMOTE" ../builds
+          else
+            git init -q -b site-builds ../builds
+            git -C ../builds remote add origin "$REMOTE"
+          fi
+          cd ../builds
+          rm -rf "v/$SIM"
+          mkdir -p "v/$SIM"
+          rsync -a --exclude gallery "$GITHUB_WORKSPACE/apps/web/dist/" "v/$SIM/"
+          { grep -vx "$SIM" order.txt 2>/dev/null || true; echo "$SIM"; } > order.next
+          mv order.next order.txt
+          while [ "$(wc -l < order.txt)" -gt 60 ]; do
+            rm -rf "v/$(head -n 1 order.txt)"
+            sed -i 1d order.txt
+          done
+          git checkout -q --orphan snapshot
+          git add -A
+          git commit -q -m "chore(builds): keep $SIM"
+          git push -q -f origin snapshot:site-builds
+          cp -R v "$GITHUB_WORKSPACE/apps/web/dist/v"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
