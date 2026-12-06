@@ -1,5 +1,5 @@
 // Tier 1 mobile Plants: Sun Sprout worker, Volley Sprout shooter, Blastberry bomber, and Shellnut Roller tank.
-import { status } from '@slopwar/api';
+import { area, status } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
   blastberryArt, chompSound, kaboom, podPlop, shellnutArt, sproutlingArt, sunny, tumblepeaArt, voice, wiltDeath,
@@ -47,11 +47,17 @@ export const blastberry = b.unit({
 
 export const shellnut = b.unit({
   name: 'Shellnut Roller',
-  desc: 'A heavy rolling chestnut tank that bowls into enemy lines while shielding nearby allied plants with +1 armor.',
+  desc: 'A heavy rolling chestnut that never attacks. It taunts nearby enemies into hitting its shell and gives nearby allied plants +1 armor.',
   tier: 1, from: 'potting-grove', gas: 'none',
   supply: 2, hp: 260, armor: 2, speed: 2.8, sight: 9, size: 'medium', attributes: ['armored', 'bio'],
   aura: { radius: 3.5, affects: 'allies', status: { armor: 1 }, only: { attributes: ['bio'] } },
-  weapons: [{ name: 'Shell Bash', damage: 15, cooldown: 1.35, range: 0.6, targets: 'ground', bonus: { armored: 6 } }],
+  abilities: {
+    taunt: b.ability({
+      name: 'Shell Taunt', desc: 'Nearby enemies must attack this Shellnut for 3 seconds.',
+      target: 'self', cooldown: 15, autocast: true,
+      effect: area(3, 'enemies', status({ taunt: true }, 3)),
+    }),
+  },
   art: shellnutArt,
-  sound: voice(chompSound(190), wiltDeath(280), sunny(360)),
+  sound: voice(chompSound(190), wiltDeath(280), sunny(360), { taunt: chompSound(140) }),
 });
