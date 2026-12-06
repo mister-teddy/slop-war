@@ -19,7 +19,8 @@ const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor
 2. Call describe_api once to learn every field, its range and meaning. Use get_editor_state / select_unit to look at a race's units. Units are priced automatically from their stats:
    never write costs. A unit fails SW3007 when price.budget > 1 (worth more than 115 value per supply).
 3. Change units with set_unit_fields. Every change shows live in the Editor and returns the new price and issues
-   (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.`;
+   (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.
+4. Call test_match to see how the race plays; read its story, faults and refused commands before the next change.`;
 
 interface ToolDef {
   name: string;
@@ -78,6 +79,21 @@ const TOOLS: ToolDef[] = [
         },
       },
       required: ['changes'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'test_match',
+    description:
+      'Play a practice match in the player\'s browser: the race open in the Editor, with every unsaved change, flown by a bot against a house bot. ' +
+      'Returns result, minutes, the turning points, your bot\'s faults (with stack), commands the game refused (SW8xxx, with hints) and its console.log lines. Takes about a minute.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        bot: { type: 'string', description: 'Bot flying your race: a house bot id (cadet, captain, commander) or the bot open in the Editor\'s bot tab. Default: commander.' },
+        vs: { type: 'string', description: 'House bot to play against. Default: commander.' },
+        minutes: { type: 'number', minimum: 1, maximum: 20, description: 'Game minutes before it is decided on score. Default 10.' },
+      },
       additionalProperties: false,
     },
   },
@@ -170,6 +186,12 @@ export class SlopMcp {
       }
       case 'reset_unit':
         return this.ask('reset', {});
+      case 'test_match':
+        return this.ask('match', {
+          ...(typeof args.bot === 'string' ? { bot: args.bot } : {}),
+          ...(typeof args.vs === 'string' ? { vs: args.vs } : {}),
+          ...(typeof args.minutes === 'number' ? { minutes: Math.min(20, Math.max(1, args.minutes)) } : {}),
+        });
       case 'get_unit_code':
         return this.ask('code', {});
       default:
