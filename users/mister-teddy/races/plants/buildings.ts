@@ -1,7 +1,7 @@
 // Plants buildings: 6 core structures (Sunbloom Heart -> Elder Sunbloom -> Solstice Crown,
 // Sunbulb, Nectar Cup, Potting Grove) and 5 rooted defenders (Podspitter, Frostpod, Ironnut
 // Bastion, Frostmelon Catapult, Emberstump aura) planted anywhere on the spreading turf.
-import type { Shape } from '@slopwar/api';
+import type { Color, Shape, Sprite } from '@slopwar/api';
 import { b } from './ids.ts';
 import {
   buildingSounds, frostmelonArt, frostpodArt, iceChime, podPlop, podspitterArt, pulse, sunny, sway, turfBed,
@@ -9,16 +9,49 @@ import {
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-const sunPetals = (count: number, dist: number, rx: number, ry: number): Shape[] =>
+const ring = (part: string, count: number, dist: number, rx: number, ry: number, fills: readonly Color[], spin = 0): Shape[] =>
   Array.from({ length: count }, (_, i): Shape => {
-    const a = (i / count) * Math.PI * 2;
+    const a = ((i + spin) / count) * Math.PI * 2;
     return {
-      part: 'petals', shape: 'ellipse',
+      part, shape: 'ellipse',
       x: r2(Math.cos(a) * dist), y: r2(Math.sin(a) * dist),
       rx, ry, rotate: Math.round((a * 180) / Math.PI),
-      fill: i % 2 === 0 ? '#ffd838' : '#ffab1c', stroke: '#9c5c0c', width: 0.04,
+      fill: fills[i % fills.length]!, stroke: '#9c5c0c', width: 0.035,
     };
   });
+
+const sunPetals = (count: number, dist: number, rx: number, ry: number): Shape[] => ring('petals', count, dist, rx, ry, ['#ffd838', '#ffab1c']);
+
+/** Sunflower seed head: golden-angle spiral of seeds. */
+const seedHead = (r: number, seeds: number, light: Color, dark: Color): Shape[] => [
+  { part: 'disc', shape: 'circle', x: 0, y: 0, r, fill: { kind: 'radial', x: 0, y: 0, r, stops: [light, dark] }, stroke: 'team', width: 0.09 },
+  ...Array.from({ length: seeds }, (_, i): Shape => {
+    const a = i * 2.39996;
+    const d = r * 0.88 * Math.sqrt((i + 0.5) / seeds);
+    return { part: 'disc', shape: 'circle', x: r2(Math.cos(a) * d), y: r2(Math.sin(a) * d), r: r2(r * 0.07), fill: i % 3 ? '#3d1f08' : '#ffcf4a' };
+  }),
+];
+
+/** The townhall line grows one petal ring per tier: Heart (1), Elder (2), Crown (3). */
+const hallArt = (tier: 1 | 2 | 3): Sprite => {
+  const parts: Shape[] = [...turfBed(1.38 + tier * 0.03)];
+  if (tier >= 2) parts.push(...ring('leaves', 6, 1.1, 0.42, 0.16, ['#6bd138', '#3b9636'], 0.5));
+  if (tier >= 3) {
+    parts.push(...ring('rays', 8, 1.2, 0.32, 0.08, ['#fff494'], 0.5));
+    parts.push(...ring('outer', 12, 1.0, 0.4, 0.17, ['#ff7a1c', '#ff9e1c']));
+  }
+  parts.push(...ring('petals', [14, 16, 12][tier - 1]!, tier >= 3 ? 0.86 : tier === 2 ? 0.96 : 0.94, 0.42, 0.19, ['#ffd838', '#ffab1c'], tier >= 3 ? 0.5 : 0));
+  if (tier >= 2) parts.push(...ring('inner', tier >= 3 ? 8 : 10, tier >= 3 ? 0.64 : 0.7, 0.26, 0.13, ['#fff066', '#ffd838'], 0.5));
+  parts.push(...seedHead(tier >= 2 ? 0.5 : 0.6, tier >= 3 ? 10 : 21, tier >= 3 ? '#e07a1c' : '#a3622a', '#4a240a'));
+  if (tier >= 3) {
+    parts.push({ part: 'crown', shape: 'poly', points: [[0, -0.34], [0.1, -0.1], [0.34, 0], [0.1, 0.1], [0, 0.34], [-0.1, 0.1], [-0.34, 0], [-0.1, -0.1]], fill: '#fff494', stroke: '#ff9e1c', width: 0.04 });
+    parts.push({ part: 'crown', shape: 'circle', x: 0, y: 0, r: 0.1, fill: '#ffffff' });
+  }
+  const idle = [sway('petals', 2.8 - tier * 0.2, 6 + tier)];
+  if (tier >= 2) idle.push(sway('inner', 2.2, -8), sway('leaves', 3.2, 4));
+  if (tier >= 3) idle.push(sway('outer', 3.0, 5), pulse('rays', 1.6, 1.12), pulse('crown', 1.8, 1.15));
+  return { parts, anim: { idle } };
+};
 
 // ---------------------------------------------------------------------------
 // Core Living Garden Economy & Single Production Arbor (6 buildings)
@@ -26,59 +59,25 @@ const sunPetals = (count: number, dist: number, rx: number, ry: number): Shape[]
 
 export const sunbloomHeart = b.building({
   name: 'Sunbloom Heart',
-  desc: 'A giant smiling golden blossom at the center of your garden. Trains Sun Sprouts and spreads living green turf around it.',
+  desc: 'A giant golden blossom at the center of your garden. Trains Sun Sprouts and spreads living green turf around it.',
   role: 'townhall', footprint: 'large', hp: 1500, armor: 1, spread: 11, trains: ['sproutling'],
-  art: {
-    parts: [
-      ...turfBed(1.38),
-      ...sunPetals(14, 0.96, 0.44, 0.2),
-      { part: 'face', shape: 'circle', x: 0, y: 0, r: 0.68, fill: { kind: 'radial', x: 0, y: -0.1, r: 0.68, stops: ['#a3622a', '#5c2e0e'] }, stroke: 'team', width: 0.1 },
-      { part: 'face', shape: 'circle', x: -0.22, y: -0.14, r: 0.13, fill: '#ffffff', stroke: '#141418', width: 0.03 },
-      { part: 'face', shape: 'circle', x: 0.22, y: -0.14, r: 0.13, fill: '#ffffff', stroke: '#141418', width: 0.03 },
-      { part: 'face', shape: 'circle', x: -0.2, y: -0.14, r: 0.06, fill: '#141418' },
-      { part: 'face', shape: 'circle', x: 0.24, y: -0.14, r: 0.06, fill: '#141418' },
-      { part: 'face', shape: 'curve', start: [-0.26, 0.18], segments: [{ cp1: [0, 0.42], to: [0.26, 0.18] }], stroke: '#141418', width: 0.06 },
-    ],
-    anim: { idle: [sway('petals', 2.6, 8), pulse('face', 2.6, 1.05)] },
-  },
+  art: hallArt(1),
   sound: buildingSounds(520),
 });
 
 export const elderSunbloom = b.building({
   name: 'Elder Sunbloom',
-  desc: 'A twin-ringed golden mother-flower spreading wider turf. Unlocks tier 2 units.',
+  desc: 'A double-ringed golden mother-flower spreading wider turf. Unlocks tier 2 units.',
   role: 'tech', techLevel: 2, upgradeOf: 'sunbloom-heart', footprint: 'large', hp: 2000, armor: 1, spread: 13,
-  art: {
-    parts: [
-      ...turfBed(1.42),
-      ...sunPetals(16, 1.02, 0.46, 0.2),
-      { part: 'ring', shape: 'circle', x: 0, y: 0, r: 0.84, stroke: 'team', width: 0.12 },
-      { part: 'face', shape: 'circle', x: 0, y: 0, r: 0.68, fill: { kind: 'radial', x: 0, y: -0.1, r: 0.68, stops: ['#c27834', '#633210'] }, stroke: '#ffd838', width: 0.07 },
-      { part: 'face', shape: 'circle', x: -0.22, y: -0.14, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
-      { part: 'face', shape: 'circle', x: 0.22, y: -0.14, r: 0.14, fill: '#ffffff', stroke: '#141418', width: 0.03 },
-      { part: 'face', shape: 'circle', x: -0.2, y: -0.14, r: 0.07, fill: '#141418' },
-      { part: 'face', shape: 'circle', x: 0.24, y: -0.14, r: 0.07, fill: '#141418' },
-      { part: 'face', shape: 'curve', start: [-0.28, 0.18], segments: [{ cp1: [0, 0.44], to: [0.28, 0.18] }], stroke: '#141418', width: 0.06 },
-    ],
-    anim: { idle: [sway('petals', 2.4, 9), pulse('ring', 2.2, 1.06)] },
-  },
+  art: hallArt(2),
   sound: buildingSounds(620),
 });
 
 export const solsticeCrown = b.building({
   name: 'Solstice Crown',
-  desc: 'A blazing golden garden crown brimming with solar vigor. Unlocks tier 3 units and Frostmelon Catapults.',
+  desc: 'A triple-ringed blazing sun-crown. Unlocks tier 3 units and Frostmelon Catapults.',
   role: 'tech', techLevel: 3, upgradeOf: 'elder-sunbloom', footprint: 'large', hp: 2500, armor: 2, spread: 14,
-  art: {
-    parts: [
-      ...turfBed(1.45),
-      ...sunPetals(16, 1.06, 0.48, 0.22),
-      { part: 'ring', shape: 'circle', x: 0, y: 0, r: 0.88, fill: 'team', stroke: '#fff494', width: 0.1 },
-      { part: 'crown', shape: 'poly', points: [[0, 0.72], [0.22, 0.22], [0.72, 0], [0.22, -0.22], [0, -0.72], [-0.22, -0.22], [-0.72, 0], [-0.22, 0.22]], fill: '#fff494', stroke: '#ff9e1c', width: 0.05 },
-      { part: 'crown', shape: 'circle', x: 0, y: 0, r: 0.3, fill: '#ffffff' },
-    ],
-    anim: { idle: [sway('petals', 2.2, 10), pulse('crown', 1.8, 1.15)] },
-  },
+  art: hallArt(3),
   sound: buildingSounds(740),
 });
 
