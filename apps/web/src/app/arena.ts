@@ -48,8 +48,8 @@ function raceTag(race: RaceId | null, px = 16): HTMLElement {
 function eloBadge(b: { elo: number; wins: number; losses: number }): HTMLElement {
   const games = b.wins + b.losses;
   const pct = games ? `${Math.round((b.wins / games) * 100)}%` : '–%';
-  const tip = `Elo rating: skill from ranked results. Everyone starts at ${START_ELO}; beating stronger bots gains more.`;
-  return h('div', { class: 'bot-elo', 'data-tip': tip, tabindex: 0 }, h('b', {}, String(b.elo)), h('small', {}, 'ELO'), h('span', { class: 'bot-record' }, `${b.wins}W-${b.losses}L · ${pct}`));
+  const tip = `Elo rating: skill from ranked results. Everyone starts at ${START_ELO}; beating stronger bots gains more.\n${b.wins}W-${b.losses}L · ${pct}`;
+  return h('div', { class: 'bot-elo', 'data-tip': tip, tabindex: 0 }, h('b', {}, String(b.elo)), h('small', {}, 'ELO'));
 }
 
 /** The text a coding agent needs to improve a bot after a match. */
