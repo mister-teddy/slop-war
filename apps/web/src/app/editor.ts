@@ -13,12 +13,13 @@ import { ABILITY, BUILDING, RACE, RESEARCH, UNIT, WEAPON, validate, type Obj, ty
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
-import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, UnitSummary } from '@slopwar/mcp/protocol.ts';
+import type { EditorIssue, EditorPrice, EditorState, FieldChange, Json, MatchArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
+import { createBotMode } from './editor-bot.ts';
 import { emblemCanvas } from './emblem.ts';
 import { unitSourceUrl } from './source-link.ts';
 import { h } from './ui.ts';
@@ -370,6 +371,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
 
   // race parts: edits to a race's own fields, buildings and research, keyed `${race}:${kind}:${id}`
   let part = null as { kind: PartKind; id: string } | null;
+  let botMode = false;
   const partEdits = new Map<string, PartDef>();
   try {
     for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PARTS_KEY) ?? '{}') as Record<string, PartDef>)) if (races.has(k.slice(0, k.indexOf(':')))) partEdits.set(k, v);
@@ -810,6 +812,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       renderAll();
       return state();
     },
+    match: async (args: MatchArgs) => {
+      pushStep({ icon: 'agent', text: `test match vs ${args.vs ?? 'commander'}`, live: false });
+      return (await bots.run(args)).report;
+    },
     code: async () => {
       if (follow) setTab('code');
       pushStep({ icon: 'code', text: 'read code', live: false });
@@ -838,13 +844,33 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
               raceId = r;
               unitId = firstUnit(r);
               part = null;
+              botMode = false;
               renderAll();
             },
           },
           emblemCanvas(r as never, 26),
         ),
       ),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'ed-race ed-race-bots' + (botMode ? ' on' : ''),
+          'data-race': 'bots',
+          'data-tip': 'Bots',
+          onclick: () => {
+            app.audio.ui('click');
+            botMode = true;
+            renderAll();
+          },
+        },
+        '🤖',
+      ),
     );
+    if (botMode) {
+      left.append(strip, bots.left());
+      return;
+    }
     const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || String(a[1].name).localeCompare(String(b[1].name)));
     const list = h(
       'div',
@@ -1506,6 +1532,13 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     );
 
   const renderMain = () => {
+    if (botMode) {
+      if (code) {
+        code.ed.destroy();
+        code = null;
+      }
+      return bots.main(main, title);
+    }
     if (part) return renderPartMain();
     renderTitle();
     if (tab === 'code' && code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
@@ -1564,6 +1597,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     );
 
   const renderRight = () => {
+    if (botMode) return bots.right(right);
     if (part) return renderPartRight();
     const ev = evaluate();
     const p = ev.prices.get(unitId);
@@ -1685,6 +1719,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     }
   };
 
+  const bots = createBotMode({ app, loadCode, race: () => composed(), rerender: () => renderAll() });
+
   const renderAll = () => {
     if (disposed) return;
     renderLeft();
@@ -1703,6 +1739,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       link?.close();
       closeConnect?.(true);
       code?.ed.destroy();
+      bots.dispose();
       window.clearTimeout(codeTimer);
     },
   };

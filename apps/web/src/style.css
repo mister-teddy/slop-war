@@ -5005,3 +5005,73 @@ a.ed-file:hover b {
     width: auto;
   }
 }
+
+.ed-race-bots {
+  font-size: 16px;
+}
+
+.ed-test {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ed-report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(4, 8, 15, 0.55);
+}
+
+.ed-report-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ed-report-head .mbtn {
+  margin-left: auto;
+}
+
+.ed-result {
+  font-size: 22px;
+}
+
+.ed-story {
+  margin: 0;
+  padding-left: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ed-logs {
+  max-height: 220px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  border-radius: 3px;
+  background: #03060b;
+  color: #a5e88d;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.ed-bot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(4, 8, 15, 0.55);
+}
+
+.ed-bot-face {
+  font-size: 54px;
+  line-height: 1;
+}

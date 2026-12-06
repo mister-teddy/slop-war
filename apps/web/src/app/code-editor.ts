@@ -169,6 +169,34 @@ export function parseObjectSource(src: string): ObjectParse {
   }
 }
 
+/** A plain number or true/false knob of a bot's `params = { ... }`, with where its value is written. */
+export interface Param {
+  key: string;
+  value: number | boolean;
+  from: number;
+  to: number;
+}
+
+export function findParams(src: string): Param[] {
+  const out: Param[] = [];
+  const top = typescriptLanguage.parser.parse(src).topNode;
+  const decls = [...top.getChildren('VariableDeclaration'), ...top.getChildren('ExportDeclaration').flatMap((e) => e.getChildren('VariableDeclaration'))];
+  for (const d of decls) {
+    const name = d.getChild('VariableDefinition');
+    if (!name || src.slice(name.from, name.to) !== 'params') continue;
+    const obj = d.getChild('ObjectExpression');
+    for (const p of obj?.getChildren('Property') ?? []) {
+      const [k, v] = kids(p);
+      if (!k || !v) continue;
+      const text = src.slice(v.from, v.to);
+      const value = v.name === 'BooleanLiteral' ? text === 'true' : Number(text);
+      if (typeof value === 'number' && !Number.isFinite(value)) continue;
+      out.push({ key: src.slice(k.from, k.to), value, from: v.from, to: v.to });
+    }
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ codex assist
 
 const docs = parseDocs(typesSource);
