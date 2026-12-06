@@ -8,7 +8,7 @@ import { NetSession } from '../net/netsession.ts';
 import type { RoomInfo, RoomState, S2C } from '../net/protocol.ts';
 import type { App } from './app.ts';
 import { saveSettings } from './settings.ts';
-import { h, mapPreview, select } from './ui.ts';
+import { h, mapPicker, select } from './ui.ts';
 import { mpScreen, type MpNav } from './mp-shell.ts';
 
 export function openMultiplayer(app: App): void {
@@ -137,6 +137,15 @@ class Lobby {
     const c = this.client!;
     let map = MAPS[0].id;
     let isPublic = true;
+    const mapPick = h('div', {});
+    const drawPick = () =>
+      mapPick.replaceChildren(
+        mapPicker(map, (id) => {
+          map = id;
+          drawPick();
+        }),
+      );
+    drawPick();
     const codeIn = h('input', { type: 'text', placeholder: 'Game code', maxLength: 5, style: { textTransform: 'uppercase' } }) as HTMLInputElement;
     const list = h('div', {});
     if (!this.rooms.length) list.appendChild(h('p', { class: 'muted small' }, 'No open public games right now, create one!'));
@@ -157,10 +166,8 @@ class Lobby {
         this.error ? h('div', { class: 'notice err' }, this.error) : null,
         h('div', { class: 'card' },
           h('h3', {}, 'Create a game'),
-          h('div', { class: 'row' },
-            h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), map, (v) => (map = v))),
-            h('label', { class: 'toggle', style: { flex: '0 0 auto' } }, 'Public', h('input', { type: 'checkbox', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) })),
-          ),
+          mapPick,
+          h('label', { class: 'toggle', style: { justifyContent: 'flex-start', marginTop: '8px' } }, h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) }), 'Public'),
           h('div', { style: { height: '8px' } }),
           h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: MAPS.find((m) => m.id === map)?.players ?? 2, public: isPublic }) }, 'Create game'),
         ),
@@ -249,13 +256,12 @@ class Lobby {
       ),
       h('div', { class: 'card' },
         h('h3', {}, 'Settings'),
+        mapPicker(r.map, (id) => c.send({ t: 'settings', map: id }), { disabled: !isHost }),
         isHost
-          ? h('div', { class: 'row' },
-              h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), r.map, (v) => c.send({ t: 'settings', map: v }))),
+          ? h('div', { class: 'row', style: { marginTop: '10px' } },
               h('label', { class: 'field' }, 'Speed', select([{ value: '0.75', label: 'Slower' }, { value: '1', label: 'Normal' }, { value: '1.4', label: 'Faster' }], String(r.speed), (v) => c.send({ t: 'settings', speed: Number(v) }))),
             )
-          : h('p', {}, `${MAPS.find((m) => m.id === r.map)?.name ?? r.map} · speed ${r.speed}×`),
-        h('div', { class: 'map-row' }, mapPreview(r.map, 130), h('p', { class: 'muted small' }, MAPS.find((m) => m.id === r.map)?.desc ?? '')),
+          : h('p', { class: 'muted small' }, `speed ${r.speed}×`),
       ),
       h('div', { class: 'card' }, h('h3', {}, 'Players'), slots),
       h('div', { class: 'card' }, h('h3', {}, 'Chat'), chatBox, h('div', { class: 'row', style: { marginTop: '8px' } }, chatIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: send }, 'Send'))),

@@ -1,6 +1,6 @@
 // Tiny DOM helpers for menu screens.
 
-import { loadMap } from '@slopwar/engine/map/maps.ts';
+import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { TerrainRenderer } from '../render/terrain.ts';
 
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -82,4 +82,31 @@ export function mapPreview(mapId: string, size = 150): HTMLCanvasElement {
   }
   previewCache.set(key, c);
   return mapPreview(mapId, size);
+}
+
+/** Maps as picture tiles: thumbnail, name and player count; the chosen one lit. */
+export function mapPicker(current: string, onPick: (id: string) => void, opts: { disabled?: boolean; size?: number } = {}): HTMLElement {
+  return h(
+    'div',
+    { class: 'map-picker', role: 'radiogroup', 'aria-label': 'Map' },
+    ...MAPS.map((m) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'map-tile' + (m.id === current ? ' on' : ''),
+          role: 'radio',
+          'aria-checked': String(m.id === current),
+          'data-tip': m.desc,
+          disabled: !!opts.disabled,
+          onclick: () => {
+            if (m.id !== current) onPick(m.id);
+          },
+        },
+        mapPreview(m.id, opts.size ?? 88),
+        h('span', { class: 'map-tile-name' }, m.name),
+        h('span', { class: 'map-tile-players' }, '👤'.repeat(Math.min(m.players, 4))),
+      ),
+    ),
+  );
 }

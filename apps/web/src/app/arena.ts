@@ -14,7 +14,7 @@ import { openAuthModal } from './auth.ts';
 import { emblemCanvas } from './emblem.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
 import { mpScreen, type MpNav } from './mp-shell.ts';
-import { h, mapPreview, select } from './ui.ts';
+import { h, mapPicker } from './ui.ts';
 
 export type ArenaTab = 'bots' | 'history' | 'account';
 type HistoryFilter = 'all' | 'sent' | 'received' | 'instant';
@@ -305,15 +305,11 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
             h('div', { class: 'vs-mid' }, 'VS'),
             side(target, theirRace, 0, true, (r) => (theirRace = r)),
           ),
-          h(
-            'div',
-            { class: 'map-row' },
-            mapPreview(mapId, 96),
-            h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: m.name })), mapId, (v) => {
-              mapId = v;
-              renderModal();
-            })),
-          ),
+          mapPicker(mapId, (id) => {
+            app.audio.ui('click');
+            mapId = id;
+            renderModal();
+          }, { disabled: busy }),
           busy && simProgress > 0
             ? h('div', { class: 'sim-bar' }, h('i', { class: 'sim-bar-fill', style: { width: `${Math.round(simProgress * 100)}%` } }))
             : null,
