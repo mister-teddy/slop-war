@@ -844,31 +844,25 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
               raceId = r;
               unitId = firstUnit(r);
               part = null;
-              botMode = false;
               renderAll();
             },
           },
           emblemCanvas(r as never, 26),
         ),
       ),
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'ed-race ed-race-bots' + (botMode ? ' on' : ''),
-          'data-race': 'bots',
-          'data-tip': 'Bots',
-          onclick: () => {
-            app.audio.ui('click');
-            botMode = true;
-            renderAll();
-          },
-        },
-        '🤖',
+    );
+    const modes = h(
+      'div',
+      { class: 'seg-tabs fill' },
+      ...([
+        [false, '🧬', 'Races'],
+        [true, '🤖', 'Bots'],
+      ] as const).map(([bot, ic, label]) =>
+        h('button', { type: 'button', class: botMode === bot ? 'active' : '', 'data-mode': bot ? 'bots' : 'races', onclick: () => { app.audio.ui('click'); botMode = bot; renderAll(); } }, ic, ' ', label),
       ),
     );
     if (botMode) {
-      left.append(strip, bots.left());
+      left.append(modes, h('div', { class: 'ed-sec', 'data-tip': 'Race your bot plays in ⚔ Test' }, '🧬'), strip, bots.left());
       return;
     }
     const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || String(a[1].name).localeCompare(String(b[1].name)));
@@ -934,14 +928,16 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         },
         kind === 'race' ? emblemCanvas(raceId as never, 18) : art ? thumb({ art } as UnitDef, 24) : h('span', { class: 'ed-tier' }, badge),
         h('span', { class: 'ed-unit-name' }, label),
+        kind === 'race' ? icon('edit') : null,
         partEdits.has(partKey(raceId, p)) ? h('span', { class: 'ed-dot edited', 'data-tip': 'Edited' }) : null,
         errs ? h('span', { class: 'ed-dot bad', 'data-tip': 'Problems' }) : null,
       );
     };
     const section = (badge: string, entries: HTMLElement[]) => h('div', { class: 'ed-units' }, h('div', { class: 'ed-sec' }, badge), ...entries);
     left.append(
-      partBtn('race', raceId, String(race.name), undefined, ''),
+      modes,
       strip,
+      partBtn('race', raceId, String(race.name), undefined, ''),
       list,
       section('🏛', Object.entries(race.buildings).map(([id, b]) => partBtn('building', id, String(b.name ?? id), b.art, '🏛'))),
       section('📜', Object.entries(race.research).map(([id, r]) => partBtn('research', id, String(r.name ?? id), undefined, '📜'))),

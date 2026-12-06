@@ -4430,6 +4430,10 @@ input.switch:disabled {
   border: 1px solid transparent;
 }
 
+.ed-slider.wide {
+  grid-template-columns: 0 110px minmax(0, 1fr) 70px;
+}
+
 .ed-slider-k {
   font-family: var(--mono);
   font-size: 11px;
@@ -5006,8 +5010,14 @@ a.ed-file:hover b {
   }
 }
 
-.ed-race-bots {
-  font-size: 16px;
+.ed-race-name .ed-icon {
+  margin-left: auto;
+  opacity: 0.4;
+}
+
+.ed-race-name:hover .ed-icon,
+.ed-race-name.on .ed-icon {
+  opacity: 0.9;
 }
 
 .ed-test {
@@ -5074,4 +5084,8 @@ a.ed-file:hover b {
 .ed-bot-face {
   font-size: 54px;
   line-height: 1;
+}
+
+.ed-left .seg-tabs button {
+  white-space: nowrap;
 }

@@ -151,7 +151,8 @@ export function createBotMode(d: BotModeDeps) {
           const val = h('span', { class: 'ed-val' }, String(v));
           return h(
             'label',
-            { class: 'ed-slider' },
+            { class: 'ed-slider wide', 'data-tip': p.key },
+            h('span'),
             h('span', { class: 'ed-slider-k' }, p.key),
             h('input', {
               type: 'range',
