@@ -96,7 +96,7 @@ pnpm check                      # every race and bot
 pnpm prices                     # + price tables
 pnpm test && pnpm typecheck
 pnpm dev                        # http://localhost:5173, content served from users/
-pnpm slop match captain:bears mister-teddy/vine-raid@2 --local --verify
+pnpm slop match captain:bears mister-teddy/vine-raid@1 --local --verify
 pnpm measure                    # Layer 2 pricing
 ```
 
