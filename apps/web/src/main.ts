@@ -4,6 +4,7 @@ import './style.css';
 import { App } from './app/app.ts';
 import { openMultiplayer as openLiveLobby } from './app/lobby.ts';
 import { saveSettings } from './app/settings.ts';
+import { installTooltips } from './app/tooltip.ts';
 import { consumePendingTakeover, consumeUrlAuthCallbacks } from './net/arena-api.ts';
 import { DEFS, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
@@ -17,6 +18,7 @@ const root = document.getElementById('app')!;
 const q = new URLSearchParams(location.search);
 const authCb = consumeUrlAuthCallbacks();
 
+installTooltips();
 const app = new App(root);
 
 if (q.get('server')) {
