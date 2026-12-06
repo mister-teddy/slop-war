@@ -1,10 +1,10 @@
-// The Editor's bot mode: the house bots and your copies. Guided turns the bot's `params` knobs,
+// The Editor's bot mode: your bots (published and drafts), each forked from a house bot or another of yours. Guided turns the bot's `params` knobs,
 // Code is the whole file, Test plays your race (drafts included) against a house bot.
 
-import { HOUSE_OWNER, catalogRef, type RaceDef } from '@slopwar/api';
+import { HOUSE_OWNER, catalogRef, type BotCatalogEntry, type RaceDef } from '@slopwar/api';
 import type { MatchReport } from '@slopwar/mcp/protocol.ts';
 import type { ReplayFile } from '@slopwar/engine/replay.ts';
-import { botSourceText, draftBotRef, houseBots } from '../net/content.ts';
+import { botSourceText, draftBotRef, houseBotList } from '../net/content.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import type { CodeEditor } from './code-editor.ts';
@@ -17,8 +17,11 @@ type CodeModule = typeof import('./code-editor.ts');
 export interface BotModeDeps {
   app: App;
   loadCode: () => Promise<CodeModule>;
-  /** The race open in the Editor, drafts applied. */
+  /** The race ⚔ Test plays, drafts applied. */
   race: () => RaceDef;
+  /** The signed-in player and their published bots. */
+  owner: () => string | null;
+  mine: () => readonly BotCatalogEntry[];
   rerender: () => void;
 }
 
@@ -28,14 +31,21 @@ const metaOf = (src: string): { id: string; name: string } | null => {
   const m = all.at(-1);
   return m ? { id: m[1]!, name: m[2]! } : null;
 };
+/** The same bot under a new id and name. */
+const renamed = (src: string, id: string, name: string): string => {
+  const m = [...src.matchAll(/(\bid:\s*["'])([a-z0-9-]+)(["'],\s*name:\s*["'])([^"']+)(["'])/g)].at(-1);
+  return m ? src.slice(0, m.index) + `${m[1]}${id}${m[3]}${name}${m[5]}` + src.slice(m.index! + m[0].length) : src;
+};
 
 export function createBotMode(d: BotModeDeps) {
   const { app } = d;
   const drafts = new Map<string, string>(Object.entries(JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') as Record<string, string>));
   const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(drafts)));
   const published = new Map<string, string>();
-  const house = () => houseBots();
-  let open = house().find((b) => b.id === 'cadet')?.id ?? house()[0]?.id ?? '';
+  const house = () => houseBotList();
+  const slots = () => [...new Set([...d.mine().map((b) => b.id), ...drafts.keys()])];
+  let open = slots()[0] ?? '';
+  let picking = false;
   let tab: 'guided' | 'code' | 'test' = 'guided';
   let code: { slot: string; ed: CodeEditor } | null = null;
   let vs = 'commander';
@@ -44,11 +54,21 @@ export function createBotMode(d: BotModeDeps) {
   let last: { slot: string; report: MatchReport; replay: ReplayFile } | null = null;
   let error = '';
 
-  const isHouse = (slot: string) => house().some((b) => b.id === slot);
+  /** The published catalog entry and owner of a slot, if it is published. */
+  const pub = (slot: string): { owner: string; e: BotCatalogEntry } | null => {
+    const e = d.mine().find((b) => b.id === slot);
+    return e && d.owner() ? { owner: d.owner()!, e } : null;
+  };
+  const isPublished = (slot: string) => !!pub(slot);
   const text = (slot = open): string | undefined => drafts.get(slot) ?? published.get(slot);
+  /** Fetch a slot's published source: one of yours, or a house bot to read or fork. */
   const load = async (slot = open) => {
-    if (text(slot) !== undefined || !isHouse(slot)) return;
-    published.set(slot, await botSourceText(catalogRef(HOUSE_OWNER, house().find((b) => b.id === slot)!)));
+    if (text(slot) !== undefined) return;
+    const p = pub(slot);
+    const e = house().find((b) => b.id === slot);
+    const ref = p ? catalogRef(p.owner, p.e) : e ? catalogRef(HOUSE_OWNER, e) : null;
+    if (!ref) return;
+    published.set(slot, await botSourceText(ref));
     d.rerender();
   };
   const put = (src: string, slot = open) => {
@@ -58,6 +78,8 @@ export function createBotMode(d: BotModeDeps) {
   };
   const refFor = (slot: string) => {
     const src = text(slot);
+    const p = pub(slot);
+    if (!drafts.has(slot) && p) return catalogRef(p.owner, p.e);
     const e = house().find((b) => b.id === slot);
     if (!drafts.has(slot) && e) return catalogRef(HOUSE_OWNER, e);
     if (src === undefined) throw new Error(`Bot '${slot}' is not loaded yet.`);
@@ -73,22 +95,43 @@ export function createBotMode(d: BotModeDeps) {
     return testMatch({ race, bot: refFor(slot), vs: catalogRef(HOUSE_OWNER, opp), vsRace: opp.race ?? race.id, minutes: args.minutes ?? 10, onProgress: (f) => (progress = f) });
   };
 
+  /** A new bot of yours, copied from a house bot or another of yours. */
+  const fork = async (from: string) => {
+    await load(from);
+    const src = text(from);
+    if (src === undefined) return;
+    let n = 1;
+    while (slots().includes(`my-bot-${n}`)) n++;
+    const id = `my-bot-${n}`;
+    drafts.set(id, renamed(src, id, `My Bot ${n}`));
+    save();
+    open = id;
+    picking = false;
+    tab = 'guided';
+    d.rerender();
+  };
+
+  const picker = (): HTMLElement => {
+    const card = (slot: string, name: string, icon: string) =>
+      h('button', { type: 'button', class: 'ed-fork', onclick: () => { app.audio.ui('click'); void fork(slot); } }, h('span', { class: 'ed-fork-ico' }, icon), h('b', {}, name));
+    return h(
+      'div',
+      { class: 'ed-forks' },
+      h('div', { class: 'ed-sec', 'data-tip': 'Start from a copy' }, '⑂'),
+      h('div', { class: 'ed-fork-grid' }, ...house().map((b) => card(b.id, b.name, '🏠')), ...slots().map((slot) => card(slot, (text(slot) && metaOf(text(slot)!)?.name) ?? pub(slot)?.e.name ?? slot, '🤖'))),
+    );
+  };
+
   const left = (): HTMLElement => {
-    const slots = [...new Set([...house().map((b) => b.id), ...drafts.keys()])];
     const add = h(
       'button',
       {
         type: 'button',
-        class: 'ed-unit ed-add',
+        class: 'ed-unit ed-add' + (picking ? ' on' : ''),
         'aria-label': 'New bot',
-        onclick: async () => {
-          await load('cadet');
-          let n = 1;
-          while (drafts.has(`my-bot-${n}`)) n++;
-          const src = (text('cadet') ?? '').replace(/(\bid:\s*["'])cadet(["'],\s*name:\s*["'])Cadet(["'])/, `$1my-bot-${n}$2My Bot ${n}$3`);
-          drafts.set(`my-bot-${n}`, src);
-          save();
-          open = `my-bot-${n}`;
+        onclick: () => {
+          app.audio.ui('click');
+          picking = true;
           d.rerender();
         },
       },
@@ -97,23 +140,23 @@ export function createBotMode(d: BotModeDeps) {
     return h(
       'div',
       { class: 'ed-units' },
-      ...slots.map((slot) => {
-        const e = house().find((b) => b.id === slot);
+      ...slots().map((slot) => {
         const src = text(slot);
         return h(
           'button',
           {
             type: 'button',
-            class: 'ed-unit' + (slot === open ? ' on' : ''),
+            class: 'ed-unit' + (slot === open && !picking ? ' on' : ''),
             'data-bot': slot,
             onclick: () => {
               app.audio.ui('click');
               open = slot;
+              picking = false;
               d.rerender();
             },
           },
           h('span', { class: 'ed-tier' }, '🤖'),
-          h('span', { class: 'ed-unit-name' }, (src && metaOf(src)?.name) ?? e?.name ?? slot),
+          h('span', { class: 'ed-unit-name' }, (src && metaOf(src)?.name) ?? pub(slot)?.e.name ?? slot),
           drafts.has(slot) ? h('span', { class: 'ed-dot edited', 'data-tip': 'Edited' }) : null,
         );
       }),
@@ -237,6 +280,14 @@ export function createBotMode(d: BotModeDeps) {
   };
 
   const main = (host: HTMLElement, title: HTMLElement) => {
+    if (picking || !open) {
+      code?.ed.destroy();
+      code = null;
+      title.innerHTML = '';
+      host.innerHTML = '';
+      host.append(picker());
+      return;
+    }
     void load();
     const src = text();
     const meta = src ? metaOf(src) : null;
@@ -297,6 +348,10 @@ export function createBotMode(d: BotModeDeps) {
   };
 
   const right = (host: HTMLElement) => {
+    if (picking || !open) {
+      host.innerHTML = '';
+      return;
+    }
     const src = text();
     const meta = src ? metaOf(src) : null;
     const reset = h(
@@ -305,16 +360,16 @@ export function createBotMode(d: BotModeDeps) {
         type: 'button',
         class: 'mbtn compact ed-reset',
         disabled: !drafts.has(open),
-        'data-tip': isHouse(open) ? 'Reset' : 'Delete',
+        'data-tip': isPublished(open) ? 'Reset' : 'Delete',
         onclick: () => {
           app.audio.ui('click');
           drafts.delete(open);
           save();
-          if (!isHouse(open)) open = house()[0]?.id ?? '';
+          if (!isPublished(open)) open = slots()[0] ?? '';
           d.rerender();
         },
       },
-      isHouse(open) ? '↺' : '🗑',
+      isPublished(open) ? '↺' : '🗑',
     );
     const why = !meta ? 'Needs defineBot({ id, name, ... })' : !drafts.has(open) ? 'Change something first' : null;
     const pub = h(
@@ -329,8 +384,6 @@ export function createBotMode(d: BotModeDeps) {
     );
   };
 
-  /** Every bot slot: house bots and drafts. */
-  const slots = () => [...new Set([...house().map((b) => b.id), ...drafts.keys()])];
   /** Open a bot's Code tab for an agent; a new id with `src` makes a new bot. */
   const openFile = async (slot: string, showCode: boolean, src?: string): Promise<string> => {
     await load(slot);
@@ -338,6 +391,7 @@ export function createBotMode(d: BotModeDeps) {
     const now = text(slot);
     if (now === undefined) throw new Error(`No bot '${slot}'. Bots: ${slots().join(', ')}.`);
     open = slot;
+    picking = false;
     if (showCode) tab = 'code';
     d.rerender();
     return now;

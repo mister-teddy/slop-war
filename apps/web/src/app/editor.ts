@@ -3,7 +3,7 @@
 // here too: its cursor drags the same sliders, every step lands in an activity rail the player
 // can pause and undo, so nobody needs to read code to follow along.
 
-import { HOUSE_OWNER, TIER_LIMITS, UNIT_BOUNDS, type RaceDef, type Size, type Sprite, type UnitDef } from '@slopwar/api';
+import { TIER_LIMITS, UNIT_BOUNDS, type BotCatalogEntry, type RaceDef, type Size, type Sprite, type UnitDef } from '@slopwar/api';
 import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
@@ -16,6 +16,7 @@ import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
+import { ownContent } from '../net/content.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
@@ -115,6 +116,12 @@ const RACE_FIELDS: Obj = { ...RACE, fields: Object.fromEntries(Object.entries(RA
 const PART_SPEC: Record<PartKind, Spec> = { race: RACE_FIELDS, building: BUILDING, research: RESEARCH };
 const PART_TYPE: Record<PartKind, string> = { race: 'Partial<RaceDef>', building: 'BuildingDef', research: 'ResearchDef' };
 const PARTS_KEY = 'slopwar.editor.parts.v1';
+const FORKS_KEY = 'slopwar.editor.races.v1';
+/** A race of yours started in this browser, and the race it was copied from (for its emblem). */
+interface Fork {
+  from: string;
+  race: RaceDef;
+}
 const FIELD_ICON: Record<string, IconId> = { hp: 'hp', armor: 'armor', shields: 'shields', speed: 'speed', sight: 'sight', damage: 'damage', cooldown: 'cooldown', range: 'range', tier: 'tier', supply: 'supply' };
 const niceStep = (min: number, max: number, int?: boolean) => (int ? 1 : 10 ** Math.floor(Math.log10((max - min) / 100 || 0.01)));
 
@@ -326,14 +333,31 @@ interface Step {
 }
 
 export function createEditorScreen(app: App, start?: { race?: string; unit?: string }): { el: HTMLElement; dispose: () => void } {
-  const races = new Map<string, RaceDef>(RACE_IDS.filter((id) => !id.includes('+')).map((id) => [id, RACES[id]!.data]));
-  const raceIds = [...races.keys()];
-  let raceId = start?.race && races.has(start.race) ? start.race : raceIds[0]!;
+  // Your races only: forks kept in this browser, then your published races once they load.
+  // House races (and anyone's) are what you fork from.
+  const forks = new Map<string, Fork>();
+  try {
+    for (const [id, f] of Object.entries(JSON.parse(localStorage.getItem(FORKS_KEY) ?? '{}') as Record<string, Fork>)) forks.set(id, f);
+  } catch {
+    /* ignore a corrupt store */
+  }
+  const saveForks = () => localStorage.setItem(FORKS_KEY, JSON.stringify(Object.fromEntries(forks)));
+  const races = new Map<string, RaceDef>([...forks].map(([id, f]) => [id, f.race]));
+  const raceIds = () => [...races.keys()];
+  /** Races you can fork from: the house races and every race you have. */
+  const forkable = (): RaceDef[] => [...RACE_IDS.filter((id) => !id.includes('+') && !RACES[id]!.ref).map((id) => RACES[id]!.data), ...races.values()];
+  /** Emblem of a race: a fork shows the one of the race it came from. */
+  const emblem = (r: string, px: number) => emblemCanvas((RACES[r] ? r : forks.get(r)?.from ?? null) as never, px);
+  let raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
   const firstUnit = (r: string) => {
-    const units = Object.entries(races.get(r)!.units).sort((a, b) => a[1].tier - b[1].tier);
-    return (units.find(([, u]) => !u.worker) ?? units[0]!)[0];
+    const units = Object.entries(races.get(r)?.units ?? {}).sort((a, b) => a[1].tier - b[1].tier);
+    return (units.find(([, u]) => !u.worker) ?? units[0])?.[0] ?? '';
   };
-  let unitId = start?.unit && races.get(raceId)!.units[start.unit] ? start.unit : firstUnit(raceId);
+  let unitId = start?.unit && races.get(raceId)?.units[start.unit] ? start.unit : firstUnit(raceId);
+  // a house unit (the Field Manual's ✎) is something to copy into a race of yours
+  let picking = (start?.race && !races.has(start.race) ? (races.size ? 'unit' : 'race') : null) as 'race' | 'unit' | null;
+  const owner = () => app.arena.session?.handle ?? null;
+  let mineBots: BotCatalogEntry[] = [];
   let tab: Tab = 'guided';
   let disposed = false;
 
@@ -342,28 +366,34 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   // drafts: `${race}:${unit id}` -> unit file; art and sound are stored only when they differ from the replaced unit
   const drafts = new Map<string, Draft>();
   const raceUnit = (r: string, id: string | undefined): Def | undefined => (id ? (races.get(r)?.units[id] as Def | undefined) : undefined);
+  let saved: Record<string, Draft> = {};
   try {
     const v2 = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as Record<string, Draft> | null;
-    const saved: Record<string, Draft> =
-      v2 ?? Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(LEGACY_STORE_KEY) ?? '{}') as Record<string, Def>).map(([k, unit]) => [k, { replaces: k.split(':')[1], unit }]));
-    for (const [k, d] of Object.entries(saved)) {
-      const r = k.slice(0, k.indexOf(':'));
-      const base = raceUnit(r, d?.replaces);
-      if (!races.has(r) || !d?.unit || (d.replaces && !base)) continue;
-      const unit = { ...d.unit, art: d.unit.art ?? base?.art, ...(d.unit.sound ?? base?.sound ? { sound: d.unit.sound ?? base?.sound } : {}) } as Def;
-      if (unit.art) drafts.set(k, { ...(d.replaces ? { replaces: d.replaces } : {}), unit });
-    }
+    saved = v2 ?? Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(LEGACY_STORE_KEY) ?? '{}') as Record<string, Def>).map(([k, unit]) => [k, { replaces: k.split(':')[1], unit }]));
   } catch {
     /* ignore a corrupt store */
   }
+  /** Drafts of the races loaded so far (published races arrive later). */
+  const restoreDrafts = () => {
+    for (const [k, d] of Object.entries(saved)) {
+      const r = k.slice(0, k.indexOf(':'));
+      const base = raceUnit(r, d?.replaces);
+      if (drafts.has(k) || !races.has(r) || !d?.unit || (d.replaces && !base)) continue;
+      const unit = { ...d.unit, art: d.unit.art ?? base?.art, ...(d.unit.sound ?? base?.sound ? { sound: d.unit.sound ?? base?.sound } : {}) } as Def;
+      if (unit.art) drafts.set(k, { ...(d.replaces ? { replaces: d.replaces } : {}), unit });
+    }
+  };
+  restoreDrafts();
+  const notLoaded = <T,>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([k]) => !races.has(k.slice(0, k.indexOf(':')))));
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const save = () => {
-    const out: Record<string, Draft> = {};
+    const out: Record<string, Draft> = notLoaded(saved);
     for (const [k, d] of drafts) {
       const base = raceUnit(k.slice(0, k.indexOf(':')), d.replaces);
       const { art, sound, ...rest } = d.unit;
       out[k] = { ...(d.replaces ? { replaces: d.replaces } : {}), unit: { ...rest, ...(same(art, base?.art) ? {} : { art }), ...(same(sound, base?.sound) ? {} : { sound }) } as Def };
     }
+    saved = out;
     localStorage.setItem(STORE_KEY, JSON.stringify(out));
   };
 
@@ -379,12 +409,20 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   let part = null as { kind: PartKind; id: string } | null;
   let botMode = false;
   const partEdits = new Map<string, PartDef>();
+  let savedParts: Record<string, PartDef> = {};
   try {
-    for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PARTS_KEY) ?? '{}') as Record<string, PartDef>)) if (races.has(k.slice(0, k.indexOf(':')))) partEdits.set(k, v);
+    savedParts = JSON.parse(localStorage.getItem(PARTS_KEY) ?? '{}') as Record<string, PartDef>;
   } catch {
     /* ignore a corrupt store */
   }
-  const saveParts = () => localStorage.setItem(PARTS_KEY, JSON.stringify(Object.fromEntries(partEdits)));
+  const restoreParts = () => {
+    for (const [k, v] of Object.entries(savedParts)) if (!partEdits.has(k) && races.has(k.slice(0, k.indexOf(':')))) partEdits.set(k, v);
+  };
+  restoreParts();
+  const saveParts = () => {
+    savedParts = { ...notLoaded(savedParts), ...Object.fromEntries(partEdits) };
+    localStorage.setItem(PARTS_KEY, JSON.stringify(savedParts));
+  };
   const partKey = (r = raceId, p = part!) => `${r}:${p.kind}:${p.id}`;
   const partBase = (r = raceId, p = part!): PartDef => {
     const race = races.get(r)!;
@@ -455,15 +493,33 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     return null;
   };
 
-  const addUnit = () => {
+  /** A new unit in the open race: a copy of `from` (any race's unit), or of the open one. */
+  const addUnit = (from?: { id: string; def: Def }) => {
     const taken = (id: string) => !!composed().units[id] || !!races.get(raceId)!.units[id];
-    let id = 'new-unit';
-    for (let i = 2; taken(id); i++) id = `new-unit-${i}`;
-    const unit = { ...clone(cur()), name: 'New Unit' } as Def;
+    const stem = from?.id ?? 'new-unit';
+    let id = stem;
+    for (let i = 2; taken(id); i++) id = `${stem}-${i}`;
+    const unit = from ? clone(from.def) : ({ ...clone(cur()), name: 'New Unit' } as Def);
     unitId = id;
     drafts.set(key(), { unit });
     version++;
     save();
+  };
+
+  /** A new race of yours, copied from a house race or one of yours (drafts included). */
+  const forkRace = (from: string) => {
+    const base = races.has(from) ? composed(from) : RACES[from]!.data;
+    let id = `my-${from.replace(/^my-/, '')}`;
+    for (let i = 2; races.has(id) || RACE_IDS.includes(id); i++) id = `my-${from.replace(/^my-/, '')}-${i}`;
+    const race = { ...clone(base), id, name: `My ${base.name.replace(/^My /, '')}` };
+    forks.set(id, { from: forks.get(from)?.from ?? from, race });
+    saveForks();
+    races.set(id, race);
+    raceId = id;
+    unitId = firstUnit(id);
+    part = null;
+    picking = null;
+    version++;
   };
 
   /** Back to the race's unit, or gone for a new one. */
@@ -478,6 +534,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const source = () => unitSource(raceId, unitId, replacesOf(), cur());
 
   const state = (): EditorState => {
+    if (!races.has(raceId)) throw new Error('No race of yours is open. The player starts one with + in the race strip (a copy of a house race).');
     const ev = evaluate();
     const { art: _a, sound: _s, ...def } = cur();
     const units: UnitSummary[] = Object.entries(composed().units).map(([id, u]) => ({
@@ -490,7 +547,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     const rd = composed();
     return {
       race: raceId,
-      races: raceIds,
+      races: raceIds(),
       units,
       buildings: Object.keys(rd.buildings),
       research: Object.keys(rd.research),
@@ -802,7 +859,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     state: async () => state(),
     select: async ({ race, unit }: { race: string; unit: string }) => {
       await waitIfPaused();
-      if (!races.has(race)) throw new Error(`Unknown race '${race}'. Races: ${raceIds.join(', ')}.`);
+      if (!races.has(race)) throw new Error(`Unknown race '${race}'. Races: ${raceIds().join(', ')}.`);
       const rd = composed(race);
       if (!rd.units[unit]) throw new Error(`Race '${race}' has no unit '${unit}'. Units: ${Object.keys(rd.units).join(', ')}.`);
       pushStep({ icon: 'select', text: `${race} · ${unit}`, live: false });
@@ -876,7 +933,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       return;
     }
     const r = f.race ?? raceId;
-    if (!races.has(r)) throw new Error(`Unknown race '${r}'. Races: ${raceIds.join(', ')}.`);
+    if (!races.has(r)) throw new Error(`Unknown race '${r}'. Races: ${raceIds().join(', ')}.`);
     const rd = composed(r);
     if (f.kind === 'building' || f.kind === 'research') {
       const have = f.kind === 'building' ? rd.buildings : rd.research;
@@ -905,29 +962,24 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
 
   const renderLeft = () => {
     left.innerHTML = '';
-    const ev = evaluate();
+    const raceBtn = (r: string, on: boolean, pick: () => void) =>
+      h(
+        'button',
+        { type: 'button', class: 'ed-race' + (on ? ' on' : ''), 'data-race': r, 'data-tip': races.get(r)?.name ?? RACES[r]?.name ?? r, onclick: () => { app.audio.ui('click'); pick(); renderAll(); } },
+        emblem(r, 26),
+      );
     const strip = h(
       'div',
       { class: 'ed-races' },
-      ...raceIds.map((r) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'ed-race' + (r === raceId ? ' on' : ''),
-            'data-race': r,
-            title: races.get(r)!.name,
-            onclick: () => {
-              app.audio.ui('click');
-              raceId = r;
-              unitId = firstUnit(r);
-              part = null;
-              renderAll();
-            },
-          },
-          emblemCanvas(r as never, 26),
-        ),
+      ...raceIds().map((r) =>
+        raceBtn(r, r === raceId && picking !== 'race', () => {
+          raceId = r;
+          unitId = firstUnit(r);
+          part = null;
+          picking = null;
+        }),
       ),
+      h('button', { type: 'button', class: 'ed-race ed-race-add' + (picking === 'race' ? ' on' : ''), 'data-tip': 'New race', 'aria-label': 'New race', onclick: () => { app.audio.ui('click'); picking = 'race'; renderAll(); } }, icon('plus')),
     );
     const modes = h(
       'div',
@@ -940,9 +992,16 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       ),
     );
     if (botMode) {
-      left.append(modes, h('div', { class: 'ed-sec', 'data-tip': 'Race your bot plays in ⚔ Test' }, '🧬'), strip, bots.left());
+      const testRaces = [...new Set([...raceIds(), ...RACE_IDS.filter((r) => !r.includes('+') && !RACES[r]!.ref)])];
+      const testStrip = h('div', { class: 'ed-races' }, ...testRaces.map((r) => raceBtn(r, r === botRace, () => (botRace = r))));
+      left.append(modes, h('div', { class: 'ed-sec', 'data-tip': 'Race your bot plays in ⚔ Test' }, '🧬'), testStrip, bots.left());
       return;
     }
+    if (!races.has(raceId) || picking === 'race') {
+      left.append(modes, strip);
+      return;
+    }
+    const ev = evaluate();
     const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || String(a[1].name).localeCompare(String(b[1].name)));
     const list = h(
       'div',
@@ -959,6 +1018,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
               app.audio.ui('click');
               unitId = id;
               part = null;
+              picking = null;
               renderAll();
             },
           },
@@ -981,7 +1041,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           onclick: () => {
             app.audio.ui('click');
             part = null;
-            addUnit();
+            picking = 'unit';
             renderAll();
           },
         },
@@ -1001,10 +1061,11 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
           onclick: () => {
             app.audio.ui('click');
             part = p;
+            picking = null;
             renderAll();
           },
         },
-        kind === 'race' ? emblemCanvas(raceId as never, 18) : art ? thumb({ art } as UnitDef, 24) : h('span', { class: 'ed-tier' }, badge),
+        kind === 'race' ? emblem(raceId, 18) : art ? thumb({ art } as UnitDef, 24) : h('span', { class: 'ed-tier' }, badge),
         h('span', { class: 'ed-unit-name' }, label),
         kind === 'race' ? icon('edit') : null,
         partEdits.has(partKey(raceId, p)) ? h('span', { class: 'ed-dot edited', 'data-tip': 'Edited' }) : null,
@@ -1532,8 +1593,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const raceIdProblem = (): string | null => {
     const id = raceOwnId();
     if (!SLUG_RE.test(id)) return 'id: a-z, 0-9 and -';
-    const mine = app.arena.session?.handle;
-    if (raceIds.includes(id) && !(mine === HOUSE_OWNER && RACES[id]?.ref)) return `'${id}' is taken: give the race your own id`;
+    if (RACE_IDS.includes(id) && !races.has(id)) return `'${id}' is taken: give the race your own id`;
     return null;
   };
 
@@ -1612,6 +1672,56 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       ] as [Tab, IconId, string][]).map(([t, ic, label]) => h('button', { type: 'button', class: tab === t ? 'active' : '', onclick: () => { app.audio.ui('click'); setTab(t); } }, icon(ic), label)),
     );
 
+  /** Pick what to copy: a race for a new race of yours, or any race's unit for a new unit. */
+  const renderPicker = (what: 'race' | 'unit') => {
+    code?.ed.destroy();
+    code = null;
+    main.innerHTML = '';
+    const pickRace = (r: RaceDef) =>
+      h(
+        'button',
+        { type: 'button', class: 'ed-fork', 'data-race': r.id, onclick: () => { app.audio.ui('click'); forkRace(r.id); renderAll(); } },
+        h('span', { class: 'ed-fork-ico' }, emblem(r.id, 40)),
+        h('b', {}, r.name),
+        h('span', { class: 'muted small' }, `${Object.keys(r.units).length} 🪖`),
+      );
+    const unitsOf = (r: RaceDef) => {
+      const all = races.has(r.id) ? composed(r.id) : r;
+      return h(
+        'div',
+        { class: 'ed-fork-race' },
+        h('div', { class: 'ed-fork-head' }, emblem(r.id, 20), h('b', {}, all.name)),
+        h(
+          'div',
+          { class: 'ed-fork-grid' },
+          ...Object.entries(all.units)
+            .sort((a, b) => a[1].tier - b[1].tier)
+            .map(([id, u]) =>
+              h(
+                'button',
+                { type: 'button', class: 'ed-fork', 'data-unit': `${r.id}:${id}`, onclick: () => { app.audio.ui('click'); addUnit({ id, def: u as Def }); picking = null; renderAll(); } },
+                h('span', { class: `ed-tier t${u.tier}` }, `T${u.tier}`),
+                thumb(u, 32),
+                h('b', {}, u.name),
+              ),
+            ),
+        ),
+      );
+    };
+    const own = forkable().filter((r) => races.has(r.id));
+    const others = forkable().filter((r) => !races.has(r.id));
+    main.append(
+      h('div', { class: 'ed-tabs' }, h('b', { class: 'ed-pick-title' }, '⑂ ', what === 'race' ? 'New race' : 'New unit')),
+      h(
+        'div',
+        { class: 'ed-pane ed-forks' },
+        ...(what === 'race'
+          ? [h('div', { class: 'ed-fork-grid' }, ...[...others, ...own].map(pickRace))]
+          : [...own, ...others].map(unitsOf)),
+      ),
+    );
+  };
+
   const renderMain = () => {
     if (botMode) {
       if (code) {
@@ -1620,6 +1730,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       }
       return bots.main(main, title);
     }
+    if (!races.has(raceId) || picking === 'race') return renderPicker('race');
+    if (picking === 'unit') return renderPicker('unit');
     if (part) return renderPartMain();
     renderTitle();
     if (tab === 'code' && code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
@@ -1679,6 +1791,11 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
 
   const renderRight = () => {
     if (botMode) return bots.right(right);
+    if (!races.has(raceId) || picking) {
+      right.innerHTML = '';
+      if (!owner()) right.append(h('button', { type: 'button', class: 'mbtn primary compact', 'data-tip': 'Your published races and bots', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, '🔑 Sign in'));
+      return;
+    }
     if (part) return renderPartRight();
     const ev = evaluate();
     const p = ev.prices.get(unitId);
@@ -1800,7 +1917,38 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     }
   };
 
-  const bots = createBotMode({ app, loadCode, race: () => composed(), rerender: () => renderAll() });
+  /** The race a bot plays in ⚔ Test: one of yours (drafts applied) or a house race. */
+  let botRace = raceId || RACE_IDS[0]!;
+  const bots = createBotMode({
+    app,
+    loadCode,
+    race: () => (races.has(botRace) ? composed(botRace) : RACES[botRace]!.data),
+    owner,
+    mine: () => mineBots,
+    rerender: () => renderAll(),
+  });
+
+  /** Your published races and bots, from your branch. */
+  const loadMine = async () => {
+    const me = owner();
+    if (!me) return;
+    try {
+      const mine = await ownContent(me);
+      for (const r of mine.races) if (!races.has(r.id)) races.set(r.id, r);
+      mineBots = mine.bots;
+    } catch {
+      return;
+    }
+    restoreDrafts();
+    restoreParts();
+    version++;
+    if (!races.has(raceId)) {
+      raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
+      unitId = start?.unit && races.get(raceId)?.units[start.unit] ? start.unit : firstUnit(raceId);
+    }
+    renderAll();
+  };
+  void loadMine();
 
   const renderAll = () => {
     if (disposed) return;

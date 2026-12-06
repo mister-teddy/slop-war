@@ -5181,3 +5181,56 @@ a.ed-file:hover b {
     grid-column: 1 / -1;
   }
 }
+
+/* Editor: copy a race, unit or bot */
+.ed-race-add {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-style: dashed !important;
+}
+.ed-pick-title {
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.ed-forks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ed-fork-race {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ed-fork-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ed-fork-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.ed-fork {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid rgba(96, 168, 224, 0.25);
+  border-radius: 4px;
+  background: rgba(10, 18, 30, 0.6);
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+.ed-fork:hover {
+  border-color: rgba(240, 184, 74, 0.7);
+  background: rgba(240, 184, 74, 0.08);
+}
+.ed-fork-ico {
+  font-size: 28px;
+  line-height: 1;
+}
