@@ -84,6 +84,10 @@ function classifyFault(
  * Create a sandboxed QuickJS WASM BotDriver. Call `await createQuickJsBotDriver(...)` once
  * before passing the synchronous `BotDriver` into `runBotMatch` (works identically in Node & Browser).
  */
+const LOG_LINES = 500;
+const CONSOLE_JS = `globalThis.console = { log: function () { __slopLog(Array.prototype.map.call(arguments, function (a) { return typeof a === 'string' ? a : String(JSON.stringify(a)); }).join(' ')); } };
+console.info = console.warn = console.error = console.debug = console.log;`;
+
 export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<BotDriver> {
   const qjs = await loadQuickJS();
   const runtime: QuickJSRuntime = qjs.newRuntime();
@@ -112,6 +116,15 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
     fuelRemaining = n;
     hitFuel = false;
   };
+
+  const logs: string[] = [];
+  let logTick = 0;
+  const log = vm.newFunction('__slopLog', (text) => {
+    if (logs.length < LOG_LINES) logs.push(`${logTick}: ${vm.getString(text).slice(0, 300)}`);
+  });
+  vm.setProp(vm.global, '__slopLog', log);
+  log.dispose();
+  vm.evalCode(CONSOLE_JS, 'slop-console.js').dispose();
 
   // 1. Load the in-VM shim
   resetFuel(opts.initFuel ?? DEFAULT_INIT_FUEL);
@@ -157,6 +170,7 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
     id: opts.id,
     name: opts.name,
     hash: opts.hash ?? hashContent(opts.jsCode),
+    logs,
 
     init(data: BotStaticInit): BotFault[] {
       if (disposed) return [];
@@ -187,6 +201,7 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
         return { commands: [], faults: [], forfeited: true };
       }
       resetFuel(stepFuel);
+      logTick = snapshot.tick;
       const fn = vm.getProp(vm.global, '__slopStep');
       const arg = vm.newString(JSON.stringify(snapshot));
       const res = vm.callFunction(fn, vm.undefined, arg);

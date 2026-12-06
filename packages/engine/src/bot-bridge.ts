@@ -113,6 +113,8 @@ export interface BotDriver {
   readonly id: string;
   readonly name: string;
   readonly hash?: string;
+  /** `tick: text` lines the bot printed with console.log, capped. */
+  readonly logs?: readonly string[];
   init(data: BotStaticInit): BotFault[];
   step(snapshot: BotStepSnapshot): BotStepOutput;
   dispose(): void;
