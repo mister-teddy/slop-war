@@ -1,0 +1,72 @@
+name: Daily matches and digest
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ledger
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check out the ledger
+        id: ledger
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ledger >/dev/null; then
+            git fetch --depth 1 origin ledger:ledger
+            git worktree add ../ledger ledger
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Play queued challenges
+        if: steps.ledger.outputs.exists == 'true'
+        run: node packages/cli/src/cli.ts daily ../ledger --out=../played.json
+
+      - name: Push results
+        if: steps.ledger.outputs.exists == 'true'
+        run: |
+          set -euo pipefail
+          cd ../ledger
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "daily: $(jq length ../played.json) matches"
+          for i in 1 2 3 4 5; do
+            git push origin ledger && exit 0
+            git pull --rebase -q origin ledger
+          done
+          exit 1
+
+      - name: Email digests
+        if: steps.ledger.outputs.exists == 'true'
+        env:
+          API_URL: ${{ vars.VITE_API_URL }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Slop War <noreply@slop-war.com>' }}
+          FRONTEND_URL: ${{ vars.FRONTEND_URL || 'https://slop-war.com' }}
+        run: node packages/cli/src/cli.ts digest ../played.json

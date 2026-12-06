@@ -77,6 +77,12 @@ function usage(): void {
   slop publish <users/handle> <branch-dir>
       Write changed bots (bots/<id>/v<n>.ts, bundled) and races (races/<id>/v<n>.json) plus index.json into a user branch checkout.
 
+  slop daily <ledger-dir> --out=played.json
+      Play queued challenges into a ledger branch checkout.
+
+  slop digest <played.json>
+      Email each verified player their matches (env API_URL, WORKER_SECRET, RESEND_API_KEY).
+
   slop mcp
       MCP server (stdio) for coding agents: pairs with the Editor in your browser over 127.0.0.1.
       claude mcp add slop-war -- pnpm -s slop mcp
@@ -395,6 +401,35 @@ switch (cmd) {
     }
     const { publish } = await import('./publish.ts');
     for (const r of await publish(userDir, branchDir)) console.log(`${r.changed ? 'published' : 'unchanged'} ${r.kind}/${r.id} v${r.version}`);
+    process.exit(0);
+  }
+  case 'daily': {
+    const [ledger] = positional();
+    const out = opt('out');
+    if (!ledger || !out) {
+      usage();
+      process.exit(1);
+    }
+    const { playQueue } = await import('./daily.ts');
+    const repo = process.env.GITHUB_REPOSITORY ?? 'mister-teddy/slop-war';
+    writeFileSync(out, JSON.stringify(await playQueue(ledger, `https://raw.githubusercontent.com/${repo}/ledger`, resolveSeatSpec)));
+    process.exit(0);
+  }
+  case 'digest': {
+    const [file] = positional();
+    const env = process.env;
+    if (!file || !env.API_URL || !env.WORKER_SECRET || !env.RESEND_API_KEY) {
+      usage();
+      process.exit(1);
+    }
+    const { sendDigests } = await import('./daily.ts');
+    await sendDigests(JSON.parse(readFileSync(file, 'utf8')), {
+      api: env.API_URL.replace(/\/$/, ''),
+      secret: env.WORKER_SECRET,
+      resendKey: env.RESEND_API_KEY,
+      from: env.EMAIL_FROM || 'Slop War <noreply@slop-war.com>',
+      site: (env.FRONTEND_URL || 'https://slop-war.com').replace(/\/$/, ''),
+    });
     process.exit(0);
   }
   case 'mcp': {
