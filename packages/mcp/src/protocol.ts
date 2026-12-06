@@ -61,6 +61,28 @@ export interface FieldChange {
 
 type NoArgs = Record<string, never>;
 
+/** A practice match: your race (drafts included) flown by a bot against a house bot. */
+export interface MatchReport {
+  result: 'win' | 'loss' | 'draw';
+  minutes: number;
+  summary: string;
+  /** Turning points: expansions, tech, big fights. */
+  story: string[];
+  /** Your bot's crashes and timeouts. */
+  faults: { tick: number; code: string; message: string; stack?: string }[];
+  /** Commands the game refused, by code. */
+  rejected: { code: string; count: number; example: string; hint?: string }[];
+  /** Your bot's console.log lines, `tick: text`. */
+  logs: string[];
+}
+export interface MatchArgs {
+  /** House bot id flying your race; default: the bot open in the Editor, else commander. */
+  bot?: string;
+  /** House bot id to play against; default commander. */
+  vs?: string;
+  minutes?: number;
+}
+
 /** Every operation the MCP server can ask the Editor to do, with its arguments and result. */
 export interface EditorOps {
   state: { args: NoArgs; result: EditorState };
@@ -68,6 +90,7 @@ export interface EditorOps {
   set: { args: { changes: FieldChange[] }; result: EditorState };
   reset: { args: NoArgs; result: EditorState };
   code: { args: NoArgs; result: { file: string; source: string } };
+  match: { args: MatchArgs; result: MatchReport };
 }
 export type EditorOp = keyof EditorOps;
 
