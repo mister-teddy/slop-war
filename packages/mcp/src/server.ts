@@ -21,7 +21,8 @@ const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor
 3. Change units with set_unit_fields. Every change shows live in the Editor and returns the new price and issues
    (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.
 4. Buildings, research, race fields and bots: read_file, then write_file with the whole new source.
-5. Call test_match to see how the race plays; read its story, faults and refused commands before the next change.`;
+5. Call test_match to see how the race plays; read its story, faults and refused commands before the next change.
+6. To learn from a ranked match, call match_report with its id.`;
 
 const FILE_KINDS: Record<FileKind, string> = {
   unit: 'a unit of a race (id: unit id)',
@@ -125,6 +126,22 @@ const TOOLS: ToolDef[] = [
         vs: { type: 'string', description: 'House bot to play against. Default: commander.' },
         minutes: { type: 'number', minimum: 1, maximum: 20, description: 'Game minutes before it is decided on score. Default 10.' },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'match_report',
+    description:
+      'Report on a ranked match that already happened (an id from the digest email or the Arena): replays it in the player\'s browser and returns ' +
+      'the same report as test_match for one side: result, turning points, faults, refused commands and console.log lines, plus which bot played. ' +
+      'Use it on a loss, then read_file the bot, write_file a fix and test_match it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        match: { type: 'string', description: 'Match id, e.g. 01M95YFH488K1DAH5XJD6Z37B4 (the replay= part of a replay link).' },
+        player: { type: 'string', description: 'Handle whose side to report. Default: the signed-in player, else the loser.' },
+      },
+      required: ['match'],
       additionalProperties: false,
     },
   },
@@ -235,6 +252,8 @@ export class SlopMcp {
           ...(typeof args.vs === 'string' ? { vs: args.vs } : {}),
           ...(typeof args.minutes === 'number' ? { minutes: Math.min(20, Math.max(1, args.minutes)) } : {}),
         });
+      case 'match_report':
+        return this.ask('report', { match: str(args.match, 'match'), ...(typeof args.player === 'string' && args.player ? { player: args.player } : {}) });
       case 'read_file':
         return this.ask('read', fileRef(args));
       case 'write_file':

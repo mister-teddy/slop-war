@@ -5,10 +5,11 @@
 import type { RaceDef } from '@slopwar/api';
 import { TICK_RATE } from '@slopwar/engine/constants.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
-import { TranscriptRecorder, makeReplay, type ReplayFile } from '@slopwar/engine/replay.ts';
+import type { Game } from '@slopwar/engine/game.ts';
+import { TranscriptRecorder, makeReplay, simulateReplay, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
 import { registerCheckedRace } from '@slopwar/sandbox/loader';
 import type { MatchReport } from '@slopwar/mcp/protocol.ts';
-import { startGame } from '../net/content.ts';
+import { prepareSeatsFor, startGame } from '../net/content.ts';
 
 
 const seated = new Map<string, string>();
@@ -54,24 +55,38 @@ export async function testMatch(o: {
     o.onProgress?.(g.over ? 1 : g.tick / maxTicks);
     await new Promise<void>((r) => setTimeout(r, 0));
   }
-  const seat = g.bots.find((b) => b.pi === 0);
+  const report = reportOf(g, 0, rec.summary(g), rec.milestones);
+  const replay = makeReplay(g, g.setups, [], 'editor', { milestones: rec.milestones });
+  for (const b of g.bots) b.driver.dispose();
+  return { report, replay };
+}
+
+/** What one seat's bot did in a finished game. */
+function reportOf(g: Game, pi: number, summary: string, milestones: readonly ReplayMilestone[], winner = g.winners.length === 1 ? g.winners[0]! : -1): MatchReport {
+  const seat = g.bots.find((b) => b.pi === pi);
   const rejected = new Map<string, MatchReport['rejected'][number]>();
   for (const e of seat?.errors ?? []) {
     const r = rejected.get(e.code) ?? { code: e.code, count: 0, example: e.message, ...(e.hint ? { hint: e.hint } : {}) };
     r.count++;
     rejected.set(e.code, r);
   }
-  const won = g.winners.includes(0);
-  const report: MatchReport = {
-    result: g.winners.length !== 1 ? 'draw' : won ? 'win' : 'loss',
+  return {
+    result: winner < 0 ? 'draw' : winner === pi ? 'win' : 'loss',
     minutes: Math.round((g.time / 60) * 10) / 10,
-    summary: rec.summary(g),
-    story: rec.milestones.map((m) => `${Math.floor(m.time / 60)}:${String(Math.floor(m.time % 60)).padStart(2, '0')} ${m.text}`),
+    summary,
+    story: milestones.map((m) => `${Math.floor(m.time / 60)}:${String(Math.floor(m.time % 60)).padStart(2, '0')} ${m.text}`),
     faults: (seat?.faults ?? []).slice(0, 10).map((f) => ({ tick: f.tick, code: f.code, message: f.message, ...(f.stack ? { stack: f.stack } : {}) })),
     rejected: [...rejected.values()].sort((a, b) => b.count - a.count),
     logs: (seat?.driver.logs ?? []).slice(-100),
   };
-  const replay = makeReplay(g, g.setups, [], 'editor', { milestones: rec.milestones });
+}
+
+/** Replay a recorded match (a ranked one) and report on seat `pi`. Matches are deterministic, so the bot does exactly what it did then. */
+export async function replayReport(replay: ReplayFile, pi: number, winner: number): Promise<MatchReport> {
+  const bots = await prepareSeatsFor(replay.players);
+  const g = simulateReplay(replay, bots);
   for (const b of g.bots) b.driver.dispose();
-  return { report, replay };
+  const same = replay.meta?.stateHash === undefined || replay.meta.stateHash === g.hash();
+  const summary = `${replay.meta?.summary ?? ''}${same ? '' : ' (The game changed since this match: the replay may differ from what happened.)'}`.trim();
+  return reportOf(g, pi, summary, replay.milestones ?? [], winner);
 }

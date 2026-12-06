@@ -13,7 +13,7 @@ import { ABILITY, BUILDING, RACE, RESEARCH, UNIT, WEAPON, validate, type Obj, ty
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
-import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
+import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
@@ -22,6 +22,7 @@ import { openAuthModal } from './auth.ts';
 import { createBotMode } from './editor-bot.ts';
 import { emblemCanvas } from './emblem.ts';
 import { unitSourceUrl } from './source-link.ts';
+import { replayReport } from './test-match.ts';
 import { h } from './ui.ts';
 
 type Tab = 'guided' | 'table' | 'code';
@@ -832,6 +833,20 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     match: async (args: MatchArgs) => {
       pushStep({ icon: 'agent', text: `test match vs ${args.vs ?? 'commander'}`, live: false });
       return (await bots.run(args)).report;
+    },
+    report: async ({ match, player }: ReportArgs) => {
+      pushStep({ icon: 'agent', text: `report ${match}`, live: false });
+      const m = (await app.arena.fetchArena(true)).matches.find((x) => x.id === match);
+      if (!m) throw new Error(`No match '${match}'. Ids are in the digest email links (replay=...) and the Arena.`);
+      const sides = [m.challenger, m.defender] as const;
+      const me = player ?? app.arena.session?.handle;
+      let pi = sides.findIndex((s) => s.handle === me);
+      if (player && pi < 0) throw new Error(`@${player} did not play ${match}: @${sides[0].handle} vs @${sides[1].handle}.`);
+      if (pi < 0) pi = m.winner === 0 ? 1 : 0;
+      const replay = await app.arena.fetchReplay(match);
+      const report = await replayReport(replay, pi, m.winner);
+      const them = sides[1 - pi]!;
+      return { ...report, player: sides[pi]!.handle, bot: replay.players[pi]?.bot ?? '', opponent: `${them.name} (@${them.handle})` };
     },
     read: async (f: FileRef): Promise<EditorFile> => {
       await openFile(f, follow, false);

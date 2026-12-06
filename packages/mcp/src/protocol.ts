@@ -100,6 +100,13 @@ export interface MatchArgs {
   minutes?: number;
 }
 
+export interface ReportArgs {
+  /** Ranked match id, from the digest email or the Arena (the `replay=` of its link). */
+  match: string;
+  /** Whose bot to report on. Default: the signed-in player, else the loser. */
+  player?: string;
+}
+
 /** Every operation the MCP server can ask the Editor to do, with its arguments and result. */
 export interface EditorOps {
   state: { args: NoArgs; result: EditorState };
@@ -109,6 +116,7 @@ export interface EditorOps {
   read: { args: FileRef; result: EditorFile };
   write: { args: { file: FileRef; source: string }; result: EditorFile };
   match: { args: MatchArgs; result: MatchReport };
+  report: { args: ReportArgs; result: MatchReport & { player: string; bot: string; opponent: string } };
 }
 export type EditorOp = keyof EditorOps;
 
