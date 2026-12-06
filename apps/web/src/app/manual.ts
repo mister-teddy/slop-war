@@ -11,9 +11,10 @@ import type { App } from './app.ts';
 import { createDuelViewer } from './duelview.ts';
 import { renderTechTree } from './techtree.ts';
 import { emblemCanvas } from './emblem.ts';
+import { renderSpecTab } from './spec.ts';
 import { h } from './ui.ts';
 
-type ManualTab = 'tech' | 'duel' | 'controls';
+type ManualTab = 'tech' | 'duel' | 'spec' | 'controls';
 type AnimKind = 'idle' | 'move' | 'attack';
 
 const counterCache = new Map<string, CounterMatrix>();
@@ -603,6 +604,7 @@ export function createManualScreen(
     const tabs: [ManualTab, string][] = [
       ['tech', 'Tech Tree'],
       ['duel', 'Battle Lab'],
+      ['spec', 'Spec'],
       ['controls', 'Controls'],
     ];
 
@@ -640,6 +642,7 @@ export function createManualScreen(
     body.innerHTML = '';
     if (tab === 'tech') body.appendChild(renderTechTab());
     else if (tab === 'duel') body.appendChild(renderDuelTab());
+    else if (tab === 'spec') body.appendChild(renderSpecTab());
     else body.appendChild(renderControlsTab());
 
     root.appendChild(header);

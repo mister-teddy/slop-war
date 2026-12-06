@@ -5089,3 +5089,95 @@ a.ed-file:hover b {
 .ed-left .seg-tabs button {
   white-space: nowrap;
 }
+
+/* Field Manual: Spec */
+.spec-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
+  background: var(--bg, #0b1018);
+}
+.spec-legend {
+  font-size: 12px;
+}
+.spec-card {
+  padding: 14px 16px;
+  border-radius: 4px;
+  scroll-margin-top: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.spec-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.spec-ico {
+  font-size: 20px;
+}
+.spec-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(160px, 300px) 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 1px solid rgba(96, 168, 224, 0.12);
+  font-size: 13px;
+}
+.spec-key {
+  font-family: var(--mono, ui-monospace, monospace);
+}
+.spec-row.req .spec-key::after,
+.spec-key.req-dot::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #f0b84a;
+  vertical-align: middle;
+}
+.spec-type {
+  color: #8fc1ec;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.spec-link {
+  all: unset;
+  cursor: pointer;
+  color: #c792ea;
+  text-decoration: underline dotted;
+}
+.spec-doc {
+  color: var(--muted, #9aa7b8);
+}
+.spec-variant {
+  margin: 8px 0 4px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(199, 146, 234, 0.4);
+}
+.spec-variant-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+.spec-variant-head code {
+  color: #c792ea;
+}
+@media (max-width: 760px) {
+  .spec-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .spec-row .spec-doc {
+    grid-column: 1 / -1;
+  }
+}
