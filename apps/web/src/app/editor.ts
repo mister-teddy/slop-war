@@ -30,15 +30,23 @@ interface Draft {
 
 const MCP_JSON = `{
   "mcpServers": {
-    "slop-war": { "command": "pnpm", "args": ["-s", "slop", "mcp"] }
+    "slop-war": {
+      "command": "pnpm",
+      "args": ["-s", "slop", "mcp"]
+    }
   }
 }`;
-/** How each coding agent adds the MCP server, run from a clone of the game repo. */
+/** How each coding agent adds the MCP server, run from a clone of the game repo. Agents that read an `mcpServers` JSON file share one tab. */
 const MCP_CLIENTS = [
-  { id: 'claude', label: 'Claude Code', file: null, text: 'claude mcp add slop-war -- pnpm -s slop mcp' },
-  { id: 'codex', label: 'Codex', file: null, text: 'codex mcp add slop-war -- pnpm -s slop mcp' },
-  { id: 'cursor', label: 'Cursor', file: '.cursor/mcp.json', text: MCP_JSON },
-  { id: 'json', label: 'JSON', file: 'mcp.json', text: MCP_JSON },
+  { id: 'claude', label: 'Claude Code', file: null, tip: null, text: 'claude mcp add slop-war -- pnpm -s slop mcp' },
+  { id: 'codex', label: 'Codex', file: null, tip: null, text: 'codex mcp add slop-war -- pnpm -s slop mcp' },
+  {
+    id: 'json',
+    label: 'JSON',
+    file: 'mcp.json',
+    tip: 'In the game repo folder:\nCursor: .cursor/mcp.json\nAntigravity: .agents/mcp_config.json\nWindsurf, VS Code and others: their MCP config file',
+    text: MCP_JSON,
+  },
 ] as const;
 type McpClientId = (typeof MCP_CLIENTS)[number]['id'];
 const STORE_KEY = 'slopwar.editor.drafts.v2';
@@ -75,7 +83,6 @@ const ICONS = {
   code: svg('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linecap="round"/>'),
   reset: svg('<path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M5 4v4h4" fill="none" stroke="#e6f0fa" stroke-width="2"/>'),
   browser: svg('<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="6.5" r=".9" fill="currentColor"/><circle cx="9.5" cy="6.5" r=".9" fill="currentColor"/>'),
-  up: svg('<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
   trash: svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
   plus: svg('<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
   edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
@@ -508,7 +515,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     const cmd = h(
       'div',
       { class: 'ed-cmd' + (client.file ? ' file' : '') },
-      client.file ? h('span', { class: 'ed-cmd-file' }, client.file) : h('span', { class: 'muted' }, '$'),
+      client.file ? h('span', { class: 'ed-cmd-file', tabindex: 0, ...(client.tip ? { 'data-tip': client.tip } : {}) }, client.file, client.tip ? h('span', { class: 'ed-help' }, '?') : null) : h('span', { class: 'muted' }, '$'),
       h('code', {}, client.text),
       copy,
     );
@@ -545,7 +552,20 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         ...(s === 'paired'
           ? [icon('check'), h('b', {}, agentName())]
           : s === 'unreachable'
-            ? [h('span', { class: 'ed-allow' }, icon('browser'), icon('up')), h('span', {}, 'Allow in browser')]
+            ? [
+                icon('browser'),
+                h('span', {}, 'Allow in browser'),
+                h(
+                  'span',
+                  {
+                    class: 'ed-help',
+                    tabindex: 0,
+                    'data-tip':
+                      'Allow: "local network access" for this site.\nWhere: the browser prompt by the address bar. Missed it? Site settings (the icon left of the address).\nWhen: the first time the Editor looks for your agent.\nWhy: your agent\'s MCP server runs on this computer (127.0.0.1). The page can only reach it with your OK. Nothing leaves your machine.',
+                  },
+                  '?',
+                ),
+              ]
             : [h('span', { class: 'ed-pulse' }), h('span', {}, `Tell your agent: pair ${link.code}`)]),
       ),
     );
