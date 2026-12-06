@@ -8,7 +8,7 @@ import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
-import { defaultFor, describeApi, fieldsOf, infoAt, parseDocs, resolve } from '@slopwar/check/codex.ts';
+import { defaultFor, fieldsOf, infoAt, parseDocs, resolve } from '@slopwar/check/codex.ts';
 import { ABILITY, BUILDING, RACE, RESEARCH, UNIT, WEAPON, validate, type Obj, type Spec } from '@slopwar/check/schema.ts';
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
@@ -1809,10 +1809,6 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     renderRight();
   };
 
-  // The same operations for an agent driving this page in a browser, with no local MCP server.
-  const pageAgent = window as unknown as { slopwarAgent?: typeof handlers & { api: (topic?: string) => string } };
-  pageAgent.slopwarAgent = { ...handlers, api: (topic) => describeApi(DOCS, topic) };
-
   renderHead();
   renderAll();
 
@@ -1820,7 +1816,6 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     el: root,
     dispose: () => {
       disposed = true;
-      delete pageAgent.slopwarAgent;
       cancelAnimationFrame(raf);
       link?.close();
       closeConnect?.(true);
