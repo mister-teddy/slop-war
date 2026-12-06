@@ -136,9 +136,10 @@ void startRoute();
 
 // offline support: cache the whole game once it has been loaded (production builds only)
 if ('serviceWorker' in navigator && (import.meta as unknown as { env: { PROD: boolean } }).env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('service worker registration failed', err));
-  });
+  const register = () => navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('service worker registration failed', err));
+  // the awaited content boot above usually finishes after 'load' has already fired
+  if (document.readyState === 'complete') void register();
+  else window.addEventListener('load', () => void register());
 }
 
 // prevent pinch-zoom / double-tap zoom of the page itself on iOS
