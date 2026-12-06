@@ -42,7 +42,7 @@ const MCP_CLIENTS = [
   { id: 'codex', label: 'Codex', file: null, tip: null, text: 'codex mcp add slop-war -- pnpm -s slop mcp' },
   {
     id: 'json',
-    label: 'JSON',
+    label: 'Antigravity / Cursor / JSON',
     file: 'mcp.json',
     tip: 'In the game repo folder:\nCursor: .cursor/mcp.json\nAntigravity: .agents/mcp_config.json\nWindsurf, VS Code and others: their MCP config file',
     text: MCP_JSON,
