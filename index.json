@@ -1,4 +1,13 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "timber-blitz",
+      "name": "Timber Blitz",
+      "desc": "Rangers, Medics and Kodiak siege",
+      "race": "bears",
+      "avatar": "kodiak",
+      "version": 1
+    }
+  ],
   "races": []
 }
