@@ -61,7 +61,7 @@ export function isHarmful(e: Effect<string>, depth = 0): boolean {
     case 'status': {
       const s = e.status;
       return (s.speed ?? 0) < 0 || (s.attackSpeed ?? 0) < 0 || (s.damage ?? 0) < 0 || (s.armor ?? 0) < 0 ||
-        !!s.root || !!s.stun || !!s.blind || !!s.dot || !!s.control;
+        !!s.root || !!s.stun || !!s.blind || !!s.dot || !!s.control || !!s.taunt;
     }
     case 'area':
     case 'cone':
@@ -594,6 +594,7 @@ export function tickStatuses(g: Game, e: Entity): void {
     else {
       changed = true;
       if (x.s.control) releaseControl(g, e);
+      if (x.s.taunt && e.target === x.src) e.target = 0;
     }
   }
   list.length = w;

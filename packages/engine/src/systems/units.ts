@@ -281,6 +281,12 @@ function unitUpdate(g: Game, e: Entity): void {
     e.channelT--;
     return;
   }
+  const taunter = tauntedBy(g, e);
+  if (taunter) {
+    e.target = taunter.id;
+    engage(g, e, taunter, (e.def.speed ?? 0) > 0 && unitSpeed(g, e) > 0);
+    return;
+  }
   const o = e.orders[0];
   if (e.res && o?.t !== 'gather') {
     // a worker pulled off mining frees its patch for others
@@ -325,6 +331,16 @@ function unitUpdate(g: Game, e: Entity): void {
     case 'unload':
       return doUnload(g, e, o);
   }
+}
+
+/** The latest taunting enemy this unit can still hit; orders resume once it is gone. */
+function tauntedBy(g: Game, e: Entity): Entity | undefined {
+  for (let i = e.st.length - 1; i >= 0; i--) {
+    if (!e.st[i]!.s.taunt) continue;
+    const t = g.get(e.st[i]!.src);
+    if (t && t.alive && !t.inside && g.isEnemy(e.owner, t.owner) && weaponFor(e, t) >= 0) return t;
+  }
+  return undefined;
 }
 
 function idle(g: Game, e: Entity, p: Player): void {

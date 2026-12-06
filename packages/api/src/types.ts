@@ -113,6 +113,8 @@ export interface Status {
   hot?: number;
   /** The caster controls the target (channeled). Tier 3 only. */
   control?: boolean;
+  /** Must attack the caster, ignoring orders. */
+  taunt?: boolean;
 }
 
 export type Effect<U extends string = never> =

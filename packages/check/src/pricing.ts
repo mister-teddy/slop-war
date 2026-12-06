@@ -91,7 +91,7 @@ function statusValue(s: Status, duration: number, buffScale = 1): number {
   const perSec =
     Math.abs(s.speed ?? 0) * 6 + buff(s.attackSpeed) * 8 + buff(s.damage) * 8 +
     Math.abs(s.armor ?? 0) * 1.5 + (s.root ? 4 : 0) + (s.stun ? 9 : 0) + (s.blind ? 5 : 0) +
-    (s.cloak ? 3 : 0) + (s.dot ?? 0) * 1 + (s.hot ?? 0) * 0.8 + (s.control ? 25 : 0);
+    (s.cloak ? 3 : 0) + (s.dot ?? 0) * 1 + (s.hot ?? 0) * 0.8 + (s.control ? 25 : 0) + (s.taunt ? 3 : 0);
   return perSec * duration;
 }
 

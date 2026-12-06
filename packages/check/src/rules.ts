@@ -316,8 +316,8 @@ function weaponCheck(w: Weapon, owner: object, base: (string | number)[], label:
 }
 
 function auraCheck(aura: Aura, owner: object, label: string, issues: Issues, capUtility = false): void {
-  if (aura.status?.stun || aura.status?.control) {
-    issues.error('SW3006', owner, ['aura', 'status'], `Continuous aura on ${label} cannot stun or mind-control.`, `Use speed, armor, damage, attackSpeed, cloak, dot or hot instead.`);
+  if (aura.status?.stun || aura.status?.control || aura.status?.taunt) {
+    issues.error('SW3006', owner, ['aura', 'status'], `Continuous aura on ${label} cannot stun, taunt or mind-control.`, `Use speed, armor, damage, attackSpeed, cloak, dot or hot instead.`);
   }
   if (capUtility) {
     const s = aura.status ?? {};

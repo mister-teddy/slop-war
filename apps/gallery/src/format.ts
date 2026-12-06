@@ -41,7 +41,7 @@ function statusText(s: Status): string {
   if (s.attackSpeed) out.push(`attack speed ${pct(s.attackSpeed)}`);
   if (s.damage) out.push(`damage ${pct(s.damage)}`);
   if (s.armor) out.push(`armor ${s.armor > 0 ? '+' : ''}${s.armor}`);
-  for (const k of ['root', 'stun', 'blind', 'cloak', 'control'] as const) if (s[k]) out.push(k);
+  for (const k of ['root', 'stun', 'blind', 'cloak', 'control', 'taunt'] as const) if (s[k]) out.push(k);
   if (s.dot) out.push(`${n(s.dot)} dmg/s`);
   if (s.hot) out.push(`${n(s.hot)} heal/s`);
   return out.join(', ') || 'no change';

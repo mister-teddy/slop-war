@@ -41,7 +41,7 @@ const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure'].map((a) => [a,
 
 const STATUS = obj({
   speed: num(-0.9, 1), attackSpeed: num(-0.9, 1), damage: num(-0.9, 1), armor: num(-5, 5),
-  root: bool, stun: bool, blind: bool, cloak: bool, dot: num(0, 100), hot: num(0, 100), control: bool,
+  root: bool, stun: bool, blind: bool, cloak: bool, dot: num(0, 100), hot: num(0, 100), control: bool, taunt: bool,
 });
 
 export const WEAPON: Obj = obj({
