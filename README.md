@@ -1,6 +1,12 @@
 # Slop War
 
-An RTS where players vibe code **bots, units and races** against `@slopwar/api`. Mistakes never crash anything: they come back as compiler-style errors an LLM can fix.
+slop-war.com
+
+An async multiplayer RTS where players vibe-code Bots, Units, and Races against @slopwar/api, challenge other players' bots, get end-of-day battle digests with login-free replay links via emails, and Take Control mid-replay.
+
+## Compile-time safety
+
+Bot mistakes won't crash the game. They instead come back as compiler-style errors an LLM can fix before publishing.
 
 ```
 races/x/index.ts:19:3 - error SW3007: unit 'grunt' is worth 137 but uses only 1 supply (at most 115 value per supply = 115).
@@ -23,7 +29,7 @@ bots/demo/index.ts:11:47 - error TS2345: Argument of type '"reedpow"' is not ass
      |                                               ^^^^^^^^^
 ```
 
-What only the running game can know comes back to the bot in `ctx.lastErrors`, never as a crash:
+What only the running game can know comes back to the bot in `ctx.lastErrors`:
 
 ```json
 { "code": "SW8008", "command": "build", "message": "'build sunbloom-heart' at (81, 10) rejected: Can't build there.",
@@ -47,7 +53,7 @@ flowchart LR
 ```
 
 - One loader ([packages/sandbox/src/loader.ts](packages/sandbox/src/loader.ts)) for browser, CLI and tests.
-- Versions are immutable: `vN` never changes once published.
+- Versions are immutable: `vN`.
 - Deploy publishes `users/mister-teddy` on every push to `main`.
 
 | @mister-teddy | race | style |
@@ -86,7 +92,7 @@ flowchart LR
   M -->|outliers| P
 ```
 
-Authors never write costs. Tier 2 and 3 may be +15 % / +30 % more efficient.
+The engine decides the costs, not authors. Tier 2 and 3 may be +15 % / +30 % more efficient.
 
 ## Run
 
