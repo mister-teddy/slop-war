@@ -3782,6 +3782,51 @@ canvas.emblem {
   gap: 6px;
 }
 
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-head h3 {
+  margin: 0;
+}
+
+.creation-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.creation-row + .creation-row {
+  border-top: 1px solid var(--line);
+}
+
+.creation-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 46px;
+  font-size: 16px;
+}
+
+.creation-kind b {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+button.my-bot {
+  cursor: pointer;
+}
+
+button.my-bot:hover {
+  border-color: var(--line-strong);
+}
+
 .my-bot canvas {
   width: 24px;
   height: 24px;

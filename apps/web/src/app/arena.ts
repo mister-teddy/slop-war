@@ -7,7 +7,9 @@ import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
 import { formatBattleReport, parseReplay, type ReplayFile } from '@slopwar/engine/replay.ts';
 import type { Game } from '@slopwar/engine/game.ts';
+import type { RaceCatalogEntry } from '@slopwar/api';
 import { START_ELO, simulateInstantMatch, type ArenaBot, type ArenaMatch } from '../net/arena-api.ts';
+import { userCatalog } from '../net/content.ts';
 import type { App } from './app.ts';
 import { BUILD } from '../net/builds.ts';
 import { openAuthModal } from './auth.ts';
@@ -533,6 +535,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       }
     };
     const myBots = bots.filter((b) => b.owner === s.handle);
+    loadMyRaces(s.handle);
 
     return h(
       'div',
@@ -565,16 +568,60 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
       h(
         'div',
         { class: 'card' },
-        h('h3', {}, `🤖 My bots · ${myBots.length}`),
-        myBots.length
-          ? h(
-              'div',
-              { class: 'my-bots' },
-              ...myBots.map((b) => h('span', { class: 'mchip accent my-bot' }, avatar(b, b.race, 1, 24), `${b.name} · ${b.elo}`)),
-            )
-          : h('div', { class: 'muted small' }, '∅'),
+        h(
+          'div',
+          { class: 'card-head' },
+          h('h3', {}, '✎ Creations'),
+          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => openEditor() }, '✎ Editor'),
+        ),
+        h(
+          'div',
+          { class: 'creation-row' },
+          h('span', { class: 'creation-kind', title: 'Bots' }, '🤖', h('b', {}, String(myBots.length))),
+          myBots.length
+            ? h('div', { class: 'my-bots' }, ...myBots.map((b) => h('span', { class: 'mchip accent my-bot' }, avatar(b, b.race, 1, 24), `${b.name} · ${b.elo}`)))
+            : h('span', { class: 'muted small' }, '∅'),
+        ),
+        h(
+          'div',
+          { class: 'creation-row' },
+          h('span', { class: 'creation-kind', title: 'Races' }, '🧬', h('b', {}, myRaces ? String(myRaces.length) : '…')),
+          myRaces?.length
+            ? h(
+                'div',
+                { class: 'my-bots' },
+                ...myRaces.map((r) =>
+                  h(
+                    'button',
+                    { type: 'button', class: 'mchip accent my-bot', title: 'Edit', onclick: () => openEditor(r.id) },
+                    RACES[r.id] ? emblemCanvas(r.id as RaceId, 22) : null,
+                    `${r.name} · v${r.version}`,
+                  ),
+                ),
+              )
+            : h('span', { class: 'muted small' }, myRaces ? '∅' : '⏳'),
+        ),
       ),
     );
+  };
+
+  const openEditor = (race?: string) => {
+    app.audio.ui('click');
+    app.editorScreen(race ? { race } : undefined, () => app.multiplayerMenu('account'));
+  };
+
+  let myRaces: RaceCatalogEntry[] | null = null;
+  let racesOf = '';
+  const loadMyRaces = (handle: string) => {
+    if (racesOf === handle) return;
+    racesOf = handle;
+    myRaces = null;
+    userCatalog(handle)
+      .then((c) => (myRaces = c.races))
+      .catch(() => (myRaces = []))
+      .finally(() => {
+        if (racesOf === handle && tab === 'account') render();
+      });
   };
 
   // ------------------------------------------------------------------ main render

@@ -63,6 +63,8 @@ export async function bootContent(): Promise<string | null> {
 }
 
 export const houseBots = (): readonly BotCatalogEntry[] => house.bots;
+/** What `owner` has published on their user branch. */
+export const userCatalog = (owner: string): Promise<Catalog> => (owner === HOUSE_OWNER ? Promise.resolve(house) : readCatalog(source, owner));
 export const DEFAULT_BOT_ID = 'commander';
 export const houseBotRef = (id: string): string | null => {
   const e = house.bots.find((b) => b.id === id);
