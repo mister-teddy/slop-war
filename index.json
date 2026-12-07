@@ -1,4 +1,13 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "ember-swarm",
+      "name": "Ember Swarm",
+      "desc": "Mantid and Termite pressure into Wasp Scarabs",
+      "race": "bugs",
+      "avatar": "scarab",
+      "version": 1
+    }
+  ],
   "races": []
 }
