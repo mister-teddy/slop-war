@@ -1,4 +1,13 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "moss-vanguard",
+      "name": "Moss Vanguard",
+      "desc": "Sunbulb turf, Shellnuts, Emberpods and Duskcaps",
+      "race": "plants",
+      "avatar": "cinderpod",
+      "version": 1
+    }
+  ],
   "races": []
 }
