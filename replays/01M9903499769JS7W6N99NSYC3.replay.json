@@ -1,0 +1,269 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T21:00:50.324Z",
+  "map": "twin-craters",
+  "seed": 2117935026,
+  "players": [
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 14311,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M9903499769JS7W6N99NSYC3",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2298268048,
+    "turningPointTick": 12112,
+    "summary": "Commander (Bears) won in 11m55s — decisive moment at 11:04: Moss Vanguard (Plants) lost a Solstice Crown!."
+  },
+  "milestones": [
+    {
+      "tick": 3606,
+      "time": 180,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 3975,
+      "time": 198,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2352
+    },
+    {
+      "tick": 4158,
+      "time": 207,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 2608,
+      "y": 2320
+    },
+    {
+      "tick": 4240,
+      "time": 212,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 5217,
+      "time": 260,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 2288,
+      "y": 2640
+    },
+    {
+      "tick": 5678,
+      "time": 283,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5848,
+      "time": 292,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 2320,
+      "y": 2800
+    },
+    {
+      "tick": 7847,
+      "time": 392,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 9420,
+      "time": 471,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9891,
+      "time": 494,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Airfield",
+      "x": 2768,
+      "y": 2320
+    },
+    {
+      "tick": 10078,
+      "time": 503,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 10252,
+      "time": 512,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~563 value",
+      "x": 2157.5534449704096,
+      "y": 1356.7661319079243
+    },
+    {
+      "tick": 10952,
+      "time": 547,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~568 value",
+      "x": 1397.2188778966486,
+      "y": 1084.2100113133813
+    },
+    {
+      "tick": 11652,
+      "time": 582,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~790 value",
+      "x": 605.2269496999938,
+      "y": 616.0468827498789
+    },
+    {
+      "tick": 12352,
+      "time": 617,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~1068 value",
+      "x": 506.03982520373904,
+      "y": 510.27935076903873
+    },
+    {
+      "tick": 12434,
+      "time": 621,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Science Lab",
+      "x": 2480,
+      "y": 2960
+    },
+    {
+      "tick": 13014,
+      "time": 650,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 13052,
+      "time": 652,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~655 value",
+      "x": 769.9747659658358,
+      "y": 690.7486338809293
+    },
+    {
+      "tick": 13287,
+      "time": 664,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Solstice Crown!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13752,
+      "time": 687,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~525 value",
+      "x": 1175.9198357211721,
+      "y": 404.83988008455844
+    },
+    {
+      "tick": 13888,
+      "time": 694,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 14311,
+      "time": 715,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 14311,
+      "time": 715,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) was defeated"
+    }
+  ]
+}

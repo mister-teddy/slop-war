@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:59:48.562Z",
+  "map": "twin-craters",
+  "seed": 543971824,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9071,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M98KTSFYHAZZMKY1F524TYCH",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2277508577,
+    "turningPointTick": 8690,
+    "summary": "Sky Talon (Birds) won in 7m33s — decisive moment at 7:26: Forge Pack (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2017,
+      "time": 100,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 336,
+      "y": 336
+    },
+    {
+      "tick": 2955,
+      "time": 147,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 3186,
+      "time": 159,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 432,
+      "y": 336
+    },
+    {
+      "tick": 3448,
+      "time": 172,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 4002,
+      "time": 200,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 2576,
+      "y": 2352
+    },
+    {
+      "tick": 4475,
+      "time": 223,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 2320,
+      "y": 2416
+    },
+    {
+      "tick": 6510,
+      "time": 325,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 7994,
+      "time": 399,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~508 value",
+      "x": 854.2380240494771,
+      "y": 927.1072453647723
+    },
+    {
+      "tick": 8694,
+      "time": 434,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~723 value",
+      "x": 379.99057328362596,
+      "y": 395.16784714910864
+    },
+    {
+      "tick": 8930,
+      "time": 446,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Forge Pack (Bears) lost a Grand Lodge!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9071,
+      "time": 453,
+      "kind": "gg",
+      "player": 1,
+      "text": "Forge Pack (Bears) was defeated"
+    }
+  ]
+}

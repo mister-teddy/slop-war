@@ -1,0 +1,179 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:59:36.199Z",
+  "map": "frostline",
+  "seed": 1149870253,
+  "players": [
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12101,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M98FPFRCFMH2THZ0TX8ZPGCY",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 783530825,
+    "turningPointTick": 11456,
+    "summary": "Crimson Tide (Fish) won in 10m05s — decisive moment at 9:56: Forge Pack (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 1732,
+      "time": 86,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 272,
+      "y": 1104
+    },
+    {
+      "tick": 2245,
+      "time": 112,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 368,
+      "y": 1104
+    },
+    {
+      "tick": 2607,
+      "time": 130,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 2960,
+      "y": 1392
+    },
+    {
+      "tick": 2677,
+      "time": 133,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 3056,
+      "y": 1392
+    },
+    {
+      "tick": 2715,
+      "time": 135,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 560,
+      "y": 1264
+    },
+    {
+      "tick": 7043,
+      "time": 352,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~288 value",
+      "x": 3202.8604998523974,
+      "y": 1110.4037369370749
+    },
+    {
+      "tick": 8473,
+      "time": 423,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 2976,
+      "y": 1472
+    },
+    {
+      "tick": 9624,
+      "time": 481,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~490 value",
+      "x": 1454.7481454807605,
+      "y": 2010.1095787220313
+    },
+    {
+      "tick": 9829,
+      "time": 491,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 3024,
+      "y": 1168
+    },
+    {
+      "tick": 10996,
+      "time": 549,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~495 value",
+      "x": 647.604165098757,
+      "y": 1581.8684403796412
+    },
+    {
+      "tick": 11696,
+      "time": 584,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~990 value",
+      "x": 456.93425415019595,
+      "y": 1270.6330981948963
+    },
+    {
+      "tick": 11934,
+      "time": 596,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack (Bears) lost a Grand Lodge!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 12101,
+      "time": 605,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack (Bears) was defeated"
+    }
+  ]
+}

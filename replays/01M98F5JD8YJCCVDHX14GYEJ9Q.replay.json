@@ -1,0 +1,206 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:59:03.151Z",
+  "map": "twin-craters",
+  "seed": 152881999,
+  "players": [
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13241,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M98F5JD8YJCCVDHX14GYEJ9Q",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2221865882,
+    "turningPointTick": 12775,
+    "summary": "Crimson Tide (Fish) won in 11m02s — decisive moment at 6:16: Reef Surge (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 2099,
+      "time": 104,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 688,
+      "y": 528
+    },
+    {
+      "tick": 2247,
+      "time": 112,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2288,
+      "time": 114,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 3058,
+      "time": 152,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 5794,
+      "time": 289,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 2416,
+      "y": 2352
+    },
+    {
+      "tick": 5870,
+      "time": 293,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7459,
+      "time": 372,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~320 value",
+      "x": 1691.8395248756099,
+      "y": 849.9440085170387
+    },
+    {
+      "tick": 7528,
+      "time": 376,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7573,
+      "time": 378,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 2624,
+      "y": 2432
+    },
+    {
+      "tick": 9653,
+      "time": 482,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 656,
+      "y": 720
+    },
+    {
+      "tick": 11615,
+      "time": 580,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~450 value",
+      "x": 842.3593094487114,
+      "y": 752.90580790709
+    },
+    {
+      "tick": 11697,
+      "time": 584,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Skyreef Roost",
+      "x": 2320,
+      "y": 2672
+    },
+    {
+      "tick": 12315,
+      "time": 615,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~735 value",
+      "x": 634.5225988476354,
+      "y": 694.3825617260816
+    },
+    {
+      "tick": 13015,
+      "time": 650,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~1025 value",
+      "x": 542.7143175918661,
+      "y": 451.01647070678814
+    },
+    {
+      "tick": 13099,
+      "time": 654,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13241,
+      "time": 662,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge (Fish) was defeated"
+    }
+  ]
+}

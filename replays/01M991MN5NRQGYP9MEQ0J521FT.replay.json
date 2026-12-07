@@ -1,0 +1,215 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T21:01:37.733Z",
+  "map": "frostline",
+  "seed": 1078829534,
+  "players": [
+    {
+      "name": "Captain (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@3",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12091,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M991MN5NRQGYP9MEQ0J521FT",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/captain@3",
+        "botHash": "7dd85c2afa60bfde",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1941733336,
+    "turningPointTick": 11588,
+    "summary": "Captain (Bears) won in 10m04s — decisive moment at 9:51: Forge Pack (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2326,
+      "time": 116,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 3056,
+      "y": 1200
+    },
+    {
+      "tick": 2461,
+      "time": 123,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Bunkhouse",
+      "x": 720,
+      "y": 1136
+    },
+    {
+      "tick": 2930,
+      "time": 146,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 3152,
+      "y": 1200
+    },
+    {
+      "tick": 3281,
+      "time": 164,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 3445,
+      "time": 172,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 3898,
+      "time": 194,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Steamworks",
+      "x": 752,
+      "y": 1296
+    },
+    {
+      "tick": 4622,
+      "time": 231,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Armory",
+      "x": 560,
+      "y": 1328
+    },
+    {
+      "tick": 6486,
+      "time": 324,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Workshop",
+      "x": 848,
+      "y": 1008
+    },
+    {
+      "tick": 6801,
+      "time": 340,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 6879,
+      "time": 343,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~420 value",
+      "x": 1446.398952952876,
+      "y": 2121.853238589692
+    },
+    {
+      "tick": 8448,
+      "time": 422,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Science Lab",
+      "x": 848,
+      "y": 1136
+    },
+    {
+      "tick": 9430,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~490 value",
+      "x": 1513.885126738425,
+      "y": 2118.5961019211113
+    },
+    {
+      "tick": 9694,
+      "time": 484,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Airfield",
+      "x": 240,
+      "y": 848
+    },
+    {
+      "tick": 10685,
+      "time": 534,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~348 value",
+      "x": 3076.2188846414065,
+      "y": 913.3160034172253
+    },
+    {
+      "tick": 11415,
+      "time": 570,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~495 value",
+      "x": 3185.20340382199,
+      "y": 1153.3093596644294
+    },
+    {
+      "tick": 11828,
+      "time": 591,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Forge Pack (Bears) lost a Grand Lodge!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 12091,
+      "time": 604,
+      "kind": "gg",
+      "player": 1,
+      "text": "Forge Pack (Bears) was defeated"
+    }
+  ]
+}

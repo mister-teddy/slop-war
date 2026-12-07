@@ -1,0 +1,242 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:55:11.667Z",
+  "map": "twin-craters",
+  "seed": 1076865740,
+  "players": [
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 14141,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M97SADK0GAGEZNTFATQKM0WJ",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@1",
+        "botHash": "b449208b2c497667",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2564926448,
+    "turningPointTick": 12444,
+    "summary": "Moss Vanguard (Plants) won in 11m47s — decisive moment at 9:13: Reef Surge (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 1848,
+      "time": 92,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2725,
+      "time": 136,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 3712,
+      "time": 185,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 5097,
+      "time": 254,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5374,
+      "time": 268,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 8641,
+      "time": 432,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 2576,
+      "y": 2352
+    },
+    {
+      "tick": 9280,
+      "time": 464,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~250 value",
+      "x": 1553.947045738588,
+      "y": 397.0896531864318
+    },
+    {
+      "tick": 9294,
+      "time": 464,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 9660,
+      "time": 483,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10042,
+      "time": 502,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Skyreef Roost",
+      "x": 2320,
+      "y": 2544
+    },
+    {
+      "tick": 10288,
+      "time": 514,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~428 value",
+      "x": 2222.1934685819797,
+      "y": 1895.6340812983271
+    },
+    {
+      "tick": 11077,
+      "time": 553,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11284,
+      "time": 564,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~500 value",
+      "x": 2497.4653872572203,
+      "y": 2152.063284075543
+    },
+    {
+      "tick": 11984,
+      "time": 599,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~1048 value",
+      "x": 2463.4067594154226,
+      "y": 2451.6708117754447
+    },
+    {
+      "tick": 12684,
+      "time": 634,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~1560 value",
+      "x": 2697.1900862798784,
+      "y": 2609.0628779891044
+    },
+    {
+      "tick": 12976,
+      "time": 648,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 13770,
+      "time": 688,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 14006,
+      "time": 700,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~525 value",
+      "x": 1707.369841961569,
+      "y": 2783.280991582635
+    },
+    {
+      "tick": 14112,
+      "time": 705,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 14141,
+      "time": 707,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge (Fish) was defeated"
+    }
+  ]
+}

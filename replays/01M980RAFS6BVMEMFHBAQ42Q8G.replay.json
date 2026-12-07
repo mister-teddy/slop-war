@@ -1,0 +1,134 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:56:48.642Z",
+  "map": "frostline",
+  "seed": 2015290135,
+  "players": [
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    }
+  ],
+  "log": [],
+  "ticks": 11281,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M980RAFS6BVMEMFHBAQ42Q8G",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1452479858,
+    "turningPointTick": 11039,
+    "summary": "Reef Surge (Fish) won in 9m24s — decisive moment at 9:23: Ember Swarm (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 1657,
+      "time": 82,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 656,
+      "y": 1200
+    },
+    {
+      "tick": 2420,
+      "time": 121,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 656,
+      "y": 1296
+    },
+    {
+      "tick": 5670,
+      "time": 283,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 8803,
+      "time": 440,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 624,
+      "y": 1392
+    },
+    {
+      "tick": 9610,
+      "time": 480,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 10715,
+      "time": 535,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+      "x": 3343.8323066981084,
+      "y": 1267.5326161945945
+    },
+    {
+      "tick": 11279,
+      "time": 563,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 11281,
+      "time": 564,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T21:00:18.991Z",
+  "map": "twin-craters",
+  "seed": 1364951742,
+  "players": [
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 16581,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M98Y7S17FA5A75H2S2RZJ2JF",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3117582902,
+    "turningPointTick": 16171,
+    "summary": "Vine Raid (Plants) won in 13m49s — decisive moment at 13:40: Timber Blitz (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2603,
+      "time": 130,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 720,
+      "y": 496
+    },
+    {
+      "tick": 3124,
+      "time": 156,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 720,
+      "y": 624
+    },
+    {
+      "tick": 4822,
+      "time": 241,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5068,
+      "time": 253,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 720,
+      "y": 368
+    },
+    {
+      "tick": 6017,
+      "time": 300,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 880,
+      "y": 368
+    },
+    {
+      "tick": 8958,
+      "time": 447,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~420 value",
+      "x": 2200.283382697255,
+      "y": 1880.8418508095237
+    },
+    {
+      "tick": 9098,
+      "time": 454,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11357,
+      "time": 567,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~560 value",
+      "x": 1069.6259456031062,
+      "y": 833.5176298506307
+    },
+    {
+      "tick": 13340,
+      "time": 667,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~435 value",
+      "x": 2187.3500564545698,
+      "y": 2102.3530451025663
+    },
+    {
+      "tick": 14040,
+      "time": 702,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~508 value",
+      "x": 1141.6769468165367,
+      "y": 1185.9826498298924
+    },
+    {
+      "tick": 14890,
+      "time": 744,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~365 value",
+      "x": 855.8858753262257,
+      "y": 713.2493246731024
+    },
+    {
+      "tick": 15626,
+      "time": 781,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~515 value",
+      "x": 620.5526486643137,
+      "y": 695.8433261082006
+    },
+    {
+      "tick": 16326,
+      "time": 816,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~550 value",
+      "x": 486.1477610102161,
+      "y": 657.6662530534708
+    },
+    {
+      "tick": 16411,
+      "time": 820,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 16581,
+      "time": 829,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz (Bears) was defeated"
+    }
+  ]
+}

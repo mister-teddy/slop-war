@@ -1,0 +1,260 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:58:28.169Z",
+  "map": "twin-craters",
+  "seed": 285128216,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 16211,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M98C8MNHRB6NNXM97FY5GA57",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 63,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1858139237,
+    "turningPointTick": 15317,
+    "summary": "Timber Blitz (Bears) won in 13m30s — decisive moment at 10:22: Sky Talon (Birds) lost a Nest!."
+  },
+  "milestones": [
+    {
+      "tick": 2463,
+      "time": 123,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2384
+    },
+    {
+      "tick": 2980,
+      "time": 149,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 2352,
+      "y": 2512
+    },
+    {
+      "tick": 3468,
+      "time": 173,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4039,
+      "time": 201,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 4447,
+      "time": 222,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 496,
+      "y": 720
+    },
+    {
+      "tick": 5104,
+      "time": 255,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 2288,
+      "y": 2640
+    },
+    {
+      "tick": 6084,
+      "time": 304,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 2448,
+      "y": 2224
+    },
+    {
+      "tick": 6953,
+      "time": 347,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~390 value",
+      "x": 2281.2954386679103,
+      "y": 2070.0922038384842
+    },
+    {
+      "tick": 7184,
+      "time": 359,
+      "kind": "expand",
+      "player": 1,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 7739,
+      "time": 386,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 9430,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~450 value",
+      "x": 2087.0627908972206,
+      "y": 2250.878535541283
+    },
+    {
+      "tick": 11596,
+      "time": 579,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~458 value",
+      "x": 1237.5869364432585,
+      "y": 2225.9254081718163
+    },
+    {
+      "tick": 11904,
+      "time": 595,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Elder Nest)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12458,
+      "time": 622,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Nest!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 13313,
+      "time": 665,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~338 value",
+      "x": 1506.259759256974,
+      "y": 642.3026170495946
+    },
+    {
+      "tick": 13323,
+      "time": 666,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Nest!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 14212,
+      "time": 710,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Science Lab",
+      "x": 2160,
+      "y": 2640
+    },
+    {
+      "tick": 14694,
+      "time": 734,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Nest!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 14857,
+      "time": 742,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~390 value",
+      "x": 807.7138668635107,
+      "y": 1119.1162352799452
+    },
+    {
+      "tick": 15557,
+      "time": 777,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~1173 value",
+      "x": 631.5549282034513,
+      "y": 667.6946654437568
+    },
+    {
+      "tick": 15995,
+      "time": 799,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Elder Nest!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 16211,
+      "time": 810,
+      "kind": "gg",
+      "player": 0,
+      "text": "Sky Talon (Birds) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:58:33.988Z",
+  "map": "frostline",
+  "seed": 514172117,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 8731,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M98C8QMQA5W4JGX4RZN6K98E",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3442976286,
+    "turningPointTick": 8491,
+    "summary": "Sky Talon (Birds) won in 7m16s — decisive moment at 6:45: Moss Vanguard (Plants) lost a Elder Sunbloom!."
+  },
+  "milestones": [
+    {
+      "tick": 3596,
+      "time": 179,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4168,
+      "time": 208,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 688,
+      "y": 1136
+    },
+    {
+      "tick": 4593,
+      "time": 229,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 464,
+      "y": 1104
+    },
+    {
+      "tick": 4620,
+      "time": 231,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 5906,
+      "time": 295,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 6731,
+      "time": 336,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~445 value",
+      "x": 2851.4711959583733,
+      "y": 1496.2325033759064
+    },
+    {
+      "tick": 7461,
+      "time": 373,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~498 value",
+      "x": 2959.3207979301933,
+      "y": 1334.9719398560392
+    },
+    {
+      "tick": 8108,
+      "time": 405,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Elder Sunbloom!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 8161,
+      "time": 408,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~600 value",
+      "x": 3250.974570211117,
+      "y": 1282.2185229807449
+    },
+    {
+      "tick": 8731,
+      "time": 436,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 8731,
+      "time": 436,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) was defeated"
+    }
+  ]
+}

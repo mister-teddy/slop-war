@@ -1,0 +1,188 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T21:01:26.115Z",
+  "map": "twin-craters",
+  "seed": 1893180091,
+  "players": [
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 14011,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M991MADXC88DJ65617SC50A8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3701761145,
+    "turningPointTick": 12328,
+    "summary": "Crimson Tide (Fish) won in 11m40s — decisive moment at 5:58: Vine Raid (Plants) lost a Sunbloom Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 2233,
+      "time": 111,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2293,
+      "time": 114,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 4986,
+      "time": 249,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 6000,
+      "time": 300,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 2512,
+      "y": 2352
+    },
+    {
+      "tick": 6332,
+      "time": 316,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 2624,
+      "y": 2432
+    },
+    {
+      "tick": 6575,
+      "time": 328,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~490 value",
+      "x": 1406.0244437656156,
+      "y": 235.15687283406322
+    },
+    {
+      "tick": 7167,
+      "time": 358,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 8773,
+      "time": 438,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Skyreef Roost",
+      "x": 2320,
+      "y": 2544
+    },
+    {
+      "tick": 11868,
+      "time": 593,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~515 value",
+      "x": 774.3877223875135,
+      "y": 730.8688431746796
+    },
+    {
+      "tick": 12568,
+      "time": 628,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~1040 value",
+      "x": 374.2704757401557,
+      "y": 394.0624629251556
+    },
+    {
+      "tick": 12968,
+      "time": 648,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13268,
+      "time": 663,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~515 value",
+      "x": 569.5700633241095,
+      "y": 617.8707847708172
+    },
+    {
+      "tick": 13968,
+      "time": 698,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~825 value",
+      "x": 510.92855513813186,
+      "y": 596.3930786398661
+    },
+    {
+      "tick": 14011,
+      "time": 700,
+      "kind": "gg",
+      "player": 0,
+      "text": "Vine Raid (Plants) was defeated"
+    }
+  ]
+}

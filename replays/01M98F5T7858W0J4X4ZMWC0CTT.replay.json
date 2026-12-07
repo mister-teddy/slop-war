@@ -1,0 +1,350 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:59:26.812Z",
+  "map": "twin-craters",
+  "seed": 144757694,
+  "players": [
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Captain (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/captain@3",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 19121,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M98F5T7858W0J4X4ZMWC0CTT",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/captain@3",
+        "botHash": "7dd85c2afa60bfde",
+        "faults": 0,
+        "rejectedCommands": 8,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1215691540,
+    "turningPointTick": 16793,
+    "summary": "Captain (Bears) won in 15m56s — decisive moment at 6:27: Captain (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2247,
+      "time": 112,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2288,
+      "time": 114,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 4046,
+      "time": 202,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 4560,
+      "time": 228,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain (Bears) teched to Bunkhouse",
+      "x": 528,
+      "y": 688
+    },
+    {
+      "tick": 5394,
+      "time": 269,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain (Bears) teched to Workshop",
+      "x": 400,
+      "y": 688
+    },
+    {
+      "tick": 5504,
+      "time": 275,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain (Bears) teched to Steamworks",
+      "x": 816,
+      "y": 400
+    },
+    {
+      "tick": 5632,
+      "time": 281,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 2416,
+      "y": 2352
+    },
+    {
+      "tick": 5979,
+      "time": 298,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain (Bears) teched to Armory",
+      "x": 784,
+      "y": 560
+    },
+    {
+      "tick": 6485,
+      "time": 324,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 2624,
+      "y": 2432
+    },
+    {
+      "tick": 7422,
+      "time": 371,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Captain (Bears) lost ~350 value",
+      "x": 1538.8786124249043,
+      "y": 276.9492576125953
+    },
+    {
+      "tick": 7740,
+      "time": 387,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 8122,
+      "time": 406,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~658 value",
+      "x": 1227.2031418455115,
+      "y": 686.9208033267345
+    },
+    {
+      "tick": 8655,
+      "time": 432,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 8869,
+      "time": 443,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~465 value",
+      "x": 640.3533480911234,
+      "y": 1424.9631190000662
+    },
+    {
+      "tick": 10427,
+      "time": 521,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~305 value",
+      "x": 1510.547226011167,
+      "y": 907.925686779616
+    },
+    {
+      "tick": 10957,
+      "time": 547,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 11480,
+      "time": 574,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Captain (Bears) lost ~333 value",
+      "x": 2196.468671571698,
+      "y": 2025.502631908017
+    },
+    {
+      "tick": 11951,
+      "time": 597,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 13793,
+      "time": 689,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~450 value",
+      "x": 1369.8341076837594,
+      "y": 866.7296481483296
+    },
+    {
+      "tick": 14493,
+      "time": 724,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~680 value",
+      "x": 1515.1488025633125,
+      "y": 586.9869560509255
+    },
+    {
+      "tick": 14825,
+      "time": 741,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain (Bears) teched to Science Lab",
+      "x": 496,
+      "y": 816
+    },
+    {
+      "tick": 15193,
+      "time": 759,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~360 value",
+      "x": 2296.937052499225,
+      "y": 2218.5171962865497
+    },
+    {
+      "tick": 15482,
+      "time": 774,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain (Bears) teched to Airfield",
+      "x": 208,
+      "y": 752
+    },
+    {
+      "tick": 16333,
+      "time": 816,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Captain (Bears) lost ~338 value",
+      "x": 2373.0773247582956,
+      "y": 2232.349352371189
+    },
+    {
+      "tick": 16719,
+      "time": 835,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 17033,
+      "time": 851,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~1018 value",
+      "x": 2419.088748998166,
+      "y": 2328.1631579283994
+    },
+    {
+      "tick": 17258,
+      "time": 862,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 400,
+      "y": 2672
+    },
+    {
+      "tick": 17759,
+      "time": 887,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~490 value",
+      "x": 2518.184881331524,
+      "y": 2441.917341872987
+    },
+    {
+      "tick": 18463,
+      "time": 923,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Crimson Tide (Fish) lost a Coral Throne!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 18534,
+      "time": 926,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Crimson Tide (Fish) lost ~525 value",
+      "x": 2670.849057607183,
+      "y": 2576.7968996205145
+    },
+    {
+      "tick": 18634,
+      "time": 931,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 19121,
+      "time": 956,
+      "kind": "gg",
+      "player": 0,
+      "text": "Crimson Tide (Fish) was defeated"
+    }
+  ]
+}

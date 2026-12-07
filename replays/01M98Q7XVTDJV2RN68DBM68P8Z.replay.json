@@ -1,0 +1,125 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:59:56.965Z",
+  "map": "twin-craters",
+  "seed": 1367386646,
+  "players": [
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 11401,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M98Q7XVTDJV2RN68DBM68P8Z",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 3,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3404069130,
+    "turningPointTick": 10814,
+    "summary": "Moss Vanguard (Plants) won in 9m30s — decisive moment at 9:12: Ember Swarm (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 4064,
+      "time": 203,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 5362,
+      "time": 268,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 9816,
+      "time": 490,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10250,
+      "time": 512,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 10752,
+      "time": 537,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~550 value",
+      "x": 2546.750100610319,
+      "y": 2582.398533146103
+    },
+    {
+      "tick": 11054,
+      "time": 552,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 11401,
+      "time": 570,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

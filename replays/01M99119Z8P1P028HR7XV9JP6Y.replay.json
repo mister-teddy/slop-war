@@ -1,0 +1,134 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T21:00:56.056Z",
+  "map": "twin-craters",
+  "seed": 1183331745,
+  "players": [
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9071,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99119Z8P1P028HR7XV9JP6Y",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3030180474,
+    "turningPointTick": 8510,
+    "summary": "Crimson Tide (Fish) won in 7m33s — decisive moment at 7:17: Ember Swarm (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 2542,
+      "time": 127,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 528
+    },
+    {
+      "tick": 2591,
+      "time": 129,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 6759,
+      "time": 337,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 7100,
+      "time": 355,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 480,
+      "y": 352
+    },
+    {
+      "tick": 8274,
+      "time": 413,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+      "x": 2611.0024518563064,
+      "y": 2714.1004488114468
+    },
+    {
+      "tick": 8750,
+      "time": 437,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 9031,
+      "time": 451,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 9071,
+      "time": 453,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

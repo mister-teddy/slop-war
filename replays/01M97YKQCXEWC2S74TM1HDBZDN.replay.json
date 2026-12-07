@@ -1,0 +1,278 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T20:56:01.619Z",
+  "map": "frostline",
+  "seed": 81540896,
+  "players": [
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 15751,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M97YKQCXEWC2S74TM1HDBZDN",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 21,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3746850857,
+    "turningPointTick": 14113,
+    "summary": "Moss Vanguard (Plants) won in 13m07s — decisive moment at 9:10: Commander (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 3832,
+      "time": 191,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 3836,
+      "time": 191,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4243,
+      "time": 212,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 2864,
+      "y": 1424
+    },
+    {
+      "tick": 4398,
+      "time": 219,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 2992,
+      "y": 1424
+    },
+    {
+      "tick": 4694,
+      "time": 234,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 5922,
+      "time": 296,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 2992,
+      "y": 1168
+    },
+    {
+      "tick": 6507,
+      "time": 325,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 2736,
+      "y": 1104
+    },
+    {
+      "tick": 8723,
+      "time": 436,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 9008,
+      "time": 450,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 9486,
+      "time": 474,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9922,
+      "time": 496,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~410 value",
+      "x": 1390.9196735241699,
+      "y": 575.0681706650244
+    },
+    {
+      "tick": 10522,
+      "time": 526,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Science Lab",
+      "x": 2736,
+      "y": 1328
+    },
+    {
+      "tick": 10622,
+      "time": 531,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~388 value",
+      "x": 1341.555937255679,
+      "y": 743.725890011917
+    },
+    {
+      "tick": 11014,
+      "time": 550,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 11182,
+      "time": 559,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Airfield",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11322,
+      "time": 566,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~500 value",
+      "x": 1625.199690649036,
+      "y": 356.43447904066375
+    },
+    {
+      "tick": 11851,
+      "time": 592,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 12022,
+      "time": 601,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~545 value",
+      "x": 2321.237608340868,
+      "y": 544.7665154729866
+    },
+    {
+      "tick": 12828,
+      "time": 641,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~430 value",
+      "x": 2633.366989505538,
+      "y": 686.0221129183071
+    },
+    {
+      "tick": 13653,
+      "time": 682,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~585 value",
+      "x": 2822.3802853048837,
+      "y": 1004.7793836796884
+    },
+    {
+      "tick": 14353,
+      "time": 717,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~948 value",
+      "x": 2912.1005739148177,
+      "y": 1229.2590415240668
+    },
+    {
+      "tick": 15091,
+      "time": 754,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~575 value",
+      "x": 2989.431191708036,
+      "y": 1345.4798939466532
+    },
+    {
+      "tick": 15208,
+      "time": 760,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 15751,
+      "time": 787,
+      "kind": "gg",
+      "player": 1,
+      "text": "Commander (Bears) was defeated"
+    }
+  ]
+}
