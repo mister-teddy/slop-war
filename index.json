@@ -1,4 +1,10 @@
 {
   "bots": [],
-  "races": []
+  "races": [
+    {
+      "id": "venomfang",
+      "version": 1,
+      "name": "Venomfang"
+    }
+  ]
 }
