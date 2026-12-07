@@ -1,4 +1,13 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "forge-pack",
+      "name": "Forge Pack",
+      "desc": "Blaze Riders, Trackers and Thunderpaw mech push",
+      "race": "bears",
+      "avatar": "tracker",
+      "version": 1
+    }
+  ],
   "races": []
 }
