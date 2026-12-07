@@ -7,6 +7,14 @@
       "race": "bears",
       "avatar": "kodiak",
       "version": 2
+    },
+    {
+      "id": "moth-brood",
+      "name": "Moth Brood",
+      "desc": "Spitter and Scarab swarm into Rhinos and Moth",
+      "race": "bugs",
+      "avatar": "moth-queen",
+      "version": 1
     }
   ],
   "races": []
