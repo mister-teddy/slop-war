@@ -1,4 +1,13 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "crimson-tide",
+      "name": "Crimson Tide",
+      "desc": "Crabs and Lancers into Manta Worldshell push",
+      "race": "fish",
+      "avatar": "crab",
+      "version": 1
+    }
+  ],
   "races": []
 }
