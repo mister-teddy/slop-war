@@ -1,0 +1,179 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:09:24.865Z",
+  "map": "frostline",
+  "seed": 1288640264,
+  "players": [
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12451,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M970TBG2XQGTGNR6K8F1Y3GQ",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 172,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 143050670,
+    "turningPointTick": 11699,
+    "summary": "Commander (Bears) won in 10m22s — decisive moment at 9:56: Ember Swarm (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3222,
+      "time": 161,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 3466,
+      "time": 173,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 720,
+      "y": 1136
+    },
+    {
+      "tick": 3751,
+      "time": 187,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 720,
+      "y": 1264
+    },
+    {
+      "tick": 4794,
+      "time": 239,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 560,
+      "y": 1328
+    },
+    {
+      "tick": 5553,
+      "time": 277,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 816,
+      "y": 1424
+    },
+    {
+      "tick": 6881,
+      "time": 344,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 8302,
+      "time": 415,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Science Lab",
+      "x": 752,
+      "y": 1008
+    },
+    {
+      "tick": 8521,
+      "time": 426,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Airfield",
+      "x": 592,
+      "y": 1520
+    },
+    {
+      "tick": 11939,
+      "time": 596,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 11996,
+      "time": 599,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+      "x": 3201.6482038541076,
+      "y": 1256.969598304839
+    },
+    {
+      "tick": 12106,
+      "time": 605,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 12225,
+      "time": 611,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 12451,
+      "time": 622,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

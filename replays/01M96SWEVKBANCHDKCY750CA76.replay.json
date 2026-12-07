@@ -1,0 +1,269 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:08:04.070Z",
+  "map": "twin-craters",
+  "seed": 920013856,
+  "players": [
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13991,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M96SWEVKBANCHDKCY750CA76",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 11,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 369,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4171213426,
+    "turningPointTick": 8858,
+    "summary": "Sky Talon (Birds) won in 11m39s — decisive moment at 7:09: Commander (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 3804,
+      "time": 190,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 3913,
+      "time": 195,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 4165,
+      "time": 208,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 528,
+      "y": 688
+    },
+    {
+      "tick": 4359,
+      "time": 217,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 2576,
+      "y": 2352
+    },
+    {
+      "tick": 4471,
+      "time": 223,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 784,
+      "y": 432
+    },
+    {
+      "tick": 4835,
+      "time": 241,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 2320,
+      "y": 2416
+    },
+    {
+      "tick": 6040,
+      "time": 302,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 784,
+      "y": 560
+    },
+    {
+      "tick": 6074,
+      "time": 303,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 368,
+      "y": 752
+    },
+    {
+      "tick": 6130,
+      "time": 306,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 8398,
+      "time": 419,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Commander (Bears) lost ~373 value",
+      "x": 621.9165515699136,
+      "y": 697.3721421143093
+    },
+    {
+      "tick": 8585,
+      "time": 429,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 9098,
+      "time": 454,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Commander (Bears) lost ~1135 value",
+      "x": 608.583184262861,
+      "y": 800.1794233720112
+    },
+    {
+      "tick": 10013,
+      "time": 500,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Sky Talon (Birds) lost ~348 value",
+      "x": 657.1869121081862,
+      "y": 652.2308084082074
+    },
+    {
+      "tick": 10517,
+      "time": 525,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 10713,
+      "time": 535,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Commander (Bears) lost ~823 value",
+      "x": 651.9909400423031,
+      "y": 707.5107052186765
+    },
+    {
+      "tick": 11350,
+      "time": 567,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11413,
+      "time": 570,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Commander (Bears) lost ~573 value",
+      "x": 647.8792527191245,
+      "y": 678.1808832839239
+    },
+    {
+      "tick": 11740,
+      "time": 587,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Elder Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 12305,
+      "time": 615,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12464,
+      "time": 623,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Commander (Bears) lost ~650 value",
+      "x": 735.1564206241376,
+      "y": 675.5746238013091
+    },
+    {
+      "tick": 13371,
+      "time": 668,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 13990,
+      "time": 699,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 13991,
+      "time": 699,
+      "kind": "gg",
+      "player": 0,
+      "text": "Commander (Bears) was defeated"
+    }
+  ]
+}

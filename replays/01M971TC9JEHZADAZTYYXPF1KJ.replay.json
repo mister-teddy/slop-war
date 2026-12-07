@@ -1,0 +1,323 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:10:38.846Z",
+  "map": "twin-craters",
+  "seed": 1436504494,
+  "players": [
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 23391,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M971TC9JEHZADAZTYYXPF1KJ",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@1",
+        "botHash": "b449208b2c497667",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3446710896,
+    "turningPointTick": 12862,
+    "summary": "Vine Raid (Plants) won in 19m29s — decisive moment at 9:20: Vine Raid (Plants) lost a Sunbloom Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3864,
+      "time": 193,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4802,
+      "time": 240,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5219,
+      "time": 260,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 9030,
+      "time": 451,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 9548,
+      "time": 477,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10301,
+      "time": 515,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~435 value",
+      "x": 2230.352067915686,
+      "y": 1591.8554971520914
+    },
+    {
+      "tick": 11002,
+      "time": 550,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~523 value",
+      "x": 2588.378927146762,
+      "y": 2468.647754445097
+    },
+    {
+      "tick": 11125,
+      "time": 556,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 11209,
+      "time": 560,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11702,
+      "time": 585,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~835 value",
+      "x": 2485.0780038514617,
+      "y": 2121.1327468215045
+    },
+    {
+      "tick": 12181,
+      "time": 609,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 12402,
+      "time": 620,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+      "x": 1358.1043343786398,
+      "y": 419.8820625548034
+    },
+    {
+      "tick": 13102,
+      "time": 655,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~2240 value",
+      "x": 917.9410128279359,
+      "y": 950.6089957416335
+    },
+    {
+      "tick": 13802,
+      "time": 690,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~400 value",
+      "x": 772.7316771340162,
+      "y": 1480.1655557871247
+    },
+    {
+      "tick": 14416,
+      "time": 720,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 14616,
+      "time": 730,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+      "x": 502.04015392926414,
+      "y": 1277.8852453452257
+    },
+    {
+      "tick": 15316,
+      "time": 765,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~1120 value",
+      "x": 826.0485413851263,
+      "y": 873.2435349028772
+    },
+    {
+      "tick": 16376,
+      "time": 818,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~480 value",
+      "x": 860.8696349529615,
+      "y": 967.2667399525521
+    },
+    {
+      "tick": 16462,
+      "time": 823,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 17076,
+      "time": 853,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~640 value",
+      "x": 875.4016520962256,
+      "y": 1154.859030988278
+    },
+    {
+      "tick": 17970,
+      "time": 898,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~480 value",
+      "x": 855.8415336732178,
+      "y": 1054.3261858594997
+    },
+    {
+      "tick": 18670,
+      "time": 933,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~775 value",
+      "x": 2053.917676810756,
+      "y": 2012.4214968470021
+    },
+    {
+      "tick": 20431,
+      "time": 1021,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~320 value",
+      "x": 894.8958792060408,
+      "y": 788.4278528895317
+    },
+    {
+      "tick": 21354,
+      "time": 1067,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~480 value",
+      "x": 880.5164086439848,
+      "y": 822.1267459786221
+    },
+    {
+      "tick": 21922,
+      "time": 1096,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 22220,
+      "time": 1111,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~510 value",
+      "x": 692.6152387796549,
+      "y": 675.5538405562631
+    },
+    {
+      "tick": 22920,
+      "time": 1146,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~600 value",
+      "x": 586.0535880600527,
+      "y": 492.4639605569364
+    },
+    {
+      "tick": 23160,
+      "time": 1158,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) lost a Solstice Crown!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 23391,
+      "time": 1169,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:06:44.949Z",
+  "map": "frostline",
+  "seed": 43445434,
+  "players": [
+    {
+      "name": "Captain (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@3",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@1",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9401,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M96PGG9K53YEX96GPQQZVTTK",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/captain@3",
+        "botHash": "7dd85c2afa60bfde",
+        "faults": 0,
+        "rejectedCommands": 6,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@1",
+        "botHash": "3857ca00117a6bf0",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3747510250,
+    "turningPointTick": 8285,
+    "summary": "Timber Blitz (Bears) won in 7m50s — decisive moment at 6:09: Captain (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2164,
+      "time": 108,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 656,
+      "y": 1136
+    },
+    {
+      "tick": 2738,
+      "time": 136,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 560,
+      "y": 1360
+    },
+    {
+      "tick": 3614,
+      "time": 180,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 688,
+      "y": 1392
+    },
+    {
+      "tick": 3854,
+      "time": 192,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain (Bears) expanded (Grand Lodge)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4485,
+      "time": 224,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Bunkhouse",
+      "x": 2864,
+      "y": 1424
+    },
+    {
+      "tick": 4582,
+      "time": 229,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 816,
+      "y": 1040
+    },
+    {
+      "tick": 4910,
+      "time": 245,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Workshop",
+      "x": 2992,
+      "y": 1424
+    },
+    {
+      "tick": 5683,
+      "time": 284,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Armory",
+      "x": 2960,
+      "y": 1200
+    },
+    {
+      "tick": 5725,
+      "time": 286,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain (Bears) teched to Steamworks",
+      "x": 2768,
+      "y": 1072
+    },
+    {
+      "tick": 6482,
+      "time": 324,
+      "kind": "expand",
+      "player": 1,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 7380,
+      "time": 369,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 7825,
+      "time": 391,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~365 value",
+      "x": 2566.8020528853644,
+      "y": 720.3319240483196
+    },
+    {
+      "tick": 8175,
+      "time": 408,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 8525,
+      "time": 426,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~1250 value",
+      "x": 3051.847724359122,
+      "y": 1063.416740683374
+    },
+    {
+      "tick": 8854,
+      "time": 442,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain (Bears) lost a Grand Lodge!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 9225,
+      "time": 461,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Captain (Bears) lost ~530 value",
+      "x": 2831.3915505423997,
+      "y": 1184.3961538707345
+    },
+    {
+      "tick": 9401,
+      "time": 470,
+      "kind": "gg",
+      "player": 0,
+      "text": "Captain (Bears) was defeated"
+    }
+  ]
+}

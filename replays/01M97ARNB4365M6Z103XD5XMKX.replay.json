@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:14:18.109Z",
+  "map": "frostline",
+  "seed": 1078960757,
+  "players": [
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12631,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M97ARNB4365M6Z103XD5XMKX",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@1",
+        "botHash": "b449208b2c497667",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1440607025,
+    "turningPointTick": 11716,
+    "summary": "Moss Vanguard (Plants) won in 10m31s — decisive moment at 9:57: Forge Pack (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 1732,
+      "time": 86,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 272,
+      "y": 1104
+    },
+    {
+      "tick": 2246,
+      "time": 112,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 368,
+      "y": 1104
+    },
+    {
+      "tick": 2721,
+      "time": 136,
+      "kind": "tech",
+      "player": 1,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 560,
+      "y": 1264
+    },
+    {
+      "tick": 3972,
+      "time": 198,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 5094,
+      "time": 254,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 6740,
+      "time": 337,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~435 value",
+      "x": 2426.253512862813,
+      "y": 622.219865186318
+    },
+    {
+      "tick": 10960,
+      "time": 548,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 11319,
+      "time": 565,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~540 value",
+      "x": 471.1893486903764,
+      "y": 1339.6802192202158
+    },
+    {
+      "tick": 11956,
+      "time": 597,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Forge Pack (Bears) lost a Grand Lodge!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 12584,
+      "time": 629,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Forge Pack (Bears) lost ~525 value",
+      "x": 356,
+      "y": 1108
+    },
+    {
+      "tick": 12631,
+      "time": 631,
+      "kind": "gg",
+      "player": 1,
+      "text": "Forge Pack (Bears) was defeated"
+    }
+  ]
+}

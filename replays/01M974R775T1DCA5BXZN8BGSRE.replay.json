@@ -1,0 +1,296 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:13:45.616Z",
+  "map": "twin-craters",
+  "seed": 1196391548,
+  "players": [
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/timber-blitz@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@1",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "01M974R775T1DCA5BXZN8BGSRE",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@1",
+        "botHash": "3857ca00117a6bf0",
+        "faults": 0,
+        "rejectedCommands": 16,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@1",
+        "botHash": "b449208b2c497667",
+        "faults": 0,
+        "rejectedCommands": 5,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 873164133,
+    "turningPointTick": 13144,
+    "summary": "Match ended in a draw after 20m00s."
+  },
+  "milestones": [
+    {
+      "tick": 2206,
+      "time": 110,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 720,
+      "y": 496
+    },
+    {
+      "tick": 2747,
+      "time": 137,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 720,
+      "y": 624
+    },
+    {
+      "tick": 3700,
+      "time": 185,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 5058,
+      "time": 252,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 7115,
+      "time": 355,
+      "kind": "expand",
+      "player": 0,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7344,
+      "time": 367,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 720,
+      "y": 368
+    },
+    {
+      "tick": 9422,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~423 value",
+      "x": 2188.0895026193507,
+      "y": 1690.913307405188
+    },
+    {
+      "tick": 9440,
+      "time": 472,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 10450,
+      "time": 522,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 10823,
+      "time": 541,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 880,
+      "y": 336
+    },
+    {
+      "tick": 11243,
+      "time": 562,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 11251,
+      "time": 562,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~550 value",
+      "x": 1466.021091273678,
+      "y": 687.1116355153976
+    },
+    {
+      "tick": 12684,
+      "time": 634,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~278 value",
+      "x": 798.5589418478712,
+      "y": 891.4635894493955
+    },
+    {
+      "tick": 13091,
+      "time": 654,
+      "kind": "expand",
+      "player": 0,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 13384,
+      "time": 669,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~918 value",
+      "x": 603.9456577394906,
+      "y": 665.7549130967384
+    },
+    {
+      "tick": 14084,
+      "time": 704,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~408 value",
+      "x": 564.514982179858,
+      "y": 748.6475785693954
+    },
+    {
+      "tick": 14784,
+      "time": 739,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~740 value",
+      "x": 664.9515845465046,
+      "y": 741.9429705358759
+    },
+    {
+      "tick": 15793,
+      "time": 789,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Timber Blitz (Bears) lost ~558 value",
+      "x": 749.886433320549,
+      "y": 644.3915188410847
+    },
+    {
+      "tick": 16803,
+      "time": 840,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~268 value",
+      "x": 540.734847421547,
+      "y": 612.3986575624407
+    },
+    {
+      "tick": 18212,
+      "time": 910,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Timber Blitz (Bears) lost ~435 value",
+      "x": 2308.8377272923303,
+      "y": 2196.431602629324
+    },
+    {
+      "tick": 18827,
+      "time": 941,
+      "kind": "expand",
+      "player": 0,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 18912,
+      "time": 945,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Timber Blitz (Bears) lost ~488 value",
+      "x": 2121.7361445841843,
+      "y": 2063.657635216722
+    },
+    {
+      "tick": 19644,
+      "time": 982,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Timber Blitz (Bears) lost ~483 value",
+      "x": 2319.220215121956,
+      "y": 2072.439540641162
+    },
+    {
+      "tick": 20431,
+      "time": 1021,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Timber Blitz (Bears) lost ~578 value",
+      "x": 2287.6300964468137,
+      "y": 2266.835631713516
+    },
+    {
+      "tick": 21355,
+      "time": 1067,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~693 value",
+      "x": 788.0336226138633,
+      "y": 665.1732858017141
+    },
+    {
+      "tick": 22055,
+      "time": 1102,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+      "x": 507.4914586732455,
+      "y": 529.6721837845421
+    }
+  ]
+}

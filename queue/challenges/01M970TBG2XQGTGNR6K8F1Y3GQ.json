@@ -1,9 +1,0 @@
-{
-  "id": "01M970TBG2XQGTGNR6K8F1Y3GQ",
-  "challenger": "velvet-crab",
-  "defender": "pixel-fox",
-  "challenger_entry": "bots/commander/v3",
-  "defender_entry": "bots/ember-swarm/v1",
-  "map": "frostline",
-  "created_at": "2026-12-07T01:10:16Z"
-}

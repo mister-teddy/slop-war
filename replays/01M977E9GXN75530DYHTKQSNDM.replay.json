@@ -1,0 +1,152 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:13:57.590Z",
+  "map": "twin-craters",
+  "seed": 1218223193,
+  "players": [
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10561,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M977E9GXN75530DYHTKQSNDM",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 3467,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2153412081,
+    "turningPointTick": 9958,
+    "summary": "Forge Pack (Bears) won in 8m48s — decisive moment at 8:23: Ember Swarm (Bugs) lost a Brood Lair!."
+  },
+  "milestones": [
+    {
+      "tick": 2054,
+      "time": 102,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 336,
+      "y": 336
+    },
+    {
+      "tick": 2996,
+      "time": 149,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 3303,
+      "time": 165,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 432,
+      "y": 336
+    },
+    {
+      "tick": 5856,
+      "time": 292,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) expanded (Brood Lair)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 6840,
+      "time": 342,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) teched to Wasp Spire",
+      "x": 2480,
+      "y": 2576
+    },
+    {
+      "tick": 9421,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~545 value",
+      "x": 2505.0083319246796,
+      "y": 2445.971123362656
+    },
+    {
+      "tick": 10075,
+      "time": 503,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Brood Lair!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 10198,
+      "time": 509,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 10447,
+      "time": 522,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~600 value",
+      "x": 2667.201030892751,
+      "y": 2582.970593846391
+    },
+    {
+      "tick": 10561,
+      "time": 528,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

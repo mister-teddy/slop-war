@@ -1,0 +1,233 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:06:31.152Z",
+  "map": "twin-craters",
+  "seed": 1083468100,
+  "players": [
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 15281,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M96PGFABVVZ0EZC12X744G6Y",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2625084299,
+    "turningPointTick": 14038,
+    "summary": "Vine Raid (Plants) won in 12m44s — decisive moment at 10:33: Reef Surge (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 2004,
+      "time": 100,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 688,
+      "y": 528
+    },
+    {
+      "tick": 2921,
+      "time": 146,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 4838,
+      "time": 241,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5646,
+      "time": 282,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 9186,
+      "time": 459,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 9382,
+      "time": 469,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 656,
+      "y": 720
+    },
+    {
+      "tick": 9982,
+      "time": 499,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 10122,
+      "time": 506,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~555 value",
+      "x": 2186.8238184046677,
+      "y": 1825.0526315795814
+    },
+    {
+      "tick": 10859,
+      "time": 542,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Skyreef Roost",
+      "x": 784,
+      "y": 528
+    },
+    {
+      "tick": 12178,
+      "time": 608,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~658 value",
+      "x": 1177.4968464702956,
+      "y": 935.1635539635208
+    },
+    {
+      "tick": 12678,
+      "time": 633,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 12878,
+      "time": 643,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~998 value",
+      "x": 1249.2779255327303,
+      "y": 512.308937708815
+    },
+    {
+      "tick": 13578,
+      "time": 678,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~578 value",
+      "x": 778.8454096667931,
+      "y": 788.7688253331813
+    },
+    {
+      "tick": 13702,
+      "time": 685,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 13944,
+      "time": 697,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 14278,
+      "time": 713,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~1193 value",
+      "x": 518.7709398151142,
+      "y": 1103.9930338040874
+    },
+    {
+      "tick": 14978,
+      "time": 748,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~950 value",
+      "x": 572.3848588760902,
+      "y": 525.3189462925961
+    },
+    {
+      "tick": 15088,
+      "time": 754,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 15281,
+      "time": 764,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge (Fish) was defeated"
+    }
+  ]
+}

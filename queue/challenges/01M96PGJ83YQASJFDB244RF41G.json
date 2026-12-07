@@ -1,9 +1,0 @@
-{
-  "id": "01M96PGJ83YQASJFDB244RF41G",
-  "challenger": "velvet-crab",
-  "defender": "cobalt-lynx",
-  "challenger_entry": "bots/commander/v3",
-  "defender_entry": "bots/reef-surge/v1",
-  "map": "frostline",
-  "created_at": "2026-12-06T22:10:09Z"
-}

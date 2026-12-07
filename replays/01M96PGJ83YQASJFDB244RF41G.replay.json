@@ -1,0 +1,278 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:07:17.846Z",
+  "map": "frostline",
+  "seed": 1308879224,
+  "players": [
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 14071,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M96PGJ83YQASJFDB244RF41G",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1437396387,
+    "turningPointTick": 12189,
+    "summary": "Commander (Bears) won in 11m43s — decisive moment at 9:29: Reef Surge (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 1679,
+      "time": 83,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 656,
+      "y": 1200
+    },
+    {
+      "tick": 2517,
+      "time": 125,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 656,
+      "y": 1296
+    },
+    {
+      "tick": 3870,
+      "time": 193,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4244,
+      "time": 212,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 2864,
+      "y": 1424
+    },
+    {
+      "tick": 4429,
+      "time": 221,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 2992,
+      "y": 1424
+    },
+    {
+      "tick": 5662,
+      "time": 283,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 6151,
+      "time": 307,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 2960,
+      "y": 1200
+    },
+    {
+      "tick": 6222,
+      "time": 311,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 2768,
+      "y": 1072
+    },
+    {
+      "tick": 8542,
+      "time": 427,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 8719,
+      "time": 435,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 624,
+      "y": 1392
+    },
+    {
+      "tick": 9618,
+      "time": 480,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9789,
+      "time": 489,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Airfield",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 10187,
+      "time": 509,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~540 value",
+      "x": 1468.3979472633455,
+      "y": 711.0114480909378
+    },
+    {
+      "tick": 11029,
+      "time": 551,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~375 value",
+      "x": 859.4236197902231,
+      "y": 1861.9666592721546
+    },
+    {
+      "tick": 11284,
+      "time": 564,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Skyreef Roost",
+      "x": 720,
+      "y": 1392
+    },
+    {
+      "tick": 11395,
+      "time": 569,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 11729,
+      "time": 586,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~490 value",
+      "x": 927.8778824352186,
+      "y": 1673.5763951034917
+    },
+    {
+      "tick": 12429,
+      "time": 621,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~933 value",
+      "x": 486.4276632804454,
+      "y": 1393.9860449996124
+    },
+    {
+      "tick": 12460,
+      "time": 623,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander (Bears) teched to Science Lab",
+      "x": 3408,
+      "y": 1744
+    },
+    {
+      "tick": 13247,
+      "time": 662,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 13505,
+      "time": 675,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 13658,
+      "time": 682,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~500 value",
+      "x": 492.8,
+      "y": 1241.6
+    },
+    {
+      "tick": 13697,
+      "time": 684,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 14071,
+      "time": 703,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge (Fish) was defeated"
+    }
+  ]
+}

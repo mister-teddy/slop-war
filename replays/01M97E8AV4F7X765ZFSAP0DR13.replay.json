@@ -1,0 +1,197 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-07T08:15:51.097Z",
+  "map": "frostline",
+  "seed": 1219980376,
+  "players": [
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 15051,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M97E8AV4F7X765ZFSAP0DR13",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1270754834,
+    "turningPointTick": 14536,
+    "summary": "Reef Surge (Fish) won in 12m32s — decisive moment at 12:18: Forge Pack (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 1749,
+      "time": 87,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 272,
+      "y": 1104
+    },
+    {
+      "tick": 1818,
+      "time": 90,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 2960,
+      "y": 1392
+    },
+    {
+      "tick": 2264,
+      "time": 113,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 368,
+      "y": 1104
+    },
+    {
+      "tick": 2922,
+      "time": 146,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 560,
+      "y": 1264
+    },
+    {
+      "tick": 4422,
+      "time": 221,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 3056,
+      "y": 1392
+    },
+    {
+      "tick": 5294,
+      "time": 264,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 6047,
+      "time": 302,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 3152,
+      "y": 1456
+    },
+    {
+      "tick": 6947,
+      "time": 347,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~363 value",
+      "x": 2448.551204550565,
+      "y": 592.9812896095608
+    },
+    {
+      "tick": 9062,
+      "time": 453,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Skyreef Roost",
+      "x": 2960,
+      "y": 1168
+    },
+    {
+      "tick": 9068,
+      "time": 453,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Armory",
+      "x": 272,
+      "y": 1200
+    },
+    {
+      "tick": 10438,
+      "time": 521,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 14272,
+      "time": 713,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~525 value",
+      "x": 434.17057950141253,
+      "y": 1354.2604092591275
+    },
+    {
+      "tick": 14776,
+      "time": 738,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack (Bears) lost a Grand Lodge!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 15050,
+      "time": 752,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~650 value",
+      "x": 312,
+      "y": 1104
+    },
+    {
+      "tick": 15051,
+      "time": 752,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack (Bears) was defeated"
+    }
+  ]
+}
