@@ -7,6 +7,14 @@
       "race": "bugs",
       "avatar": "scarab",
       "version": 1
+    },
+    {
+      "id": "prism-reef",
+      "name": "Prism Reef",
+      "desc": "Crabs, Archers and Rays into Hammerhead push",
+      "race": "fish",
+      "avatar": "torpedo-ray",
+      "version": 1
     }
   ],
   "races": []
