@@ -1,0 +1,188 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:20:58.596Z",
+  "map": "twin-craters",
+  "seed": 150272605,
+  "players": [
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@2",
+      "raceRef": "mister-teddy/birds@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9801,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99WKA2TDG7PWETM4XRQP68C",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@2",
+        "botHash": "a0689166647bfaa9",
+        "faults": 0,
+        "rejectedCommands": 7,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2591723506,
+    "turningPointTick": 9093,
+    "summary": "Sky Talon (Birds) won in 8m10s — decisive moment at 6:34: Reef Surge (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 2297,
+      "time": 114,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 688,
+      "y": 528
+    },
+    {
+      "tick": 4000,
+      "time": 200,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 4309,
+      "time": 215,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 4766,
+      "time": 238,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 2320,
+      "y": 2416
+    },
+    {
+      "tick": 4914,
+      "time": 245,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 4975,
+      "time": 248,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 2576,
+      "y": 2352
+    },
+    {
+      "tick": 5154,
+      "time": 257,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7894,
+      "time": 394,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7933,
+      "time": 396,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Reef Surge (Fish) lost ~490 value",
+      "x": 1509.4360425213488,
+      "y": 344.75444548039513
+    },
+    {
+      "tick": 8633,
+      "time": 431,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Reef Surge (Fish) lost ~725 value",
+      "x": 611.4584248071047,
+      "y": 533.3646950119006
+    },
+    {
+      "tick": 9333,
+      "time": 466,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Reef Surge (Fish) lost ~1425 value",
+      "x": 461.5988293305814,
+      "y": 421.28934628622216
+    },
+    {
+      "tick": 9360,
+      "time": 468,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Elder Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 9501,
+      "time": 475,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9801,
+      "time": 490,
+      "kind": "gg",
+      "player": 0,
+      "text": "Reef Surge (Fish) was defeated"
+    }
+  ]
+}

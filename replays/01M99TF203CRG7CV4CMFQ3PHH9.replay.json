@@ -1,0 +1,188 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:19:18.643Z",
+  "map": "twin-craters",
+  "seed": 1174013591,
+  "players": [
+    {
+      "name": "Viper Brood (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 11831,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99TF203CRG7CV4CMFQ3PHH9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3985134128,
+    "turningPointTick": 9486,
+    "summary": "Moss Vanguard (Plants) won in 9m51s — decisive moment at 8:06: Viper Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3936,
+      "time": 196,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 4791,
+      "time": 239,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood (Bugs) expanded (Hive Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5002,
+      "time": 250,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 8788,
+      "time": 439,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 9474,
+      "time": 473,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 9726,
+      "time": 486,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 10301,
+      "time": 515,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 656
+    },
+    {
+      "tick": 10562,
+      "time": 528,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 656
+    },
+    {
+      "tick": 10719,
+      "time": 535,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 11059,
+      "time": 552,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 11125,
+      "time": 556,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 624
+    },
+    {
+      "tick": 11283,
+      "time": 564,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 11297,
+      "time": 564,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Viper Brood (Bugs) lost ~500 value",
+      "x": 539.2600493060612,
+      "y": 431.8782857593326
+    },
+    {
+      "tick": 11831,
+      "time": 591,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood (Bugs) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:19:26.743Z",
+  "map": "frostline",
+  "seed": 1925446736,
+  "players": [
+    {
+      "name": "Viper Brood (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@2",
+      "raceRef": "mister-teddy/birds@1"
+    }
+  ],
+  "log": [],
+  "ticks": 7611,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99TF7VKRZNV8T8FCYZ0MTGE",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@2",
+        "botHash": "a0689166647bfaa9",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1490459968,
+    "turningPointTick": 6586,
+    "summary": "Sky Talon (Birds) won in 6m20s — decisive moment at 5:41: Viper Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3596,
+      "time": 179,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4513,
+      "time": 225,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 592,
+      "y": 1360
+    },
+    {
+      "tick": 4571,
+      "time": 228,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 688,
+      "y": 1136
+    },
+    {
+      "tick": 6755,
+      "time": 337,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Viper Brood (Bugs) lost ~550 value",
+      "x": 3289.196492629347,
+      "y": 1346.1761816199883
+    },
+    {
+      "tick": 6826,
+      "time": 341,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 6906,
+      "time": 345,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1488
+    },
+    {
+      "tick": 6955,
+      "time": 347,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1168
+    },
+    {
+      "tick": 7263,
+      "time": 363,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 7310,
+      "time": 365,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 7378,
+      "time": 368,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1168
+    },
+    {
+      "tick": 7611,
+      "time": 380,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood (Bugs) was defeated"
+    }
+  ]
+}

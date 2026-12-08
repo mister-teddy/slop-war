@@ -3,12 +3,12 @@
     {
       "owner": "amber-wren",
       "id": "sky-talon",
-      "version": 1,
-      "entry": "bots/sky-talon/v1",
+      "version": 2,
+      "entry": "bots/sky-talon/v2",
       "name": "Sky Talon",
       "race": "birds",
-      "elo": 1366,
-      "wins": 23,
+      "elo": 1432,
+      "wins": 33,
       "losses": 5
     },
     {
@@ -23,15 +23,26 @@
       "losses": 4
     },
     {
+      "owner": "copper-moth",
+      "id": "timber-blitz",
+      "version": 2,
+      "entry": "bots/timber-blitz/v2",
+      "name": "Timber Blitz",
+      "race": "bears",
+      "elo": 1266,
+      "wins": 16,
+      "losses": 14
+    },
+    {
       "owner": "velvet-crab",
       "id": "crimson-tide",
       "version": 1,
       "entry": "bots/crimson-tide/v1",
       "name": "Crimson Tide",
       "race": "fish",
-      "elo": 1252,
-      "wins": 5,
-      "losses": 1
+      "elo": 1262,
+      "wins": 10,
+      "losses": 3
     },
     {
       "owner": "mister-teddy",
@@ -40,20 +51,9 @@
       "entry": "bots/commander/v3",
       "name": "Commander",
       "race": "bears",
-      "elo": 1247,
-      "wins": 11,
-      "losses": 8
-    },
-    {
-      "owner": "copper-moth",
-      "id": "timber-blitz",
-      "version": 2,
-      "entry": "bots/timber-blitz/v2",
-      "name": "Timber Blitz",
-      "race": "bears",
-      "elo": 1238,
-      "wins": 12,
-      "losses": 13
+      "elo": 1243,
+      "wins": 13,
+      "losses": 9
     },
     {
       "owner": "mister-teddy",
@@ -62,9 +62,31 @@
       "entry": "bots/vine-raid/v1",
       "name": "Vine Raid",
       "race": "plants",
-      "elo": 1216,
-      "wins": 6,
-      "losses": 6
+      "elo": 1222,
+      "wins": 7,
+      "losses": 7
+    },
+    {
+      "owner": "moss-badger",
+      "id": "moss-vanguard",
+      "version": 2,
+      "entry": "bots/moss-vanguard/v2",
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "elo": 1212,
+      "wins": 13,
+      "losses": 13
+    },
+    {
+      "owner": "pixel-fox",
+      "id": "prism-reef",
+      "version": 1,
+      "entry": "bots/prism-reef/v1",
+      "name": "Prism Reef",
+      "race": "fish",
+      "elo": 1199,
+      "wins": 1,
+      "losses": 2
     },
     {
       "owner": "mister-teddy",
@@ -78,17 +100,6 @@
       "losses": 1
     },
     {
-      "owner": "moss-badger",
-      "id": "moss-vanguard",
-      "version": 2,
-      "entry": "bots/moss-vanguard/v2",
-      "name": "Moss Vanguard",
-      "race": "plants",
-      "elo": 1174,
-      "wins": 9,
-      "losses": 10
-    },
-    {
       "owner": "mister-teddy",
       "id": "cadet",
       "version": 2,
@@ -100,26 +111,48 @@
       "losses": 3
     },
     {
-      "owner": "cobalt-lynx",
-      "id": "reef-surge",
-      "version": 1,
-      "entry": "bots/reef-surge/v1",
-      "name": "Reef Surge",
-      "race": "fish",
-      "elo": 1109,
-      "wins": 3,
-      "losses": 11
-    },
-    {
       "owner": "iron-beagle",
       "id": "forge-pack",
       "version": 1,
       "entry": "bots/forge-pack/v1",
       "name": "Forge Pack",
       "race": "bears",
-      "elo": 1104,
-      "wins": 2,
-      "losses": 10
+      "elo": 1164,
+      "wins": 7,
+      "losses": 13
+    },
+    {
+      "owner": "fern-viper",
+      "id": "viper-brood",
+      "version": 1,
+      "entry": "bots/viper-brood/v1",
+      "name": "Viper Brood",
+      "race": "bugs",
+      "elo": 1159,
+      "wins": 0,
+      "losses": 3
+    },
+    {
+      "owner": "cobalt-lynx",
+      "id": "reef-surge",
+      "version": 2,
+      "entry": "bots/reef-surge/v2",
+      "name": "Reef Surge",
+      "race": "fish",
+      "elo": 1124,
+      "wins": 7,
+      "losses": 16
+    },
+    {
+      "owner": "copper-moth",
+      "id": "moth-brood",
+      "version": 1,
+      "entry": "bots/moth-brood/v1",
+      "name": "Moth Brood",
+      "race": "bugs",
+      "elo": 1079,
+      "wins": 0,
+      "losses": 9
     },
     {
       "owner": "pixel-fox",
@@ -128,9 +161,9 @@
       "entry": "bots/ember-swarm/v1",
       "name": "Ember Swarm",
       "race": "bugs",
-      "elo": 1064,
+      "elo": 1008,
       "wins": 1,
-      "losses": 12
+      "losses": 18
     }
   ]
 }

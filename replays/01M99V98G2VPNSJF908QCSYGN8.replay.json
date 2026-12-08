@@ -1,0 +1,233 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:20:17.778Z",
+  "map": "twin-craters",
+  "seed": 1521467657,
+  "players": [
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 15961,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99V98G2VPNSJF908QCSYGN8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4263160152,
+    "turningPointTick": 14056,
+    "summary": "Moss Vanguard (Plants) won in 13m18s — decisive moment at 11:52: Timber Blitz (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 2501,
+      "time": 125,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2384
+    },
+    {
+      "tick": 3020,
+      "time": 151,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 2352,
+      "y": 2512
+    },
+    {
+      "tick": 4052,
+      "time": 202,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4114,
+      "time": 205,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 2608,
+      "y": 2448
+    },
+    {
+      "tick": 5172,
+      "time": 258,
+      "kind": "tech",
+      "player": 1,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 2448,
+      "y": 2224
+    },
+    {
+      "tick": 5358,
+      "time": 267,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7758,
+      "time": 387,
+      "kind": "expand",
+      "player": 1,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 9888,
+      "time": 494,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10066,
+      "time": 503,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~508 value",
+      "x": 1717.6357762418295,
+      "y": 1257.0680955197677
+    },
+    {
+      "tick": 10490,
+      "time": 524,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 11223,
+      "time": 561,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~425 value",
+      "x": 2234.2360384363465,
+      "y": 2200.0892372451203
+    },
+    {
+      "tick": 12119,
+      "time": 605,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~498 value",
+      "x": 2365.204504245791,
+      "y": 2246.3820549263596
+    },
+    {
+      "tick": 12896,
+      "time": 644,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~450 value",
+      "x": 2458.913842982568,
+      "y": 2370.6085585077244
+    },
+    {
+      "tick": 13596,
+      "time": 679,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~900 value",
+      "x": 2279.078142511252,
+      "y": 2441.3808697424224
+    },
+    {
+      "tick": 14247,
+      "time": 712,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 14296,
+      "time": 714,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~650 value",
+      "x": 2371.135253337117,
+      "y": 2438.431813304468
+    },
+    {
+      "tick": 14996,
+      "time": 749,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Timber Blitz (Bears) lost ~643 value",
+      "x": 2079.916302218457,
+      "y": 2502.417364170858
+    },
+    {
+      "tick": 15575,
+      "time": 778,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 15961,
+      "time": 798,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz (Bears) was defeated"
+    }
+  ]
+}

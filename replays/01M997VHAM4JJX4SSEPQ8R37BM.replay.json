@@ -1,0 +1,206 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:12:43.527Z",
+  "map": "twin-craters",
+  "seed": 2139247652,
+  "players": [
+    {
+      "name": "Moth Brood (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13311,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M997VHAM4JJX4SSEPQ8R37BM",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 303,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1298533371,
+    "turningPointTick": 11860,
+    "summary": "Commander (Bears) won in 11m05s — decisive moment at 10:05: Moth Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3671,
+      "time": 183,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 3875,
+      "time": 193,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2352
+    },
+    {
+      "tick": 4221,
+      "time": 211,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 2608,
+      "y": 2320
+    },
+    {
+      "tick": 4270,
+      "time": 213,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5042,
+      "time": 252,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 2288,
+      "y": 2640
+    },
+    {
+      "tick": 5783,
+      "time": 289,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 5832,
+      "time": 291,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 2320,
+      "y": 2800
+    },
+    {
+      "tick": 7745,
+      "time": 387,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 9038,
+      "time": 451,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Airfield",
+      "x": 2768,
+      "y": 2320
+    },
+    {
+      "tick": 9323,
+      "time": 466,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Science Lab",
+      "x": 2544,
+      "y": 2192
+    },
+    {
+      "tick": 12100,
+      "time": 605,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 12765,
+      "time": 638,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 12775,
+      "time": 638,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moth Brood (Bugs) lost ~550 value",
+      "x": 934.7710445545925,
+      "y": 563.8533426550986
+    },
+    {
+      "tick": 12814,
+      "time": 640,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 13055,
+      "time": 652,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13311,
+      "time": 665,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood (Bugs) was defeated"
+    }
+  ]
+}

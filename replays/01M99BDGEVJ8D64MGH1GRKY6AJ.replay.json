@@ -1,0 +1,188 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:14:22.996Z",
+  "map": "frostline",
+  "seed": 985498914,
+  "players": [
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/timber-blitz@2",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10101,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99BDGEVJ8D64MGH1GRKY6AJ",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1018153411,
+    "turningPointTick": 9226,
+    "summary": "Timber Blitz (Bears) won in 8m25s — decisive moment at 7:55: Crimson Tide (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 2217,
+      "time": 110,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 656,
+      "y": 1136
+    },
+    {
+      "tick": 2640,
+      "time": 132,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 2960,
+      "y": 1392
+    },
+    {
+      "tick": 2713,
+      "time": 135,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 3056,
+      "y": 1392
+    },
+    {
+      "tick": 2741,
+      "time": 137,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 688,
+      "y": 1264
+    },
+    {
+      "tick": 4336,
+      "time": 216,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 464,
+      "y": 1040
+    },
+    {
+      "tick": 5313,
+      "time": 265,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 816,
+      "y": 1040
+    },
+    {
+      "tick": 6536,
+      "time": 326,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 3152,
+      "y": 1456
+    },
+    {
+      "tick": 6626,
+      "time": 331,
+      "kind": "expand",
+      "player": 0,
+      "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 7081,
+      "time": 354,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~450 value",
+      "x": 1279.7719714718774,
+      "y": 2176.872614138828
+    },
+    {
+      "tick": 7280,
+      "time": 364,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 2976,
+      "y": 1472
+    },
+    {
+      "tick": 8766,
+      "time": 438,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~483 value",
+      "x": 2970.4237112449546,
+      "y": 1051.2058965242995
+    },
+    {
+      "tick": 9466,
+      "time": 473,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~1575 value",
+      "x": 3338.7320229137986,
+      "y": 1223.6497126005872
+    },
+    {
+      "tick": 9501,
+      "time": 475,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Crimson Tide (Fish) lost a Coral Throne!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 10101,
+      "time": 505,
+      "kind": "gg",
+      "player": 1,
+      "text": "Crimson Tide (Fish) was defeated"
+    }
+  ]
+}

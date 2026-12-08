@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:17:12.044Z",
+  "map": "twin-craters",
+  "seed": 603287183,
+  "players": [
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    }
+  ],
+  "log": [],
+  "ticks": 11371,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99M3FWWDR528DZKCS9ZPAZX",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 4550,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3572637583,
+    "turningPointTick": 10830,
+    "summary": "Reef Surge (Fish) won in 9m28s — decisive moment at 9:13: Ember Swarm (Bugs) lost a Brood Lair!."
+  },
+  "milestones": [
+    {
+      "tick": 2106,
+      "time": 105,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 688,
+      "y": 528
+    },
+    {
+      "tick": 3183,
+      "time": 159,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 5796,
+      "time": 289,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) expanded (Brood Lair)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 5830,
+      "time": 291,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 6787,
+      "time": 339,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) teched to Wasp Spire",
+      "x": 2480,
+      "y": 2576
+    },
+    {
+      "tick": 9266,
+      "time": 463,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 656,
+      "y": 720
+    },
+    {
+      "tick": 9842,
+      "time": 492,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 10283,
+      "time": 514,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~515 value",
+      "x": 2385.0988604238078,
+      "y": 2318.4363237731764
+    },
+    {
+      "tick": 11019,
+      "time": 550,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+      "x": 2647.990409011772,
+      "y": 2762.8302538662733
+    },
+    {
+      "tick": 11070,
+      "time": 553,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) lost a Brood Lair!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 11371,
+      "time": 568,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:13:08.789Z",
+  "map": "twin-craters",
+  "seed": 732988209,
+  "players": [
+    {
+      "name": "Ember Swarm (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13121,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99A2FWFAW5RF44XGDCP4WQV",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 347,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1520857697,
+    "turningPointTick": 10603,
+    "summary": "Commander (Bears) won in 10m56s — decisive moment at 9:02: Ember Swarm (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3671,
+      "time": 183,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 3971,
+      "time": 198,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2352
+    },
+    {
+      "tick": 4221,
+      "time": 211,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 2608,
+      "y": 2320
+    },
+    {
+      "tick": 4713,
+      "time": 235,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) expanded (Hive Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5754,
+      "time": 287,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 2288,
+      "y": 2640
+    },
+    {
+      "tick": 5841,
+      "time": 292,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 2320,
+      "y": 2800
+    },
+    {
+      "tick": 7868,
+      "time": 393,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 9215,
+      "time": 460,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Science Lab",
+      "x": 2640,
+      "y": 2192
+    },
+    {
+      "tick": 9339,
+      "time": 466,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Airfield",
+      "x": 2800,
+      "y": 2320
+    },
+    {
+      "tick": 10843,
+      "time": 542,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10953,
+      "time": 547,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 12299,
+      "time": 614,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) expanded (Hive Heart)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12568,
+      "time": 628,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+      "x": 728.1683562066825,
+      "y": 468.24172754432186
+    },
+    {
+      "tick": 12598,
+      "time": 629,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 12788,
+      "time": 639,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13121,
+      "time": 656,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Swarm (Bugs) was defeated"
+    }
+  ]
+}

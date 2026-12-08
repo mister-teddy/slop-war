@@ -1,0 +1,179 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:09:40.841Z",
+  "map": "twin-craters",
+  "seed": 1607303187,
+  "players": [
+    {
+      "name": "Moth Brood (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13251,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M994M49ZAEJH9XSSHTBK3ZYS",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3089371510,
+    "turningPointTick": 6785,
+    "summary": "Crimson Tide (Fish) won in 11m02s — decisive moment at 5:51: Moth Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 2231,
+      "time": 111,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2341,
+      "time": 117,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 4240,
+      "time": 212,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5731,
+      "time": 286,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 6165,
+      "time": 308,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 2512,
+      "y": 2352
+    },
+    {
+      "tick": 6611,
+      "time": 330,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 2624,
+      "y": 2432
+    },
+    {
+      "tick": 6708,
+      "time": 335,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 1548.043586100041,
+      "y": 201.736118405301
+    },
+    {
+      "tick": 7025,
+      "time": 351,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 11253,
+      "time": 562,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Skyreef Roost",
+      "x": 2320,
+      "y": 2672
+    },
+    {
+      "tick": 12666,
+      "time": 633,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 467.350210500111,
+      "y": 581.1064547455277
+    },
+    {
+      "tick": 12709,
+      "time": 635,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 13087,
+      "time": 654,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13251,
+      "time": 662,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood (Bugs) was defeated"
+    }
+  ]
+}

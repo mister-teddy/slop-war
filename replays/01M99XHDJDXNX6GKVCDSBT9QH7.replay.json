@@ -1,0 +1,206 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:21:28.288Z",
+  "map": "frostline",
+  "seed": 304073399,
+  "players": [
+    {
+      "name": "Prism Reef (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12821,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99XHDJDXNX6GKVCDSBT9QH7",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1397810166,
+    "turningPointTick": 11633,
+    "summary": "Prism Reef (Fish) won in 10m41s — decisive moment at 9:53: Crimson Tide (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 2104,
+      "time": 105,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 656,
+      "y": 1200
+    },
+    {
+      "tick": 2128,
+      "time": 106,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 656,
+      "y": 1296
+    },
+    {
+      "tick": 2811,
+      "time": 140,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Spawning Grotto",
+      "x": 2960,
+      "y": 1392
+    },
+    {
+      "tick": 3386,
+      "time": 169,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Nacre Forge",
+      "x": 3056,
+      "y": 1392
+    },
+    {
+      "tick": 4179,
+      "time": 208,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Tide Archive",
+      "x": 3088,
+      "y": 1200
+    },
+    {
+      "tick": 5173,
+      "time": 258,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Skyreef Roost",
+      "x": 2864,
+      "y": 1168
+    },
+    {
+      "tick": 5518,
+      "time": 275,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 624,
+      "y": 1392
+    },
+    {
+      "tick": 5910,
+      "time": 295,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 448,
+      "y": 1344
+    },
+    {
+      "tick": 6562,
+      "time": 328,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~333 value",
+      "x": 2777.517166753579,
+      "y": 1163.3360966042912
+    },
+    {
+      "tick": 7807,
+      "time": 390,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~518 value",
+      "x": 2003.1559850277467,
+      "y": 670.8912728648382
+    },
+    {
+      "tick": 9057,
+      "time": 452,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~333 value",
+      "x": 919.0575474201763,
+      "y": 1922.6234578409264
+    },
+    {
+      "tick": 9757,
+      "time": 487,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~513 value",
+      "x": 867.6086987643005,
+      "y": 1441.0094743797356
+    },
+    {
+      "tick": 10457,
+      "time": 522,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~580 value",
+      "x": 895.0042976751704,
+      "y": 1659.0187040982134
+    },
+    {
+      "tick": 11157,
+      "time": 557,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Crimson Tide (Fish) lost ~835 value",
+      "x": 676.1697119620129,
+      "y": 1431.2596859953387
+    },
+    {
+      "tick": 11873,
+      "time": 593,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Crimson Tide (Fish) lost a Coral Throne!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 12821,
+      "time": 641,
+      "kind": "gg",
+      "player": 1,
+      "text": "Crimson Tide (Fish) was defeated"
+    }
+  ]
+}

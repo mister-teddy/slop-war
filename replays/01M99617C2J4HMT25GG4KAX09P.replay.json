@@ -1,0 +1,242 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:10:15.231Z",
+  "map": "twin-craters",
+  "seed": 256289311,
+  "players": [
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Moth Brood (Bugs)",
+      "race": "bugs",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12451,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99617C2J4HMT25GG4KAX09P",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2048929169,
+    "turningPointTick": 9204,
+    "summary": "Reef Surge (Fish) won in 10m22s — decisive moment at 7:52: Moth Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 1800,
+      "time": 90,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2667,
+      "time": 133,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 4209,
+      "time": 210,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5266,
+      "time": 263,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5903,
+      "time": 295,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 8594,
+      "time": 429,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 2576,
+      "y": 2352
+    },
+    {
+      "tick": 9194,
+      "time": 459,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 9352,
+      "time": 467,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 1572.445582876726,
+      "y": 221.76412718762268
+    },
+    {
+      "tick": 9444,
+      "time": 472,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 10218,
+      "time": 510,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge (Fish) teched to Skyreef Roost",
+      "x": 2640,
+      "y": 2448
+    },
+    {
+      "tick": 10753,
+      "time": 537,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 464,
+      "y": 656
+    },
+    {
+      "tick": 10963,
+      "time": 548,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 624,
+      "y": 688
+    },
+    {
+      "tick": 11473,
+      "time": 573,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 688
+    },
+    {
+      "tick": 11700,
+      "time": 585,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 11753,
+      "time": 587,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 656
+    },
+    {
+      "tick": 11835,
+      "time": 591,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 548.318913719706,
+      "y": 463.1209378520084
+    },
+    {
+      "tick": 11879,
+      "time": 593,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 12014,
+      "time": 600,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12443,
+      "time": 622,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 12451,
+      "time": 622,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood (Bugs) was defeated"
+    }
+  ]
+}

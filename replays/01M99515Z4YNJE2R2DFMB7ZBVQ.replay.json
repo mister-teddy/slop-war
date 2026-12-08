@@ -1,0 +1,170 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:09:55.048Z",
+  "map": "frostline",
+  "seed": 1012256645,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9531,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99515Z4YNJE2R2DFMB7ZBVQ",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3772218837,
+    "turningPointTick": 8238,
+    "summary": "Sky Talon (Birds) won in 7m56s — decisive moment at 7:03: Vine Raid (Plants) lost a Sunbloom Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3596,
+      "time": 179,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4168,
+      "time": 208,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 688,
+      "y": 1136
+    },
+    {
+      "tick": 4593,
+      "time": 229,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 464,
+      "y": 1104
+    },
+    {
+      "tick": 4926,
+      "time": 246,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 6983,
+      "time": 349,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~300 value",
+      "x": 2871.231810447884,
+      "y": 1352.839515955581
+    },
+    {
+      "tick": 7683,
+      "time": 384,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~650 value",
+      "x": 2862.446750285913,
+      "y": 992.5893598958024
+    },
+    {
+      "tick": 8478,
+      "time": 423,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 8570,
+      "time": 428,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~500 value",
+      "x": 2909.3382214604626,
+      "y": 1192.1932152140987
+    },
+    {
+      "tick": 9074,
+      "time": 453,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 9233,
+      "time": 461,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 9270,
+      "time": 463,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Vine Raid (Plants) lost ~600 value",
+      "x": 2528.1938484038437,
+      "y": 309.44903627401555
+    },
+    {
+      "tick": 9531,
+      "time": 476,
+      "kind": "gg",
+      "player": 1,
+      "text": "Vine Raid (Plants) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:10:43.962Z",
+  "map": "frostline",
+  "seed": 175306916,
+  "players": [
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9861,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M996Z1B6AFX9YM4RXPXVW49B",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2640508946,
+    "turningPointTick": 7495,
+    "summary": "Crimson Tide (Fish) won in 8m13s — decisive moment at 6:26: Moss Vanguard (Plants) lost a Sunbloom Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 2065,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 656,
+      "y": 1200
+    },
+    {
+      "tick": 2072,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 656,
+      "y": 1296
+    },
+    {
+      "tick": 4592,
+      "time": 229,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 5906,
+      "time": 295,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 5991,
+      "time": 299,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 720,
+      "y": 1392
+    },
+    {
+      "tick": 6086,
+      "time": 304,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 448,
+      "y": 1344
+    },
+    {
+      "tick": 6743,
+      "time": 337,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+      "x": 2370.573034862666,
+      "y": 168.10684950951514
+    },
+    {
+      "tick": 7443,
+      "time": 372,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~605 value",
+      "x": 2238.3034368343433,
+      "y": 284.0240754008864
+    },
+    {
+      "tick": 7735,
+      "time": 386,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 8606,
+      "time": 430,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+      "x": 3301.374233090506,
+      "y": 1299.7576987627392
+    },
+    {
+      "tick": 9399,
+      "time": 469,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) lost a Elder Sunbloom!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 9600,
+      "time": 480,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~528 value",
+      "x": 2997.6114356444323,
+      "y": 1377.784148599836
+    },
+    {
+      "tick": 9861,
+      "time": 493,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) was defeated"
+    }
+  ]
+}

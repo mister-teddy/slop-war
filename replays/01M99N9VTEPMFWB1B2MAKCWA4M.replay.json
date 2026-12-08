@@ -1,0 +1,206 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:18:06.921Z",
+  "map": "frostline",
+  "seed": 2116091749,
+  "players": [
+    {
+      "name": "Timber Blitz (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/timber-blitz@2",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Reef Surge (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12191,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99N9VTEPMFWB1B2MAKCWA4M",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "cobalt-lynx/reef-surge@1",
+        "botHash": "6c894e53eb279ca4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 313300883,
+    "turningPointTick": 8656,
+    "summary": "Timber Blitz (Bears) won in 10m09s — decisive moment at 7:24: Reef Surge (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 1673,
+      "time": 83,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Nacre Forge",
+      "x": 656,
+      "y": 1200
+    },
+    {
+      "tick": 2520,
+      "time": 126,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Spawning Grotto",
+      "x": 656,
+      "y": 1296
+    },
+    {
+      "tick": 2664,
+      "time": 133,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Bunkhouse",
+      "x": 2896,
+      "y": 1328
+    },
+    {
+      "tick": 3168,
+      "time": 158,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Workshop",
+      "x": 3024,
+      "y": 1424
+    },
+    {
+      "tick": 5136,
+      "time": 256,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Armory",
+      "x": 3120,
+      "y": 1168
+    },
+    {
+      "tick": 5622,
+      "time": 281,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge (Fish) expanded (Coral Throne)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 6119,
+      "time": 305,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz (Bears) teched to Steamworks",
+      "x": 2768,
+      "y": 1104
+    },
+    {
+      "tick": 8797,
+      "time": 439,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge (Fish) teched to Tide Archive",
+      "x": 624,
+      "y": 1392
+    },
+    {
+      "tick": 8896,
+      "time": 444,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9665,
+      "time": 483,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~335 value",
+      "x": 1212.2496245058808,
+      "y": 1867.0263857896073
+    },
+    {
+      "tick": 10104,
+      "time": 505,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 10365,
+      "time": 518,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~535 value",
+      "x": 727.2943940640693,
+      "y": 1758.7488000942685
+    },
+    {
+      "tick": 11065,
+      "time": 553,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~775 value",
+      "x": 479.97684866318053,
+      "y": 1428.1721271283163
+    },
+    {
+      "tick": 11429,
+      "time": 571,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge (Fish) lost a Coral Throne!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 11765,
+      "time": 588,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Reef Surge (Fish) lost ~600 value",
+      "x": 470.91970410538306,
+      "y": 1146.1785725281213
+    },
+    {
+      "tick": 12191,
+      "time": 609,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge (Fish) was defeated"
+    }
+  ]
+}

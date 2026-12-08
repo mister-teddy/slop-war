@@ -1,0 +1,152 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:16:57.153Z",
+  "map": "twin-craters",
+  "seed": 304479424,
+  "players": [
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Crimson Tide (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "01M99JQ93W59W0WZCJ034E9CRK",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2965753808,
+    "turningPointTick": 7290,
+    "summary": "Match ended in a draw after 20m00s."
+  },
+  "milestones": [
+    {
+      "tick": 1913,
+      "time": 95,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2480
+    },
+    {
+      "tick": 2447,
+      "time": 122,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 2576,
+      "y": 2480
+    },
+    {
+      "tick": 2578,
+      "time": 128,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 528
+    },
+    {
+      "tick": 2662,
+      "time": 133,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Nacre Forge",
+      "x": 688,
+      "y": 624
+    },
+    {
+      "tick": 2945,
+      "time": 147,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 2448,
+      "y": 2608
+    },
+    {
+      "tick": 6797,
+      "time": 339,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+      "x": 480,
+      "y": 352
+    },
+    {
+      "tick": 6816,
+      "time": 340,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Tide Archive",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 7530,
+      "time": 376,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Forge Pack (Bears) lost ~363 value",
+      "x": 772.7005323579522,
+      "y": 832.6914022642696
+    },
+    {
+      "tick": 7840,
+      "time": 392,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Armory",
+      "x": 2672,
+      "y": 2736
+    },
+    {
+      "tick": 10434,
+      "time": 521,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide (Fish) teched to Skyreef Roost",
+      "x": 752,
+      "y": 432
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:14:08.647Z",
+  "map": "twin-craters",
+  "seed": 1676317659,
+  "players": [
+    {
+      "name": "Moth Brood (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13591,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99BDBJK1PVVJ0946NJQTS0R",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3320221922,
+    "turningPointTick": 10593,
+    "summary": "Moss Vanguard (Plants) won in 11m19s — decisive moment at 9:01: Moth Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3992,
+      "time": 199,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 4153,
+      "time": 207,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5062,
+      "time": 253,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5839,
+      "time": 291,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 9184,
+      "time": 459,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 9750,
+      "time": 487,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 10833,
+      "time": 541,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 11767,
+      "time": 588,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 464,
+      "y": 656
+    },
+    {
+      "tick": 12643,
+      "time": 632,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 688
+    },
+    {
+      "tick": 12791,
+      "time": 639,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 496
+    },
+    {
+      "tick": 12971,
+      "time": 648,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 656
+    },
+    {
+      "tick": 13056,
+      "time": 652,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 613.7180947103893,
+      "y": 479.0429227905587
+    },
+    {
+      "tick": 13263,
+      "time": 663,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13591,
+      "time": 679,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood (Bugs) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:18:48.204Z",
+  "map": "frostline",
+  "seed": 1673862030,
+  "players": [
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Moth Brood (Bugs)",
+      "race": "bugs",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9131,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99SJZJ2P9WC0QK9DNB7F6MD",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3240244074,
+    "turningPointTick": 7604,
+    "summary": "Forge Pack (Bears) won in 7m36s — decisive moment at 6:32: Moth Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 2312,
+      "time": 115,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 3056,
+      "y": 1200
+    },
+    {
+      "tick": 2914,
+      "time": 145,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 3152,
+      "y": 1200
+    },
+    {
+      "tick": 3269,
+      "time": 163,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 7386,
+      "time": 369,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 378.0256220641121,
+      "y": 1328.496258769163
+    },
+    {
+      "tick": 7577,
+      "time": 378,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Armory",
+      "x": 3216,
+      "y": 1456
+    },
+    {
+      "tick": 7844,
+      "time": 392,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 8039,
+      "time": 401,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 624,
+      "y": 1200
+    },
+    {
+      "tick": 8572,
+      "time": 428,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 560,
+      "y": 1040
+    },
+    {
+      "tick": 9015,
+      "time": 450,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 112,
+      "y": 1520
+    },
+    {
+      "tick": 9122,
+      "time": 456,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 112,
+      "y": 1520
+    },
+    {
+      "tick": 9131,
+      "time": 456,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood (Bugs) was defeated"
+    }
+  ]
+}

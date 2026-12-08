@@ -1,0 +1,197 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:19:00.766Z",
+  "map": "twin-craters",
+  "seed": 786544146,
+  "players": [
+    {
+      "name": "Forge Pack (Bears)",
+      "race": "bears",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1",
+      "raceRef": "mister-teddy/bears@1"
+    },
+    {
+      "name": "Commander (Bears)",
+      "race": "bears",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/commander@3",
+      "raceRef": "mister-teddy/bears@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9771,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99SKD7J50XAWFNG3YT63M0Z",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander (Bears)",
+        "race": "bears",
+        "raceHash": "b4449f40fe9e4e8f",
+        "botId": "mister-teddy/commander@3",
+        "botHash": "9eb5d24b1f8052c3",
+        "faults": 0,
+        "rejectedCommands": 13,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1438092657,
+    "turningPointTick": 6434,
+    "summary": "Forge Pack (Bears) won in 8m08s — decisive moment at 5:33: Commander (Bears) lost a Grand Lodge!."
+  },
+  "milestones": [
+    {
+      "tick": 1913,
+      "time": 95,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Bunkhouse",
+      "x": 2480,
+      "y": 2480
+    },
+    {
+      "tick": 2447,
+      "time": 122,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Workshop",
+      "x": 2576,
+      "y": 2480
+    },
+    {
+      "tick": 2925,
+      "time": 146,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack (Bears) teched to Steamworks",
+      "x": 2448,
+      "y": 2608
+    },
+    {
+      "tick": 3876,
+      "time": 193,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander (Bears) expanded (Grand Lodge)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 4193,
+      "time": 209,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Bunkhouse",
+      "x": 528,
+      "y": 688
+    },
+    {
+      "tick": 4414,
+      "time": 220,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Workshop",
+      "x": 784,
+      "y": 432
+    },
+    {
+      "tick": 5851,
+      "time": 292,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Steamworks",
+      "x": 368,
+      "y": 752
+    },
+    {
+      "tick": 6166,
+      "time": 308,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~525 value",
+      "x": 1185.1683403809056,
+      "y": 572.2921261081528
+    },
+    {
+      "tick": 6356,
+      "time": 317,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander (Bears) teched to Armory",
+      "x": 784,
+      "y": 560
+    },
+    {
+      "tick": 6674,
+      "time": 333,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 8038,
+      "time": 401,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~283 value",
+      "x": 1090.5061503612164,
+      "y": 742.9218252359126
+    },
+    {
+      "tick": 8988,
+      "time": 449,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~430 value",
+      "x": 597.8569520661786,
+      "y": 624.5057421837823
+    },
+    {
+      "tick": 9313,
+      "time": 465,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander (Bears) lost a Grand Lodge!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9771,
+      "time": 488,
+      "kind": "gg",
+      "player": 1,
+      "text": "Commander (Bears) was defeated"
+    },
+    {
+      "tick": 9771,
+      "time": 488,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Commander (Bears) lost ~470 value",
+      "x": 442.70461017818025,
+      "y": 633.5368481692099
+    }
+  ]
+}

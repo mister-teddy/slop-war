@@ -1,0 +1,215 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:20:43.931Z",
+  "map": "twin-craters",
+  "seed": 361895391,
+  "players": [
+    {
+      "name": "Vine Raid (Plants)",
+      "race": "plants",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@1",
+      "raceRef": "mister-teddy/plants@1"
+    },
+    {
+      "name": "Prism Reef (Fish)",
+      "race": "fish",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/prism-reef@1",
+      "raceRef": "mister-teddy/fish@1"
+    }
+  ],
+  "log": [],
+  "ticks": 16061,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01M99VZ5T6Q5HEPM4KSQGZGAGQ",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Prism Reef (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 698639293,
+    "turningPointTick": 15270,
+    "summary": "Vine Raid (Plants) won in 13m23s — decisive moment at 8:56: Vine Raid (Plants) lost a Sunbloom Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 2748,
+      "time": 137,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef (Fish) teched to Spawning Grotto",
+      "x": 688,
+      "y": 592
+    },
+    {
+      "tick": 3299,
+      "time": 164,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef (Fish) teched to Nacre Forge",
+      "x": 560,
+      "y": 656
+    },
+    {
+      "tick": 4014,
+      "time": 200,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef (Fish) teched to Tide Archive",
+      "x": 720,
+      "y": 496
+    },
+    {
+      "tick": 4858,
+      "time": 242,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 4965,
+      "time": 248,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef (Fish) teched to Skyreef Roost",
+      "x": 592,
+      "y": 432
+    },
+    {
+      "tick": 7098,
+      "time": 354,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~310 value",
+      "x": 2218.7477560458033,
+      "y": 2258.903075894073
+    },
+    {
+      "tick": 7798,
+      "time": 389,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~360 value",
+      "x": 1980.4488837919303,
+      "y": 2462.0591202976066
+    },
+    {
+      "tick": 8498,
+      "time": 424,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Vine Raid (Plants) lost ~450 value",
+      "x": 1656.6950732077255,
+      "y": 2778.1349030730507
+    },
+    {
+      "tick": 10703,
+      "time": 535,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~490 value",
+      "x": 1759.6964850571057,
+      "y": 2405.6664502673525
+    },
+    {
+      "tick": 10724,
+      "time": 536,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 11403,
+      "time": 570,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~885 value",
+      "x": 2069.943541542516,
+      "y": 2517.8297705553077
+    },
+    {
+      "tick": 13066,
+      "time": 653,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~348 value",
+      "x": 2180.4416047398713,
+      "y": 2221.3724142961532
+    },
+    {
+      "tick": 14110,
+      "time": 705,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~438 value",
+      "x": 888.554977241115,
+      "y": 818.0929989354826
+    },
+    {
+      "tick": 14810,
+      "time": 740,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~600 value",
+      "x": 615.2297827850867,
+      "y": 646.055010550199
+    },
+    {
+      "tick": 15510,
+      "time": 775,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Prism Reef (Fish) lost ~950 value",
+      "x": 556.1517405023817,
+      "y": 527.7020258571325
+    },
+    {
+      "tick": 15886,
+      "time": 794,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Prism Reef (Fish) lost a Coral Throne!",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 16061,
+      "time": 803,
+      "kind": "gg",
+      "player": 1,
+      "text": "Prism Reef (Fish) was defeated"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:14:32.730Z",
+  "map": "frostline",
+  "seed": 2129760478,
+  "players": [
+    {
+      "name": "Moth Brood (Bugs)",
+      "race": "bugs",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1",
+      "raceRef": "mister-teddy/bugs@1"
+    },
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@1",
+      "raceRef": "mister-teddy/birds@1"
+    }
+  ],
+  "log": [],
+  "ticks": 8041,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99BDQ9KER7NW93B82QCSQDD",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs",
+        "raceHash": "839b92da58bbdbb1",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@1",
+        "botHash": "cd0aba94b270ca8f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 775011468,
+    "turningPointTick": 6644,
+    "summary": "Sky Talon (Birds) won in 6m42s — decisive moment at 5:44: Moth Brood (Bugs) lost a Hive Heart!."
+  },
+  "milestones": [
+    {
+      "tick": 3596,
+      "time": 179,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4084,
+      "time": 204,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 4154,
+      "time": 207,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 688,
+      "y": 1136
+    },
+    {
+      "tick": 4597,
+      "time": 229,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 464,
+      "y": 1104
+    },
+    {
+      "tick": 5624,
+      "time": 281,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+      "x": 3024,
+      "y": 1488
+    },
+    {
+      "tick": 6884,
+      "time": 344,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 7177,
+      "time": 358,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1488
+    },
+    {
+      "tick": 7233,
+      "time": 361,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+      "x": 3287.5763633400506,
+      "y": 1442.3966521113807
+    },
+    {
+      "tick": 7461,
+      "time": 373,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 3024,
+      "y": 1328
+    },
+    {
+      "tick": 7823,
+      "time": 391,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood (Bugs) lost a Hive Heart!",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 8041,
+      "time": 402,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood (Bugs) was defeated"
+    }
+  ]
+}

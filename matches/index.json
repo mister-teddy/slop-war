@@ -1,6 +1,5525 @@
 {
   "matches": [
     {
+      "id": "01M99Y9HYC5638E7ZBC5W5P0MX",
+      "date": "2026-12-08T06:21:39.672Z",
+      "map": "frostline",
+      "durationSec": 436,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v2",
+        "bot": "cobalt-lynx/reef-surge@2",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v2",
+        "bot": "amber-wren/sky-talon@2",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -5,
+      "summary": "Sky Talon (Birds) won in 7m16s — decisive moment at 6:35: Reef Surge (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 1812,
+          "time": 90,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 2960,
+          "y": 1392
+        },
+        {
+          "tick": 3596,
+          "time": 179,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4193,
+          "time": 209,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 3056,
+          "y": 1392
+        },
+        {
+          "tick": 4513,
+          "time": 225,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 592,
+          "y": 1360
+        },
+        {
+          "tick": 4571,
+          "time": 228,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 688,
+          "y": 1136
+        },
+        {
+          "tick": 5198,
+          "time": 259,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 5853,
+          "time": 292,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 3152,
+          "y": 1456
+        },
+        {
+          "tick": 6887,
+          "time": 344,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~500 value",
+          "x": 2978.473631164641,
+          "y": 1369.4656437265874
+        },
+        {
+          "tick": 7587,
+          "time": 379,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~1143 value",
+          "x": 3254.366196663197,
+          "y": 1329.3551019051167
+        },
+        {
+          "tick": 7919,
+          "time": 395,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 8287,
+          "time": 414,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~600 value",
+          "x": 3207.296308264453,
+          "y": 1244.1607775369955
+        },
+        {
+          "tick": 8644,
+          "time": 432,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 8721,
+          "time": 436,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 7347,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99Y9HYC5638E7ZBC5W5P0MX.replay.json"
+    },
+    {
+      "id": "01M99XHDJDXNX6GKVCDSBT9QH7",
+      "date": "2026-12-08T06:21:28.288Z",
+      "map": "frostline",
+      "durationSec": 641,
+      "challenger": {
+        "handle": "pixel-fox",
+        "entry": "bots/prism-reef/v1",
+        "bot": "pixel-fox/prism-reef@1",
+        "name": "Prism Reef (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "winner": 0,
+      "eloDelta": 21,
+      "summary": "Prism Reef (Fish) won in 10m41s — decisive moment at 9:53: Crimson Tide (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 2104,
+          "time": 105,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 656,
+          "y": 1200
+        },
+        {
+          "tick": 2128,
+          "time": 106,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 656,
+          "y": 1296
+        },
+        {
+          "tick": 2811,
+          "time": 140,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Spawning Grotto",
+          "x": 2960,
+          "y": 1392
+        },
+        {
+          "tick": 3386,
+          "time": 169,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Nacre Forge",
+          "x": 3056,
+          "y": 1392
+        },
+        {
+          "tick": 4179,
+          "time": 208,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Tide Archive",
+          "x": 3088,
+          "y": 1200
+        },
+        {
+          "tick": 5173,
+          "time": 258,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Skyreef Roost",
+          "x": 2864,
+          "y": 1168
+        },
+        {
+          "tick": 5518,
+          "time": 275,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 624,
+          "y": 1392
+        },
+        {
+          "tick": 5910,
+          "time": 295,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 448,
+          "y": 1344
+        },
+        {
+          "tick": 6562,
+          "time": 328,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~333 value",
+          "x": 2777.517166753579,
+          "y": 1163.3360966042912
+        },
+        {
+          "tick": 7807,
+          "time": 390,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~518 value",
+          "x": 2003.1559850277467,
+          "y": 670.8912728648382
+        },
+        {
+          "tick": 9057,
+          "time": 452,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~333 value",
+          "x": 919.0575474201763,
+          "y": 1922.6234578409264
+        },
+        {
+          "tick": 9757,
+          "time": 487,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~513 value",
+          "x": 867.6086987643005,
+          "y": 1441.0094743797356
+        },
+        {
+          "tick": 10457,
+          "time": 522,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~580 value",
+          "x": 895.0042976751704,
+          "y": 1659.0187040982134
+        },
+        {
+          "tick": 11157,
+          "time": 557,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~835 value",
+          "x": 676.1697119620129,
+          "y": 1431.2596859953387
+        },
+        {
+          "tick": 11873,
+          "time": 593,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Crimson Tide (Fish) lost a Coral Throne!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 12821,
+          "time": 641,
+          "kind": "gg",
+          "player": 1,
+          "text": "Crimson Tide (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 11633,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99XHDJDXNX6GKVCDSBT9QH7.replay.json"
+    },
+    {
+      "id": "01M99XH2TNMKPPV6TDTDHD1F4M",
+      "date": "2026-12-08T06:21:09.983Z",
+      "map": "twin-craters",
+      "durationSec": 527,
+      "challenger": {
+        "handle": "pixel-fox",
+        "entry": "bots/ember-swarm/v1",
+        "bot": "pixel-fox/ember-swarm@1",
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "winner": 1,
+      "eloDelta": -10,
+      "summary": "Forge Pack (Bears) won in 8m47s — decisive moment at 8:24: Ember Swarm (Bugs) lost a Brood Lair!.",
+      "milestones": [
+        {
+          "tick": 2054,
+          "time": 102,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 336,
+          "y": 336
+        },
+        {
+          "tick": 2996,
+          "time": 149,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 3303,
+          "time": 165,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 432,
+          "y": 336
+        },
+        {
+          "tick": 5796,
+          "time": 289,
+          "kind": "expand",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) expanded (Brood Lair)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 7090,
+          "time": 354,
+          "kind": "tech",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) teched to Wasp Spire",
+          "x": 2480,
+          "y": 2576
+        },
+        {
+          "tick": 8752,
+          "time": 437,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~413 value",
+          "x": 2390.8441058167714,
+          "y": 2306.0669117615566
+        },
+        {
+          "tick": 9566,
+          "time": 478,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~545 value",
+          "x": 2501.9407480784926,
+          "y": 2448.451933525131
+        },
+        {
+          "tick": 10083,
+          "time": 504,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) lost a Brood Lair!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 10300,
+          "time": 515,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+          "x": 2670.426976562257,
+          "y": 2689.279939227448
+        },
+        {
+          "tick": 10348,
+          "time": 517,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 10551,
+          "time": 527,
+          "kind": "gg",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 10108,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99XH2TNMKPPV6TDTDHD1F4M.replay.json"
+    },
+    {
+      "id": "01M99WKA2TDG7PWETM4XRQP68C",
+      "date": "2026-12-08T06:20:58.597Z",
+      "map": "twin-craters",
+      "durationSec": 490,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v2",
+        "bot": "amber-wren/sky-talon@2",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -5,
+      "summary": "Sky Talon (Birds) won in 8m10s — decisive moment at 6:34: Reef Surge (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 2297,
+          "time": 114,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 688,
+          "y": 528
+        },
+        {
+          "tick": 4000,
+          "time": 200,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 4309,
+          "time": 215,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 688,
+          "y": 624
+        },
+        {
+          "tick": 4766,
+          "time": 238,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 2320,
+          "y": 2416
+        },
+        {
+          "tick": 4914,
+          "time": 245,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 4975,
+          "time": 248,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 2576,
+          "y": 2352
+        },
+        {
+          "tick": 5154,
+          "time": 257,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 7894,
+          "time": 394,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 7933,
+          "time": 396,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~490 value",
+          "x": 1509.4360425213488,
+          "y": 344.75444548039513
+        },
+        {
+          "tick": 8633,
+          "time": 431,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~725 value",
+          "x": 611.4584248071047,
+          "y": 533.3646950119006
+        },
+        {
+          "tick": 9333,
+          "time": 466,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~1425 value",
+          "x": 461.5988293305814,
+          "y": 421.28934628622216
+        },
+        {
+          "tick": 9360,
+          "time": 468,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Elder Nest)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 9501,
+          "time": 475,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 9801,
+          "time": 490,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 9093,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99WKA2TDG7PWETM4XRQP68C.replay.json"
+    },
+    {
+      "id": "01M99VZ5T6Q5HEPM4KSQGZGAGQ",
+      "date": "2026-12-08T06:20:43.931Z",
+      "map": "twin-craters",
+      "durationSec": 803,
+      "challenger": {
+        "handle": "scarlet-vole",
+        "entry": "bots/vine-raid/v1",
+        "bot": "mister-teddy/vine-raid@1",
+        "name": "Vine Raid (Plants)",
+        "race": "plants"
+      },
+      "defender": {
+        "handle": "pixel-fox",
+        "entry": "bots/prism-reef/v1",
+        "bot": "pixel-fox/prism-reef@1",
+        "name": "Prism Reef (Fish)",
+        "race": "fish"
+      },
+      "winner": 0,
+      "eloDelta": 15,
+      "summary": "Vine Raid (Plants) won in 13m23s — decisive moment at 8:56: Vine Raid (Plants) lost a Sunbloom Heart!.",
+      "milestones": [
+        {
+          "tick": 2748,
+          "time": 137,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef (Fish) teched to Spawning Grotto",
+          "x": 688,
+          "y": 592
+        },
+        {
+          "tick": 3299,
+          "time": 164,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef (Fish) teched to Nacre Forge",
+          "x": 560,
+          "y": 656
+        },
+        {
+          "tick": 4014,
+          "time": 200,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef (Fish) teched to Tide Archive",
+          "x": 720,
+          "y": 496
+        },
+        {
+          "tick": 4858,
+          "time": 242,
+          "kind": "expand",
+          "player": 0,
+          "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 4965,
+          "time": 248,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef (Fish) teched to Skyreef Roost",
+          "x": 592,
+          "y": 432
+        },
+        {
+          "tick": 7098,
+          "time": 354,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~310 value",
+          "x": 2218.7477560458033,
+          "y": 2258.903075894073
+        },
+        {
+          "tick": 7798,
+          "time": 389,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Vine Raid (Plants) lost ~360 value",
+          "x": 1980.4488837919303,
+          "y": 2462.0591202976066
+        },
+        {
+          "tick": 8498,
+          "time": 424,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Vine Raid (Plants) lost ~450 value",
+          "x": 1656.6950732077255,
+          "y": 2778.1349030730507
+        },
+        {
+          "tick": 10703,
+          "time": 535,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~490 value",
+          "x": 1759.6964850571057,
+          "y": 2405.6664502673525
+        },
+        {
+          "tick": 10724,
+          "time": 536,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 11403,
+          "time": 570,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~885 value",
+          "x": 2069.943541542516,
+          "y": 2517.8297705553077
+        },
+        {
+          "tick": 13066,
+          "time": 653,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~348 value",
+          "x": 2180.4416047398713,
+          "y": 2221.3724142961532
+        },
+        {
+          "tick": 14110,
+          "time": 705,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~438 value",
+          "x": 888.554977241115,
+          "y": 818.0929989354826
+        },
+        {
+          "tick": 14810,
+          "time": 740,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~600 value",
+          "x": 615.2297827850867,
+          "y": 646.055010550199
+        },
+        {
+          "tick": 15510,
+          "time": 775,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Prism Reef (Fish) lost ~950 value",
+          "x": 556.1517405023817,
+          "y": 527.7020258571325
+        },
+        {
+          "tick": 15886,
+          "time": 794,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Prism Reef (Fish) lost a Coral Throne!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 16061,
+          "time": 803,
+          "kind": "gg",
+          "player": 1,
+          "text": "Prism Reef (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 15270,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99VZ5T6Q5HEPM4KSQGZGAGQ.replay.json"
+    },
+    {
+      "id": "01M99V98G2VPNSJF908QCSYGN8",
+      "date": "2026-12-08T06:20:17.778Z",
+      "map": "twin-craters",
+      "durationSec": 798,
+      "challenger": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "defender": {
+        "handle": "copper-moth",
+        "entry": "bots/timber-blitz/v2",
+        "bot": "copper-moth/timber-blitz@2",
+        "name": "Timber Blitz (Bears)",
+        "race": "bears"
+      },
+      "winner": 0,
+      "eloDelta": 20,
+      "summary": "Moss Vanguard (Plants) won in 13m18s — decisive moment at 11:52: Timber Blitz (Bears) lost a Grand Lodge!.",
+      "milestones": [
+        {
+          "tick": 2501,
+          "time": 125,
+          "kind": "tech",
+          "player": 1,
+          "text": "Timber Blitz (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2384
+        },
+        {
+          "tick": 3020,
+          "time": 151,
+          "kind": "tech",
+          "player": 1,
+          "text": "Timber Blitz (Bears) teched to Workshop",
+          "x": 2352,
+          "y": 2512
+        },
+        {
+          "tick": 4052,
+          "time": 202,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 4114,
+          "time": 205,
+          "kind": "tech",
+          "player": 1,
+          "text": "Timber Blitz (Bears) teched to Armory",
+          "x": 2608,
+          "y": 2448
+        },
+        {
+          "tick": 5172,
+          "time": 258,
+          "kind": "tech",
+          "player": 1,
+          "text": "Timber Blitz (Bears) teched to Steamworks",
+          "x": 2448,
+          "y": 2224
+        },
+        {
+          "tick": 5358,
+          "time": 267,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 7758,
+          "time": 387,
+          "kind": "expand",
+          "player": 1,
+          "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 9888,
+          "time": 494,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10066,
+          "time": 503,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~508 value",
+          "x": 1717.6357762418295,
+          "y": 1257.0680955197677
+        },
+        {
+          "tick": 10490,
+          "time": 524,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 336,
+          "y": 1488
+        },
+        {
+          "tick": 11223,
+          "time": 561,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~425 value",
+          "x": 2234.2360384363465,
+          "y": 2200.0892372451203
+        },
+        {
+          "tick": 12119,
+          "time": 605,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~498 value",
+          "x": 2365.204504245791,
+          "y": 2246.3820549263596
+        },
+        {
+          "tick": 12896,
+          "time": 644,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~450 value",
+          "x": 2458.913842982568,
+          "y": 2370.6085585077244
+        },
+        {
+          "tick": 13596,
+          "time": 679,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~900 value",
+          "x": 2279.078142511252,
+          "y": 2441.3808697424224
+        },
+        {
+          "tick": 14247,
+          "time": 712,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 14296,
+          "time": 714,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~650 value",
+          "x": 2371.135253337117,
+          "y": 2438.431813304468
+        },
+        {
+          "tick": 14996,
+          "time": 749,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Timber Blitz (Bears) lost ~643 value",
+          "x": 2079.916302218457,
+          "y": 2502.417364170858
+        },
+        {
+          "tick": 15575,
+          "time": 778,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Timber Blitz (Bears) lost a Grand Lodge!",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 15961,
+          "time": 798,
+          "kind": "gg",
+          "player": 1,
+          "text": "Timber Blitz (Bears) was defeated"
+        }
+      ],
+      "turningPointTick": 14056,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99V98G2VPNSJF908QCSYGN8.replay.json"
+    },
+    {
+      "id": "01M99V8VST1PMW4MN5M1PAG69P",
+      "date": "2026-12-08T06:19:45.504Z",
+      "map": "frostline",
+      "durationSec": 674,
+      "challenger": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "defender": {
+        "handle": "fern-viper",
+        "entry": "bots/viper-brood/v1",
+        "bot": "fern-viper/viper-brood@1",
+        "name": "Viper Brood (Bugs)",
+        "race": "bugs"
+      },
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Moss Vanguard (Plants) won in 11m14s — decisive moment at 10:40: Viper Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 4628,
+          "time": 231,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 5906,
+          "time": 295,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 10228,
+          "time": 511,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 10866,
+          "time": 543,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 12266,
+          "time": 613,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Viper Brood (Bugs) lost ~525 value",
+          "x": 432.7216588223302,
+          "y": 1336.8101336514976
+        },
+        {
+          "tick": 12804,
+          "time": 640,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 13209,
+          "time": 660,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 560,
+          "y": 1040
+        },
+        {
+          "tick": 13481,
+          "time": 674,
+          "kind": "gg",
+          "player": 1,
+          "text": "Viper Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 12564,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99V8VST1PMW4MN5M1PAG69P.replay.json"
+    },
+    {
+      "id": "01M99TF7VKRZNV8T8FCYZ0MTGE",
+      "date": "2026-12-08T06:19:26.743Z",
+      "map": "frostline",
+      "durationSec": 380,
+      "challenger": {
+        "handle": "fern-viper",
+        "entry": "bots/viper-brood/v1",
+        "bot": "fern-viper/viper-brood@1",
+        "name": "Viper Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v2",
+        "bot": "amber-wren/sky-talon@2",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -7,
+      "summary": "Sky Talon (Birds) won in 6m20s — decisive moment at 5:41: Viper Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3596,
+          "time": 179,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4513,
+          "time": 225,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 592,
+          "y": 1360
+        },
+        {
+          "tick": 4571,
+          "time": 228,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 688,
+          "y": 1136
+        },
+        {
+          "tick": 6755,
+          "time": 337,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Viper Brood (Bugs) lost ~550 value",
+          "x": 3289.196492629347,
+          "y": 1346.1761816199883
+        },
+        {
+          "tick": 6826,
+          "time": 341,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1328
+        },
+        {
+          "tick": 6906,
+          "time": 345,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1488
+        },
+        {
+          "tick": 6955,
+          "time": 347,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1168
+        },
+        {
+          "tick": 7263,
+          "time": 363,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 7310,
+          "time": 365,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1328
+        },
+        {
+          "tick": 7378,
+          "time": 368,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1168
+        },
+        {
+          "tick": 7611,
+          "time": 380,
+          "kind": "gg",
+          "player": 0,
+          "text": "Viper Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 6586,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99TF7VKRZNV8T8FCYZ0MTGE.replay.json"
+    },
+    {
+      "id": "01M99TF203CRG7CV4CMFQ3PHH9",
+      "date": "2026-12-08T06:19:18.643Z",
+      "map": "twin-craters",
+      "durationSec": 591,
+      "challenger": {
+        "handle": "fern-viper",
+        "entry": "bots/viper-brood/v1",
+        "bot": "fern-viper/viper-brood@1",
+        "name": "Viper Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "winner": 1,
+      "eloDelta": -18,
+      "summary": "Moss Vanguard (Plants) won in 9m51s — decisive moment at 8:06: Viper Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3936,
+          "time": 196,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 4791,
+          "time": 239,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5002,
+          "time": 250,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 8788,
+          "time": 439,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 9474,
+          "time": 473,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 9726,
+          "time": 486,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 10301,
+          "time": 515,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 656
+        },
+        {
+          "tick": 10562,
+          "time": 528,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 10719,
+          "time": 535,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 11059,
+          "time": 552,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 11125,
+          "time": 556,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 624
+        },
+        {
+          "tick": 11283,
+          "time": 564,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 11297,
+          "time": 564,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Viper Brood (Bugs) lost ~500 value",
+          "x": 539.2600493060612,
+          "y": 431.8782857593326
+        },
+        {
+          "tick": 11831,
+          "time": 591,
+          "kind": "gg",
+          "player": 0,
+          "text": "Viper Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 9486,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99TF203CRG7CV4CMFQ3PHH9.replay.json"
+    },
+    {
+      "id": "01M99SKD7J50XAWFNG3YT63M0Z",
+      "date": "2026-12-08T06:19:00.766Z",
+      "map": "twin-craters",
+      "durationSec": 488,
+      "challenger": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "mister-teddy",
+        "entry": "bots/commander/v3",
+        "bot": "mister-teddy/commander@3",
+        "name": "Commander (Bears)",
+        "race": "bears"
+      },
+      "winner": 0,
+      "eloDelta": 22,
+      "summary": "Forge Pack (Bears) won in 8m08s — decisive moment at 5:33: Commander (Bears) lost a Grand Lodge!.",
+      "milestones": [
+        {
+          "tick": 1913,
+          "time": 95,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2480
+        },
+        {
+          "tick": 2447,
+          "time": 122,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 2576,
+          "y": 2480
+        },
+        {
+          "tick": 2925,
+          "time": 146,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 2448,
+          "y": 2608
+        },
+        {
+          "tick": 3876,
+          "time": 193,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 4193,
+          "time": 209,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Bunkhouse",
+          "x": 528,
+          "y": 688
+        },
+        {
+          "tick": 4414,
+          "time": 220,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Workshop",
+          "x": 784,
+          "y": 432
+        },
+        {
+          "tick": 5851,
+          "time": 292,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Steamworks",
+          "x": 368,
+          "y": 752
+        },
+        {
+          "tick": 6166,
+          "time": 308,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Commander (Bears) lost ~525 value",
+          "x": 1185.1683403809056,
+          "y": 572.2921261081528
+        },
+        {
+          "tick": 6356,
+          "time": 317,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Armory",
+          "x": 784,
+          "y": 560
+        },
+        {
+          "tick": 6674,
+          "time": 333,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander (Bears) lost a Grand Lodge!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 8038,
+          "time": 401,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Commander (Bears) lost ~283 value",
+          "x": 1090.5061503612164,
+          "y": 742.9218252359126
+        },
+        {
+          "tick": 8988,
+          "time": 449,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Commander (Bears) lost ~430 value",
+          "x": 597.8569520661786,
+          "y": 624.5057421837823
+        },
+        {
+          "tick": 9313,
+          "time": 465,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander (Bears) lost a Grand Lodge!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 9771,
+          "time": 488,
+          "kind": "gg",
+          "player": 1,
+          "text": "Commander (Bears) was defeated"
+        },
+        {
+          "tick": 9771,
+          "time": 488,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Commander (Bears) lost ~470 value",
+          "x": 442.70461017818025,
+          "y": 633.5368481692099
+        }
+      ],
+      "turningPointTick": 6434,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99SKD7J50XAWFNG3YT63M0Z.replay.json"
+    },
+    {
+      "id": "01M99SJZJ2P9WC0QK9DNB7F6MD",
+      "date": "2026-12-08T06:18:48.205Z",
+      "map": "frostline",
+      "durationSec": 456,
+      "challenger": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "winner": 0,
+      "eloDelta": 15,
+      "summary": "Forge Pack (Bears) won in 7m36s — decisive moment at 6:32: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 2312,
+          "time": 115,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 3056,
+          "y": 1200
+        },
+        {
+          "tick": 2914,
+          "time": 145,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 3152,
+          "y": 1200
+        },
+        {
+          "tick": 3269,
+          "time": 163,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 3024,
+          "y": 1328
+        },
+        {
+          "tick": 7386,
+          "time": 369,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 378.0256220641121,
+          "y": 1328.496258769163
+        },
+        {
+          "tick": 7577,
+          "time": 378,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Armory",
+          "x": 3216,
+          "y": 1456
+        },
+        {
+          "tick": 7844,
+          "time": 392,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 8039,
+          "time": 401,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 1200
+        },
+        {
+          "tick": 8572,
+          "time": 428,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 560,
+          "y": 1040
+        },
+        {
+          "tick": 9015,
+          "time": 450,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 112,
+          "y": 1520
+        },
+        {
+          "tick": 9122,
+          "time": 456,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 112,
+          "y": 1520
+        },
+        {
+          "tick": 9131,
+          "time": 456,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 7604,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99SJZJ2P9WC0QK9DNB7F6MD.replay.json"
+    },
+    {
+      "id": "01M99NX2XYED2527D0DM0TPVWV",
+      "date": "2026-12-08T06:18:39.258Z",
+      "map": "frostline",
+      "durationSec": 404,
+      "challenger": {
+        "handle": "pixel-fox",
+        "entry": "bots/ember-swarm/v1",
+        "bot": "pixel-fox/ember-swarm@1",
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "winner": 1,
+      "eloDelta": -6,
+      "summary": "Crimson Tide (Fish) won in 6m44s — decisive moment at 6:19: Ember Swarm (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 2098,
+          "time": 104,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 656,
+          "y": 1200
+        },
+        {
+          "tick": 2107,
+          "time": 105,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 656,
+          "y": 1296
+        },
+        {
+          "tick": 5524,
+          "time": 276,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 624,
+          "y": 1392
+        },
+        {
+          "tick": 5839,
+          "time": 291,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 448,
+          "y": 1344
+        },
+        {
+          "tick": 6760,
+          "time": 338,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+          "x": 3285.578381376356,
+          "y": 1278.3689458992708
+        },
+        {
+          "tick": 7593,
+          "time": 379,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 8081,
+          "time": 404,
+          "kind": "gg",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 7353,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99NX2XYED2527D0DM0TPVWV.replay.json"
+    },
+    {
+      "id": "01M99NWW360ZKY0R4ES59RYY5M",
+      "date": "2026-12-08T06:18:30.345Z",
+      "map": "twin-craters",
+      "durationSec": 697,
+      "challenger": {
+        "handle": "pixel-fox",
+        "entry": "bots/prism-reef/v1",
+        "bot": "pixel-fox/prism-reef@1",
+        "name": "Prism Reef (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v2",
+        "bot": "amber-wren/sky-talon@2",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -7,
+      "summary": "Sky Talon (Birds) won in 11m37s — decisive moment at 11:06: Prism Reef (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 2387,
+          "time": 119,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Spawning Grotto",
+          "x": 2544,
+          "y": 2448
+        },
+        {
+          "tick": 2956,
+          "time": 147,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Nacre Forge",
+          "x": 2416,
+          "y": 2576
+        },
+        {
+          "tick": 3468,
+          "time": 173,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 3633,
+          "time": 181,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Tide Archive",
+          "x": 2416,
+          "y": 2352
+        },
+        {
+          "tick": 4542,
+          "time": 227,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 496,
+          "y": 720
+        },
+        {
+          "tick": 4717,
+          "time": 235,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef (Fish) teched to Skyreef Roost",
+          "x": 2608,
+          "y": 2352
+        },
+        {
+          "tick": 4934,
+          "time": 246,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5303,
+          "time": 265,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 592,
+          "y": 720
+        },
+        {
+          "tick": 7595,
+          "time": 379,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~610 value",
+          "x": 2503.5843512324213,
+          "y": 2310.0622914218125
+        },
+        {
+          "tick": 8295,
+          "time": 414,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Sky Talon (Birds) lost ~540 value",
+          "x": 2528.388672380138,
+          "y": 2341.035390834269
+        },
+        {
+          "tick": 9892,
+          "time": 494,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Elder Nest)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10043,
+          "time": 502,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~425 value",
+          "x": 715.9613986781799,
+          "y": 783.3277555766172
+        },
+        {
+          "tick": 10474,
+          "time": 523,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef (Fish) expanded (Coral Throne)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 10743,
+          "time": 537,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~720 value",
+          "x": 671.9034744632471,
+          "y": 921.5823172861516
+        },
+        {
+          "tick": 10895,
+          "time": 544,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Sky Throne",
+          "x": 816,
+          "y": 560
+        },
+        {
+          "tick": 11374,
+          "time": 568,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 336,
+          "y": 1488
+        },
+        {
+          "tick": 11730,
+          "time": 586,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~425 value",
+          "x": 2255.889175142801,
+          "y": 2189.706477693714
+        },
+        {
+          "tick": 12430,
+          "time": 621,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~945 value",
+          "x": 2562.151015844727,
+          "y": 2472.820396060526
+        },
+        {
+          "tick": 13130,
+          "time": 656,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Prism Reef (Fish) lost ~1228 value",
+          "x": 2641.0449291276777,
+          "y": 2586.1924006267363
+        },
+        {
+          "tick": 13337,
+          "time": 666,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef (Fish) lost a Coral Throne!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 13934,
+          "time": 696,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef (Fish) lost a Coral Throne!",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 13941,
+          "time": 697,
+          "kind": "gg",
+          "player": 0,
+          "text": "Prism Reef (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 12890,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99NWW360ZKY0R4ES59RYY5M.replay.json"
+    },
+    {
+      "id": "01M99N9VTEPMFWB1B2MAKCWA4M",
+      "date": "2026-12-08T06:18:06.921Z",
+      "map": "frostline",
+      "durationSec": 609,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/timber-blitz/v2",
+        "bot": "copper-moth/timber-blitz@2",
+        "name": "Timber Blitz (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "winner": 0,
+      "eloDelta": 10,
+      "summary": "Timber Blitz (Bears) won in 10m09s — decisive moment at 7:24: Reef Surge (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 1673,
+          "time": 83,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 656,
+          "y": 1200
+        },
+        {
+          "tick": 2520,
+          "time": 126,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 656,
+          "y": 1296
+        },
+        {
+          "tick": 2664,
+          "time": 133,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Bunkhouse",
+          "x": 2896,
+          "y": 1328
+        },
+        {
+          "tick": 3168,
+          "time": 158,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Workshop",
+          "x": 3024,
+          "y": 1424
+        },
+        {
+          "tick": 5136,
+          "time": 256,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Armory",
+          "x": 3120,
+          "y": 1168
+        },
+        {
+          "tick": 5622,
+          "time": 281,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 6119,
+          "time": 305,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Steamworks",
+          "x": 2768,
+          "y": 1104
+        },
+        {
+          "tick": 8797,
+          "time": 439,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 624,
+          "y": 1392
+        },
+        {
+          "tick": 8896,
+          "time": 444,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 9665,
+          "time": 483,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Reef Surge (Fish) lost ~335 value",
+          "x": 1212.2496245058808,
+          "y": 1867.0263857896073
+        },
+        {
+          "tick": 10104,
+          "time": 505,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 10365,
+          "time": 518,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Reef Surge (Fish) lost ~535 value",
+          "x": 727.2943940640693,
+          "y": 1758.7488000942685
+        },
+        {
+          "tick": 11065,
+          "time": 553,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Reef Surge (Fish) lost ~775 value",
+          "x": 479.97684866318053,
+          "y": 1428.1721271283163
+        },
+        {
+          "tick": 11429,
+          "time": 571,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 11765,
+          "time": 588,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Reef Surge (Fish) lost ~600 value",
+          "x": 470.91970410538306,
+          "y": 1146.1785725281213
+        },
+        {
+          "tick": 12191,
+          "time": 609,
+          "kind": "gg",
+          "player": 1,
+          "text": "Reef Surge (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 8656,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99N9VTEPMFWB1B2MAKCWA4M.replay.json"
+    },
+    {
+      "id": "01M99N9NYYVJSZDXKKRR1XCTGC",
+      "date": "2026-12-08T06:17:45.909Z",
+      "map": "twin-craters",
+      "durationSec": 531,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "winner": 1,
+      "eloDelta": -17,
+      "summary": "Forge Pack (Bears) won in 8m51s — decisive moment at 5:34: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 1913,
+          "time": 95,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2480
+        },
+        {
+          "tick": 2447,
+          "time": 122,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 2576,
+          "y": 2480
+        },
+        {
+          "tick": 2861,
+          "time": 143,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 2448,
+          "y": 2608
+        },
+        {
+          "tick": 4182,
+          "time": 209,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5681,
+          "time": 284,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Armory",
+          "x": 2480,
+          "y": 2736
+        },
+        {
+          "tick": 6697,
+          "time": 334,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 7601,
+          "time": 380,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 9114,
+          "time": 455,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 560,
+          "y": 656
+        },
+        {
+          "tick": 9245,
+          "time": 462,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 560,
+          "y": 656
+        },
+        {
+          "tick": 9428,
+          "time": 471,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 472.6758628184783,
+          "y": 561.6533504072111
+        },
+        {
+          "tick": 9705,
+          "time": 485,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 10133,
+          "time": 506,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10155,
+          "time": 507,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~550 value",
+          "x": 399.5750429391185,
+          "y": 348.08423204014196
+        },
+        {
+          "tick": 10631,
+          "time": 531,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 6457,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99N9NYYVJSZDXKKRR1XCTGC.replay.json"
+    },
+    {
+      "id": "01M99MSXXQXT3F1R1GNM36HZE4",
+      "date": "2026-12-08T06:17:22.268Z",
+      "map": "frostline",
+      "durationSec": 411,
+      "challenger": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v2",
+        "bot": "amber-wren/sky-talon@2",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "defender": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "winner": 0,
+      "eloDelta": 7,
+      "summary": "Sky Talon (Birds) won in 6m51s — decisive moment at 6:33: Moss Vanguard (Plants) lost a Elder Sunbloom!.",
+      "milestones": [
+        {
+          "tick": 3596,
+          "time": 179,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4147,
+          "time": 207,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 688,
+          "y": 1136
+        },
+        {
+          "tick": 4597,
+          "time": 229,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 464,
+          "y": 1104
+        },
+        {
+          "tick": 4612,
+          "time": 230,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 5902,
+          "time": 295,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6450,
+          "time": 322,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~490 value",
+          "x": 2889.7018426058166,
+          "y": 1621.9660257890614
+        },
+        {
+          "tick": 7150,
+          "time": 357,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~1025 value",
+          "x": 3120.037083959051,
+          "y": 1388.1511659871019
+        },
+        {
+          "tick": 7877,
+          "time": 393,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Elder Sunbloom!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 8223,
+          "time": 411,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 8231,
+          "time": 411,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) was defeated"
+        },
+        {
+          "tick": 8231,
+          "time": 411,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~600 value",
+          "x": 2352.8958331834906,
+          "y": 124.24529081997201
+        }
+      ],
+      "turningPointTick": 6910,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99MSXXQXT3F1R1GNM36HZE4.replay.json"
+    },
+    {
+      "id": "01M99M3FWWDR528DZKCS9ZPAZX",
+      "date": "2026-12-08T06:17:12.044Z",
+      "map": "twin-craters",
+      "durationSec": 568,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "pixel-fox",
+        "entry": "bots/ember-swarm/v1",
+        "bot": "pixel-fox/ember-swarm@1",
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs"
+      },
+      "winner": 0,
+      "eloDelta": 12,
+      "summary": "Reef Surge (Fish) won in 9m28s — decisive moment at 9:13: Ember Swarm (Bugs) lost a Brood Lair!.",
+      "milestones": [
+        {
+          "tick": 2106,
+          "time": 105,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 688,
+          "y": 528
+        },
+        {
+          "tick": 3183,
+          "time": 159,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 688,
+          "y": 624
+        },
+        {
+          "tick": 5796,
+          "time": 289,
+          "kind": "expand",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) expanded (Brood Lair)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 5830,
+          "time": 291,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 6787,
+          "time": 339,
+          "kind": "tech",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) teched to Wasp Spire",
+          "x": 2480,
+          "y": 2576
+        },
+        {
+          "tick": 9266,
+          "time": 463,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 656,
+          "y": 720
+        },
+        {
+          "tick": 9842,
+          "time": 492,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 336,
+          "y": 1488
+        },
+        {
+          "tick": 10283,
+          "time": 514,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~515 value",
+          "x": 2385.0988604238078,
+          "y": 2318.4363237731764
+        },
+        {
+          "tick": 11019,
+          "time": 550,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+          "x": 2647.990409011772,
+          "y": 2762.8302538662733
+        },
+        {
+          "tick": 11070,
+          "time": 553,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Brood Lair!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 11371,
+          "time": 568,
+          "kind": "gg",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 10830,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99M3FWWDR528DZKCS9ZPAZX.replay.json"
+    },
+    {
+      "id": "01M99JQ93W59W0WZCJ034E9CRK",
+      "date": "2026-12-08T06:16:57.153Z",
+      "map": "twin-craters",
+      "durationSec": 1200,
+      "challenger": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "winner": 1,
+      "eloDelta": -9,
+      "summary": "Match ended in a draw after 20m00s.",
+      "milestones": [
+        {
+          "tick": 1913,
+          "time": 95,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2480
+        },
+        {
+          "tick": 2447,
+          "time": 122,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 2576,
+          "y": 2480
+        },
+        {
+          "tick": 2578,
+          "time": 128,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 688,
+          "y": 528
+        },
+        {
+          "tick": 2662,
+          "time": 133,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 688,
+          "y": 624
+        },
+        {
+          "tick": 2945,
+          "time": 147,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 2448,
+          "y": 2608
+        },
+        {
+          "tick": 6797,
+          "time": 339,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 480,
+          "y": 352
+        },
+        {
+          "tick": 6816,
+          "time": 340,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 592,
+          "y": 720
+        },
+        {
+          "tick": 7530,
+          "time": 376,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Forge Pack (Bears) lost ~363 value",
+          "x": 772.7005323579522,
+          "y": 832.6914022642696
+        },
+        {
+          "tick": 7840,
+          "time": 392,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Armory",
+          "x": 2672,
+          "y": 2736
+        },
+        {
+          "tick": 10434,
+          "time": 521,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Skyreef Roost",
+          "x": 752,
+          "y": 432
+        }
+      ],
+      "turningPointTick": 7290,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99JQ93W59W0WZCJ034E9CRK.replay.json"
+    },
+    {
+      "id": "01M99F9W7JRCX0EHEPFNAZY4D0",
+      "date": "2026-12-08T06:14:45.595Z",
+      "map": "frostline",
+      "durationSec": 435,
+      "challenger": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v1",
+        "bot": "amber-wren/sky-talon@1",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -5,
+      "summary": "Sky Talon (Birds) won in 7m15s — decisive moment at 6:03: Forge Pack (Bears) lost a Grand Lodge!.",
+      "milestones": [
+        {
+          "tick": 1732,
+          "time": 86,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 272,
+          "y": 1104
+        },
+        {
+          "tick": 2392,
+          "time": 119,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 368,
+          "y": 1104
+        },
+        {
+          "tick": 2657,
+          "time": 132,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 560,
+          "y": 1264
+        },
+        {
+          "tick": 4112,
+          "time": 205,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 5078,
+          "time": 253,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 2896,
+          "y": 1424
+        },
+        {
+          "tick": 5081,
+          "time": 254,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 2864,
+          "y": 1200
+        },
+        {
+          "tick": 5602,
+          "time": 280,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 7235,
+          "time": 361,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Forge Pack (Bears) lost ~458 value",
+          "x": 693.9362055309437,
+          "y": 999.3911664139521
+        },
+        {
+          "tick": 7270,
+          "time": 363,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Forge Pack (Bears) lost a Grand Lodge!",
+          "x": 784,
+          "y": 848
+        },
+        {
+          "tick": 7552,
+          "time": 377,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack (Bears) teched to Armory",
+          "x": 272,
+          "y": 1200
+        },
+        {
+          "tick": 7914,
+          "time": 395,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Forge Pack (Bears) lost a Grand Lodge!",
+          "x": 816,
+          "y": 816
+        },
+        {
+          "tick": 7935,
+          "time": 396,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Forge Pack (Bears) lost ~840 value",
+          "x": 414.8407049516083,
+          "y": 1176.3127063744407
+        },
+        {
+          "tick": 8218,
+          "time": 410,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Forge Pack (Bears) lost a Grand Lodge!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 8635,
+          "time": 431,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Forge Pack (Bears) lost ~650 value",
+          "x": 312,
+          "y": 1104
+        },
+        {
+          "tick": 8711,
+          "time": 435,
+          "kind": "gg",
+          "player": 0,
+          "text": "Forge Pack (Bears) was defeated"
+        }
+      ],
+      "turningPointTick": 7030,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99F9W7JRCX0EHEPFNAZY4D0.replay.json"
+    },
+    {
+      "id": "01M99BDQ9KER7NW93B82QCSQDD",
+      "date": "2026-12-08T06:14:32.730Z",
+      "map": "frostline",
+      "durationSec": 402,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v1",
+        "bot": "amber-wren/sky-talon@1",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -5,
+      "summary": "Sky Talon (Birds) won in 6m42s — decisive moment at 5:44: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3596,
+          "time": 179,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4084,
+          "time": 204,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 3024,
+          "y": 1328
+        },
+        {
+          "tick": 4154,
+          "time": 207,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 688,
+          "y": 1136
+        },
+        {
+          "tick": 4597,
+          "time": 229,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 464,
+          "y": 1104
+        },
+        {
+          "tick": 5624,
+          "time": 281,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 3024,
+          "y": 1488
+        },
+        {
+          "tick": 6884,
+          "time": 344,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1328
+        },
+        {
+          "tick": 7177,
+          "time": 358,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1488
+        },
+        {
+          "tick": 7233,
+          "time": 361,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 3287.5763633400506,
+          "y": 1442.3966521113807
+        },
+        {
+          "tick": 7461,
+          "time": 373,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 3024,
+          "y": 1328
+        },
+        {
+          "tick": 7823,
+          "time": 391,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 8041,
+          "time": 402,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 6644,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99BDQ9KER7NW93B82QCSQDD.replay.json"
+    },
+    {
+      "id": "01M99BDGEVJ8D64MGH1GRKY6AJ",
+      "date": "2026-12-08T06:14:22.996Z",
+      "map": "frostline",
+      "durationSec": 505,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/timber-blitz/v2",
+        "bot": "copper-moth/timber-blitz@2",
+        "name": "Timber Blitz (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "winner": 0,
+      "eloDelta": 17,
+      "summary": "Timber Blitz (Bears) won in 8m25s — decisive moment at 7:55: Crimson Tide (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 2217,
+          "time": 110,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Bunkhouse",
+          "x": 656,
+          "y": 1136
+        },
+        {
+          "tick": 2640,
+          "time": 132,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 2960,
+          "y": 1392
+        },
+        {
+          "tick": 2713,
+          "time": 135,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 3056,
+          "y": 1392
+        },
+        {
+          "tick": 2741,
+          "time": 137,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Workshop",
+          "x": 688,
+          "y": 1264
+        },
+        {
+          "tick": 4336,
+          "time": 216,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Armory",
+          "x": 464,
+          "y": 1040
+        },
+        {
+          "tick": 5313,
+          "time": 265,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Steamworks",
+          "x": 816,
+          "y": 1040
+        },
+        {
+          "tick": 6536,
+          "time": 326,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 3152,
+          "y": 1456
+        },
+        {
+          "tick": 6626,
+          "time": 331,
+          "kind": "expand",
+          "player": 0,
+          "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 7081,
+          "time": 354,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~450 value",
+          "x": 1279.7719714718774,
+          "y": 2176.872614138828
+        },
+        {
+          "tick": 7280,
+          "time": 364,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 2976,
+          "y": 1472
+        },
+        {
+          "tick": 8766,
+          "time": 438,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~483 value",
+          "x": 2970.4237112449546,
+          "y": 1051.2058965242995
+        },
+        {
+          "tick": 9466,
+          "time": 473,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Crimson Tide (Fish) lost ~1575 value",
+          "x": 3338.7320229137986,
+          "y": 1223.6497126005872
+        },
+        {
+          "tick": 9501,
+          "time": 475,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Crimson Tide (Fish) lost a Coral Throne!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 10101,
+          "time": 505,
+          "kind": "gg",
+          "player": 1,
+          "text": "Crimson Tide (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 9226,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99BDGEVJ8D64MGH1GRKY6AJ.replay.json"
+    },
+    {
+      "id": "01M99BDBJK1PVVJ0946NJQTS0R",
+      "date": "2026-12-08T06:14:08.648Z",
+      "map": "twin-craters",
+      "durationSec": 679,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "winner": 1,
+      "eloDelta": -15,
+      "summary": "Moss Vanguard (Plants) won in 11m19s — decisive moment at 9:01: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3992,
+          "time": 199,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 4153,
+          "time": 207,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5062,
+          "time": 253,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 5839,
+          "time": 291,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 9184,
+          "time": 459,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 9750,
+          "time": 487,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 10833,
+          "time": 541,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 11767,
+          "time": 588,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 12643,
+          "time": 632,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 688
+        },
+        {
+          "tick": 12791,
+          "time": 639,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 12971,
+          "time": 648,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 13056,
+          "time": 652,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 613.7180947103893,
+          "y": 479.0429227905587
+        },
+        {
+          "tick": 13263,
+          "time": 663,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13591,
+          "time": 679,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 10593,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99BDBJK1PVVJ0946NJQTS0R.replay.json"
+    },
+    {
+      "id": "01M99AQN4CFKFN97G0CH8N3S83",
+      "date": "2026-12-08T06:13:44.890Z",
+      "map": "frostline",
+      "durationSec": 556,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "winner": 1,
+      "eloDelta": -19,
+      "summary": "Forge Pack (Bears) won in 9m16s — decisive moment at 6:27: Reef Surge (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 1732,
+          "time": 86,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 272,
+          "y": 1104
+        },
+        {
+          "tick": 1803,
+          "time": 90,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 2960,
+          "y": 1392
+        },
+        {
+          "tick": 2373,
+          "time": 118,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 368,
+          "y": 1104
+        },
+        {
+          "tick": 2660,
+          "time": 133,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 560,
+          "y": 1264
+        },
+        {
+          "tick": 4204,
+          "time": 210,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 3056,
+          "y": 1392
+        },
+        {
+          "tick": 5758,
+          "time": 287,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6001,
+          "time": 300,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 3152,
+          "y": 1200
+        },
+        {
+          "tick": 6672,
+          "time": 333,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~405 value",
+          "x": 2461.3664812685893,
+          "y": 272.82524189404234
+        },
+        {
+          "tick": 7745,
+          "time": 387,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 8048,
+          "time": 402,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~488 value",
+          "x": 2831.576446557277,
+          "y": 725.377909624902
+        },
+        {
+          "tick": 8748,
+          "time": 437,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~700 value",
+          "x": 3332.819676424433,
+          "y": 1246.0517427519933
+        },
+        {
+          "tick": 9448,
+          "time": 472,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~550 value",
+          "x": 3174.603197779871,
+          "y": 1282.7137656573527
+        },
+        {
+          "tick": 9866,
+          "time": 493,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 11121,
+          "time": 556,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 7505,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99AQN4CFKFN97G0CH8N3S83.replay.json"
+    },
+    {
+      "id": "01M99AQF8WKKAPT70B6JV8XGY3",
+      "date": "2026-12-08T06:13:20.220Z",
+      "map": "twin-craters",
+      "durationSec": 429,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v1",
+        "bot": "amber-wren/sky-talon@1",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -7,
+      "summary": "Sky Talon (Birds) won in 7m09s — decisive moment at 6:39: Reef Surge (Fish) lost a Coral Throne!.",
+      "milestones": [
+        {
+          "tick": 1817,
+          "time": 90,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 2544,
+          "y": 2448
+        },
+        {
+          "tick": 2717,
+          "time": 135,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 2416,
+          "y": 2576
+        },
+        {
+          "tick": 3460,
+          "time": 173,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 4008,
+          "time": 200,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 496,
+          "y": 720
+        },
+        {
+          "tick": 4465,
+          "time": 223,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 592,
+          "y": 720
+        },
+        {
+          "tick": 5266,
+          "time": 263,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 6500,
+          "time": 325,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 6764,
+          "time": 338,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~515 value",
+          "x": 2465.294577392543,
+          "y": 2131.5254835140013
+        },
+        {
+          "tick": 7464,
+          "time": 373,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~665 value",
+          "x": 2586.0394879105706,
+          "y": 2521.1674338351077
+        },
+        {
+          "tick": 7999,
+          "time": 399,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 8392,
+          "time": 419,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Reef Surge (Fish) lost ~500 value",
+          "x": 2057.8804619165603,
+          "y": 2634.5921514774464
+        },
+        {
+          "tick": 8589,
+          "time": 429,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge (Fish) lost a Coral Throne!",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 8591,
+          "time": 429,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge (Fish) was defeated"
+        }
+      ],
+      "turningPointTick": 7759,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99AQF8WKKAPT70B6JV8XGY3.replay.json"
+    },
+    {
+      "id": "01M99A2FWFAW5RF44XGDCP4WQV",
+      "date": "2026-12-08T06:13:08.789Z",
+      "map": "twin-craters",
+      "durationSec": 656,
+      "challenger": {
+        "handle": "pixel-fox",
+        "entry": "bots/ember-swarm/v1",
+        "bot": "pixel-fox/ember-swarm@1",
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "mister-teddy",
+        "entry": "bots/commander/v3",
+        "bot": "mister-teddy/commander@3",
+        "name": "Commander (Bears)",
+        "race": "bears"
+      },
+      "winner": 1,
+      "eloDelta": -7,
+      "summary": "Commander (Bears) won in 10m56s — decisive moment at 9:02: Ember Swarm (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3671,
+          "time": 183,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 3971,
+          "time": 198,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2352
+        },
+        {
+          "tick": 4221,
+          "time": 211,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Workshop",
+          "x": 2608,
+          "y": 2320
+        },
+        {
+          "tick": 4713,
+          "time": 235,
+          "kind": "expand",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5754,
+          "time": 287,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Armory",
+          "x": 2288,
+          "y": 2640
+        },
+        {
+          "tick": 5841,
+          "time": 292,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Steamworks",
+          "x": 2320,
+          "y": 2800
+        },
+        {
+          "tick": 7868,
+          "time": 393,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 9215,
+          "time": 460,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Science Lab",
+          "x": 2640,
+          "y": 2192
+        },
+        {
+          "tick": 9339,
+          "time": 466,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Airfield",
+          "x": 2800,
+          "y": 2320
+        },
+        {
+          "tick": 10843,
+          "time": 542,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10953,
+          "time": 547,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 2672,
+          "y": 400
+        },
+        {
+          "tick": 12299,
+          "time": 614,
+          "kind": "expand",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) expanded (Hive Heart)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 12568,
+          "time": 628,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+          "x": 728.1683562066825,
+          "y": 468.24172754432186
+        },
+        {
+          "tick": 12598,
+          "time": 629,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 12788,
+          "time": 639,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13121,
+          "time": 656,
+          "kind": "gg",
+          "player": 0,
+          "text": "Ember Swarm (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 10603,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99A2FWFAW5RF44XGDCP4WQV.replay.json"
+    },
+    {
+      "id": "01M997VHAM4JJX4SSEPQ8R37BM",
+      "date": "2026-12-08T06:12:43.528Z",
+      "map": "twin-craters",
+      "durationSec": 665,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "mister-teddy",
+        "entry": "bots/commander/v3",
+        "bot": "mister-teddy/commander@3",
+        "name": "Commander (Bears)",
+        "race": "bears"
+      },
+      "winner": 1,
+      "eloDelta": -11,
+      "summary": "Commander (Bears) won in 11m05s — decisive moment at 10:05: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3671,
+          "time": 183,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 3875,
+          "time": 193,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2352
+        },
+        {
+          "tick": 4221,
+          "time": 211,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Workshop",
+          "x": 2608,
+          "y": 2320
+        },
+        {
+          "tick": 4270,
+          "time": 213,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5042,
+          "time": 252,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Armory",
+          "x": 2288,
+          "y": 2640
+        },
+        {
+          "tick": 5783,
+          "time": 289,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 5832,
+          "time": 291,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Steamworks",
+          "x": 2320,
+          "y": 2800
+        },
+        {
+          "tick": 7745,
+          "time": 387,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 9038,
+          "time": 451,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Airfield",
+          "x": 2768,
+          "y": 2320
+        },
+        {
+          "tick": 9323,
+          "time": 466,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander (Bears) teched to Science Lab",
+          "x": 2544,
+          "y": 2192
+        },
+        {
+          "tick": 12100,
+          "time": 605,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 12765,
+          "time": 638,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 12775,
+          "time": 638,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~550 value",
+          "x": 934.7710445545925,
+          "y": 563.8533426550986
+        },
+        {
+          "tick": 12814,
+          "time": 640,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander (Bears) expanded (Grand Lodge)",
+          "x": 2672,
+          "y": 400
+        },
+        {
+          "tick": 13055,
+          "time": 652,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13311,
+          "time": 665,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 11860,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M997VHAM4JJX4SSEPQ8R37BM.replay.json"
+    },
+    {
+      "id": "01M997VCECVRTEPV4GCXTADQG6",
+      "date": "2026-12-08T06:12:17.860Z",
+      "map": "twin-craters",
+      "durationSec": 761,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/timber-blitz/v2",
+        "bot": "copper-moth/timber-blitz@2",
+        "name": "Timber Blitz (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "pixel-fox",
+        "entry": "bots/ember-swarm/v1",
+        "bot": "pixel-fox/ember-swarm@1",
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs"
+      },
+      "winner": 0,
+      "eloDelta": 8,
+      "summary": "Timber Blitz (Bears) won in 12m41s — decisive moment at 8:21: Ember Swarm (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 2505,
+          "time": 125,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2384
+        },
+        {
+          "tick": 3033,
+          "time": 151,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Workshop",
+          "x": 2352,
+          "y": 2512
+        },
+        {
+          "tick": 3789,
+          "time": 189,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Armory",
+          "x": 2608,
+          "y": 2320
+        },
+        {
+          "tick": 4605,
+          "time": 230,
+          "kind": "expand",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5119,
+          "time": 255,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Steamworks",
+          "x": 2448,
+          "y": 2224
+        },
+        {
+          "tick": 7910,
+          "time": 395,
+          "kind": "expand",
+          "player": 0,
+          "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 10027,
+          "time": 501,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10071,
+          "time": 503,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+          "x": 578.0689460352967,
+          "y": 470.5930334919699
+        },
+        {
+          "tick": 10308,
+          "time": 515,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10917,
+          "time": 545,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13384,
+          "time": 669,
+          "kind": "expand",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) expanded (Hive Heart)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13596,
+          "time": 679,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 14455,
+          "time": 722,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 15226,
+          "time": 761,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 15231,
+          "time": 761,
+          "kind": "gg",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) was defeated"
+        },
+        {
+          "tick": 15231,
+          "time": 761,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~800 value",
+          "x": 1496.39386058669,
+          "y": 224.07935833440632
+        }
+      ],
+      "turningPointTick": 9787,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M997VCECVRTEPV4GCXTADQG6.replay.json"
+    },
+    {
+      "id": "01M997V7J4PFZ5FV6097PA647V",
+      "date": "2026-12-08T06:11:42.541Z",
+      "map": "frostline",
+      "durationSec": 633,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "winner": 1,
+      "eloDelta": -17,
+      "summary": "Reef Surge (Fish) won in 10m33s — decisive moment at 10:11: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 1814,
+          "time": 90,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 2960,
+          "y": 1392
+        },
+        {
+          "tick": 4209,
+          "time": 210,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 3056,
+          "y": 1392
+        },
+        {
+          "tick": 5790,
+          "time": 289,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6430,
+          "time": 321,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 3152,
+          "y": 1456
+        },
+        {
+          "tick": 9402,
+          "time": 470,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge (Fish) teched to Skyreef Roost",
+          "x": 3024,
+          "y": 1168
+        },
+        {
+          "tick": 10402,
+          "time": 520,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 12024,
+          "time": 601,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 319.9911085341638,
+          "y": 1321.2743335339514
+        },
+        {
+          "tick": 12235,
+          "time": 611,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 12284,
+          "time": 614,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 1200
+        },
+        {
+          "tick": 12501,
+          "time": 625,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 560,
+          "y": 1040
+        },
+        {
+          "tick": 12671,
+          "time": 633,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 11995,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M997V7J4PFZ5FV6097PA647V.replay.json"
+    },
+    {
+      "id": "01M996Z76PBGCJV10EHAR4816K",
+      "date": "2026-12-08T06:11:26.692Z",
+      "map": "twin-craters",
+      "durationSec": 644,
+      "challenger": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "iron-beagle",
+        "entry": "bots/forge-pack/v1",
+        "bot": "iron-beagle/forge-pack@1",
+        "name": "Forge Pack (Bears)",
+        "race": "bears"
+      },
+      "winner": 0,
+      "eloDelta": 9,
+      "summary": "Crimson Tide (Fish) won in 10m44s — decisive moment at 10:26: Forge Pack (Bears) lost a Grand Lodge!.",
+      "milestones": [
+        {
+          "tick": 1913,
+          "time": 95,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Bunkhouse",
+          "x": 2480,
+          "y": 2480
+        },
+        {
+          "tick": 2447,
+          "time": 122,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Workshop",
+          "x": 2576,
+          "y": 2480
+        },
+        {
+          "tick": 2604,
+          "time": 130,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 688,
+          "y": 528
+        },
+        {
+          "tick": 2658,
+          "time": 132,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 688,
+          "y": 624
+        },
+        {
+          "tick": 2931,
+          "time": 146,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Steamworks",
+          "x": 2448,
+          "y": 2608
+        },
+        {
+          "tick": 6911,
+          "time": 345,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 592,
+          "y": 720
+        },
+        {
+          "tick": 7234,
+          "time": 361,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 576,
+          "y": 448
+        },
+        {
+          "tick": 7797,
+          "time": 389,
+          "kind": "tech",
+          "player": 1,
+          "text": "Forge Pack (Bears) teched to Armory",
+          "x": 2672,
+          "y": 2736
+        },
+        {
+          "tick": 7903,
+          "time": 395,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Crimson Tide (Fish) lost ~270 value",
+          "x": 1283.649216228898,
+          "y": 840.171687592615
+        },
+        {
+          "tick": 11875,
+          "time": 593,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Forge Pack (Bears) lost ~510 value",
+          "x": 2617.438015765137,
+          "y": 2454.3314091120274
+        },
+        {
+          "tick": 12524,
+          "time": 626,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Forge Pack (Bears) lost a Grand Lodge!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 12821,
+          "time": 641,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Forge Pack (Bears) lost ~775 value",
+          "x": 2677.3333333333335,
+          "y": 2650.6666666666665
+        },
+        {
+          "tick": 12891,
+          "time": 644,
+          "kind": "gg",
+          "player": 1,
+          "text": "Forge Pack (Bears) was defeated"
+        }
+      ],
+      "turningPointTick": 12284,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M996Z76PBGCJV10EHAR4816K.replay.json"
+    },
+    {
+      "id": "01M996Z1B6AFX9YM4RXPXVW49B",
+      "date": "2026-12-08T06:10:43.962Z",
+      "map": "frostline",
+      "durationSec": 493,
+      "challenger": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "winner": 0,
+      "eloDelta": 11,
+      "summary": "Crimson Tide (Fish) won in 8m13s — decisive moment at 6:26: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
+      "milestones": [
+        {
+          "tick": 2065,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 656,
+          "y": 1200
+        },
+        {
+          "tick": 2072,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 656,
+          "y": 1296
+        },
+        {
+          "tick": 4592,
+          "time": 229,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 5906,
+          "time": 295,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 5991,
+          "time": 299,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 720,
+          "y": 1392
+        },
+        {
+          "tick": 6086,
+          "time": 304,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 448,
+          "y": 1344
+        },
+        {
+          "tick": 6743,
+          "time": 337,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+          "x": 2370.573034862666,
+          "y": 168.10684950951514
+        },
+        {
+          "tick": 7443,
+          "time": 372,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~605 value",
+          "x": 2238.3034368343433,
+          "y": 284.0240754008864
+        },
+        {
+          "tick": 7735,
+          "time": 386,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 8606,
+          "time": 430,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+          "x": 3301.374233090506,
+          "y": 1299.7576987627392
+        },
+        {
+          "tick": 9399,
+          "time": 469,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Elder Sunbloom!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 9600,
+          "time": 480,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~528 value",
+          "x": 2997.6114356444323,
+          "y": 1377.784148599836
+        },
+        {
+          "tick": 9861,
+          "time": 493,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) was defeated"
+        }
+      ],
+      "turningPointTick": 7495,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M996Z1B6AFX9YM4RXPXVW49B.replay.json"
+    },
+    {
+      "id": "01M9961E6TDN3PM6G5HX2B6XYC",
+      "date": "2026-12-08T06:10:30.603Z",
+      "map": "frostline",
+      "durationSec": 600,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "pixel-fox",
+        "entry": "bots/ember-swarm/v1",
+        "bot": "pixel-fox/ember-swarm@1",
+        "name": "Ember Swarm (Bugs)",
+        "race": "bugs"
+      },
+      "winner": 0,
+      "eloDelta": 13,
+      "summary": "Reef Surge (Fish) won in 10m00s — decisive moment at 9:41: Ember Swarm (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 1841,
+          "time": 92,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 2960,
+          "y": 1392
+        },
+        {
+          "tick": 4217,
+          "time": 210,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 3056,
+          "y": 1392
+        },
+        {
+          "tick": 5354,
+          "time": 267,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6353,
+          "time": 317,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 3152,
+          "y": 1456
+        },
+        {
+          "tick": 8921,
+          "time": 446,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Skyreef Roost",
+          "x": 2864,
+          "y": 1168
+        },
+        {
+          "tick": 9870,
+          "time": 493,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 11294,
+          "time": 564,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~500 value",
+          "x": 307.02030300840886,
+          "y": 1308.607555217607
+        },
+        {
+          "tick": 11620,
+          "time": 581,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) lost a Hive Heart!",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 11994,
+          "time": 599,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Ember Swarm (Bugs) lost ~525 value",
+          "x": 345.07169957411264,
+          "y": 1248.860785355569
+        },
+        {
+          "tick": 12001,
+          "time": 600,
+          "kind": "gg",
+          "player": 1,
+          "text": "Ember Swarm (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 11380,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M9961E6TDN3PM6G5HX2B6XYC.replay.json"
+    },
+    {
+      "id": "01M99617C2J4HMT25GG4KAX09P",
+      "date": "2026-12-08T06:10:15.231Z",
+      "map": "twin-craters",
+      "durationSec": 622,
+      "challenger": {
+        "handle": "cobalt-lynx",
+        "entry": "bots/reef-surge/v1",
+        "bot": "cobalt-lynx/reef-surge@1",
+        "name": "Reef Surge (Fish)",
+        "race": "fish"
+      },
+      "defender": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "winner": 0,
+      "eloDelta": 19,
+      "summary": "Reef Surge (Fish) won in 10m22s — decisive moment at 7:52: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 1800,
+          "time": 90,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Nacre Forge",
+          "x": 2544,
+          "y": 2448
+        },
+        {
+          "tick": 2667,
+          "time": 133,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Spawning Grotto",
+          "x": 2416,
+          "y": 2576
+        },
+        {
+          "tick": 4209,
+          "time": 210,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5266,
+          "time": 263,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 5903,
+          "time": 295,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 8594,
+          "time": 429,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Tide Archive",
+          "x": 2576,
+          "y": 2352
+        },
+        {
+          "tick": 9194,
+          "time": 459,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 9352,
+          "time": 467,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 1572.445582876726,
+          "y": 221.76412718762268
+        },
+        {
+          "tick": 9444,
+          "time": 472,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 10218,
+          "time": 510,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge (Fish) teched to Skyreef Roost",
+          "x": 2640,
+          "y": 2448
+        },
+        {
+          "tick": 10753,
+          "time": 537,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 10963,
+          "time": 548,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 688
+        },
+        {
+          "tick": 11473,
+          "time": 573,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 688
+        },
+        {
+          "tick": 11700,
+          "time": 585,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 11753,
+          "time": 587,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 11835,
+          "time": 591,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 548.318913719706,
+          "y": 463.1209378520084
+        },
+        {
+          "tick": 11879,
+          "time": 593,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge (Fish) expanded (Coral Throne)",
+          "x": 2672,
+          "y": 400
+        },
+        {
+          "tick": 12014,
+          "time": 600,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 12443,
+          "time": 622,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 12451,
+          "time": 622,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 9204,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99617C2J4HMT25GG4KAX09P.replay.json"
+    },
+    {
+      "id": "01M99515Z4YNJE2R2DFMB7ZBVQ",
+      "date": "2026-12-08T06:09:55.048Z",
+      "map": "frostline",
+      "durationSec": 476,
+      "challenger": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v1",
+        "bot": "amber-wren/sky-talon@1",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "defender": {
+        "handle": "mister-teddy",
+        "entry": "bots/vine-raid/v1",
+        "bot": "mister-teddy/vine-raid@1",
+        "name": "Vine Raid (Plants)",
+        "race": "plants"
+      },
+      "winner": 0,
+      "eloDelta": 9,
+      "summary": "Sky Talon (Birds) won in 7m56s — decisive moment at 7:03: Vine Raid (Plants) lost a Sunbloom Heart!.",
+      "milestones": [
+        {
+          "tick": 3596,
+          "time": 179,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4168,
+          "time": 208,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 688,
+          "y": 1136
+        },
+        {
+          "tick": 4593,
+          "time": 229,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 464,
+          "y": 1104
+        },
+        {
+          "tick": 4926,
+          "time": 246,
+          "kind": "expand",
+          "player": 1,
+          "text": "Vine Raid (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6983,
+          "time": 349,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Vine Raid (Plants) lost ~300 value",
+          "x": 2871.231810447884,
+          "y": 1352.839515955581
+        },
+        {
+          "tick": 7683,
+          "time": 384,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Vine Raid (Plants) lost ~650 value",
+          "x": 2862.446750285913,
+          "y": 992.5893598958024
+        },
+        {
+          "tick": 8478,
+          "time": 423,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 8570,
+          "time": 428,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Vine Raid (Plants) lost ~500 value",
+          "x": 2909.3382214604626,
+          "y": 1192.1932152140987
+        },
+        {
+          "tick": 9074,
+          "time": 453,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 9233,
+          "time": 461,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Vine Raid (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 9270,
+          "time": 463,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Vine Raid (Plants) lost ~600 value",
+          "x": 2528.1938484038437,
+          "y": 309.44903627401555
+        },
+        {
+          "tick": 9531,
+          "time": 476,
+          "kind": "gg",
+          "player": 1,
+          "text": "Vine Raid (Plants) was defeated"
+        }
+      ],
+      "turningPointTick": 8238,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M99515Z4YNJE2R2DFMB7ZBVQ.replay.json"
+    },
+    {
+      "id": "01M994M49ZAEJH9XSSHTBK3ZYS",
+      "date": "2026-12-08T06:09:40.842Z",
+      "map": "twin-craters",
+      "durationSec": 662,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "velvet-crab",
+        "entry": "bots/crimson-tide/v1",
+        "bot": "velvet-crab/crimson-tide@1",
+        "name": "Crimson Tide (Fish)",
+        "race": "fish"
+      },
+      "winner": 1,
+      "eloDelta": -13,
+      "summary": "Crimson Tide (Fish) won in 11m02s — decisive moment at 5:51: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 2231,
+          "time": 111,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Spawning Grotto",
+          "x": 2544,
+          "y": 2448
+        },
+        {
+          "tick": 2341,
+          "time": 117,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Nacre Forge",
+          "x": 2416,
+          "y": 2576
+        },
+        {
+          "tick": 4240,
+          "time": 212,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5731,
+          "time": 286,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 6165,
+          "time": 308,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Tide Archive",
+          "x": 2512,
+          "y": 2352
+        },
+        {
+          "tick": 6611,
+          "time": 330,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Sonar Polyp",
+          "x": 2624,
+          "y": 2432
+        },
+        {
+          "tick": 6708,
+          "time": 335,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 1548.043586100041,
+          "y": 201.736118405301
+        },
+        {
+          "tick": 7025,
+          "time": 351,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 11253,
+          "time": 562,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide (Fish) teched to Skyreef Roost",
+          "x": 2320,
+          "y": 2672
+        },
+        {
+          "tick": 12666,
+          "time": 633,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 467.350210500111,
+          "y": 581.1064547455277
+        },
+        {
+          "tick": 12709,
+          "time": 635,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 13087,
+          "time": 654,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13251,
+          "time": 662,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 6785,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M994M49ZAEJH9XSSHTBK3ZYS.replay.json"
+    },
+    {
+      "id": "01M994KYEF75ETWS4VS8BFFSW6",
+      "date": "2026-12-08T06:09:20.805Z",
+      "map": "frostline",
+      "durationSec": 1075,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/timber-blitz/v2",
+        "bot": "copper-moth/timber-blitz@2",
+        "name": "Timber Blitz (Bears)",
+        "race": "bears"
+      },
+      "defender": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "winner": 0,
+      "eloDelta": 13,
+      "summary": "Timber Blitz (Bears) won in 17m55s — decisive moment at 7:19: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
+      "milestones": [
+        {
+          "tick": 2180,
+          "time": 109,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Bunkhouse",
+          "x": 656,
+          "y": 1136
+        },
+        {
+          "tick": 2700,
+          "time": 135,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Workshop",
+          "x": 688,
+          "y": 1264
+        },
+        {
+          "tick": 4446,
+          "time": 222,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Armory",
+          "x": 464,
+          "y": 1040
+        },
+        {
+          "tick": 4480,
+          "time": 224,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 5427,
+          "time": 271,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Steamworks",
+          "x": 816,
+          "y": 1040
+        },
+        {
+          "tick": 5894,
+          "time": 294,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6669,
+          "time": 333,
+          "kind": "expand",
+          "player": 0,
+          "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 8618,
+          "time": 430,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~363 value",
+          "x": 2619.5602717934607,
+          "y": 704.325615587259
+        },
+        {
+          "tick": 8791,
+          "time": 439,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 9318,
+          "time": 465,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~515 value",
+          "x": 2680.6179331878925,
+          "y": 591.9471268754268
+        },
+        {
+          "tick": 10232,
+          "time": 511,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 10907,
+          "time": 545,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 12126,
+          "time": 606,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~290 value",
+          "x": 2596.1471970473763,
+          "y": 672.87466830593
+        },
+        {
+          "tick": 12507,
+          "time": 625,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 12826,
+          "time": 641,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~690 value",
+          "x": 2537.3196557558163,
+          "y": 563.5530729767449
+        },
+        {
+          "tick": 13198,
+          "time": 659,
+          "kind": "expand",
+          "player": 0,
+          "text": "Timber Blitz (Bears) expanded (Grand Lodge)",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 13238,
+          "time": 661,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 13591,
+          "time": 679,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~523 value",
+          "x": 2655.6701902381938,
+          "y": 631.6272518507444
+        },
+        {
+          "tick": 14277,
+          "time": 713,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 14401,
+          "time": 720,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~405 value",
+          "x": 2572.8029200865326,
+          "y": 731.8393132681863
+        },
+        {
+          "tick": 15101,
+          "time": 755,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~530 value",
+          "x": 2886.0880130364762,
+          "y": 1099.7418111610239
+        },
+        {
+          "tick": 15422,
+          "time": 771,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 15907,
+          "time": 795,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~390 value",
+          "x": 2795.1481450310544,
+          "y": 1089.6310109340648
+        },
+        {
+          "tick": 16497,
+          "time": 824,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz (Bears) teched to Science Lab",
+          "x": 784,
+          "y": 1488
+        },
+        {
+          "tick": 16944,
+          "time": 847,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 17097,
+          "time": 854,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~500 value",
+          "x": 2372.6872677293804,
+          "y": 139.93455857326202
+        },
+        {
+          "tick": 17797,
+          "time": 889,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Timber Blitz (Bears) lost ~395 value",
+          "x": 2816.2397623916277,
+          "y": 1027.1848539928155
+        },
+        {
+          "tick": 18497,
+          "time": 924,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~530 value",
+          "x": 2828.2032091455453,
+          "y": 1167.8809148855596
+        },
+        {
+          "tick": 19247,
+          "time": 962,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~333 value",
+          "x": 2895.8318627701965,
+          "y": 1118.5683456401416
+        },
+        {
+          "tick": 20529,
+          "time": 1026,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~525 value",
+          "x": 3085.650013087035,
+          "y": 1109.0175165048906
+        },
+        {
+          "tick": 21122,
+          "time": 1056,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) lost a Solstice Crown!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 21292,
+          "time": 1064,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~300 value",
+          "x": 3048.70455811129,
+          "y": 1327.914473793027
+        },
+        {
+          "tick": 21501,
+          "time": 1075,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) was defeated"
+        }
+      ],
+      "turningPointTick": 20882,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M994KYEF75ETWS4VS8BFFSW6.replay.json"
+    },
+    {
+      "id": "01M994KSJ7DS7Q91VWJ10VSY5V",
+      "date": "2026-12-08T06:08:35.126Z",
+      "map": "twin-craters",
+      "durationSec": 589,
+      "challenger": {
+        "handle": "copper-moth",
+        "entry": "bots/moth-brood/v1",
+        "bot": "copper-moth/moth-brood@1",
+        "name": "Moth Brood (Bugs)",
+        "race": "bugs"
+      },
+      "defender": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v1",
+        "bot": "amber-wren/sky-talon@1",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "winner": 1,
+      "eloDelta": -9,
+      "summary": "Sky Talon (Birds) won in 9m49s — decisive moment at 6:12: Moth Brood (Bugs) lost a Hive Heart!.",
+      "milestones": [
+        {
+          "tick": 3804,
+          "time": 190,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 4247,
+          "time": 212,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 4359,
+          "time": 217,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 2576,
+          "y": 2352
+        },
+        {
+          "tick": 4835,
+          "time": 241,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 2320,
+          "y": 2416
+        },
+        {
+          "tick": 5749,
+          "time": 287,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 6130,
+          "time": 306,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 7365,
+          "time": 368,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 1577.3570750817867,
+          "y": 259.01171237674595
+        },
+        {
+          "tick": 7457,
+          "time": 372,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 8768,
+          "time": 438,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 10294,
+          "time": 514,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood (Bugs) expanded (Hive Heart)",
+          "x": 624,
+          "y": 688
+        },
+        {
+          "tick": 11065,
+          "time": 553,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 688
+        },
+        {
+          "tick": 11187,
+          "time": 559,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 656
+        },
+        {
+          "tick": 11209,
+          "time": 560,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moth Brood (Bugs) lost ~500 value",
+          "x": 343.1526858030967,
+          "y": 515.0321697888992
+        },
+        {
+          "tick": 11354,
+          "time": 567,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 624,
+          "y": 496
+        },
+        {
+          "tick": 11493,
+          "time": 574,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 11528,
+          "time": 576,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 11672,
+          "time": 583,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon (Birds) expanded (Elder Nest)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 11737,
+          "time": 586,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood (Bugs) lost a Hive Heart!",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 11791,
+          "time": 589,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood (Bugs) was defeated"
+        }
+      ],
+      "turningPointTick": 7217,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M994KSJ7DS7Q91VWJ10VSY5V.replay.json"
+    },
+    {
       "id": "01M991MN5NRQGYP9MEQ0J521FT",
       "date": "2026-12-07T21:01:37.733Z",
       "map": "frostline",

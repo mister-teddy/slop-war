@@ -1,0 +1,260 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-08T06:18:30.344Z",
+  "map": "twin-craters",
+  "seed": 186844257,
+  "players": [
+    {
+      "name": "Prism Reef (Fish)",
+      "race": "fish",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1",
+      "raceRef": "mister-teddy/fish@1"
+    },
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@2",
+      "raceRef": "mister-teddy/birds@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13941,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M99NWW360ZKY0R4ES59RYY5M",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef (Fish)",
+        "race": "fish",
+        "raceHash": "d6d36e0952b3d6b5",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@2",
+        "botHash": "a0689166647bfaa9",
+        "faults": 0,
+        "rejectedCommands": 109,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1921861563,
+    "turningPointTick": 12890,
+    "summary": "Sky Talon (Birds) won in 11m37s — decisive moment at 11:06: Prism Reef (Fish) lost a Coral Throne!."
+  },
+  "milestones": [
+    {
+      "tick": 2387,
+      "time": 119,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Spawning Grotto",
+      "x": 2544,
+      "y": 2448
+    },
+    {
+      "tick": 2956,
+      "time": 147,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Nacre Forge",
+      "x": 2416,
+      "y": 2576
+    },
+    {
+      "tick": 3468,
+      "time": 173,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 3633,
+      "time": 181,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Tide Archive",
+      "x": 2416,
+      "y": 2352
+    },
+    {
+      "tick": 4542,
+      "time": 227,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 496,
+      "y": 720
+    },
+    {
+      "tick": 4717,
+      "time": 235,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef (Fish) teched to Skyreef Roost",
+      "x": 2608,
+      "y": 2352
+    },
+    {
+      "tick": 4934,
+      "time": 246,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5303,
+      "time": 265,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 7595,
+      "time": 379,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~610 value",
+      "x": 2503.5843512324213,
+      "y": 2310.0622914218125
+    },
+    {
+      "tick": 8295,
+      "time": 414,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Sky Talon (Birds) lost ~540 value",
+      "x": 2528.388672380138,
+      "y": 2341.035390834269
+    },
+    {
+      "tick": 9892,
+      "time": 494,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Elder Nest)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10043,
+      "time": 502,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~425 value",
+      "x": 715.9613986781799,
+      "y": 783.3277555766172
+    },
+    {
+      "tick": 10474,
+      "time": 523,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef (Fish) expanded (Coral Throne)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 10743,
+      "time": 537,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~720 value",
+      "x": 671.9034744632471,
+      "y": 921.5823172861516
+    },
+    {
+      "tick": 10895,
+      "time": 544,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon (Birds) teched to Sky Throne",
+      "x": 816,
+      "y": 560
+    },
+    {
+      "tick": 11374,
+      "time": 568,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 11730,
+      "time": 586,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~425 value",
+      "x": 2255.889175142801,
+      "y": 2189.706477693714
+    },
+    {
+      "tick": 12430,
+      "time": 621,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~945 value",
+      "x": 2562.151015844727,
+      "y": 2472.820396060526
+    },
+    {
+      "tick": 13130,
+      "time": 656,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Prism Reef (Fish) lost ~1228 value",
+      "x": 2641.0449291276777,
+      "y": 2586.1924006267363
+    },
+    {
+      "tick": 13337,
+      "time": 666,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef (Fish) lost a Coral Throne!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 13934,
+      "time": 696,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef (Fish) lost a Coral Throne!",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 13941,
+      "time": 697,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef (Fish) was defeated"
+    }
+  ]
+}
