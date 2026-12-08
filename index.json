@@ -3,10 +3,10 @@
     {
       "id": "reef-surge",
       "name": "Reef Surge",
-      "desc": "Crabs and Archers into Puffer Manta surge",
+      "desc": "Crabs and Archers into Manta and Hammerheads",
       "race": "fish",
       "avatar": "archer",
-      "version": 1
+      "version": 2
     }
   ],
   "races": [
