@@ -3,11 +3,17 @@
     {
       "id": "sky-talon",
       "name": "Sky Talon",
-      "desc": "Magpies and Hawks into Skytalon Eagles",
+      "desc": "Magpies and Hawks into Skytalon Eagles and Roc",
       "race": "birds",
       "avatar": "eagle",
-      "version": 1
+      "version": 2
     }
   ],
-  "races": []
+  "races": [
+    {
+      "id": "solwing",
+      "version": 1,
+      "name": "Solwing"
+    }
+  ]
 }
