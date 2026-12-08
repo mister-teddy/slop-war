@@ -1,5 +1,14 @@
 {
-  "bots": [],
+  "bots": [
+    {
+      "id": "viper-brood",
+      "name": "Viper Brood",
+      "desc": "Acid Termites, burrowed Antlions and Rhinos",
+      "race": "bugs",
+      "avatar": "antlion",
+      "version": 1
+    }
+  ],
   "races": [
     {
       "id": "venomfang",
