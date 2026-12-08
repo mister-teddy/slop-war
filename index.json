@@ -9,5 +9,11 @@
       "version": 1
     }
   ],
-  "races": []
+  "races": [
+    {
+      "id": "stormfin",
+      "version": 1,
+      "name": "Stormfin"
+    }
+  ]
 }
