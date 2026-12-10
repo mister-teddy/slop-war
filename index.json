@@ -3,10 +3,10 @@
     {
       "id": "sky-talon",
       "name": "Sky Talon",
-      "desc": "Magpies and Hawks into Skytalon Eagles and Roc",
+      "desc": "Magpies and Hawks into Eagles and Stormcrown Roc",
       "race": "birds",
       "avatar": "eagle",
-      "version": 2
+      "version": 3
     }
   ],
   "races": [
