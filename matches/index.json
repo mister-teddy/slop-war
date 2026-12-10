@@ -1,6 +1,810 @@
 {
   "matches": [
     {
+      "id": "01M9EQXD9Z17E360RH9JGYA3JC",
+      "date": "2026-12-10T07:43:33.207Z",
+      "map": "twin-craters",
+      "durationSec": 965,
+      "challenger": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v3",
+        "bot": "amber-wren/sky-talon@3",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "defender": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "winner": 1,
+      "eloDelta": -26,
+      "summary": "Moss Vanguard (Plants) won in 16m05s — decisive moment at 14:16: Sky Talon (Birds) lost a Nest!.",
+      "milestones": [
+        {
+          "tick": 3348,
+          "time": 167,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 3948,
+          "time": 197,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 2544,
+          "y": 2480
+        },
+        {
+          "tick": 4044,
+          "time": 202,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 4666,
+          "time": 233,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 4854,
+          "time": 242,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 2480,
+          "y": 2576
+        },
+        {
+          "tick": 5274,
+          "time": 263,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 8099,
+          "time": 404,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~260 value",
+          "x": 1167.7561752295742,
+          "y": 487.8103841321488
+        },
+        {
+          "tick": 8799,
+          "time": 439,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~473 value",
+          "x": 1357.775797950085,
+          "y": 414.9133422604942
+        },
+        {
+          "tick": 10188,
+          "time": 509,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Elder Nest)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 10382,
+          "time": 519,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~385 value",
+          "x": 1436.272580136506,
+          "y": 758.5209551900364
+        },
+        {
+          "tick": 11501,
+          "time": 575,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Sky Throne",
+          "x": 2256,
+          "y": 2576
+        },
+        {
+          "tick": 11539,
+          "time": 576,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 11638,
+          "time": 581,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~310 value",
+          "x": 1737.8520094184692,
+          "y": 684.4463687654049
+        },
+        {
+          "tick": 12536,
+          "time": 626,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 13472,
+          "time": 673,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~528 value",
+          "x": 2378.8195159587385,
+          "y": 2389.6621803282997
+        },
+        {
+          "tick": 14172,
+          "time": 708,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~353 value",
+          "x": 2407.2187898339207,
+          "y": 2392.3704548028118
+        },
+        {
+          "tick": 14872,
+          "time": 743,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~1048 value",
+          "x": 2333.4900895896753,
+          "y": 2252.9597302885054
+        },
+        {
+          "tick": 15964,
+          "time": 798,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~495 value",
+          "x": 2346.8010395611996,
+          "y": 2282.680715564958
+        },
+        {
+          "tick": 16880,
+          "time": 844,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~613 value",
+          "x": 2354.128255839189,
+          "y": 2366.045213733197
+        },
+        {
+          "tick": 17121,
+          "time": 856,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon (Birds) lost a Nest!",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 17580,
+          "time": 879,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~1303 value",
+          "x": 2301.0801500046305,
+          "y": 2320.0630916547807
+        },
+        {
+          "tick": 18280,
+          "time": 914,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~1183 value",
+          "x": 2536.300693090927,
+          "y": 2545.0823041269614
+        },
+        {
+          "tick": 18532,
+          "time": 926,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon (Birds) lost a Elder Nest!",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 19195,
+          "time": 959,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon (Birds) lost a Nest!",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 19223,
+          "time": 961,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~575 value",
+          "x": 1607.8027721164608,
+          "y": 2851.6330462207516
+        },
+        {
+          "tick": 19311,
+          "time": 965,
+          "kind": "gg",
+          "player": 0,
+          "text": "Sky Talon (Birds) was defeated"
+        }
+      ],
+      "turningPointTick": 17340,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M9EQXD9Z17E360RH9JGYA3JC.replay.json"
+    },
+    {
+      "id": "01M9EQXCAQPSGNXE3ZAF9G2R89",
+      "date": "2026-12-10T07:42:51.582Z",
+      "map": "frostline",
+      "durationSec": 1041,
+      "challenger": {
+        "handle": "moss-badger",
+        "entry": "bots/moss-vanguard/v2",
+        "bot": "moss-badger/moss-vanguard@2",
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants"
+      },
+      "defender": {
+        "handle": "mister-teddy",
+        "entry": "bots/captain/v3",
+        "bot": "mister-teddy/captain@3",
+        "name": "Captain (Bears)",
+        "race": "bears"
+      },
+      "winner": 1,
+      "eloDelta": -13,
+      "summary": "Captain (Bears) won in 17m21s — decisive moment at 11:28: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
+      "milestones": [
+        {
+          "tick": 2461,
+          "time": 123,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Bunkhouse",
+          "x": 720,
+          "y": 1136
+        },
+        {
+          "tick": 3690,
+          "time": 184,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain (Bears) expanded (Grand Lodge)",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 3972,
+          "time": 198,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Steamworks",
+          "x": 752,
+          "y": 1296
+        },
+        {
+          "tick": 4103,
+          "time": 205,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Workshop",
+          "x": 560,
+          "y": 1424
+        },
+        {
+          "tick": 4648,
+          "time": 232,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 5962,
+          "time": 298,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 6990,
+          "time": 349,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Armory",
+          "x": 752,
+          "y": 1008
+        },
+        {
+          "tick": 8860,
+          "time": 443,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain (Bears) expanded (Grand Lodge)",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 9305,
+          "time": 465,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~310 value",
+          "x": 2412.990297294014,
+          "y": 849.5641556286456
+        },
+        {
+          "tick": 9536,
+          "time": 476,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 9771,
+          "time": 488,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Airfield",
+          "x": 560,
+          "y": 848
+        },
+        {
+          "tick": 10005,
+          "time": 500,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~635 value",
+          "x": 2210.3990893729942,
+          "y": 373.5629229427838
+        },
+        {
+          "tick": 10032,
+          "time": 501,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Science Lab",
+          "x": 400,
+          "y": 880
+        },
+        {
+          "tick": 12502,
+          "time": 625,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 13126,
+          "time": 656,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~303 value",
+          "x": 1671.8697960614427,
+          "y": 2039.1015015644075
+        },
+        {
+          "tick": 13762,
+          "time": 688,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 13787,
+          "time": 689,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain (Bears) lost a Grand Lodge!",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 13826,
+          "time": 691,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~625 value",
+          "x": 1508.2906705388414,
+          "y": 674.8621990871068
+        },
+        {
+          "tick": 14526,
+          "time": 726,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~530 value",
+          "x": 1630.0344533645505,
+          "y": 1705.4799528600934
+        },
+        {
+          "tick": 15732,
+          "time": 786,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~443 value",
+          "x": 2158.7906292719804,
+          "y": 350.42669677906713
+        },
+        {
+          "tick": 16207,
+          "time": 810,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain (Bears) expanded (Grand Lodge)",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 16432,
+          "time": 821,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~750 value",
+          "x": 2286.471933997187,
+          "y": 197.60630226434887
+        },
+        {
+          "tick": 16892,
+          "time": 844,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) lost a Sunbloom Heart!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 17132,
+          "time": 856,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~493 value",
+          "x": 2260.859028961535,
+          "y": 462.8683771968898
+        },
+        {
+          "tick": 18808,
+          "time": 940,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain (Bears) lost a Grand Lodge!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 18993,
+          "time": 949,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~335 value",
+          "x": 2032.6557791224343,
+          "y": 578.5511119577878
+        },
+        {
+          "tick": 19693,
+          "time": 984,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~518 value",
+          "x": 2698.436447851141,
+          "y": 981.8865727809338
+        },
+        {
+          "tick": 20393,
+          "time": 1019,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Moss Vanguard (Plants) lost ~873 value",
+          "x": 3257.4345771301587,
+          "y": 1282.877941487875
+        },
+        {
+          "tick": 20607,
+          "time": 1030,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) lost a Solstice Crown!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 20725,
+          "time": 1036,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain (Bears) expanded (Grand Lodge)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 20821,
+          "time": 1041,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moss Vanguard (Plants) was defeated"
+        }
+      ],
+      "turningPointTick": 13586,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M9EQXCAQPSGNXE3ZAF9G2R89.replay.json"
+    },
+    {
+      "id": "01M9EQXBBFEEBDE3NM2CR2SZ73",
+      "date": "2026-12-10T07:42:06.828Z",
+      "map": "frostline",
+      "durationSec": 713,
+      "challenger": {
+        "handle": "amber-wren",
+        "entry": "bots/sky-talon/v3",
+        "bot": "amber-wren/sky-talon@3",
+        "name": "Sky Talon (Birds)",
+        "race": "birds"
+      },
+      "defender": {
+        "handle": "mister-teddy",
+        "entry": "bots/captain/v3",
+        "bot": "mister-teddy/captain@3",
+        "name": "Captain (Bears)",
+        "race": "bears"
+      },
+      "winner": 0,
+      "eloDelta": 10,
+      "summary": "Sky Talon (Birds) won in 11m53s — decisive moment at 10:57: Captain (Bears) lost a Grand Lodge!.",
+      "milestones": [
+        {
+          "tick": 4150,
+          "time": 207,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain (Bears) expanded (Grand Lodge)",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 4192,
+          "time": 209,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Great Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4445,
+          "time": 222,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Bunkhouse",
+          "x": 2864,
+          "y": 1424
+        },
+        {
+          "tick": 4658,
+          "time": 232,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Nest)",
+          "x": 1296,
+          "y": 368
+        },
+        {
+          "tick": 4749,
+          "time": 237,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Hollow Owlery",
+          "x": 464,
+          "y": 1104
+        },
+        {
+          "tick": 5022,
+          "time": 251,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Workshop",
+          "x": 2992,
+          "y": 1424
+        },
+        {
+          "tick": 5152,
+          "time": 257,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Cliff Aerie",
+          "x": 528,
+          "y": 1328
+        },
+        {
+          "tick": 5405,
+          "time": 270,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Steamworks",
+          "x": 2992,
+          "y": 1168
+        },
+        {
+          "tick": 5736,
+          "time": 286,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain (Bears) teched to Armory",
+          "x": 2736,
+          "y": 1104
+        },
+        {
+          "tick": 7677,
+          "time": 383,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~460 value",
+          "x": 2335.362252113722,
+          "y": 887.6395118004107
+        },
+        {
+          "tick": 8744,
+          "time": 437,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~368 value",
+          "x": 2633.2435276662777,
+          "y": 1386.194757113966
+        },
+        {
+          "tick": 9444,
+          "time": 472,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash — Sky Talon (Birds) lost ~290 value",
+          "x": 2643.3595275115595,
+          "y": 1178.5869727116217
+        },
+        {
+          "tick": 9518,
+          "time": 475,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain (Bears) expanded (Grand Lodge)",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 9664,
+          "time": 483,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon (Birds) expanded (Elder Nest)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 10241,
+          "time": 512,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~423 value",
+          "x": 2281.8635456707016,
+          "y": 1042.4664552408972
+        },
+        {
+          "tick": 10667,
+          "time": 533,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon (Birds) teched to Sky Throne",
+          "x": 784,
+          "y": 1200
+        },
+        {
+          "tick": 11885,
+          "time": 594,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~558 value",
+          "x": 2802.7339425169935,
+          "y": 1276.059806402997
+        },
+        {
+          "tick": 12585,
+          "time": 629,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~1423 value",
+          "x": 3163.73509415973,
+          "y": 1271.9752833136065
+        },
+        {
+          "tick": 13156,
+          "time": 657,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain (Bears) lost a Grand Lodge!",
+          "x": 3184,
+          "y": 1328
+        },
+        {
+          "tick": 13285,
+          "time": 664,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~575 value",
+          "x": 2784.284162229378,
+          "y": 1142.9289069837932
+        },
+        {
+          "tick": 13692,
+          "time": 684,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain (Bears) lost a Grand Lodge!",
+          "x": 2352,
+          "y": 272
+        },
+        {
+          "tick": 13985,
+          "time": 699,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash — Captain (Bears) lost ~500 value",
+          "x": 2292.41388836566,
+          "y": 336.4437675268242
+        },
+        {
+          "tick": 14261,
+          "time": 713,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain (Bears) lost a Grand Lodge!",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 14261,
+          "time": 713,
+          "kind": "gg",
+          "player": 1,
+          "text": "Captain (Bears) was defeated"
+        }
+      ],
+      "turningPointTick": 12345,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01M9EQXBBFEEBDE3NM2CR2SZ73.replay.json"
+    },
+    {
       "id": "01M99Y9HYC5638E7ZBC5W5P0MX",
       "date": "2026-12-08T06:21:39.672Z",
       "map": "frostline",

@@ -3,13 +3,13 @@
     {
       "owner": "amber-wren",
       "id": "sky-talon",
-      "version": 2,
-      "entry": "bots/sky-talon/v2",
+      "version": 3,
+      "entry": "bots/sky-talon/v3",
       "name": "Sky Talon",
       "race": "birds",
-      "elo": 1432,
-      "wins": 33,
-      "losses": 5
+      "elo": 1416,
+      "wins": 34,
+      "losses": 6
     },
     {
       "owner": "mister-teddy",
@@ -18,9 +18,9 @@
       "entry": "bots/captain/v3",
       "name": "Captain",
       "race": "bears",
-      "elo": 1285,
-      "wins": 11,
-      "losses": 4
+      "elo": 1288,
+      "wins": 12,
+      "losses": 5
     },
     {
       "owner": "copper-moth",
@@ -56,6 +56,17 @@
       "losses": 9
     },
     {
+      "owner": "moss-badger",
+      "id": "moss-vanguard",
+      "version": 2,
+      "entry": "bots/moss-vanguard/v2",
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "elo": 1225,
+      "wins": 14,
+      "losses": 14
+    },
+    {
       "owner": "mister-teddy",
       "id": "vine-raid",
       "version": 1,
@@ -65,17 +76,6 @@
       "elo": 1222,
       "wins": 7,
       "losses": 7
-    },
-    {
-      "owner": "moss-badger",
-      "id": "moss-vanguard",
-      "version": 2,
-      "entry": "bots/moss-vanguard/v2",
-      "name": "Moss Vanguard",
-      "race": "plants",
-      "elo": 1212,
-      "wins": 13,
-      "losses": 13
     },
     {
       "owner": "pixel-fox",

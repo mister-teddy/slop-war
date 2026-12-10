@@ -1,0 +1,296 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-10T07:43:33.207Z",
+  "map": "twin-craters",
+  "seed": 329144158,
+  "players": [
+    {
+      "name": "Sky Talon (Birds)",
+      "race": "birds",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3",
+      "raceRef": "mister-teddy/birds@1"
+    },
+    {
+      "name": "Moss Vanguard (Plants)",
+      "race": "plants",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2",
+      "raceRef": "mister-teddy/plants@1"
+    }
+  ],
+  "log": [],
+  "ticks": 19311,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01M9EQXD9Z17E360RH9JGYA3JC",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon (Birds)",
+        "race": "birds",
+        "raceHash": "be6099722809d8b5",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 726,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard (Plants)",
+        "race": "plants",
+        "raceHash": "07a385bb940d26c8",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3720173108,
+    "turningPointTick": 17340,
+    "summary": "Moss Vanguard (Plants) won in 16m05s — decisive moment at 14:16: Sky Talon (Birds) lost a Nest!."
+  },
+  "milestones": [
+    {
+      "tick": 3348,
+      "time": 167,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Great Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 3948,
+      "time": 197,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Hollow Owlery",
+      "x": 2544,
+      "y": 2480
+    },
+    {
+      "tick": 4044,
+      "time": 202,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Elder Sunbloom)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4666,
+      "time": 233,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 4854,
+      "time": 242,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Cliff Aerie",
+      "x": 2480,
+      "y": 2576
+    },
+    {
+      "tick": 5274,
+      "time": 263,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Sunbloom Heart)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 8099,
+      "time": 404,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~260 value",
+      "x": 1167.7561752295742,
+      "y": 487.8103841321488
+    },
+    {
+      "tick": 8799,
+      "time": 439,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~473 value",
+      "x": 1357.775797950085,
+      "y": 414.9133422604942
+    },
+    {
+      "tick": 10188,
+      "time": 509,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Elder Nest)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 10382,
+      "time": 519,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~385 value",
+      "x": 1436.272580136506,
+      "y": 758.5209551900364
+    },
+    {
+      "tick": 11501,
+      "time": 575,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon (Birds) teched to Sky Throne",
+      "x": 2256,
+      "y": 2576
+    },
+    {
+      "tick": 11539,
+      "time": 576,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon (Birds) expanded (Nest)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11638,
+      "time": 581,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash — Moss Vanguard (Plants) lost ~310 value",
+      "x": 1737.8520094184692,
+      "y": 684.4463687654049
+    },
+    {
+      "tick": 12536,
+      "time": 626,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard (Plants) expanded (Solstice Crown)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13472,
+      "time": 673,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~528 value",
+      "x": 2378.8195159587385,
+      "y": 2389.6621803282997
+    },
+    {
+      "tick": 14172,
+      "time": 708,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~353 value",
+      "x": 2407.2187898339207,
+      "y": 2392.3704548028118
+    },
+    {
+      "tick": 14872,
+      "time": 743,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~1048 value",
+      "x": 2333.4900895896753,
+      "y": 2252.9597302885054
+    },
+    {
+      "tick": 15964,
+      "time": 798,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~495 value",
+      "x": 2346.8010395611996,
+      "y": 2282.680715564958
+    },
+    {
+      "tick": 16880,
+      "time": 844,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~613 value",
+      "x": 2354.128255839189,
+      "y": 2366.045213733197
+    },
+    {
+      "tick": 17121,
+      "time": 856,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Nest!",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 17580,
+      "time": 879,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~1303 value",
+      "x": 2301.0801500046305,
+      "y": 2320.0630916547807
+    },
+    {
+      "tick": 18280,
+      "time": 914,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~1183 value",
+      "x": 2536.300693090927,
+      "y": 2545.0823041269614
+    },
+    {
+      "tick": 18532,
+      "time": 926,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Elder Nest!",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 19195,
+      "time": 959,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon (Birds) lost a Nest!",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 19223,
+      "time": 961,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash — Sky Talon (Birds) lost ~575 value",
+      "x": 1607.8027721164608,
+      "y": 2851.6330462207516
+    },
+    {
+      "tick": 19311,
+      "time": 965,
+      "kind": "gg",
+      "player": 0,
+      "text": "Sky Talon (Birds) was defeated"
+    }
+  ]
+}
