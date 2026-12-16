@@ -607,7 +607,7 @@ export default defineBot<typeof fish>({
     for (const orb of pearls) {
       const ageSec = ctx.time - (pearlBorn[String(orb.id)] ?? ctx.time);
       const almostPop = ageSec >= 1.1; // Last ~1.0s before burst (2.1s total)
-      const candidates = enemyGroundUnits.length > 0 ? enemyGroundUnits : enemyAllTargets;
+      const candidates = enemyAllTargets;
 
       const safeClearance = almostPop ? 3.0 : 2.6;
       let best: Pos | null = null;
@@ -655,7 +655,7 @@ export default defineBot<typeof fish>({
     if (!army.length) return;
 
     // 4B. DETERMINE ARMY STATE: DEFEND / ATTACK / GATHER
-    const raiders = ctx.enemies.filter((e) => !e.isBuilding && ctx.buildings.some((b) => d2(b, e) < 225));
+    const raiders = ctx.enemies.filter((e) => !e.isBuilding && !e.air && ctx.buildings.some((b) => d2(b, e) < 225));
     const readyDisruptors = disruptors.filter((u) => (u.cooldowns['shot'] ?? 0) <= 0).length;
 
     let goal: Pos = rally;
@@ -684,10 +684,11 @@ export default defineBot<typeof fish>({
       if (mem.state === 'attack') {
         const armyCenter = ctx.math.centroid(disruptors.length ? disruptors : army) ?? rally;
         const cur: Pos | null = mem.target ?? null;
-        const cleared =
-          cur &&
-          dist(armyCenter, cur) < 7 &&
-          !ctx.enemies.some((e) => dist(e, cur) < 11);
+        const arrived = cur && dist(armyCenter, cur) < 7;
+        const left = arrived ? ctx.enemies.filter((e) => !e.air && dist(e, cur) < 11) : [];
+        const cleared = arrived && !left.length;
+        const next = left.length ? ctx.math.nearest(armyCenter, left) : undefined;
+        if (next) mem.target = { x: next.x, y: next.y };
         if (!cur || cleared) {
           const blds = Object.values(seenBld);
           let pick: Pos | null = null;
@@ -770,12 +771,16 @@ export default defineBot<typeof fish>({
       }
 
       const cd = u.cooldowns['shot'] ?? 0;
-      const nearEnemy = ctx.math.nearest(u, enemyGroundUnits.length ? enemyGroundUnits : enemyAllTargets);
+      const nearEnemy = ctx.math.nearest(u, enemyAllTargets);
       const nearThreat = ctx.math.nearest(u, groundThreats);
+      const nearUnit = ctx.math.nearest(u, enemyGroundUnits);
+      const distUnit = nearUnit ? dist(u, nearUnit) : 1e9;
       const distEnemy = nearEnemy ? dist(u, nearEnemy) : 1e9;
       const distThreat = nearThreat ? dist(u, nearThreat) : 1e9;
 
+      const sieging = distThreat >= 12;
       const staggerOk =
+        sieging ||
         ctx.time - lastShotTime >= 1.2 ||
         distThreat < 7.0 ||
         (readyDisruptors >= 6 && ctx.time - lastShotTime >= 0.6);
@@ -783,7 +788,7 @@ export default defineBot<typeof fish>({
       if (
         cd <= 0 &&
         !u.stunned &&
-        !shotThisStep &&
+        (!shotThisStep || sieging) &&
         staggerOk &&
         nearEnemy &&
         distEnemy <= 11.5 &&
@@ -795,7 +800,8 @@ export default defineBot<typeof fish>({
         continue;
       }
 
-      if (nearThreat && (distThreat < 8.5 || (cd > 0 && distThreat < 13.0))) {
+      const kiteAt = disruptors.length >= 12 ? 6 : 8.5;
+      if (nearThreat && (distThreat < kiteAt || (cd > 0 && distThreat < kiteAt + 4.5))) {
         const away = stepAway(u, nearThreat, 4.0, true);
         if (away && !heading(u, 'move', away, 1.5)) u.move(away);
         continue;
@@ -828,9 +834,9 @@ export default defineBot<typeof fish>({
         }
       }
 
-      if (nearEnemy && distEnemy <= 10.5) {
-        if (distEnemy < 9.0) {
-          const away = stepAway(u, nearEnemy, 3.0, true);
+      if (nearUnit && distUnit <= kiteAt + 2) {
+        if (distUnit < kiteAt + 0.5) {
+          const away = stepAway(u, nearUnit, 3.0, true);
           if (away && !heading(u, 'move', away, 1.2)) u.move(away);
         } else {
           u.stop();

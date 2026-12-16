@@ -3,7 +3,7 @@
 import { kit } from '@slopwar/api';
 
 export type Units =
-  | 'hardhat' | 'ranger' | 'honey-medic' | 'blaze-rider'
+  | 'hardhat' | 'ranger' | 'lumberjack' | 'honey-medic' | 'beekeeper' | 'mossback' | 'blaze-rider'
   | 'grizzly' | 'sapper' | 'kodiak' | 'tracker' | 'barnstormer' | 'bearloon'
   | 'hoverbear' | 'iron-mama'
   | 'spirit-bear' | 'thunderpaw';

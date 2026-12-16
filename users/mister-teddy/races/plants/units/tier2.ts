@@ -21,7 +21,7 @@ export const cinderpod = b.unit({
 
 export const reedpaw = b.unit({
   name: 'Reedpaw',
-  desc: 'A cat-eared marsh reed cruising across the sky on a floating lily pad. It never attacks itself: it grows up to 3 Puffseeds that swarm and sting its foes, and regrows the ones it loses.',
+  desc: 'A cat-eared marsh reed cruising across the sky on a floating lily pad. It never attacks itself: it grows up to 3 Reed Thorns that dart out and slash through its foes, and regrows the ones it loses.',
   tier: 2, from: 'potting-grove', requires: ['elder-sunbloom'],
   supply: 2, hp: 140, armor: 0, speed: 3.9, sight: 11, size: 'medium', air: true, attributes: ['light', 'bio'],
   hangar: { unit: 'puffseed', max: 3, build: 12, range: 6 },
@@ -30,11 +30,11 @@ export const reedpaw = b.unit({
 });
 
 export const puffseed = b.unit({
-  name: 'Puffseed',
-  desc: 'A tiny dandelion seed grown inside a Reedpaw. Circles its foes, pricking them with thistle darts, then drifts home.',
+  name: 'Reed Thorn',
+  desc: 'A sharp red thorn grown inside a Reedpaw. Darts through its foes in slashing passes, then flies home.',
   tier: 2,
   supply: 0, hp: 35, armor: 1, speed: 6, sight: 6, size: 'small', air: true, attributes: ['light', 'bio'],
-  weapons: [{ name: 'Thistle Dart', damage: 3, cooldown: 1, range: 2, targets: 'both', fireWhileMoving: true, projectile: { speed: 16, look: 'spike' } }],
+  weapons: [{ name: 'Thorn Slash', damage: 5, cooldown: 0.8, range: 0.3, targets: 'both', fireWhileMoving: true }],
   art: { ...puffseedArt, scale: 0.8 },
   sound: voice(podPlop(980), wiltDeath(1100), sunny(1200)),
 });

@@ -1,15 +1,14 @@
 // Player content in the browser: every bot and every user race comes from its owner's user
 // branch (the house ones from users/mister-teddy), pinned to a version, through the same
-// loader as `slop match`. Versioned files never change, so they are cached for offline play.
+// loader as `slop match`. The service worker caches them for offline play.
 
-import { CATALOG_FILE, HOUSE_BOTS, HOUSE_OWNER, HOUSE_RACES, botFilePath, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
+import { CATALOG_FILE, HOUSE_OWNER, HOUSE_RACES, botFilePath, isHouse, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
 import { RACES } from '@slopwar/engine/data/index.ts';
 import { Game, type SeatDrivers } from '@slopwar/engine/game.ts';
 import type { GameMap } from '@slopwar/engine/map/gamemap.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import { githubSource, loadRace, prepareSeats, readCatalog, type ContentSource, type TypeScriptModule } from '@slopwar/sandbox/loader';
 
-const FILE_KEY = 'slopwar.content.';
 /** In `pnpm dev` the dev server serves this repo's users/ folder in place of the branches. */
 const DEV = (import.meta as unknown as { env: { DEV: boolean } }).env.DEV;
 const devSource: ContentSource = {
@@ -19,32 +18,14 @@ const devSource: ContentSource = {
     return res.text();
   },
 };
-const remote = DEV ? devSource : githubSource();
 
 let tsModule: Promise<TypeScriptModule> | null = null;
 /** TypeScript is only downloaded the first time a bot has to be compiled. */
 const typescript = (): Promise<TypeScriptModule> => (tsModule ??= import('typescript').then((m) => (m.default ?? m) as TypeScriptModule));
 
-/** Versioned files are cached forever; catalogs are fetched fresh and cached for offline play. */
-const source: ContentSource = DEV ? devSource : {
-  async read(owner, path) {
-    const key = `${FILE_KEY}${owner}/${path}`;
-    const hit = localStorage.getItem(key);
-    if (hit !== null && path !== CATALOG_FILE) return hit;
-    try {
-      const text = await remote.read(owner, path);
-      try {
-        localStorage.setItem(key, text);
-      } catch {
-        /* storage full: still playable online */
-      }
-      return text;
-    } catch (e) {
-      if (hit !== null) return hit;
-      throw e;
-    }
-  },
-};
+const source = DEV ? devSource : githubSource();
+// TODO: remove once old browsers have dropped the content copies that lived in localStorage before the service worker cached them.
+for (const k of Object.keys(localStorage)) if (k.startsWith('slopwar.content.')) localStorage.removeItem(k);
 
 /** Bots that only exist in the Editor, seated as `draft/<id>@<n>` and read like any published file. */
 const DRAFT_OWNER = 'draft';
@@ -85,18 +66,18 @@ export const userCatalog = (owner: string): Promise<Catalog> => (owner === HOUSE
 /** The house races, the ones everyone forks from. */
 export const houseRaceList = (): readonly RaceDef[] => HOUSE_RACES.flatMap((id) => (RACES[id] ? [RACES[id]!.data] : []));
 /** The house bots, the ones everyone plays against and forks from. */
-export const houseBotList = (): readonly BotCatalogEntry[] => house.bots.filter((b) => HOUSE_BOTS.includes(b.id));
+export const houseBotList = (): readonly BotCatalogEntry[] => house.bots.filter((b) => isHouse(HOUSE_OWNER, 'bots', b.id));
 /** An owner's own published races (registered, so games can seat them) and bots. */
 export async function ownContent(owner: string): Promise<{ races: RaceDef[]; bots: BotCatalogEntry[] }> {
   const cat = await userCatalog(owner);
   const races: RaceDef[] = [];
   for (const r of cat.races) {
-    if (owner === HOUSE_OWNER && HOUSE_RACES.includes(r.id)) continue;
+    if (isHouse(owner, 'races', r.id)) continue;
     if (RACES[r.id] && !RACES[r.id]!.ref?.startsWith(`${owner}/`)) continue;
     if (!RACES[r.id]) await loadRace(source, parseRef(catalogRef(owner, r))!);
     if (RACES[r.id]) races.push(RACES[r.id]!.data);
   }
-  return { races, bots: cat.bots.filter((b) => !(owner === HOUSE_OWNER && HOUSE_BOTS.includes(b.id))) };
+  return { races, bots: cat.bots.filter((b) => !isHouse(owner, 'bots', b.id)) };
 }
 export const DEFAULT_BOT_ID = 'commander';
 export const houseBotRef = (id: string): string | null => {

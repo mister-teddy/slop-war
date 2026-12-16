@@ -7,7 +7,7 @@ import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
 import { formatBattleReport, parseReplay, type ReplayFile } from '@slopwar/engine/replay.ts';
 import type { Game } from '@slopwar/engine/game.ts';
-import type { RaceCatalogEntry } from '@slopwar/api';
+import { isHouse, type RaceCatalogEntry } from '@slopwar/api';
 import { START_ELO, simulateInstantMatch, type ArenaBot, type ArenaMatch } from '../net/arena-api.ts';
 import { userCatalog } from '../net/content.ts';
 import type { App } from './app.ts';
@@ -531,7 +531,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
         showToast((e as Error).message, 'err');
       }
     };
-    const myBots = bots.filter((b) => b.owner === s.handle);
+    const myBots = bots.filter((b) => b.owner === s.handle && !isHouse(b.owner, 'bots', b.id));
     loadMyRaces(s.handle);
 
     return h(
@@ -614,7 +614,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): HTML
     racesOf = handle;
     myRaces = null;
     userCatalog(handle)
-      .then((c) => (myRaces = c.races))
+      .then((c) => (myRaces = c.races.filter((r) => !isHouse(handle, 'races', r.id))))
       .catch(() => (myRaces = []))
       .finally(() => {
         if (racesOf === handle && tab === 'account') render();

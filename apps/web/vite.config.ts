@@ -47,6 +47,7 @@ function serviceWorker(): Plugin {
       const version = createHash('sha256').update(urls.join('|') + Date.now()).digest('hex').slice(0, 12);
       const src = `// Generated at build time, do not edit.
 const CACHE = 'slop-war-${version}';
+const CONTENT = 'slop-content';
 const PRECACHE = ${JSON.stringify(urls)};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -61,6 +62,21 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // races, bots and replays from the game repo: network first so a fresh copy always wins, cached for offline play
+  if (url.hostname === 'raw.githubusercontent.com') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CONTENT).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.open(CONTENT).then((c) => c.match(req, { ignoreSearch: true })).then((r) => r || Response.error())),
+    );
+    return;
+  }
   if (url.origin !== location.origin || url.pathname.endsWith('/ws')) return;
   // older builds kept for their replays run without a service worker
   if (url.pathname.startsWith(new URL('v/', self.registration.scope).pathname)) return;

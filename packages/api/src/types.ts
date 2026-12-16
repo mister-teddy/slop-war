@@ -324,7 +324,7 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   cargo?: number;
   /** Carrier: grows up to `max` drones of the summon-only air unit `unit`, one every `build` seconds, for free.
    * The carrier itself can't attack (no weapons): its drones launch at enemies within `range` tiles, circle and
-   * shoot them, then fly back to dock. Lost drones regrow. Tier 2+. */
+   * shoot them (drones with a melee weapon slash through them in passes instead), then fly back to dock. Lost drones regrow. Tier 2+. */
   hangar?: { unit: U; max: number; build: number; range: number };
   detector?: boolean;
   /** Permanently cloaked. */

@@ -18,7 +18,7 @@ export const sproutling = b.unit({
 export const tumblepea = b.unit({
   name: 'Volley Sprout',
   desc: 'A fragile potted pea-shooter that sprays a rapid stream of peas from behind Shellnuts or inside an Ironnut Bastion, but wilts quickly if caught.',
-  tier: 1, from: 'potting-grove', gas: 'low',
+  tier: 1, from: 'potting-grove', gas: 'none',
   supply: 1, hp: 30, armor: 0, speed: 2.8, sight: 13, size: 'small', attributes: ['light', 'bio'],
   weapons: [{ name: 'Pea Stream', damage: 5, cooldown: 0.3, range: 7, targets: 'both', projectile: { speed: 16, look: 'pea' } }],
   abilities: {

@@ -200,21 +200,18 @@ export const reedpawArt: Sprite = {
   },
 };
 
-/** Puffseed: a tiny dandelion seed drone that drifts out of a Reedpaw's lily pad. */
+/** Reed Thorn: a sharp red spike that darts out of a Reedpaw's lily pad and slashes through foes. */
 export const puffseedArt: Sprite = {
   parts: [
-    ...[0, 45, 90, 135, 180, 225, 270, 315].map((deg): Shape => {
-      const a = (deg * Math.PI) / 180;
-      return { part: 'fluff', shape: 'line', from: [0, 0], to: [r2(Math.cos(a) * 0.95), r2(Math.sin(a) * 0.95)], stroke: '#f4f1e6', width: 0.1 };
-    }),
-    { part: 'fluff', shape: 'circle', x: 0, y: 0, r: 0.75, fill: '#ffffff55' },
-    { part: 'seed', shape: 'ellipse', x: 0, y: 0, rx: 0.42, ry: 0.3, fill: C.nutDark, stroke: 'team', width: 0.12 },
-    { part: 'seed', shape: 'circle', x: 0.38, y: 0, r: 0.1, fill: C.leafLight },
+    { part: 'trail', shape: 'poly', points: [[-0.3, -0.22], [-1.25, 0], [-0.3, 0.22]], fill: '#ffffff40' },
+    { part: 'thorn', shape: 'poly', points: [[1.25, 0], [0.1, -0.34], [-0.55, -0.2], [-0.7, 0], [-0.55, 0.2], [0.1, 0.34]], fill: { kind: 'linear', from: [0, -0.34], to: [0, 0.34], stops: ['#ff7a6a', '#b8281e'] }, stroke: '#5a120c', width: 0.06 },
+    { part: 'thorn', shape: 'line', from: [-0.45, 0], to: [1.0, 0], stroke: '#ffb8a8', width: 0.06 },
+    { part: 'thorn', shape: 'rect', x: -0.5, y: -0.24, w: 0.22, h: 0.48, round: 0.3, fill: 'team', stroke: '#5a120c', width: 0.04 },
   ],
   anim: {
-    idle: [sway('fluff', 0.6, 25)],
-    move: [sway('fluff', 0.3, 30)],
-    attack: [pulse('seed', 0.25, 1.3)],
+    idle: [bob('thorn', 0.8, 0.06), pulse('trail', 0.8, 1.15)],
+    move: [pulse('trail', 0.2, 1.3)],
+    attack: [lunge('thorn', 0.3, 0.3), pulse('trail', 0.15, 1.4)],
   },
 };
 

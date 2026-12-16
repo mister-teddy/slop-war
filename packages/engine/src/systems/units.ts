@@ -53,7 +53,7 @@ function growDrones(g: Game, e: Entity): void {
   }
 }
 
-/** Drone: circle and shoot foes within its carrier's leash, else fly home and dock. Orders are ignored. */
+/** Drone: circle and shoot foes (melee drones slash through them instead) within its carrier's leash, else fly home and dock. Orders are ignored. */
 function droneUpdate(g: Game, d: Entity): void {
   for (let i = 0; i < d.cds.length; i++) if (d.cds[i] > 0) d.cds[i]--;
   d.orders.length = 0;
@@ -81,9 +81,20 @@ function droneUpdate(g: Game, d: Entity): void {
   }
   const wi = weaponFor(d, t);
   const w = d.def.weapons![wi]!;
-  const ring = (t.isBuilding ? (Math.min(t.tw, t.th) * TILE) / 2 : t.r) + d.r + w.range * TILE * 0.6;
-  const a = datan2(d.y - t.y, d.x - t.x) + (d.id & 1 ? 0.7 : -0.7);
-  moveTo(g, d, t.x + dcos(a) * ring, t.y + dsin(a) * ring, 0);
+  const body = t.isBuilding ? (Math.min(t.tw, t.th) * TILE) / 2 : t.r;
+  if (w.range <= 1) {
+    const beyond = body + d.r + 1.5 * TILE;
+    const far = dist(d.passX, d.passY, t.x, t.y) > beyond + TILE;
+    if (far || moveTo(g, d, d.passX, d.passY, d.r)) {
+      const a = datan2(t.y - d.y, t.x - d.x) + (((g.tick + d.id) % 5) - 2) * 0.15;
+      d.passX = t.x + dcos(a) * beyond;
+      d.passY = t.y + dsin(a) * beyond;
+    }
+  } else {
+    const ring = body + d.r + w.range * TILE * 0.6;
+    const a = datan2(d.y - t.y, d.x - t.x) + (d.id & 1 ? 0.7 : -0.7);
+    moveTo(g, d, t.x + dcos(a) * ring, t.y + dsin(a) * ring, 0);
+  }
   if (d.cds[wi] <= 0 && inWeaponRange(g, d, t, wi)) fireWeapon(g, d, wi, t);
 }
 

@@ -2,7 +2,7 @@
 // Names and flavour adapted from Bear War's Ironpaw clan (MIT, same author).
 import { b } from './ids.ts';
 import { blazeRider, kodiak, sapper, thunderpaw, tracker } from './units/vehicles.ts';
-import { grizzly, hardhat, honeyMedic, ranger, spiritBear } from './units/infantry.ts';
+import { beekeeper, grizzly, hardhat, honeyMedic, lumberjack, mossback, ranger, spiritBear } from './units/infantry.ts';
 import { barnstormer, bearloon, hoverbear, ironMama } from './units/air.ts';
 import {
   airfield, armory, bunkhouse, flakTurret, grandLodge, gunTower, larder, refinery, scienceLab, steamworks, workshop,
@@ -12,14 +12,14 @@ import { emblem } from './emblem.ts';
 export default b.race({
   id: 'bears',
   name: 'Bears',
-  desc: 'Industrious timber-country bears. Hardhats stay to construct and repair; rugged riflemen, steam machines, braced artillery and armored airships.',
+  desc: 'Industrious timber-country bears. Hardhats stay to construct and repair; riflemen, axe-swinging lumberjacks, beekeepers, steam machines, braced artillery, landing biplanes and armored airships.',
   theme: 'industrious, mechanical, defensive; siege and repair',
   emblem,
   mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
   worker: 'hardhat',
   townhall: 'grand-lodge',
   units: {
-    hardhat, ranger, 'honey-medic': honeyMedic, 'blaze-rider': blazeRider,
+    hardhat, ranger, lumberjack, 'honey-medic': honeyMedic, beekeeper, mossback, 'blaze-rider': blazeRider,
     grizzly, sapper, kodiak, tracker, barnstormer, bearloon,
     hoverbear, 'iron-mama': ironMama,
     'spirit-bear': spiritBear, thunderpaw,

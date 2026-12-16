@@ -1993,9 +1993,10 @@ function micro(ctx: Ctx, m: Mem, s: Snap): void {
     return;
   }
   casts += steerBursts(ctx, foes);
+  const dodged = dodgeBursts(ctx, s, foes);
   for (const u of s.army) {
     if (casts >= Math.min(10, s.lv.apm * 2)) return;
-    if (u.stunned || u.morphingTo || u.inside) continue;
+    if (u.stunned || u.morphingTo || u.inside || dodged.has(u.id)) continue;
     const tg = m.prof.toggles[u.type];
     if (tg) {
       const d = ctx.data.unit(u.type);
@@ -2089,6 +2090,24 @@ function steerBursts(ctx: Ctx, foes: readonly EnemyView[]): number {
     }
   }
   return n;
+}
+
+/** Steps our units out of enemy steerable blasts (a summoned unit that bursts on death), away from its centre. */
+function dodgeBursts(ctx: Ctx, s: Snap, foes: readonly EnemyView[]): Set<number> {
+  const out = new Set<number>();
+  for (const e of foes) {
+    const burst = ctx.data.unit(e.type, e.race)?.onDeath;
+    if (!burst || burst.affects === 'allies') continue;
+    const r = burst.radius + 1.2;
+    for (const u of s.army) {
+      if (out.has(u.id) || u.speed <= 0 || u.inside || d2(u, e) > r * r) continue;
+      const d = dist(u, e) || 1;
+      const to = { x: e.x + ((u.x - e.x) / d) * (r + 1), y: e.y + ((u.y - e.y) / d) * (r + 1) };
+      ctx.act.move([u.id], { x: ctx.math.clamp(to.x, 1, ctx.map.width - 2), y: ctx.math.clamp(to.y, 1, ctx.map.height - 2) });
+      out.add(u.id);
+    }
+  }
+  return out;
 }
 
 /** Does an enemy pass the ability's `only` filter (same rule as the engine)? */

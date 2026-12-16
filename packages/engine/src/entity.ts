@@ -141,6 +141,9 @@ export class Entity {
   drones: number[] = [];
   /** drone: its carrier */
   mother = 0;
+  /** melee drone: where its current slashing pass ends */
+  passX = 0;
+  passY = 0;
   lastHit = -100000;
   lastAttackTick = -100000;
   slowT = 0;

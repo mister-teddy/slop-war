@@ -7,6 +7,8 @@ export const HOUSE_OWNER = 'mister-teddy';
 /** The house bots and races everyone plays and forks from; the rest of HOUSE_OWNER's content is personal. */
 export const HOUSE_BOTS: readonly string[] = ['cadet', 'captain', 'commander'];
 export const HOUSE_RACES: readonly string[] = ['bears', 'fish', 'bugs'];
+export const isHouse = (owner: string, kind: 'bots' | 'races', id: string): boolean =>
+  owner === HOUSE_OWNER && (kind === 'bots' ? HOUSE_BOTS : HOUSE_RACES).includes(id);
 /** Catalog of an owner's published content, at the root of their branch. */
 export const CATALOG_FILE = 'index.json';
 

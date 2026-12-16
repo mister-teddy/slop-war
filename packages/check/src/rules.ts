@@ -277,7 +277,8 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     }
     if (b.field !== undefined && race.mechanics?.placement !== 'field') issues.warn('SW5004', b, ['field'], `${label} has a power field, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove field.`);
     if (b.spread !== undefined && race.mechanics?.placement !== 'ground') issues.warn('SW5004', b, ['spread'], `${label} spreads ground, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove spread.`);
-    spriteCheck(b.art, b, label, issues, ['art'], 1);
+    spriteCheck(b.art, b, label, issues, ['art'], true);
+    spriteCheck(b.art, b, label, issues);
     soundCheck(b, label, issues);
   }
   if (race.mechanics?.placement === 'field' && !bIds.some((id) => (Bd(id).field ?? 0) > 0 && Bd(id).role === 'supply')) {
@@ -426,7 +427,9 @@ function usesTeam(p: Paint | undefined): boolean {
   return Array.isArray(p.stops) && p.stops.some((s) => s === 'team' || s === 'team-dark' || s === 'team-light');
 }
 
-function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, basePath: (string | number)[] = ['art'], lim = 1.6): void {
+// Past the footprint edge is a warning, not an error: published race versions are immutable and older ones overshoot.
+function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, basePath: (string | number)[] = ['art'], footprint = false): void {
+  const lim = footprint ? 1 : 1.6;
   if (!art?.parts) return;
   const scale = art.scale ?? 1;
   let worst = { ext: 0, i: -1 };
@@ -449,7 +452,7 @@ function spriteCheck(art: Sprite | undefined, owner: object, label: string, issu
   });
   if (worst.ext > lim + 1e-9) {
     const p = art.parts[worst.i]!;
-    issues.error('SW4002', owner, [...basePath, 'parts', worst.i], `Part ${worst.i} (${p.shape}${p.part ? ` '${p.part}'` : ''}) of ${label} reaches ${worst.ext.toFixed(2)} from the centre; art must stay within ${lim}${lim === 1 ? ' (the footprint edge)' : ''}${scale !== 1 ? ` (after scale ${scale})` : ''}.`,
+    issues[footprint ? 'warn' : 'error'](footprint ? 'SW4007' : 'SW4002', owner, [...basePath, 'parts', worst.i], `Part ${worst.i} (${p.shape}${p.part ? ` '${p.part}'` : ''}) of ${label} reaches ${worst.ext.toFixed(2)} from the centre; art must stay within ${footprint ? '1 (the footprint edge)' : lim}${scale !== 1 ? ` (after scale ${scale})` : ''}.`,
       `Set scale: ${Math.floor((lim / (worst.ext / scale)) * 100) / 100} on the art to shrink the whole sprite, or move this part inward.`);
   }
   const names = new Set(art.parts.map((p) => p.part).filter((p): p is string => !!p));

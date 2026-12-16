@@ -66,11 +66,12 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW3012 | Research tier doesn't match its gate (building, requires, unit tier). |
 | SW3013 | Garrison (`cargo`) on a non-defense building. |
 | SW3014 | `aura` on a building whose role isn't `'defense'` or `'utility'`, or utility aura exceeds fixed-cost cap. |
-| SW4002 | Art reaches past 1.6 from the centre, or past the footprint edge (1) for a building (after `scale`). |
+| SW4002 | Art reaches past 1.6 from the centre (after `scale`). |
 | SW4003 | Not a colour or gradient (`linearGradient` / `radialGradient`). |
 | SW4004 | Animation moves a part no shape is named. |
 | SW4005 | Keyframes not in increasing `t` order. |
 | SW4006 | (warning) No team colour used, so owners can't be told apart. |
+| SW4007 | (warning) Building art reaches past its footprint edge (1, after `scale`). |
 | SW4009 | Sound for an ability the unit doesn't have. |
 | SW5001 | Shields on a race that doesn't use `sustain: 'shields'`. |
 | SW5002 | (warning) Unit without shields in a shields race. |
