@@ -4,19 +4,19 @@
       "id": "cadet",
       "name": "Cadet",
       "desc": "Slow build, one big wave",
-      "version": 3
+      "version": 4
     },
     {
       "id": "captain",
       "name": "Captain",
       "desc": "Steady macro and timed pushes",
-      "version": 3
+      "version": 4
     },
     {
       "id": "commander",
       "name": "Commander",
       "desc": "Macro, tech, counter, push",
-      "version": 3
+      "version": 4
     },
     {
       "id": "ember-raid",
@@ -32,7 +32,7 @@
       "desc": "Pearl blasts behind flyingfish and waterspouts",
       "race": "fish",
       "avatar": "oyster",
-      "version": 3
+      "version": 4
     },
     {
       "id": "vine-raid",
@@ -46,7 +46,7 @@
   "races": [
     {
       "id": "bears",
-      "version": 2,
+      "version": 3,
       "name": "Bears"
     },
     {
@@ -66,7 +66,7 @@
     },
     {
       "id": "plants",
-      "version": 2,
+      "version": 3,
       "name": "Plants"
     }
   ]
