@@ -19,12 +19,28 @@
       "version": 3
     },
     {
+      "id": "ember-raid",
+      "name": "Ember Raid",
+      "desc": "Shellnuts taunt, fire peas burn",
+      "race": "plants",
+      "avatar": "cinderpod",
+      "version": 1
+    },
+    {
+      "id": "mass-disruptor",
+      "name": "Mass Disruptor",
+      "desc": "Pearl blasts behind flyingfish and waterspouts",
+      "race": "fish",
+      "avatar": "oyster",
+      "version": 3
+    },
+    {
       "id": "vine-raid",
       "name": "Vine Raid",
       "desc": "Shellnuts taunt, sprouts shoot",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 2
+      "version": 3
     }
   ],
   "races": [
