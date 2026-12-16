@@ -12,13 +12,13 @@ import { prepareNodeSeats } from '../../sandbox/src/node.ts';
 describe('adapter', () => {
   it('prices units with the checker and buildings with the engine tables', () => {
     const prices = priceRace(bearsData);
-    const ranger = prices.get('ranger')!;
-    expect(DEFS['bears:ranger']!.cost).toEqual({ m: ranger.minerals, g: ranger.gas });
-    expect(DEFS['bears:ranger']!.time).toBe(ranger.time);
-    expect(DEFS['bears:larder']!.cost.m).toBe(BUILDING_COST.supply.minerals);
-    expect(DEFS['bears:larder']!.provides).toBe(BUILDING_COST.supply.supply);
+    const slinger = prices.get('slinger')!;
+    expect(DEFS['bears:slinger']!.cost).toEqual({ m: slinger.minerals, g: slinger.gas });
+    expect(DEFS['bears:slinger']!.time).toBe(slinger.time);
+    expect(DEFS['bears:cellar']!.cost.m).toBe(BUILDING_COST.supply.minerals);
+    expect(DEFS['bears:cellar']!.provides).toBe(BUILDING_COST.supply.supply);
     expect(DEFS['bears:armory']!.cost).toEqual({ m: TECH_COST[2].minerals, g: TECH_COST[2].gas });
-    expect(RESEARCH_DEFS['bears:thick-fur']!.costs[0]).toEqual({ m: RESEARCH_COST[2].minerals, g: RESEARCH_COST[2].gas });
+    expect(RESEARCH_DEFS['bears:steel-plating']!.costs[0]).toEqual({ m: RESEARCH_COST[2].minerals, g: RESEARCH_COST[2].gas });
   });
 
   it('maps mechanics to flags, not race ids', () => {
@@ -29,7 +29,7 @@ describe('adapter', () => {
     expect(DEFS['plants:potting-grove']!.needsComb).toBe(true);
     expect(DEFS['plants:sunbulb']!.combRadius).toBe(7);
     expect(DEFS['fish:crab']!.shields).toBe(60);
-    expect(DEFS['bears:grizzly']!.shields).toBeUndefined();
+    expect(DEFS['bears:bruin']!.shields).toBeUndefined();
   });
 
   it('an upgraded building keeps what the old one did', () => {
@@ -49,11 +49,12 @@ describe('adapter', () => {
   });
 
   it('builds mode defs and mode-switch abilities', () => {
-    expect(DEFS['bears:kodiak@braced']!.base).toBe('bears:kodiak');
-    expect(ABILITY_DEFS['bears:kodiak#brace']!.mode).toEqual({ to: 'bears:kodiak@braced', time: 2.7 });
+    expect(DEFS['bears:crawler@braced']!.base).toBe('bears:crawler');
+    expect(ABILITY_DEFS['bears:crawler#brace']!.mode).toEqual({ to: 'bears:crawler@braced', time: 2.7 });
+    expect(ABILITY_DEFS['bears:crawler#unbrace']!.mode!.to).toBe('bears:crawler');
     // a mode that changes no stat is the base form
-    expect(DEFS['bears:kodiak@mobile']).toBeUndefined();
-    expect(ABILITY_DEFS['bears:kodiak#unbrace']!.mode!.to).toBe('bears:kodiak');
+    expect(DEFS['bears:flapjack@flying']).toBeUndefined();
+    expect(ABILITY_DEFS['bears:flapjack#take-off']!.mode!.to).toBe('bears:flapjack');
   });
 
   it('summon-only and evolution units are not trainable', () => {

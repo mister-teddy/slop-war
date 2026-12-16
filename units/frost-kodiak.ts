@@ -11,7 +11,7 @@ export default defineUnit<typeof bears>({
     name: 'Frost Kodiak',
     desc: 'Arctic-plated steam tank that fires cryo-shells, slowing armored formations in a frost blast.',
     tier: 2,
-    from: 'steamworks',
+    from: 'foundry',
     requires: ['armory'],
     supply: 3,
     hp: 195,

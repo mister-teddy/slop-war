@@ -3,7 +3,7 @@ import { startBridge, type Bridge } from '../src/bridge.ts';
 import { SlopMcp } from '../src/server.ts';
 import type { BridgeEvent, EditorReply, EditorState } from '../src/protocol.ts';
 
-const STATE: EditorState = { race: 'bears', races: ['bears'], units: [], buildings: [], research: [], bots: [], unit: 'ranger', def: { hp: 45 }, price: null, issues: [] };
+const STATE: EditorState = { race: 'bears', races: ['bears'], units: [], buildings: [], research: [], bots: [], unit: 'slinger', def: { hp: 45 }, price: null, issues: [] };
 
 /** A fake Editor tab: reads the event stream and answers every request. */
 async function fakeEditor(port: number, code: string, answer: (op: string, args: unknown) => unknown) {
@@ -55,7 +55,7 @@ describe('editor bridge', () => {
     });
     await bridge.pair('k7q4', 'Claude');
     const st = await bridge.request('set', { changes: [{ path: 'hp', value: 60 }] });
-    expect(st.unit).toBe('ranger');
+    expect(st.unit).toBe('slinger');
     expect(seen).toEqual(['set {"changes":[{"path":"hp","value":60}]}']);
     expect(ed.events.some((e) => e.type === 'paired' && e.agent === 'Claude')).toBe(true);
     ed.close();

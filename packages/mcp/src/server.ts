@@ -85,7 +85,7 @@ const TOOLS: ToolDef[] = [
     description: 'Open a unit of a race in the Editor.',
     inputSchema: {
       type: 'object',
-      properties: { race: { type: 'string', description: 'Race id, e.g. bears' }, unit: { type: 'string', description: 'Unit id, e.g. kodiak' } },
+      properties: { race: { type: 'string', description: 'Race id, e.g. bears' }, unit: { type: 'string', description: 'Unit id, e.g. crawler' } },
       required: ['race', 'unit'],
       additionalProperties: false,
     },

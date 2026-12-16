@@ -40,8 +40,8 @@ export type RaceResearchId<Race extends RaceDef> = Extract<keyof Race['research'
  * export default defineUnit<typeof bears>({
  *   id: 'frost-kodiak',
  *   baseRace: 'bears',
- *   replaces: 'kodiak',
- *   unit: { ... from: 'steamworks' ... },
+ *   replaces: 'crawler',
+ *   unit: { ... from: 'foundry' ... },
  * });
  * ```
  */

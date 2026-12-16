@@ -340,7 +340,7 @@ async function cmdDuel(): Promise<number> {
   } else {
     const [race, unit] = args[0]!.split(':');
     if (!race || !unit || !DEFS[`${race}:${unit}`]) {
-      console.error(`Unknown unit '${args[0]}'. Use <race>:<unit>, e.g. bears:kodiak`);
+      console.error(`Unknown unit '${args[0]}'. Use <race>:<unit>, e.g. bears:crawler`);
       return 1;
     }
     refA = { race, unit };

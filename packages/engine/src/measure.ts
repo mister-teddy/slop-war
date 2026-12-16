@@ -43,11 +43,11 @@ interface RefArchetype {
 }
 
 const REFERENCES: RefArchetype[] = [
-  { id: 'ranged', race: 'bears', unit: 'ranger', air: false, hitsAir: true },
+  { id: 'ranged', race: 'bears', unit: 'slinger', air: false, hitsAir: true },
   { id: 'swarm', race: 'bugs', unit: 'mantid', air: false, hitsAir: false },
   { id: 'armored', race: 'fish', unit: 'crab', air: false, hitsAir: false },
   { id: 'archer', race: 'fish', unit: 'archer', air: false, hitsAir: true },
-  { id: 'air', race: 'bears', unit: 'barnstormer', air: true, hitsAir: true },
+  { id: 'air', race: 'bears', unit: 'flapjack', air: true, hitsAir: true },
 ];
 
 let cachedArena: GameMap | null = null;
@@ -146,8 +146,8 @@ function runBout(
   for (const u of spawnSquad(g, candDefId, 0, candCount, x0, 20)) side0.push({ e: u, val: candVal });
 
   if (allyEscortCount > 0) {
-    const rangerVal = fullValue('bears', 'ranger');
-    for (const u of spawnSquad(g, 'bears:ranger', 0, allyEscortCount, escortX, 20)) side0.push({ e: u, val: rangerVal });
+    const slingerVal = fullValue('bears', 'slinger');
+    for (const u of spawnSquad(g, 'bears:slinger', 0, allyEscortCount, escortX, 20)) side0.push({ e: u, val: slingerVal });
   }
 
   let remRefBudget = refBudget;
@@ -277,7 +277,7 @@ export function measureUnit(raceId: string, unitKey: string): UnitMeasurement {
   const expectedRaw = computed * (1 + premium);
   const candCount = role === 'support' ? 2 : clamp(Math.round(1000 / Math.max(25, expectedRaw)), 2, 16);
   const escortCount = role === 'support' ? 10 : 0;
-  const escortRaw = escortCount * fullValue('bears', 'ranger');
+  const escortRaw = escortCount * fullValue('bears', 'slinger');
 
   const matchups: Record<string, number> = {};
   for (const ref of refs) {

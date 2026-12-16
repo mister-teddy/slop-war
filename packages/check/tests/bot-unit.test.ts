@@ -49,7 +49,7 @@ describe('bot static & determinism checker (SW6xxx)', () => {
     );
     const typed = await checkBotFile(file);
     expect(typed.issues.map((i) => i.code)).toContain('TS2322');
-    const res = await checkBotFile(file, { typecheck: false, raceUnits: () => ['ranger', 'kodiak'] });
+    const res = await checkBotFile(file, { typecheck: false, raceUnits: () => ['slinger', 'crawler'] });
     const codes = res.issues.map((i) => i.code);
     expect(codes).toContain('SW6009');
     expect(codes).toContain('SW6010');
@@ -95,7 +95,7 @@ describe('bot static & determinism checker (SW6xxx)', () => {
          id: 'wrong-cast', name: 'Wrong Cast', race: 'bears',
          onStep(ctx) {
            for (const u of ctx.units) {
-             if (u.type === 'ranger') {
+             if (u.type === 'slinger') {
                u.cast('brace');
              }
            }
@@ -122,7 +122,7 @@ describe('standalone custom unit checker', () => {
        export default defineUnit({
          id: 'god-cub', baseRace: 'bears',
          unit: {
-           name: 'God Cub', desc: 'Too strong for 1 supply', tier: 1, from: 'bunkhouse',
+           name: 'God Cub', desc: 'Too strong for 1 supply', tier: 1, from: 'den',
            supply: 1, hp: 400, armor: 2, speed: 4, sight: 10, size: 'small', attributes: ['bio'],
            weapons: [{ name: 'Laser', damage: 45, cooldown: 0.6, range: 7, targets: 'both' }],
            art: { parts: [{ shape: 'circle', x: 0, y: 0, r: 0.8, fill: 'team' }] },

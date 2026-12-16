@@ -3,50 +3,49 @@ import { area, cone, damage, line, status, wall, zone } from '@slopwar/api';
 import { TICK_RATE } from '../src/constants.ts';
 import { ABILITY_DEFS, DEFS } from '../src/data/index.ts';
 import { measureUnit } from '../src/measure.ts';
-import { maxHp } from '../src/stats.ts';
+import { armorOf, maxHp } from '../src/stats.ts';
 import { TILE, ability, arena, dist, run, spawn } from './helpers.ts';
 
 describe('modes', () => {
-  it('a braced Kodiak switches def over its switch time, can\'t move, and outranges', () => {
+  it('a braced Crawler switches def over its switch time, can\'t move, and outranges', () => {
     const g = arena('bears', 'birds');
-    const k = spawn(g, 'bears:kodiak', 0, 20, 20);
+    const k = spawn(g, 'bears:crawler', 0, 20, 20);
     run(g, 2, ability(k, 'brace'));
-    expect(k.morphTo).toBe('bears:kodiak@braced');
+    expect(k.morphTo).toBe('bears:crawler@braced');
     run(g, 2.7 * TICK_RATE);
-    expect(k.def.id).toBe('bears:kodiak@braced');
+    expect(k.def.id).toBe('bears:crawler@braced');
     expect(k.def.speed).toBe(0);
     // Mode.art overrides the unit's sprite while braced and restores it when unbraced.
-    expect(k.def.sprite).not.toBe(DEFS['bears:kodiak']!.sprite);
+    expect(k.def.sprite).not.toBe(DEFS['bears:crawler']!.sprite);
     const foe = spawn(g, 'birds:magpie', 1, 31, 20);
     run(g, 3 * TICK_RATE);
     expect(foe.hp).toBeLessThan(80);
     run(g, 3 * TICK_RATE, ability(k, 'unbrace'));
-    expect(k.def.id).toBe('bears:kodiak');
-    expect(k.def.sprite).toBe(DEFS['bears:kodiak']!.sprite);
+    expect(k.def.id).toBe('bears:crawler');
+    expect(k.def.sprite).toBe(DEFS['bears:crawler']!.sprite);
   });
 
-  it('a dug-in Sapper is hidden and only fights dug in', () => {
+  it('an armed Snaptrap is hidden and only fights armed', () => {
     const g = arena('bears', 'birds');
-    const s = spawn(g, 'bears:sapper', 0, 20, 20);
+    const s = spawn(g, 'bears:snaptrap', 0, 20, 20);
     expect(s.def.weapons).toBeUndefined();
     run(g, 2, ability(s, 'dig-in'));
     run(g, 2.2 * TICK_RATE);
-    expect(s.def.id).toBe('bears:sapper@dug-in');
+    expect(s.def.id).toBe('bears:snaptrap@armed');
     expect(s.def.cloaked).toBe(true);
     const foe = spawn(g, 'birds:woodpecker', 1, 23, 20);
     run(g, 40);
     expect(foe.hp).toBeLessThan(220);
-    // a mode that changes nothing ('surface') is the base form
     run(g, 2 * TICK_RATE, ability(s, 'dig-out'));
-    expect(s.def.id).toBe('bears:sapper');
+    expect(s.def.id).toBe('bears:snaptrap');
   });
 });
 
 describe('effect blocks', () => {
-  it('autocast heal: a Honey Medic patches up hurt allies with energy', () => {
+  it('autocast heal: an Ambulloon patches up hurt living allies with energy', () => {
     const g = arena('bears', 'birds');
-    const m = spawn(g, 'bears:honey-medic', 0, 20, 20);
-    const r = spawn(g, 'bears:ranger', 0, 22, 20);
+    const m = spawn(g, 'bears:ambulloon', 0, 20, 20);
+    const r = spawn(g, 'bears:slinger', 0, 22, 20);
     r.hp = 10;
     const e0 = m.energy;
     run(g, 2 * TICK_RATE);
@@ -54,23 +53,23 @@ describe('effect blocks', () => {
     expect(m.energy).toBeLessThan(e0);
   });
 
-  it('area status: Timber Roar slows enemies around the caster', () => {
+  it('area status: Roar slows enemies around the caster', () => {
     const g = arena('bears', 'birds');
-    const gz = spawn(g, 'bears:grizzly', 0, 20, 20);
+    const gz = spawn(g, 'bears:bruin', 0, 20, 20);
     const near = spawn(g, 'birds:flitterling', 1, 22, 20, false);
     const far = spawn(g, 'birds:flitterling', 1, 30, 20, false);
     run(g, 1); // spatial hashes are rebuilt each tick
     run(g, 2, ability(gz, 'roar'));
     expect(near.mSpeed).toBeCloseTo(0.6);
     expect(far.mSpeed).toBe(1);
-    expect(gz.cooldowns['bears:grizzly#roar']).toBeGreaterThan(20 * TICK_RATE);
+    expect(gz.cooldowns['bears:bruin#roar']).toBeGreaterThan(20 * TICK_RATE);
     run(g, 3.5 * TICK_RATE);
     expect(near.mSpeed).toBe(1);
   });
 
   it('self buffs need their research', () => {
     const g = arena('bears', 'birds');
-    const r = spawn(g, 'bears:ranger', 0, 20, 20);
+    const r = spawn(g, 'bears:slinger', 0, 20, 20);
     run(g, 2, ability(r, 'honey-rush'));
     expect(r.mAtk).toBe(1);
     g.players[0]!.upgrades['bears:honey-rush'] = 1;
@@ -79,9 +78,9 @@ describe('effect blocks', () => {
     expect(r.mSpeed).toBeCloseTo(1.4);
   });
 
-  it('channel: Lock On ticks damage and breaks past its leash', () => {
+  it('channel: Harpoon Lock ticks damage and breaks past its leash', () => {
     const g = arena('bears', 'birds');
-    const t = spawn(g, 'bears:tracker', 0, 20, 20);
+    const t = spawn(g, 'bears:harpooner', 0, 20, 20);
     t.def = { ...t.def, weapons: undefined }; // isolate the channel from the cannon
     const foe = spawn(g, 'birds:woodpecker', 1, 24, 20);
     run(g, 3.2 * TICK_RATE, ability(t, 'lock-on', foe.x, foe.y, foe));
@@ -93,13 +92,13 @@ describe('effect blocks', () => {
     expect(g.channels.length).toBe(0);
   });
 
-  it('delay: the Grand Cannon lands after its charge', () => {
+  it('delay: the Big Dipper lands after its charge', () => {
     const g = arena('bears', 'bugs');
-    const m = spawn(g, 'bears:iron-mama', 0, 20, 20);
+    const m = spawn(g, 'bears:ursa-major', 0, 20, 20);
     m.def = { ...m.def, weapons: undefined };
-    g.players[0]!.upgrades['bears:grand-cannon'] = 1;
+    g.players[0]!.upgrades['bears:big-dipper'] = 1;
     const foe = spawn(g, 'bugs:rhino', 1, 26, 20);
-    run(g, 1 * TICK_RATE, ability(m, 'grand-cannon', foe.x, foe.y, foe));
+    run(g, 1 * TICK_RATE, ability(m, 'big-dipper', foe.x, foe.y, foe));
     expect(foe.hp).toBe(1120);
     run(g, 1 * TICK_RATE);
     expect(foe.hp).toBeLessThan(1120 - 200);
@@ -167,7 +166,7 @@ describe('effect blocks', () => {
     const g = arena('birds', 'bears');
     const h = spawn(g, 'birds:hawk', 0, 20, 20);
     h.def = { ...h.def, weapons: undefined };
-    const foe = spawn(g, 'bears:ranger', 1, 24.5, 20);
+    const foe = spawn(g, 'bears:slinger', 1, 24.5, 20);
     run(g, 2, ability(h, 'stoop', foe.x, foe.y));
     expect(dist(h, foe)).toBeLessThan(1.5 * TILE);
     expect(foe.hp).toBeLessThan(45);
@@ -187,7 +186,7 @@ describe('effect blocks', () => {
   it('suicide weapons: a Blastdove dies when it bursts', () => {
     const g = arena('birds', 'bears');
     const b = spawn(g, 'birds:blastdove', 0, 20, 20, false);
-    const foe = spawn(g, 'bears:ranger', 1, 21, 20);
+    const foe = spawn(g, 'bears:slinger', 1, 21, 20);
     run(g, 3 * TICK_RATE);
     expect(b.alive).toBe(false);
     expect(foe.alive).toBe(false);
@@ -197,34 +196,33 @@ describe('effect blocks', () => {
 describe('research and limits', () => {
   it('research stats apply to the unit and its modes', () => {
     const g = arena('bears', 'birds');
-    const r = spawn(g, 'bears:ranger', 0, 20, 20);
+    const r = spawn(g, 'bears:slinger', 0, 20, 20);
     const p = g.players[0]!;
     const lab = g.placeBuilding('bears:workshop', 0, 30, 4, true);
     p.minerals = p.gas = 1000;
-    g.step([{ p: 0, c: { c: 'research', ids: [lab.id], r: 'bears:long-scopes' } }]);
+    g.step([{ p: 0, c: { c: 'research', ids: [lab.id], r: 'bears:thick-hide' } }]);
     run(g, 61 * TICK_RATE);
-    expect(p.has('bears:long-scopes')).toBe(true);
-    expect(p.bonus['bears:ranger']!.range).toBe(1);
-    const gz = g.placeBuilding('bears:armory', 0, 40, 4, true);
-    void gz;
-    const thick = g.placeBuilding('bears:workshop', 0, 30, 10, true);
-    const griz = spawn(g, 'bears:grizzly', 0, 22, 22);
-    g.step([{ p: 0, c: { c: 'research', ids: [thick.id], r: 'bears:thick-fur' } }]);
+    expect(p.has('bears:thick-hide')).toBe(true);
+    expect(maxHp(r, p)).toBe(DEFS['bears:slinger']!.hp + 10);
+    expect(r.hp).toBe(DEFS['bears:slinger']!.hp + 10);
+    const armory = g.placeBuilding('bears:armory', 0, 40, 4, true);
+    const crawler = spawn(g, 'bears:crawler', 0, 22, 22);
+    run(g, 2, ability(crawler, 'brace'));
+    g.step([{ p: 0, c: { c: 'research', ids: [armory.id], r: 'bears:steel-plating' } }]);
     run(g, 81 * TICK_RATE);
-    expect(maxHp(griz, p)).toBe(DEFS['bears:grizzly']!.hp + 20);
-    expect(griz.hp).toBe(DEFS['bears:grizzly']!.hp + 20);
-    void r;
+    expect(crawler.def.id).toBe('bears:crawler@braced');
+    expect(armorOf(crawler, p)).toBe(DEFS['bears:crawler']!.armor + 1);
   });
 
   it('flagships respect their limit', () => {
     const g = arena('bears', 'birds');
     const p = g.players[0]!;
     p.minerals = p.gas = 5000;
-    g.placeBuilding('bears:science-lab', 0, 40, 4, true);
-    const air = g.placeBuilding('bears:airfield', 0, 30, 4, true);
+    g.placeBuilding('bears:observatory', 0, 40, 4, true);
+    const air = g.placeBuilding('bears:aerie', 0, 30, 4, true);
     g.updateSupplyAndTech();
-    g.step([{ p: 0, c: { c: 'train', ids: [air.id], d: 'bears:iron-mama' } }]);
-    g.step([{ p: 0, c: { c: 'train', ids: [air.id], d: 'bears:iron-mama' } }]);
+    g.step([{ p: 0, c: { c: 'train', ids: [air.id], d: 'bears:ursa-major' } }]);
+    g.step([{ p: 0, c: { c: 'train', ids: [air.id], d: 'bears:ursa-major' } }]);
     expect(air.queue.length).toBe(1);
   });
 });
@@ -232,7 +230,7 @@ describe('research and limits', () => {
 describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () => {
   it('cone, bounce, onHit, and fireWhileMoving execute deterministically', () => {
     const g = arena('bears', 'bugs');
-    const rider = spawn(g, 'bears:tracker', 0, 18, 20, false);
+    const rider = spawn(g, 'bears:harpooner', 0, 18, 20, false);
     rider.def = {
       ...rider.def,
       turret: true,
@@ -254,7 +252,7 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     expect(f1.mArmor).toBe(-2);
 
     // Forward cone hits clustered targets in front and spares targets behind.
-    const coner = spawn(g, 'bears:grizzly', 0, 20, 30);
+    const coner = spawn(g, 'bears:bruin', 0, 20, 30);
     coner.def = {
       ...coner.def,
       weapons: [{ name: 'Flame Cone', dmg: 30, cd: 1, range: 4, targets: 'ground', fx: 'flame', cone: { halfRad: 0.7 } }],
@@ -271,7 +269,7 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
 
   it('onDeath triggers on kill and continuous aura buffs nearby allies', () => {
     const g = arena('bears', 'birds');
-    const martyr = spawn(g, 'bears:ranger', 0, 20, 20);
+    const martyr = spawn(g, 'bears:slinger', 0, 20, 20);
     martyr.def = { ...martyr.def, onDeath: area(2.5, 'enemies', damage(40)) };
     const enemy = spawn(g, 'birds:magpie', 1, 21, 20);
     enemy.def = { ...enemy.def, weapons: undefined };
@@ -279,9 +277,9 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     g.kill(martyr, enemy);
     expect(enemy.hp).toBeLessThan(80 - 30);
 
-    const totem = spawn(g, 'bears:grizzly', 0, 30, 20);
+    const totem = spawn(g, 'bears:bruin', 0, 30, 20);
     totem.def = { ...totem.def, weapons: undefined, aura: { radius: 4, affects: 'allies', status: { speed: 0.3, armor: 1 } } };
-    const ally = spawn(g, 'bears:ranger', 0, 32, 20);
+    const ally = spawn(g, 'bears:slinger', 0, 32, 20);
     run(g, 15);
     expect(ally.mSpeed).toBeCloseTo(1.3);
     expect(ally.mArmor).toBe(1);
@@ -312,11 +310,11 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     };
     caster.def = { ...caster.def, abilities: ['test#storm', 'test#ff', 'test#beam', 'test#breath'] };
 
-    const victim = spawn(g, 'bears:grizzly', 1, 22, 20);
+    const victim = spawn(g, 'bears:bruin', 1, 22, 20);
     victim.def = { ...victim.def, weapons: undefined };
     run(g, 2, [{ p: 0, c: { c: 'ability', ids: [caster.id], a: 'test#storm', x: 22 * TILE, y: 20 * TILE } }]);
     const hpAfterPulse1 = victim.hp;
-    expect(hpAfterPulse1).toBeLessThan(DEFS['bears:grizzly']!.hp);
+    expect(hpAfterPulse1).toBeLessThan(DEFS['bears:bruin']!.hp);
     run(g, 1.2 * TICK_RATE);
     expect(victim.hp).toBeLessThan(hpAfterPulse1 - 15);
 
@@ -329,7 +327,7 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     expect(victim.hp).toBeLessThan(hpBeforeCone);
 
     // Force Field wall pushes ground units out, blocks the centre cells, then unblocks after 2s.
-    const stood = spawn(g, 'bears:ranger', 1, 28, 20, false);
+    const stood = spawn(g, 'bears:slinger', 1, 28, 20, false);
     stood.def = { ...stood.def, weapons: undefined };
     run(g, 2, [{ p: 0, c: { c: 'ability', ids: [caster.id], a: 'test#ff', x: 26 * TILE, y: 20 * TILE } }]);
     // Wait until caster walks in range (if needed) or cast immediately (dist is 6 tiles < range 9).

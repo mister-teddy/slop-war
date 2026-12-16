@@ -4,8 +4,8 @@ import { TILE, arena, run, spawn } from './helpers.ts';
 describe('transports', () => {
   it('units board a transport, ride along and unload at a point', () => {
     const g = arena('bears', 'birds');
-    const loon = spawn(g, 'bears:bearloon', 0, 20, 20, false);
-    const troops = [spawn(g, 'bears:ranger', 0, 16, 22, false), spawn(g, 'bears:ranger', 0, 16, 23, false), spawn(g, 'bears:grizzly', 0, 17, 24, false)];
+    const loon = spawn(g, 'bears:ambulloon', 0, 20, 20, false);
+    const troops = [spawn(g, 'bears:slinger', 0, 16, 22, false), spawn(g, 'bears:slinger', 0, 16, 23, false), spawn(g, 'bears:bruin', 0, 17, 24, false)];
     run(g, 80, [{ p: 0, c: { c: 'smart', ids: troops.map((t) => t.id), x: loon.x, y: loon.y, t: loon.id } }]);
     expect(troops.every((t) => t.inside && t.carrier === loon.id)).toBe(true);
     run(g, 2, [{ p: 0, c: { c: 'move', ids: [troops[0]!.id], x: 0, y: 0 } }]);
@@ -31,8 +31,8 @@ describe('transports', () => {
 
   it('a destroyed transport takes its cargo with it', () => {
     const g = arena('bears', 'birds');
-    const loon = spawn(g, 'bears:bearloon', 0, 20, 20, false);
-    const r = spawn(g, 'bears:ranger', 0, 19, 21, false);
+    const loon = spawn(g, 'bears:ambulloon', 0, 20, 20, false);
+    const r = spawn(g, 'bears:slinger', 0, 19, 21, false);
     run(g, 60, [{ p: 0, c: { c: 'load', ids: [r.id], t: loon.id } }]);
     expect(r.inside).toBe(true);
     g.kill(loon);

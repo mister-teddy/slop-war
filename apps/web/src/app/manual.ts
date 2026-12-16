@@ -350,7 +350,7 @@ export function createManualScreen(
                       app.audio.ui('click');
                       const cached = counterCache.get(d.id);
                       const fallback = cached?.strongAgainst[0] ?? cached?.weakAgainst[0];
-                      const oppDef = fallback ? DEFS[fallback.defB] : DEFS['bears:ranger'];
+                      const oppDef = fallback ? DEFS[fallback.defB] : DEFS['bears:slinger'];
                       duelModalTarget = {
                         a: { race: d.race, unit: d.key },
                         b: oppDef && oppDef.id !== d.id ? { race: oppDef.race, unit: oppDef.key } : { race: 'fish', unit: 'crab' },
@@ -585,8 +585,8 @@ export function createManualScreen(
 
   const renderDuelTab = (): HTMLElement => {
     const viewer = createDuelViewer(app, {
-      initialA: { race: 'bears', unit: 'barnstormer' },
-      initialB: { race: 'bears', unit: 'ranger' },
+      initialA: { race: 'bears', unit: 'flapjack' },
+      initialB: { race: 'bears', unit: 'slinger' },
       initialMode: 'budget',
     });
     activeSubDispose = viewer.dispose;

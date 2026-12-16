@@ -1,53 +1,52 @@
-// Bears: hard-working timber-country bears with steam machines, garrisons and siege.
+// Bears: timber-country bears with steam machines, garrisons, siege and a storm-calling shaman.
 // Names and flavour adapted from Bear War's Ironpaw clan (MIT, same author).
 import { b } from './ids.ts';
-import { blazeRider, kodiak, sapper, thunderpaw, tracker } from './units/vehicles.ts';
-import { beekeeper, grizzly, hardhat, honeyMedic, lumberjack, mossback, ranger, spiritBear } from './units/infantry.ts';
-import { barnstormer, bearloon, hoverbear, ironMama } from './units/air.ts';
+import { bruin, hardhat, prowler, shadeAgent, shaman, slinger, timberjack } from './units/den.ts';
+import { crawler, firecart, harpooner, ironKodiak, snaptrap } from './units/foundry.ts';
+import { ambulloon, flapjack, lookout, nightglider, stingerBox, ursaMajor } from './units/aerie.ts';
 import {
-  airfield, armory, bunkhouse, flakTurret, grandLodge, gunTower, larder, refinery, scienceLab, steamworks, workshop,
+  aerie, armory, cellar, den, fortress, foundry, hiveTower, lodge, observatory, sapTap, stockade, workshop,
 } from './buildings.ts';
 import { emblem } from './emblem.ts';
 
 export default b.race({
   id: 'bears',
   name: 'Bears',
-  desc: 'Industrious timber-country bears. Hardhats stay to construct and repair; riflemen, axe-swinging lumberjacks, beekeepers, steam machines, braced artillery, landing biplanes and armored airships.',
-  theme: 'industrious, mechanical, defensive; siege and repair',
+  desc: 'Industrious timber-country bears. Hardhats build and repair; slingers, hatchet throwers and wild bears hold the line, steam machines siege, balloons heal and carry, a shaman calls lightning and a cloaked agent calls down the stars.',
+  theme: 'industrious, mechanical, defensive; siege, drops and repair',
   emblem,
   mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
   worker: 'hardhat',
-  townhall: 'grand-lodge',
+  townhall: 'lodge',
   units: {
-    hardhat, ranger, lumberjack, 'honey-medic': honeyMedic, beekeeper, mossback, 'blaze-rider': blazeRider,
-    grizzly, sapper, kodiak, tracker, barnstormer, bearloon,
-    hoverbear, 'iron-mama': ironMama,
-    'spirit-bear': spiritBear, thunderpaw,
+    hardhat, slinger, timberjack, prowler, bruin, shaman, shade: shadeAgent,
+    firecart, snaptrap, crawler, harpooner, 'iron-kodiak': ironKodiak,
+    ambulloon, flapjack, nightglider, lookout, 'stinger-box': stingerBox, 'ursa-major': ursaMajor,
   },
   buildings: {
-    'grand-lodge': grandLodge, larder, refinery, bunkhouse, steamworks, airfield,
-    workshop, armory, 'science-lab': scienceLab, 'gun-tower': gunTower, 'flak-turret': flakTurret,
+    lodge, fortress, cellar, 'sap-tap': sapTap, den, foundry, aerie,
+    workshop, armory, observatory, stockade, 'hive-tower': hiveTower,
   },
   research: {
     'honey-rush': b.research({
-      name: 'Honey Rush', desc: 'Rangers can gulp honey for a burst of speed and fire rate.',
-      at: 'workshop', tier: 1, unit: 'ranger', unlocks: 'honey-rush',
+      name: 'Honey Rush', desc: 'Slingers can gulp honey for a burst of speed and fire rate.',
+      at: 'workshop', tier: 1, unit: 'slinger', unlocks: 'honey-rush',
     }),
-    'long-scopes': b.research({
-      name: 'Long Scopes', desc: 'Rangers get +1 range.',
-      at: 'workshop', tier: 1, unit: 'ranger', stats: { range: 1 },
+    'thick-hide': b.research({
+      name: 'Thick Hide', desc: 'Slingers get +10 hp.',
+      at: 'workshop', tier: 1, unit: 'slinger', stats: { hp: 10 },
     }),
-    'thick-fur': b.research({
-      name: 'Thick Fur', desc: 'Grizzlies get +20 hp.',
-      at: 'workshop', tier: 2, unit: 'grizzly', stats: { hp: 20 },
+    'shadow-silk': b.research({
+      name: 'Shadow Silk', desc: 'Nightgliders can Vanish.',
+      at: 'aerie', tier: 2, unit: 'nightglider', unlocks: 'vanish',
     }),
-    'steam-plating': b.research({
-      name: 'Steam Plating', desc: 'Kodiaks get +1 armor.',
-      at: 'armory', tier: 2, unit: 'kodiak', stats: { armor: 1 },
+    'steel-plating': b.research({
+      name: 'Steel Plating', desc: 'Siege Crawlers get +1 armor.',
+      at: 'armory', tier: 2, unit: 'crawler', stats: { armor: 1 },
     }),
-    'grand-cannon': b.research({
-      name: 'Grand Cannon', desc: 'The Iron Mama can fire its Grand Cannon.',
-      at: 'science-lab', tier: 3, unit: 'iron-mama', unlocks: 'grand-cannon',
+    'big-dipper': b.research({
+      name: 'Big Dipper', desc: 'Ursa Major can fire the Big Dipper.',
+      at: 'observatory', tier: 3, unit: 'ursa-major', unlocks: 'big-dipper',
     }),
   },
 });

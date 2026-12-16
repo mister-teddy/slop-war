@@ -3,15 +3,14 @@
 import { kit } from '@slopwar/api';
 
 export type Units =
-  | 'hardhat' | 'ranger' | 'lumberjack' | 'honey-medic' | 'beekeeper' | 'mossback' | 'blaze-rider'
-  | 'grizzly' | 'sapper' | 'kodiak' | 'tracker' | 'barnstormer' | 'bearloon'
-  | 'hoverbear' | 'iron-mama'
-  | 'spirit-bear' | 'thunderpaw';
+  | 'hardhat' | 'slinger' | 'timberjack' | 'prowler' | 'bruin' | 'shaman' | 'shade'
+  | 'firecart' | 'snaptrap' | 'crawler' | 'harpooner' | 'iron-kodiak'
+  | 'ambulloon' | 'flapjack' | 'nightglider' | 'lookout' | 'stinger-box' | 'ursa-major';
 
 export type Buildings =
-  | 'grand-lodge' | 'larder' | 'refinery' | 'bunkhouse' | 'steamworks' | 'airfield'
-  | 'workshop' | 'armory' | 'science-lab' | 'gun-tower' | 'flak-turret';
+  | 'lodge' | 'fortress' | 'cellar' | 'sap-tap' | 'den' | 'foundry' | 'aerie'
+  | 'workshop' | 'armory' | 'observatory' | 'stockade' | 'hive-tower';
 
-export type Research = 'honey-rush' | 'long-scopes' | 'thick-fur' | 'steam-plating' | 'grand-cannon';
+export type Research = 'honey-rush' | 'thick-hide' | 'shadow-silk' | 'steel-plating' | 'big-dipper';
 
 export const b = kit<Units, Buildings, Research>();

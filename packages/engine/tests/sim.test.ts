@@ -149,7 +149,7 @@ describe('simulation', () => {
     const junk = [
       { c: 'move', ids: 'nope', x: 'a', y: null },
       { c: 'build', ids: [1, 2, 3], d: 'doesnotexist', tx: -5, ty: 1e9 },
-      { c: 'train', ids: [999999], d: 'bears:ranger' },
+      { c: 'train', ids: [999999], d: 'bears:slinger' },
       { c: 'train', ids: [1], d: 'fish:minnow' },
       { c: 'ability', ids: [], a: 'fish:octopus#ink' },
       { c: 'cancel', id: 'x', slot: 'y' },

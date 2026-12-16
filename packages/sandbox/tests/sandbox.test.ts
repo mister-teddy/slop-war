@@ -101,13 +101,13 @@ describe('QuickJS WASM deterministic bot sandbox', () => {
             // 2. Train unknown unit -> SW8004
             hall.train('nonexistent-dragon');
             // 3. Build Larder with only 50m -> SW8007
-            w.build('larder', { x: hall.tx, y: hall.ty });
+            w.build('cellar', { x: hall.tx, y: hall.ty });
             // 4. Attack unseen enemy id -> SW8003
             ctx.act.attack([w.id], 99999);
           } else if (!ctx.memory.triedBadPlace && ctx.me.minerals >= 100) {
             ctx.memory.triedBadPlace = true;
             // 5. Build on occupied townhall tile once affordable -> SW8008 with nearestValid
-            w.build('larder', { x: hall.tx, y: hall.ty });
+            w.build('cellar', { x: hall.tx, y: hall.ty });
           }
           if (ctx.lastErrors.length) {
             ctx.memory.saw = ctx.lastErrors.map((e) => e.code);

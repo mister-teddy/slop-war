@@ -3,7 +3,7 @@
 // Key design choices:
 //  - 100% tile coordinates everywhere (matching UnitDef / BuildingDef).
 //  - Unit-narrowed autocomplete: in a race-typed bot (`defineBot<typeof bears>({...})`),
-//    narrowing `if (u.type === 'kodiak')` restricts `u.cast(...)` ONLY to Kodiak's own
+//    narrowing `if (u.type === 'crawler')` restricts `u.cast(...)` ONLY to the Crawler's own
 //    abilities with exact target types (self vs point vs unit). Same for `b.train(...)`
 //    and `b.research(...)` on buildings.
 //  - Race-agnostic bots (`defineBot({ ... })`) can inspect any house or custom race
@@ -137,9 +137,9 @@ export interface UnitOrderView {
 
 export interface UnitSnapshotBase extends EntityRef {
   readonly id: number;
-  /** Short race-local key (e.g. 'ranger', 'kodiak'). */
+  /** Short race-local key (e.g. 'slinger', 'crawler'). */
   readonly type: string;
-  /** Fully-qualified engine def id (e.g. 'bears:ranger'). */
+  /** Fully-qualified engine def id (e.g. 'bears:slinger'). */
   readonly defId: string;
   readonly owner: number;
   readonly race: string;
@@ -646,7 +646,7 @@ export interface PlayerInfo {
   readonly supplyUsed: number;
   readonly supplyMax: number;
   readonly mechanics: RaceMechanics;
-  /** Counts of completed tech structures by short key (e.g. `{ 'grand-lodge': 1, bunkhouse: 2 }`). */
+  /** Counts of completed tech structures by short key (e.g. `{ lodge: 1, den: 2 }`). */
   readonly tech: Readonly<Record<string, number>>;
   /** Completed research ids (short keys). */
   readonly upgrades: readonly string[];
