@@ -1,6 +1,7 @@
 // Publish a users/<handle>/ folder of this repo to that user's branch checkout (users/mister-teddy
 // in CI): every bot bundled into one file as bots/<id>/v<n>.ts, every race as plain data in
-// races/<id>/v<n>.json, a new version only when the content changed, plus the index.json catalog.
+// races/<id>/v<n>.json, a new version only when the content changed, plus the index.json catalog
+// (entries published from the Editor stay listed).
 // A bot's name, desc and avatar are catalog data: changing only those updates index.json, not the version.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -64,6 +65,9 @@ export async function publish(userDir: string, branchDir: string): Promise<Publi
     out.push(r);
     catalog.bots.push({ ...meta, version: r.version });
   }
+  // Entries the Editor published straight to the branch have no source here: keep them.
+  for (const r of before.races ?? []) if (!catalog.races.some((x) => x.id === r.id)) catalog.races.push(r);
+  for (const bot of before.bots ?? []) if (!catalog.bots.some((x) => x.id === bot.id)) catalog.bots.push(bot);
   writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + '\n');
   return out;
 }
