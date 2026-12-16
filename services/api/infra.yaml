@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Slop War API base infrastructure (DynamoDB Always Free table, 7-day LogGroup, least-privilege Lambda role).
+Description: Slop War API base infrastructure (DynamoDB Always Free table, 7-day LogGroup, least-privilege Lambda & EventBridge Scheduler roles).
 
 Parameters:
   TableName:
@@ -8,6 +8,10 @@ Parameters:
   FunctionName:
     Type: String
     Default: slop-war-api
+  WorkerSecret:
+    Type: String
+    NoEcho: true
+    Default: ""
 
 Resources:
   SlopWarTable:
@@ -66,8 +70,49 @@ Resources:
                   - dynamodb:UpdateItem
                 Resource: !GetAtt SlopWarTable.Arn
 
+  SchedulerExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${FunctionName}-scheduler"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: slop-war-daily-invoke
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}"
+
+  DailySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: slop-war-daily
+      Description: Dispatch daily.yml twice a day (07:23 & 18:23 UTC)
+      ScheduleExpression: "cron(23 7,18 * * ? *)"
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow:
+        Mode: "OFF"
+      State: ENABLED
+      Target:
+        Arn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}"
+        RoleArn: !GetAtt SchedulerExecutionRole.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+          MaximumEventAgeInSeconds: 300
+        Input: !Sub '{"version":"2.0","routeKey":"$default","rawPath":"/graphql","rawQueryString":"","headers":{"content-type":"application/json","x-worker-secret":"${WorkerSecret}"},"requestContext":{"http":{"method":"POST","path":"/graphql","protocol":"HTTP/1.1","sourceIp":"127.0.0.1","userAgent":"eventbridge-scheduler"}},"body":"{\"query\":\"mutation{triggerDaily}\"}","isBase64Encoded":false}'
+
 Outputs:
   ExecutionRoleArn:
     Value: !GetAtt ApiExecutionRole.Arn
+  SchedulerRoleArn:
+    Value: !GetAtt SchedulerExecutionRole.Arn
   TableName:
     Value: !Ref SlopWarTable

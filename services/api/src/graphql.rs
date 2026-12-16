@@ -465,6 +465,19 @@ impl MutationRoot {
         }
         Err(to_gql_error(ApiError::conflict("the match queue is busy, try again")))
     }
+
+    /// Dispatch `.github/workflows/daily.yml` on `main`.
+    /// Called by AWS EventBridge Scheduler with `X-Worker-Secret`.
+    async fn trigger_daily(&self, ctx: &Context<'_>) -> GqlResult<bool> {
+        require_worker(ctx)?;
+        let s = shared(ctx)?;
+        require_github(s)?;
+        s.github.dispatch_workflow("daily.yml", "main").await.map_err(|e| {
+            tracing::error!(error = %e, "daily workflow dispatch failed");
+            to_gql_error(ApiError::new(StatusCode::BAD_GATEWAY, format!("failed to dispatch daily workflow: {e}")))
+        })?;
+        Ok(true)
+    }
 }
 
 pub fn build_schema(state: Shared) -> ApiSchema {

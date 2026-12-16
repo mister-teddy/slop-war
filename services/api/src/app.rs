@@ -224,6 +224,39 @@ mod tests {
         let body = gql(&client, &base, r#"{ workerRecipients(handles: ["alice"]) { email } }"#, None, Some("wrong")).await;
         assert_eq!(body["errors"][0]["extensions"]["code"], "UNAUTHORIZED");
 
+        // triggerDaily rejects missing/wrong worker secret, and returns SERVICE_UNAVAILABLE without GITHUB_TOKEN
+        let body = gql(&client, &base, "mutation { triggerDaily }", None, Some("wrong")).await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "UNAUTHORIZED");
+        let body = gql(&client, &base, "mutation { triggerDaily }", None, Some(&state.cfg.worker_secret)).await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], "SERVICE_UNAVAILABLE");
+
+        // EventBridge Scheduler Function URL v2 payload parses cleanly via lambda_http
+        let event = json!({
+            "version": "2.0",
+            "routeKey": "$default",
+            "rawPath": "/graphql",
+            "rawQueryString": "",
+            "headers": {
+                "content-type": "application/json",
+                "x-worker-secret": state.cfg.worker_secret
+            },
+            "requestContext": {
+                "http": {
+                    "method": "POST",
+                    "path": "/graphql",
+                    "protocol": "HTTP/1.1",
+                    "sourceIp": "127.0.0.1",
+                    "userAgent": "eventbridge-scheduler"
+                }
+            },
+            "body": "{\"query\":\"mutation{triggerDaily}\"}",
+            "isBase64Encoded": false
+        });
+        let parsed = lambda_http::request::from_str(&event.to_string()).unwrap();
+        assert_eq!(parsed.method(), Method::POST);
+        assert_eq!(parsed.uri().path(), "/graphql");
+        assert_eq!(parsed.headers().get("x-worker-secret").unwrap(), state.cfg.worker_secret.as_str());
+
         // Legacy REST endpoints are gone (404)
         let res = client.get(format!("{base}/me")).send().await.unwrap();
         assert_eq!(res.status(), StatusCode::NOT_FOUND);

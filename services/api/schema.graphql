@@ -72,6 +72,7 @@ type MutationRoot {
   updateMe(digestPref: DigestPref!): AccountProfile!
   publishCreation(kind: CreationKind!, id: String!, content: String!, format: ContentFormat!): PublishedCreation!
   createChallenge(defender: String!, entry: String!, defenderEntry: String!, map: String): QueuedChallenge!
+  triggerDaily: Boolean!
 }
 
 schema {

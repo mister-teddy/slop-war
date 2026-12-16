@@ -134,4 +134,19 @@ impl GitHub {
             _ => bail!("GitHub write {path}: {status} {}", res.text().await.unwrap_or_default()),
         }
     }
+
+    /// Trigger a GitHub Actions `workflow_dispatch` event on `git_ref`.
+    pub async fn dispatch_workflow(&self, workflow: &str, git_ref: &str) -> anyhow::Result<()> {
+        let res = self
+            .req(Method::POST, &format!("actions/workflows/{workflow}/dispatches"))?
+            .json(&json!({ "ref": git_ref }))
+            .send()
+            .await?;
+        let status = res.status();
+        if status.is_success() {
+            Ok(())
+        } else {
+            bail!("GitHub dispatch {workflow}@{git_ref}: {status} {}", res.text().await.unwrap_or_default())
+        }
+    }
 }

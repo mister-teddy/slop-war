@@ -294,6 +294,94 @@ jobs:
 
           echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
 
+      - name: Provision EventBridge Scheduler (daily matches)
+        if: steps.check.outputs.deploy == 'true'
+        env:
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+        run: |
+          set -euo pipefail
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGION="${{ steps.region.outputs.value }}"
+          LAMBDA_ARN="arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:${FUNCTION_NAME}"
+          SCHEDULER_ROLE="${FUNCTION_NAME}-scheduler"
+          SCHEDULE_NAME="slop-war-daily"
+
+          # 1. Least-privilege role allowing EventBridge Scheduler to invoke only this Lambda
+          if ! SCHEDULER_ROLE_ARN=$(aws iam get-role --role-name "$SCHEDULER_ROLE" --query Role.Arn --output text 2>/dev/null); then
+            TRUST='{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"scheduler.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+            SCHEDULER_ROLE_ARN=$(aws iam create-role \
+              --role-name "$SCHEDULER_ROLE" \
+              --assume-role-policy-document "$TRUST" \
+              --query Role.Arn --output text)
+          fi
+
+          POLICY=$(jq -n --arg fn "$LAMBDA_ARN" '{
+            Version: "2012-10-17",
+            Statement: [
+              { Effect: "Allow", Action: ["lambda:InvokeFunction"], Resource: $fn }
+            ]
+          }')
+          aws iam put-role-policy \
+            --role-name "$SCHEDULER_ROLE" \
+            --policy-name slop-war-daily-invoke \
+            --policy-document "$POLICY"
+
+          # 2. Function URL v2 payload that routes through lambda_http -> POST /graphql -> triggerDaily
+          TARGET_FILE="$RUNNER_TEMP/scheduler-target.json"
+          trap 'rm -f "$TARGET_FILE"' EXIT
+          INPUT=$(jq -cn --arg secret "$WORKER_SECRET" '{
+            version: "2.0",
+            routeKey: "$default",
+            rawPath: "/graphql",
+            rawQueryString: "",
+            headers: {
+              "content-type": "application/json",
+              "x-worker-secret": $secret
+            },
+            requestContext: {
+              http: {
+                method: "POST",
+                path: "/graphql",
+                protocol: "HTTP/1.1",
+                sourceIp: "127.0.0.1",
+                userAgent: "eventbridge-scheduler"
+              }
+            },
+            body: "{\"query\":\"mutation{triggerDaily}\"}",
+            isBase64Encoded: false
+          }')
+          jq -n \
+            --arg arn "$LAMBDA_ARN" \
+            --arg role "$SCHEDULER_ROLE_ARN" \
+            --arg input "$INPUT" \
+            '{
+              Arn: $arn,
+              RoleArn: $role,
+              Input: $input,
+              RetryPolicy: { MaximumRetryAttempts: 2, MaximumEventAgeInSeconds: 300 }
+            }' > "$TARGET_FILE"
+
+          # 3. Create or update the twice-daily UTC schedule (07:23 & 18:23 UTC; Always Free: 14M/mo)
+          CMD="create-schedule"
+          if aws scheduler get-schedule --name "$SCHEDULE_NAME" >/dev/null 2>&1; then
+            CMD="update-schedule"
+          fi
+          for i in 1 2 3 4 5; do
+            if aws scheduler "$CMD" \
+              --name "$SCHEDULE_NAME" \
+              --description "Dispatch daily.yml twice a day (07:23 & 18:23 UTC)" \
+              --schedule-expression "cron(23 7,18 * * ? *)" \
+              --schedule-expression-timezone "UTC" \
+              --flexible-time-window '{"Mode":"OFF"}' \
+              --state ENABLED \
+              --target "file://$TARGET_FILE" >/dev/null; then
+              break
+            fi
+            [[ "$i" -eq 5 ]] && exit 1
+            sleep 5
+          done
+          rm -f "$TARGET_FILE"
+
       - name: Smoke test /health and /graphql
         if: steps.check.outputs.deploy == 'true'
         run: |
