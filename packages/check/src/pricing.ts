@@ -202,6 +202,8 @@ export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf:
   if (u.cloaked) parts.cloak = combat * 0.4 + 20;
   if (u.invulnerable) parts.invulnerable = 15;
   if (u.cargo) parts.cargo = u.cargo * 10;
+  // Drones soak fire while their carrier stays out of reach, and regrow for free: fast regrowth is worth a lot.
+  if (u.hangar) parts.hangar = u.hangar.max * priceOf(u.hangar.unit) * (0.8 + 0.05 * u.hangar.range) * (1 + 4 / u.hangar.build);
   if (u.sight > 8) parts.sight = (u.sight - 8) * 3;
   if (u.energy) parts.energy = u.energy.max * 0.1;
   if (u.limit) parts.flagship = 0; // limited units may be strong; price is still the price

@@ -21,6 +21,7 @@ export const grandLodge = b.building({
   name: 'Grand Lodge', desc: 'Main base. Trains Hardhats and accepts resources.',
   role: 'townhall', footprint: 'large', hp: 1500, armor: 1, trains: ['hardhat'],
   art: {
+    scale: 0.66,
     parts: [
       ...cabin(1.5),
       ...smoke(-0.9, -0.9),
@@ -51,6 +52,7 @@ export const refinery = b.building({
   name: 'Refinery', desc: 'Steam still built over a gas geyser so Hardhats can harvest gas.',
   role: 'gas', footprint: 'medium', hp: 500, armor: 1,
   art: {
+    scale: 0.83,
     parts: [
       { part: 'base', shape: 'rect', x: -1.2, y: -1.2, w: 2.4, h: 2.4, round: 0.1, fill: C.darkSteel, stroke: C.nose, width: 0.05 },
       { part: 'tank', shape: 'circle', x: -0.3, y: 0, r: 0.75, fill: C.steel, stroke: C.darkSteel, width: 0.06 },
@@ -68,6 +70,7 @@ export const bunkhouse = b.building({
   role: 'production', footprint: 'medium', hp: 1000, armor: 1, requires: ['larder'],
   trains: ['ranger', 'honey-medic', 'grizzly', 'spirit-bear'],
   art: {
+    scale: 0.8,
     parts: [
       ...cabin(1.2),
       { part: 'flag', shape: 'line', from: [0.8, 0.8], to: [0.8, 0.2], stroke: C.darkSteel, width: 0.05 },
@@ -84,6 +87,7 @@ export const steamworks = b.building({
   role: 'production', footprint: 'large', hp: 1250, armor: 1, requires: ['bunkhouse'],
   trains: ['blaze-rider', 'sapper', 'kodiak', 'tracker', 'thunderpaw'],
   art: {
+    scale: 0.66,
     parts: [
       { part: 'base', shape: 'rect', x: -1.5, y: -1.5, w: 3, h: 3, round: 0.1, fill: C.darkSteel, stroke: C.nose, width: 0.06 },
       { part: 'roof', shape: 'rect', x: -1.3, y: -1.3, w: 2.0, h: 2.6, fill: C.steel },
@@ -102,6 +106,7 @@ export const airfield = b.building({
   role: 'production', footprint: 'large', hp: 1300, armor: 1, requires: ['steamworks'],
   trains: ['barnstormer', 'bearloon', 'hoverbear', 'iron-mama'],
   art: {
+    scale: 0.66,
     parts: [
       { part: 'base', shape: 'rect', x: -1.5, y: -1.5, w: 3, h: 3, fill: '#6f7a5a' },
       { part: 'runway', shape: 'rect', x: -1.5, y: 0.5, w: 3, h: 0.7, fill: C.darkSteel },
@@ -119,6 +124,7 @@ export const workshop = b.building({
   name: 'Workshop', desc: 'Tinker shed. Researches Honey Rush, Long Scopes and Thick Fur; required for Honey Medics.',
   role: 'research', footprint: 'medium', hp: 850, armor: 1, requires: ['grand-lodge'],
   art: {
+    scale: 0.83,
     parts: [
       ...cabin(1.2, C.darkSteel),
       { part: 'anvil', shape: 'rect', x: 0.3, y: 0.3, w: 0.5, h: 0.3, fill: C.nose },
@@ -134,6 +140,7 @@ export const armory = b.building({
   name: 'Armory', desc: 'Tech level 2. Unlocks Grizzlies, Sappers, Kodiaks, Trackers and aircraft; researches Steam Plating.',
   role: 'tech', techLevel: 2, footprint: 'medium', hp: 1000, armor: 1, requires: ['bunkhouse'],
   art: {
+    scale: 0.83,
     parts: [
       { part: 'base', shape: 'rect', x: -1.2, y: -1.2, w: 2.4, h: 2.4, round: 0.1, fill: C.steel, stroke: C.darkSteel, width: 0.06 },
       { part: 'roof', shape: 'rect', x: -1.0, y: -1.0, w: 2.0, h: 2.0, fill: 'team-dark' },
@@ -151,6 +158,7 @@ export const scienceLab = b.building({
   name: 'Science Lab', desc: 'Tech level 3. Unlocks Hoverbears and the Iron Mama; researches the Grand Cannon.',
   role: 'tech', techLevel: 3, footprint: 'medium', hp: 1100, armor: 1, requires: ['armory'],
   art: {
+    scale: 0.83,
     parts: [
       { part: 'base', shape: 'rect', x: -1.2, y: -1.2, w: 2.4, h: 2.4, round: 0.15, fill: C.darkSteel, stroke: C.nose, width: 0.05 },
       { part: 'dome', shape: 'circle', x: 0, y: 0, r: 0.9, fill: C.glass, stroke: 'team', width: 0.1 },

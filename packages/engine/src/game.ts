@@ -188,6 +188,7 @@ export class Game {
     e.lastProgressX = x;
     e.lastProgressY = y;
     if (def.lifetime) e.lifeT = Math.round(def.lifetime * TICK_RATE);
+    if (def.hangar) e.docked = def.hangar.max;
     return e;
   }
 

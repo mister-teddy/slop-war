@@ -133,6 +133,14 @@ export class Entity {
   cargo: number[] = [];
   /** ticks until the next unit can be dropped */
   dropT = 0;
+  /** carrier: grown drones resting inside */
+  docked = 0;
+  /** carrier: ticks spent growing the next drone */
+  hangarT = 0;
+  /** carrier: launched drones */
+  drones: number[] = [];
+  /** drone: its carrier */
+  mother = 0;
   lastHit = -100000;
   lastAttackTick = -100000;
   slowT = 0;

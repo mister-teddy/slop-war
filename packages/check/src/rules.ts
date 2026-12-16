@@ -121,6 +121,7 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     const u = U(id);
     for (const a of Object.values(u.abilities ?? {})) walkEffects(a.effect as Effect<string>, noteSummon, []);
     if (u.onDeath) walkEffects(u.onDeath as Effect<string>, noteSummon, []);
+    if (u.hangar) summoned.add(u.hangar.unit);
   }
 
   const eggs = race.mechanics?.production === 'eggs';
@@ -169,6 +170,18 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     if (u.from === undefined && !grows(u) && !summoned.has(id) && !eggs) {
       issues.error('SW2016', u, [], `${label} can't be obtained: it has no 'from', no 'morphFrom' or 'mergeFrom', and no ability summons it.`,
         `Add from: '<production building>' (e.g. '${bIds.find((b) => Bd(b).role === 'production') ?? race.townhall}').`);
+    }
+    if (u.hangar && refUnit(u, ['hangar', 'unit'], u.hangar.unit, `${label}, field 'hangar.unit'`)) {
+      const d = U(u.hangar.unit);
+      const why = u.hangar.unit === id ? 'is the carrier itself'
+        : d.from !== undefined || grows(d) ? 'can also be trained or grown'
+        : !d.air ? "doesn't fly"
+        : !d.weapons?.length ? 'has no weapons'
+        : d.hangar ? 'has a hangar itself'
+        : '';
+      if (why) issues.error('SW2023', u, ['hangar', 'unit'], `${label} carries '${u.hangar.unit}' as drones, but it ${why}.`, `Drones must be summon-only (no from/morphFrom), air: true, armed, and without a hangar.`);
+      if (u.weapons?.length) issues.error('SW2023', u, ['weapons'], `${label} has a hangar, so it fights only through its drones and can't have weapons.`, `Remove weapons, or remove hangar.`);
+      if (u.tier < 2) issues.error('SW3006', u, ['hangar'], `A hangar is tier 2+; ${label} is tier ${u.tier}.`, `Remove hangar, or move the unit to tier 2.`);
     }
     // Tier must match its tech gate. Declaring a higher tier than the gate would let a
     // strong unit (bigger premium) arrive early.
@@ -264,7 +277,7 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     }
     if (b.field !== undefined && race.mechanics?.placement !== 'field') issues.warn('SW5004', b, ['field'], `${label} has a power field, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove field.`);
     if (b.spread !== undefined && race.mechanics?.placement !== 'ground') issues.warn('SW5004', b, ['spread'], `${label} spreads ground, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove spread.`);
-    spriteCheck(b.art, b, label, issues);
+    spriteCheck(b.art, b, label, issues, ['art'], 1);
     soundCheck(b, label, issues);
   }
   if (race.mechanics?.placement === 'field' && !bIds.some((id) => (Bd(id).field ?? 0) > 0 && Bd(id).role === 'supply')) {
@@ -413,10 +426,10 @@ function usesTeam(p: Paint | undefined): boolean {
   return Array.isArray(p.stops) && p.stops.some((s) => s === 'team' || s === 'team-dark' || s === 'team-light');
 }
 
-function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, basePath: (string | number)[] = ['art']): void {
+function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, basePath: (string | number)[] = ['art'], lim = 1.6): void {
   if (!art?.parts) return;
-  const LIM = 1.6;
   const scale = art.scale ?? 1;
+  let worst = { ext: 0, i: -1 };
   art.parts.forEach((p, i) => {
     let ext = 0;
     if (p.shape === 'circle') ext = Math.max(Math.abs(p.x), Math.abs(p.y)) + p.r;
@@ -432,10 +445,13 @@ function spriteCheck(art: Sprite | undefined, owner: object, label: string, issu
       }
       ext = Math.max(...pts.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
     }
-    ext *= scale;
-    if (ext > LIM + 1e-9) issues.error('SW4002', owner, [...basePath, 'parts', i], `Part ${i} (${p.shape}${p.part ? ` '${p.part}'` : ''}) of ${label} reaches ${ext.toFixed(2)} from the centre; art must stay within ${LIM}${scale !== 1 ? ` (after scale ${scale})` : ''}.`,
-      `Add scale: ${Math.floor((LIM / (ext / scale)) * 100) / 100} to the art to shrink the whole sprite, or move this part inward.`);
+    if (ext * scale > worst.ext) worst = { ext: ext * scale, i };
   });
+  if (worst.ext > lim + 1e-9) {
+    const p = art.parts[worst.i]!;
+    issues.error('SW4002', owner, [...basePath, 'parts', worst.i], `Part ${worst.i} (${p.shape}${p.part ? ` '${p.part}'` : ''}) of ${label} reaches ${worst.ext.toFixed(2)} from the centre; art must stay within ${lim}${lim === 1 ? ' (the footprint edge)' : ''}${scale !== 1 ? ` (after scale ${scale})` : ''}.`,
+      `Set scale: ${Math.floor((lim / (worst.ext / scale)) * 100) / 100} on the art to shrink the whole sprite, or move this part inward.`);
+  }
   const names = new Set(art.parts.map((p) => p.part).filter((p): p is string => !!p));
   for (const kind of ['idle', 'move', 'attack', 'death'] as const) {
     art.anim?.[kind]?.forEach((tr, i) => {

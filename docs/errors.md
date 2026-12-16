@@ -51,12 +51,13 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW2020 | `invulnerable` unit that isn't summon-only, is summoned without a duration, or has weapons. |
 | SW2021 | `energy` with `damage` (Feedback) whose amount restores instead of drains. |
 | SW2022 | A unit with both `morphFrom` and `mergeFrom`. |
+| SW2023 | `hangar` drone that isn't a summon-only armed air unit, or a carrier with weapons. |
 | SW3001 | (info) The computed price, with its biggest parts. |
 | SW3002 | Declared tier doesn't match the tech gate of the production chain. |
 | SW3003 | Supply outside the tier's range. |
 | SW3004 | Size or `massive` attribute not allowed at this tier. |
 | SW3005 | Too many abilities for the tier. |
-| SW3006 | Effect not allowed at this tier (`summon`, `stun`, `wall` at tier 2+, `control` at tier 3; no `stun`/`control` on continuous auras). |
+| SW3006 | Effect not allowed at this tier (`summon`, `hangar`, `stun`, `wall` at tier 2+, `control` at tier 3; no `stun`/`control` on continuous auras). |
 | SW3007 | Unit too strong for its supply (value > 115 x supply). |
 | SW3008 | Research improves a unit by more than 20 %. |
 | SW3009 | Ability with neither energy nor cooldown. |
@@ -65,7 +66,7 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW3012 | Research tier doesn't match its gate (building, requires, unit tier). |
 | SW3013 | Garrison (`cargo`) on a non-defense building. |
 | SW3014 | `aura` on a building whose role isn't `'defense'` or `'utility'`, or utility aura exceeds fixed-cost cap. |
-| SW4002 | Art reaches past 1.6 from the centre (after `scale`). |
+| SW4002 | Art reaches past 1.6 from the centre, or past the footprint edge (1) for a building (after `scale`). |
 | SW4003 | Not a colour or gradient (`linearGradient` / `radialGradient`). |
 | SW4004 | Animation moves a part no shape is named. |
 | SW4005 | Keyframes not in increasing `t` order. |

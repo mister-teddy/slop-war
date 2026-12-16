@@ -322,6 +322,7 @@ export class Renderer {
       if (t) this.blit(t.canvas, t.w, t.h, ix, iy + bob, e.turret);
     }
     if (e.carry > 0 && e.def.worker) this.drawCargo(e, ix, iy);
+    if (e.docked > 0) this.drawDocked(e, ix, iy + bob, color);
     if (art.overlay) {
       ctx.save();
       ctx.translate(ix, iy + bob);
@@ -772,6 +773,19 @@ export class Renderer {
     for (let i = markers.length - 1; i >= 0; i--) if (markers[i].t <= 0) markers.splice(i, 1);
   }
 
+  /** Carrier: its resting drones ride on its back, one per slot, so the count reads at a glance. */
+  private drawDocked(e: Entity, x: number, y: number, color: number): void {
+    const h = e.def.hangar!;
+    const drone = DEFS[h.unit];
+    if (!drone?.sprite) return;
+    const team = color < 0 ? '#9aa4ad' : teamHex(color);
+    const rr = e.r * 0.62;
+    for (let i = 0; i < e.docked; i++) {
+      const a = e.angle + Math.PI + ((i - (h.max - 1) / 2) / h.max) * Math.PI * 1.4;
+      drawSprite(this.ctx, drone.sprite, { x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr, radius: e.r * 0.3, facing: a, team, anim: 'idle', time: this.time + i * 0.3 });
+    }
+  }
+
   private drawProjectiles(g: Game, alpha: number, air: boolean, team: number): void {
     const ctx = this.ctx;
     for (const pr of g.projectiles) {
@@ -836,6 +850,35 @@ export class Renderer {
         ctx.fill();
         ctx.restore();
         break;
+      case 'pea':
+      case 'firepea': {
+        const fire = look === 'firepea';
+        if (fire) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(ang);
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 3; i++) {
+            const k = (this.time * 9 + i * 0.37) % 1;
+            ctx.drawImage(glowSprite(255, 120 + i * 40, 30), -4 - k * 9 - 3, -3 + Math.sin((this.time + i) * 20) * 1.5, 6 - k * 3, 6 - k * 3);
+          }
+          ctx.drawImage(glowSprite(255, 150, 40), -8, -8, 16, 16);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.restore();
+        }
+        const r = fire ? 3.6 : 3;
+        const grad = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r);
+        grad.addColorStop(0, fire ? '#fff2a8' : '#d6ff8a');
+        grad.addColorStop(1, fire ? '#ff6a14' : '#46b52a');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = fire ? '#8a2a06' : '#22661a';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
       case 'orb':
         ctx.globalCompositeOperation = 'lighter';
         ctx.drawImage(glowSprite(90, 170, 255), x - 8, y - 8, 16, 16);

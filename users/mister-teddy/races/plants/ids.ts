@@ -3,7 +3,7 @@ import { kit } from '@slopwar/api';
 
 export type Units =
   | 'sproutling' | 'tumblepea' | 'blastberry' | 'shellnut'
-  | 'reedpaw' | 'cinderpod' | 'dreamcap' | 'glowgourd'
+  | 'reedpaw' | 'puffseed' | 'cinderpod' | 'dreamcap' | 'glowgourd'
   | 'snapmaw' | 'duskcap' | 'maize-mortar';
 
 export type Buildings =

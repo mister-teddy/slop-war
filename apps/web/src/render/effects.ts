@@ -2,7 +2,7 @@
 // explosions, splats, sparks and scorch decals. Purely cosmetic.
 
 import { drawSprite } from '@slopwar/render';
-import type { Sprite as SpriteData } from '@slopwar/api';
+import type { ProjectileLook, Sprite as SpriteData } from '@slopwar/api';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import type { GameEvent } from '@slopwar/engine/types.ts';
@@ -76,8 +76,8 @@ type C3 = [number, number, number];
 /** Projectile looks and generic weapon kinds (race data) mapped to the effect styles below. */
 const FX_ALIAS: Record<string, string> = {
   bullet: 'rifle', shot: 'rifle', melee: 'claw', shell: 'cannon', spit: 'sap', bubble: 'honey', feather: 'quill',
-  spike: 'quill', orb: 'moonorb', beam: 'sunlance',
-};
+  spike: 'quill', orb: 'moonorb', beam: 'sunlance', pea: 'sting', firepea: 'sap',
+} satisfies Record<ProjectileLook | 'shot' | 'melee', string>;
 
 const FX_COLORS: Record<string, C3> = {
   rifle: [255, 220, 120],

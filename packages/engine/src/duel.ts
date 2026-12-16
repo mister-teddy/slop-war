@@ -250,8 +250,8 @@ export function stepDuelTick(duel: LiveDuel): DuelLiveStats {
   const g = duel.game;
   if (g.tick % 8 === 0) castDuelSpells(g);
   if (g.tick % 16 === 0) {
-    const aUnits = g.entities.filter((e) => e.alive && e.owner === 0 && e.def.kind === 'unit');
-    const bUnits = g.entities.filter((e) => e.alive && e.owner === 1 && e.def.kind === 'unit');
+    const aUnits = g.entities.filter((e) => e.alive && e.owner === 0 && e.def.kind === 'unit' && !e.mother);
+    const bUnits = g.entities.filter((e) => e.alive && e.owner === 1 && e.def.kind === 'unit' && !e.mother);
     if (aUnits.length && bUnits.length) {
       const ax = aUnits.reduce((s, e) => s + e.x, 0) / aUnits.length;
       const ay = aUnits.reduce((s, e) => s + e.y, 0) / aUnits.length;
@@ -268,7 +268,7 @@ export function stepDuelTick(duel: LiveDuel): DuelLiveStats {
   let hpA = 0;
   let hpB = 0;
   for (const e of g.entities) {
-    if (!e.alive || e.def.kind !== 'unit') continue;
+    if (!e.alive || e.def.kind !== 'unit' || e.mother) continue;
     if (e.owner === 0) {
       aliveA++;
       hpA += e.hp + e.shields;

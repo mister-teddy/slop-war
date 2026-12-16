@@ -7,13 +7,13 @@ import type { Camera } from '../render/camera.ts';
 import type { Settings } from '../app/settings.ts';
 import { ABILITY_DEFS, DEFS, mechanicsOf } from '@slopwar/engine/data/index.ts';
 import { playSound } from '@slopwar/render';
-import type { Sound } from '@slopwar/api';
+import type { ProjectileLook, Sound } from '@slopwar/api';
 
 /** Synthesized fallback for weapons without a data sound, by projectile look / fx id. */
 const FX_SOUND: Record<string, string> = {
   bullet: 'rifle', shot: 'rifle', melee: 'claw', shell: 'cannon', spit: 'sap', bubble: 'honey', feather: 'quill',
-  spike: 'quill', orb: 'moonorb', beam: 'sunlance',
-};
+  spike: 'quill', orb: 'moonorb', beam: 'sunlance', pea: 'sting', firepea: 'sap',
+} satisfies Record<ProjectileLook | 'shot' | 'melee', string>;
 
 type Voice = { t: number };
 

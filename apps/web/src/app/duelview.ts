@@ -15,6 +15,7 @@ import {
 } from '@slopwar/engine/duel.ts';
 import { Renderer, type ViewState } from '../render/renderer.ts';
 import type { App } from './app.ts';
+import { emblemCanvas } from './emblem.ts';
 import { h } from './ui.ts';
 
 type ArmyMode = 'budget' | '10' | '25' | '50' | '100';
@@ -58,35 +59,68 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
     });
   }
 
-  // Selector bar
-  const mkSelect = (cur: DuelUnitRef, onChange: (ref: DuelUnitRef) => void) => {
-    const sel = h('select', { class: 'duel-sel' }) as HTMLSelectElement;
+  const costText = (d: EntityDef) => `${d.cost.m}${d.cost.g ? `/${d.cost.g}` : ''}`;
+  const unitIcon = (d: EntityDef, color: number, px: number) => {
+    const c = app.iconCanvas(d, color, px * 2);
+    c.style.width = c.style.height = `${px}px`;
+    return c;
+  };
+  const defOf = (ref: DuelUnitRef) => combat.find((c) => c.race === ref.race && c.unit === ref.unit)?.def;
+
+  const mkPicker = (color: number, get: () => DuelUnitRef, onChange: (ref: DuelUnitRef) => void) => {
+    const face = h('button', { type: 'button', class: 'duel-pick' });
+    const grid = h('div', { class: 'duel-grid' });
+    const wrap = h('div', { class: 'duel-pick-wrap' }, face, grid);
+    const close = () => wrap.classList.remove('open');
     for (const r of RACE_IDS) {
       if (r.includes('+')) continue;
-      const grp = document.createElement('optgroup');
-      grp.label = RACES[r]!.name;
-      for (const item of combat.filter((c) => c.race === r)) {
-        const opt = document.createElement('option');
-        opt.value = `${item.race}:${item.unit}`;
-        opt.textContent = `${item.def.name} (${item.def.cost.m}m${item.def.cost.g ? `/${item.def.cost.g}g` : ''})`;
-        if (item.race === cur.race && item.unit === cur.unit) opt.selected = true;
-        grp.appendChild(opt);
-      }
-      sel.appendChild(grp);
+      const items = combat.filter((c) => c.race === r);
+      if (!items.length) continue;
+      grid.appendChild(
+        h(
+          'div',
+          { class: 'duel-grid-row' },
+          h('span', { class: 'duel-grid-race', title: RACES[r]!.name }, emblemCanvas(r, 22)),
+          ...items.map((item) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'duel-tile',
+                title: `${item.def.name} · ${costText(item.def)}`,
+                onclick: () => {
+                  close();
+                  onChange({ race: item.race, unit: item.unit });
+                },
+              },
+              unitIcon(item.def, color, 36),
+            ),
+          ),
+        ),
+      );
     }
-    sel.addEventListener('change', () => {
-      const [r, u] = sel.value.split(':');
-      if (r && u) onChange({ race: r, unit: u });
+    face.addEventListener('click', () => wrap.classList.toggle('open'));
+    document.addEventListener('pointerdown', (e) => {
+      if (!wrap.contains(e.target as Node)) close();
     });
-    return sel;
+    const refresh = () => {
+      const cur = get();
+      const d = defOf(cur);
+      face.replaceChildren(...(d ? [unitIcon(d, color, 28), h('span', { class: 'duel-pick-name' }, d.name), h('span', { class: 'duel-pick-cost' }, costText(d))] : []));
+      for (const t of grid.querySelectorAll<HTMLButtonElement>('.duel-tile')) t.classList.toggle('active', t.title.startsWith(`${d?.name} ·`));
+    };
+    refresh();
+    return { el: wrap, refresh };
   };
 
-  const selA = mkSelect(unitA, (r) => {
+  const pickA = mkPicker(1, () => unitA, (r) => {
     unitA = r;
+    pickA.refresh();
     startDuel();
   });
-  const selB = mkSelect(unitB, (r) => {
+  const pickB = mkPicker(0, () => unitB, (r) => {
     unitB = r;
+    pickB.refresh();
     startDuel();
   });
 
@@ -117,6 +151,8 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
 
   const titleA = h('span', { class: 'duel-side-a' }, '');
   const titleB = h('span', { class: 'duel-side-b' }, '');
+  const iconA = h('span', { class: 'duel-head-icon' });
+  const iconB = h('span', { class: 'duel-head-icon' });
   const subStatus = h('span', { class: 'duel-sub' }, '');
   const barA = h('i', { class: 'duel-bar-a', style: { width: '50%' } });
   const barB = h('i', { class: 'duel-bar-b', style: { width: '50%' } });
@@ -177,7 +213,7 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
         'div',
         {},
         h('div', { class: 'kicker' }, 'DETERMINISTIC BATTLE LAB · LIVE ENGINE SIMULATION'),
-        h('div', { class: 'duel-headline' }, titleA, h('span', { class: 'duel-vs' }, 'VS'), titleB),
+        h('div', { class: 'duel-headline' }, iconA, titleA, h('span', { class: 'duel-vs' }, 'VS'), iconB, titleB),
       ),
       opts.modal
         ? h('button', { type: 'button', class: 'qbtn', onclick: () => opts.onClose?.() }, '✕')
@@ -189,7 +225,7 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
     h(
       'div',
       { class: 'duel-controls' },
-      h('div', { class: 'duel-pickers' }, h('span', { class: 'duel-dot-a' }), selA, h('span', { class: 'muted' }, 'vs'), selB, h('span', { class: 'duel-dot-b' })),
+      h('div', { class: 'duel-pickers' }, h('span', { class: 'duel-dot-a' }), pickA.el, h('span', { class: 'muted' }, 'vs'), pickB.el, h('span', { class: 'duel-dot-b' })),
       h('div', { class: 'duel-modes' }, ...modeBtns),
     ),
   );
@@ -224,8 +260,8 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
               const tmp = unitA;
               unitA = unitB;
               unitB = tmp;
-              selA.value = `${unitA.race}:${unitA.unit}`;
-              selB.value = `${unitB.race}:${unitB.unit}`;
+              pickA.refresh();
+              pickB.refresh();
               startDuel();
             },
           },
@@ -322,6 +358,8 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
     accMs = 0;
     paused = false;
     pauseBtn.textContent = '⏸ Pause';
+    iconA.replaceChildren(unitIcon(duel.defA, 1, 34));
+    iconB.replaceChildren(unitIcon(duel.defB, 0, 34));
     renderer.setGame(duel.game);
     if (renderer.terrain) renderer.terrain.budgetMs = 60;
     fitCamera();

@@ -11,6 +11,7 @@ export const hiveHeart = b.building({
   desc: 'The pulsing brood center of the swarm. Lays eggs that hatch into any unlocked bug and spreads brood ground.',
   role: 'townhall', footprint: 'large', hp: 1500, armor: 1, spread: 10, trains: ['grub'],
   art: {
+    scale: 0.68,
     parts: hiveMound(1.45, [...broodEggs(-0.25, 0.15, 1.3), ...broodEggs(0.4, -0.3, 1)]),
     anim: { idle: [sway('eggs', 2.4, 6), pulse('core', 2.6, 1.05)] },
   },
@@ -22,6 +23,7 @@ export const broodLair = b.building({
   desc: 'A hardened second-stage chitin hive. Unlocks tier 2.',
   role: 'tech', techLevel: 2, upgradeOf: 'hive-heart', footprint: 'large', hp: 2000, armor: 1, spread: 12,
   art: {
+    scale: 0.66,
     parts: hiveMound(1.5, [
       { part: 'rim', shape: 'circle', x: 0, y: 0, r: 1.15, stroke: '#5a3d61', width: 0.1 },
       ...broodEggs(-0.25, 0.15, 1.3), ...broodEggs(0.4, -0.3, 1.1),
@@ -37,6 +39,7 @@ export const queenHive = b.building({
   desc: 'A towering monarch citadel of gold-ribbed chitin. Unlocks tier 3.',
   role: 'tech', techLevel: 3, upgradeOf: 'brood-lair', footprint: 'large', hp: 2500, armor: 2, spread: 14,
   art: {
+    scale: 0.66,
     parts: hiveMound(1.5, [
       { part: 'rim', shape: 'circle', x: 0, y: 0, r: 1.2, stroke: '#d99a32', width: 0.12 },
       ...broodEggs(-0.3, 0.2, 1.4), ...broodEggs(0.45, -0.35, 1.2),
@@ -52,6 +55,7 @@ export const larvaPod = b.building({
   desc: 'A warm brood incubator that sustains more bugs. Provides supply.',
   role: 'supply', footprint: 'small', hp: 400, armor: 0,
   art: {
+    scale: 0.9,
     parts: [
       { part: 'pod', shape: 'circle', x: 0, y: 0, r: 1.1, fill: '#342438', stroke: '#1c1220', width: 0.06 },
       { part: 'sac', shape: 'circle', x: 0, y: 0, r: 0.66, fill: 'team', stroke: '#d99a32', width: 0.05 },
@@ -67,6 +71,7 @@ export const nectarVat = b.building({
   desc: 'A chitinous extractor rooted over a gas vent to harvest royal jelly.',
   role: 'gas', footprint: 'medium', hp: 600, armor: 1,
   art: {
+    scale: 0.76,
     parts: [
       { part: 'vat', shape: 'circle', x: 0, y: 0, r: 1.3, fill: '#342438', stroke: '#1c1220', width: 0.06 },
       { part: 'jelly', shape: 'circle', x: 0, y: 0, r: 0.52, fill: '#a6f042' },
@@ -82,6 +87,7 @@ export const mantidDen = b.building({
   desc: 'A spawning pool of amber slime. Unlocks Scythe Mantids.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1,
   art: {
+    scale: 0.76,
     parts: hiveMound(1.3, [
       { part: 'pool', shape: 'ellipse', x: 0, y: 0, rx: 0.72, ry: 0.56, fill: '#a6f042', stroke: '#342438', width: 0.05 },
       { part: 'ripples', shape: 'circle', x: 0.15, y: -0.1, r: 0.24, stroke: '#dcff80', width: 0.04 },
@@ -96,6 +102,7 @@ export const acidNest = b.building({
   desc: 'A pressurized venom sac hive. Lets Mantids morph into Bombardier Beetles.',
   role: 'production', footprint: 'small', hp: 600, armor: 1, requires: ['mantid-den'],
   art: {
+    scale: 0.86,
     parts: [
       { part: 'nest', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#342438', stroke: '#1c1220', width: 0.06 },
       { part: 'dome', shape: 'circle', x: 0, y: 0, r: 0.72, fill: 'team-dark' },
@@ -112,6 +119,7 @@ export const termiteMound = b.building({
   desc: 'A ridged spire of hardened clay. Unlocks Acid Termites, and at tier 2 Armored Scarabs and Lantern Fireflies.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1,
   art: {
+    scale: 0.76,
     parts: hiveMound(1.3, [
       { part: 'vents', shape: 'circle', x: 0.42, y: 0.42, r: 0.22, fill: '#1c1220', stroke: '#d99a32', width: 0.04 },
       { part: 'vents', shape: 'circle', x: -0.42, y: -0.35, r: 0.22, fill: '#1c1220', stroke: '#d99a32', width: 0.04 },
@@ -127,6 +135,7 @@ export const sandPit = b.building({
   desc: 'A funnelled ambush crater lined with chitin spines. Unlocks Burrowing Antlions.',
   role: 'production', footprint: 'medium', hp: 1000, armor: 1, requires: ['brood-lair'],
   art: {
+    scale: 0.74,
     parts: [
       { part: 'crater', shape: 'circle', x: 0, y: 0, r: 1.35, fill: '#523b2a', stroke: 'team', width: 0.08 },
       { part: 'crater', shape: 'circle', x: 0, y: 0, r: 0.85, fill: '#332218' },
@@ -142,6 +151,7 @@ export const resinChamber = b.building({
   desc: 'A humming amber cocoon. Unlocks Brood Cicadas and researches Parasitic Web.',
   role: 'research', footprint: 'medium', hp: 900, armor: 1, requires: ['brood-lair'],
   art: {
+    scale: 0.76,
     parts: hiveMound(1.3, [
       { part: 'amber', shape: 'circle', x: 0, y: 0, r: 0.58, fill: '#d99a32', stroke: '#ffd466', width: 0.06 },
       { part: 'amber', shape: 'circle', x: 0, y: 0, r: 0.24, fill: '#dcff80' },
@@ -156,6 +166,7 @@ export const waspSpire = b.building({
   desc: 'A hexagonal paper-wasp tower. Unlocks Glaive Wasps and Balloon Beetles; at tier 3, Wasps morph into Dread Dragonflies.',
   role: 'production', footprint: 'medium', hp: 1100, armor: 1, requires: ['brood-lair'],
   art: {
+    scale: 0.8,
     parts: [
       ...hiveMound(1.25),
       spine(0.85, 0.55, 32, 'cells'), spine(-0.85, -0.55, 32, 'cells'),
@@ -171,6 +182,7 @@ export const beetleCavern = b.building({
   desc: 'A vast ribbed carapace vault. Unlocks Goliath Rhino Beetles.',
   role: 'production', footprint: 'large', hp: 1600, armor: 2, requires: ['queen-hive'],
   art: {
+    scale: 0.68,
     parts: [
       { part: 'vault', shape: 'circle', x: 0, y: 0, r: 1.45, fill: '#342438', stroke: 'team', width: 0.1 },
       { part: 'vault', shape: 'circle', x: 0, y: 0, r: 0.95, stroke: '#d99a32', width: 0.08 },
@@ -186,6 +198,7 @@ export const royalCocoon = b.building({
   desc: 'A gilded silk shrine where a single Sovereign Hive Moth may hatch.',
   role: 'production', footprint: 'large', hp: 1800, armor: 2, requires: ['queen-hive'],
   art: {
+    scale: 0.66,
     parts: [
       { part: 'silk', shape: 'poly', points: [[0, 1.5], [0.55, 0.55], [1.5, 0], [0.55, -0.55], [0, -1.5], [-0.55, -0.55], [-1.5, 0], [-0.55, 0.55]], fill: '#5a3d61', stroke: '#1c1220', width: 0.06 },
       { part: 'core', shape: 'circle', x: 0, y: 0, r: 0.65, fill: 'team', stroke: '#ffd466', width: 0.08 },
@@ -202,6 +215,7 @@ export const spikeStalk = b.building({
   role: 'defense', footprint: 'small', hp: 400, armor: 1, requires: ['mantid-den'],
   weapons: [{ name: 'Impaler Tendril', damage: 16, cooldown: 1.2, range: 7, targets: 'ground', bonus: { armored: 6 }, projectile: { speed: 15, look: 'spike' } }],
   art: {
+    scale: 0.86,
     parts: [
       { part: 'body', shape: 'circle', x: 0, y: 0, r: 1.05, fill: '#342438', stroke: '#1c1220', width: 0.06 },
       { part: 'spike', shape: 'poly', points: [[-0.2, 0.3], [1.15, 0], [-0.2, -0.3]], fill: 'team', stroke: '#d99a32', width: 0.05 },

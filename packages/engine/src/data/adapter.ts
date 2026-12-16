@@ -375,6 +375,13 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     if (u.morphFrom) d.morphFrom = uid(u.morphFrom);
     if (u.mergeFrom) d.mergeFrom = u.mergeFrom.map(uid);
     if (u.invulnerable) d.invulnerable = true;
+    const drone = u.hangar && units[u.hangar.unit];
+    if (u.hangar && drone?.weapons?.length) {
+      d.hangar = { unit: uid(u.hangar.unit), max: u.hangar.max, build: u.hangar.build, range: u.hangar.range };
+      const reach = new Set(drone.weapons.map((w) => w.targets));
+      const targets = reach.has('both') || (reach.has('air') && reach.has('ground')) ? 'both' : reach.has('air') ? 'air' : 'ground';
+      d.weapons = [{ ...convertWeapon(drone.weapons[0]!), range: u.hangar.range, targets, cd: 0.5, launch: true, fx: 'launch' }];
+    }
     uDefs.set(k, d);
   });
   // evolutions

@@ -61,7 +61,7 @@ export const sunbloomHeart = b.building({
   name: 'Sunbloom Heart',
   desc: 'A giant golden blossom at the center of your garden. Trains Sun Sprouts and spreads living green turf around it.',
   role: 'townhall', footprint: 'large', hp: 1500, armor: 1, spread: 11, trains: ['sproutling'],
-  art: hallArt(1),
+  art: { ...hallArt(1), scale: 0.66 },
   sound: buildingSounds(520),
 });
 
@@ -69,7 +69,7 @@ export const elderSunbloom = b.building({
   name: 'Elder Sunbloom',
   desc: 'A double-ringed golden mother-flower spreading wider turf. Unlocks tier 2 units.',
   role: 'tech', techLevel: 2, upgradeOf: 'sunbloom-heart', footprint: 'large', hp: 2000, armor: 1, spread: 13,
-  art: hallArt(2),
+  art: { ...hallArt(2), scale: 0.65 },
   sound: buildingSounds(620),
 });
 
@@ -77,7 +77,7 @@ export const solsticeCrown = b.building({
   name: 'Solstice Crown',
   desc: 'A triple-ringed blazing sun-crown. Unlocks tier 3 units and Frostmelon Catapults.',
   role: 'tech', techLevel: 3, upgradeOf: 'elder-sunbloom', footprint: 'large', hp: 2500, armor: 2, spread: 14,
-  art: hallArt(3),
+  art: { ...hallArt(3), scale: 0.63 },
   sound: buildingSounds(740),
 });
 
@@ -86,6 +86,7 @@ export const sunbulb = b.building({
   desc: 'A cheerful smiling sun-flower that provides supply AND spreads lush green turf outward so you can plant turrets across the map!',
   role: 'supply', footprint: 'small', hp: 400, armor: 0, spread: 7,
   art: {
+    scale: 0.91,
     parts: [
       ...turfBed(1.02),
       ...sunPetals(10, 0.72, 0.34, 0.16),
@@ -106,6 +107,7 @@ export const nectarWell = b.building({
   desc: 'A wide blossoming golden flower cupped over a gas vent to harvest shimmering nectar.',
   role: 'gas', footprint: 'medium', hp: 600, armor: 1,
   art: {
+    scale: 0.79,
     parts: [
       ...turfBed(1.18),
       ...Array.from({ length: 6 }, (_, i): Shape => {
@@ -130,6 +132,7 @@ export const pottingGrove = b.building({
   role: 'production', footprint: 'medium', hp: 1100, armor: 1,
   trains: ['tumblepea', 'blastberry', 'shellnut', 'cinderpod', 'reedpaw', 'dreamcap', 'glowgourd', 'snapmaw', 'duskcap', 'maize-mortar'],
   art: {
+    scale: 0.74,
     parts: [
       ...turfBed(1.26),
       { part: 'pot', shape: 'circle', x: 0, y: 0, r: 0.96, fill: '#c96b3b', stroke: '#7a3b1a', width: 0.08 },
@@ -154,7 +157,7 @@ export const podspitter = b.building({
   desc: 'A cheerful green rooted turret firing steady seed-pods at ground and air attackers.',
   role: 'defense', footprint: 'small', hp: 420, armor: 1,
   weapons: [{ name: 'Seed Pod', damage: 14, cooldown: 1.15, range: 7.5, targets: 'both', projectile: { speed: 17, look: 'orb' } }],
-  art: podspitterArt,
+  art: { ...podspitterArt, scale: 0.66 },
   sound: { attack: podPlop(400), ...buildingSounds(520) },
 });
 
@@ -166,7 +169,7 @@ export const frostpod = b.building({
     name: 'Chilled Pod', damage: 11, cooldown: 1.2, range: 7.5, targets: 'both',
     slow: { amount: 0.35, duration: 2.5 }, projectile: { speed: 16, look: 'bubble' },
   }],
-  art: frostpodArt,
+  art: { ...frostpodArt, scale: 0.66 },
   sound: { attack: iceChime(860), ...buildingSounds(780) },
 });
 
@@ -175,6 +178,7 @@ export const ironnut = b.building({
   desc: 'A towering armored nut-barricade that holds the front row and garrisons up to 4 mobile plants inside to fire safely!',
   role: 'defense', footprint: 'small', hp: 780, armor: 3, cargo: 4,
   art: {
+    scale: 0.88,
     parts: [
       ...turfBed(1.06),
       { part: 'shell', shape: 'ellipse', x: 0, y: 0, rx: 0.88, ry: 1.08, fill: { kind: 'radial', x: 0.15, y: -0.15, r: 1.08, stops: ['#e6b775', '#a66d2e'] }, stroke: '#5e3b14', width: 0.1 },
@@ -198,7 +202,7 @@ export const frostmelon = b.building({
     bonus: { armored: 14 }, splash: { radius: 1.8, falloff: 'linear' }, slow: { amount: 0.45, duration: 3 },
     projectile: { speed: 11, look: 'shell' },
   }],
-  art: frostmelonArt,
+  art: { ...frostmelonArt, scale: 0.66 },
   sound: { attack: iceChime(500), ...buildingSounds(420) },
 });
 
@@ -208,6 +212,7 @@ export const emberstump = b.building({
   role: 'utility', footprint: 'small', hp: 550, armor: 1,
   aura: { radius: 4, affects: 'allies', status: { damage: 0.2 }, only: { attributes: ['bio'] } },
   art: {
+    scale: 0.93,
     parts: [
       ...turfBed(1.0),
       { part: 'stump', shape: 'circle', x: 0, y: 0, r: 0.98, fill: '#754c1e', stroke: '#4a2e0e', width: 0.08 },

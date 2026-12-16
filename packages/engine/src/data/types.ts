@@ -61,6 +61,8 @@ export interface WeaponDef {
   onHit?: { status: Status; dur: number };
   /** can fire without stopping movement */
   fireWhileMoving?: boolean;
+  /** carrier: firing launches its docked drones at the target instead of dealing damage */
+  launch?: boolean;
   /** visual + audio effect id */
   fx: string;
 }
@@ -126,6 +128,8 @@ export interface EntityDef {
   regen?: number;
   /** transports & bunkers: cargo capacity in slots */
   cargo?: number;
+  /** carrier: drone unit id, how many it holds, seconds to grow one, leash in tiles */
+  hangar?: { unit: string; max: number; build: number; range: number };
   /** cargo slots this unit takes up (unset: can't be carried) */
   cargoSize?: number;
   /** only biological units may enter (bunker) */

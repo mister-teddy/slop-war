@@ -115,6 +115,10 @@ export function inWeaponRange(g: Game, e: Entity, t: Entity, wi: number): boolea
 export function fireWeapon(g: Game, e: Entity, wi: number, t: Entity): void {
   const w = e.def.weapons![wi];
   e.cds[wi] = cooldownTicks(e, w);
+  if (w.launch) {
+    launchDrones(g, e, t);
+    return;
+  }
   e.lastAttackTick = g.tick;
   const ang = datan2(t.y - e.y, t.x - e.x);
   e.turret = ang;
@@ -137,6 +141,23 @@ export function fireWeapon(g: Game, e: Entity, wi: number, t: Entity): void {
     if (w.bounce) chainInstantBounce(g, e.owner, w, t, e, e.mDmg);
   }
   if (w.suicide) g.kill(e);
+}
+
+/** Carrier: send every docked drone out at t, and point idle launched ones at it. */
+function launchDrones(g: Game, e: Entity, t: Entity): void {
+  const h = e.def.hangar!;
+  for (; e.docked > 0; e.docked--) {
+    const a = (e.docked / h.max) * 6.2831853 + e.angle;
+    const d = g.spawnUnit(h.unit, e.owner, e.x + dcos(a) * e.r, e.y + dsin(a) * e.r);
+    d.summoned = true;
+    d.mother = e.id;
+    d.angle = a;
+    e.drones.push(d.id);
+  }
+  for (const id of e.drones) {
+    const d = g.get(id);
+    if (d && !isValidTarget(g, d, g.get(d.target))) d.target = t.id;
+  }
 }
 
 function applyWeaponStatuses(g: Game, owner: number, attacker: Entity | undefined, w: WeaponDef, v: Entity): void {

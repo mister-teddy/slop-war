@@ -17,10 +17,10 @@ export const sproutling = b.unit({
 
 export const tumblepea = b.unit({
   name: 'Volley Sprout',
-  desc: 'A fragile, long-range potted archer that fires twin seed-pods across 12 tiles from behind Shellnuts or inside an Ironnut Bastion, but wilts quickly if caught.',
+  desc: 'A fragile potted pea-shooter that sprays a rapid stream of peas from behind Shellnuts or inside an Ironnut Bastion, but wilts quickly if caught.',
   tier: 1, from: 'potting-grove', gas: 'low',
   supply: 1, hp: 30, armor: 0, speed: 2.8, sight: 13, size: 'small', attributes: ['light', 'bio'],
-  weapons: [{ name: 'Twin Seed Pods', damage: 5, hits: 2, cooldown: 1.25, range: 12, targets: 'both', projectile: { speed: 18, look: 'orb' } }],
+  weapons: [{ name: 'Pea Stream', damage: 5, cooldown: 0.3, range: 7, targets: 'both', projectile: { speed: 16, look: 'pea' } }],
   abilities: {
     volley: b.ability({
       name: 'Rapid Volley', desc: 'Overdrives its stem for +40 % fire rate for 5 seconds.',

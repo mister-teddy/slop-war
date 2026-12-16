@@ -116,7 +116,7 @@ export const sproutlingArt: Sprite = {
   },
 };
 
-/** Volley Sprout (mobile T1 shooter): nimble helmeted potted pod-slinger! */
+/** Volley Sprout (mobile T1 shooter): nimble helmeted potted rapid pea-shooter! */
 export const tumblepeaArt: Sprite = {
   parts: [
     ...potBase(0.66),
@@ -200,7 +200,25 @@ export const reedpawArt: Sprite = {
   },
 };
 
-/** Emberpod: fiery flame-crested potted cannon spitting blazing splash embers! */
+/** Puffseed: a tiny dandelion seed drone that drifts out of a Reedpaw's lily pad. */
+export const puffseedArt: Sprite = {
+  parts: [
+    ...[0, 45, 90, 135, 180, 225, 270, 315].map((deg): Shape => {
+      const a = (deg * Math.PI) / 180;
+      return { part: 'fluff', shape: 'line', from: [0, 0], to: [r2(Math.cos(a) * 0.95), r2(Math.sin(a) * 0.95)], stroke: '#f4f1e6', width: 0.1 };
+    }),
+    { part: 'fluff', shape: 'circle', x: 0, y: 0, r: 0.75, fill: '#ffffff55' },
+    { part: 'seed', shape: 'ellipse', x: 0, y: 0, rx: 0.42, ry: 0.3, fill: C.nutDark, stroke: 'team', width: 0.12 },
+    { part: 'seed', shape: 'circle', x: 0.38, y: 0, r: 0.1, fill: C.leafLight },
+  ],
+  anim: {
+    idle: [sway('fluff', 0.6, 25)],
+    move: [sway('fluff', 0.3, 30)],
+    attack: [pulse('seed', 0.25, 1.3)],
+  },
+};
+
+/** Ember Sprout: the Volley Sprout's flame-crested cousin, firing heavy burning peas! */
 export const cinderpodArt: Sprite = {
   parts: [
     ...potBase(0.72),

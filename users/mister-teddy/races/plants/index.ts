@@ -2,7 +2,7 @@
 // Frostmelon Catapult, Emberstump) planted on turf spread by Sunbulbs, plus a mobile potted army.
 import { b } from './ids.ts';
 import { blastberry, shellnut, sproutling, tumblepea } from './units/tier1.ts';
-import { cinderpod, dreamcap, glowgourd, reedpaw, snapmaw } from './units/tier2.ts';
+import { cinderpod, dreamcap, glowgourd, puffseed, reedpaw, snapmaw } from './units/tier2.ts';
 import { duskcap, maizeMortar } from './units/tier3.ts';
 import {
   elderSunbloom, emberstump, frostmelon, frostpod, ironnut, nectarWell,
@@ -22,7 +22,7 @@ export default b.race({
   townhall: 'sunbloom-heart',
   units: {
     sproutling, tumblepea, blastberry, shellnut,
-    reedpaw, cinderpod, dreamcap, glowgourd, snapmaw,
+    reedpaw, puffseed, cinderpod, dreamcap, glowgourd, snapmaw,
     duskcap, 'maize-mortar': maizeMortar,
   },
   buildings: {

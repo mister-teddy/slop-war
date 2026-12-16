@@ -83,7 +83,7 @@ export interface Weapon {
   projectile?: { speed: number; look: ProjectileLook };
 }
 
-export type ProjectileLook = 'bullet' | 'shell' | 'spit' | 'feather' | 'bubble' | 'spike' | 'orb' | 'beam';
+export type ProjectileLook = 'bullet' | 'shell' | 'spit' | 'feather' | 'bubble' | 'spike' | 'orb' | 'beam' | 'pea' | 'firepea';
 
 // ---------------------------------------------------------------------------
 // Abilities: built from typed effect blocks. The checker prices each block, so
@@ -194,7 +194,7 @@ export interface Mode {
 // ---------------------------------------------------------------------------
 // Art & sound: data, drawn and synthesized by the engine (SVG-like conventions).
 // Coordinates are normalized: for a unit, its collision circle is radius 1 and it faces +x;
-// for a building, its footprint spans -1..1 in x and y. Everything must stay within 1.6
+// for a building, its footprint spans -1..1 in x and y and the art must stay inside it. A unit must stay within 1.6
 // (after `scale`). y points down, like SVG/canvas.
 // ---------------------------------------------------------------------------
 
@@ -322,6 +322,10 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   aura?: Aura;
   /** Transport capacity in slots (small 1, medium 2, large 4). */
   cargo?: number;
+  /** Carrier: grows up to `max` drones of the summon-only air unit `unit`, one every `build` seconds, for free.
+   * The carrier itself can't attack (no weapons): its drones launch at enemies within `range` tiles, circle and
+   * shoot them, then fly back to dock. Lost drones regrow. Tier 2+. */
+  hangar?: { unit: U; max: number; build: number; range: number };
   detector?: boolean;
   /** Permanently cloaked. */
   cloaked?: boolean;

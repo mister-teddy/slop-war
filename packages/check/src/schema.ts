@@ -3,7 +3,7 @@
 // checker re-validates everything at load time with messages that say exactly what to change.
 
 import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwar/api';
-import type { Ability, Aura, BuildingDef, CurveSegment, Keyframe, Mode, RaceDef, RaceMechanics, ResearchDef, Sounds, Sprite, Status, Tone, Track, UnitDef, Weapon } from '@slopwar/api';
+import type { Ability, Aura, ProjectileLook, BuildingDef, CurveSegment, Keyframe, Mode, RaceDef, RaceMechanics, ResearchDef, Sounds, Sprite, Status, Tone, Track, UnitDef, Weapon } from '@slopwar/api';
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };
@@ -39,7 +39,7 @@ type FieldsOf<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? Spec : [Spec, 're
 const shape = <T>(name: string, fields: FieldsOf<T>): Obj => ({ ...obj(fields as Record<string, Spec | [Spec, 'required']>), name });
 
 const ATTR = ['light', 'armored', 'bio', 'mech', 'massive', 'psionic'];
-const LOOKS = ['bullet', 'shell', 'spit', 'feather', 'bubble', 'spike', 'orb', 'beam'];
+const LOOKS = Object.keys({ bullet: 1, shell: 1, spit: 1, feather: 1, bubble: 1, spike: 1, orb: 1, beam: 1, pea: 1, firepea: 1 } satisfies Record<ProjectileLook, 1>);
 const B = UNIT_BOUNDS;
 
 const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure'].map((a) => [a, num(0, 200)])));
@@ -180,6 +180,7 @@ export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   invulnerable: bool,
   aura: AURA,
   cargo: num(B.cargo[0], B.cargo[1], true), detector: bool, cloaked: bool, worker: bool,
+  hangar: obj({ unit: req(str), max: req(num(1, 8, true)), build: req(num(1, 60)), range: req(num(3, 12)) }),
   gas: en('none', 'low', 'normal', 'high', 'only'), limit: num(B.limit[0], B.limit[1], true),
   art: req(SPRITE), sound: SOUNDS,
 });

@@ -1,19 +1,19 @@
-// Tier 2 mobile Plants (Elder Sunbloom): floating Reedpaws, Dreamcap casters, Glowgourd detectors and Snapmaw biters.
+// Tier 2 mobile Plants (Elder Sunbloom): Ember Sprouts, Reedpaw carriers and their Puffseeds, Dreamcap casters, Glowgourd detectors and Snapmaw biters.
 import { area, reveal, status, wall } from '@slopwar/api';
 import { b } from '../ids.ts';
 import {
-  chompSound, cinderpodArt, dreamcapArt, fumePuff, glowgourdArt, kaboom, podPlop, reedpawArt, snapmawArt, sunny, voice, wiltDeath,
+  chompSound, cinderpodArt, dreamcapArt, fumePuff, glowgourdArt, kaboom, podPlop, puffseedArt, reedpawArt, snapmawArt, sunny, voice, wiltDeath,
 } from '../art.ts';
 
 export const cinderpod = b.unit({
-  name: 'Emberpod',
-  desc: 'A blazing flame-crested shooter in a clay pot. Lobs scorching ember-pods that splash clustered ground and air armies.',
+  name: 'Ember Sprout',
+  desc: 'A blazing flame-crested pea-shooter in a clay pot. Fires a slow, heavy burning pea, then slips away while the target smoulders.',
   tier: 2, from: 'potting-grove', requires: ['elder-sunbloom'],
   supply: 2, hp: 165, armor: 1, speed: 2.8, sight: 10, size: 'medium', attributes: ['armored', 'bio'],
   weapons: [{
-    name: 'Scorching Pod', damage: 18, cooldown: 1.4, range: 6.5, targets: 'both',
-    bonus: { light: 6 }, splash: { radius: 0.9, falloff: 'linear' },
-    projectile: { speed: 15, look: 'orb' },
+    name: 'Fire Pea', damage: 55, cooldown: 3.5, range: 6.5, targets: 'both',
+    onHit: { status: { dot: 8 }, duration: 3 },
+    projectile: { speed: 12, look: 'firepea' },
   }],
   art: cinderpodArt,
   sound: voice(kaboom(320), wiltDeath(500), sunny(580)),
@@ -21,15 +21,22 @@ export const cinderpod = b.unit({
 
 export const reedpaw = b.unit({
   name: 'Reedpaw',
-  desc: 'A cat-eared marsh reed cruising across the sky on a floating lily pad. Fires twin homing thorns at air and ground without stopping.',
+  desc: 'A cat-eared marsh reed cruising across the sky on a floating lily pad. It never attacks itself: it grows up to 3 Puffseeds that swarm and sting its foes, and regrows the ones it loses.',
   tier: 2, from: 'potting-grove', requires: ['elder-sunbloom'],
-  supply: 2, hp: 155, armor: 0, speed: 3.9, sight: 11, size: 'medium', air: true, attributes: ['light', 'bio'],
-  weapons: [{
-    name: 'Homing Thorns', damage: 6, hits: 2, cooldown: 1.1, range: 6, targets: 'both',
-    fireWhileMoving: true, projectile: { speed: 18, look: 'spike' },
-  }],
+  supply: 2, hp: 140, armor: 0, speed: 3.9, sight: 11, size: 'medium', air: true, attributes: ['light', 'bio'],
+  hangar: { unit: 'puffseed', max: 3, build: 12, range: 6 },
   art: reedpawArt,
   sound: voice(podPlop(720), wiltDeath(780), sunny(840)),
+});
+
+export const puffseed = b.unit({
+  name: 'Puffseed',
+  desc: 'A tiny dandelion seed grown inside a Reedpaw. Circles its foes, pricking them with thistle darts, then drifts home.',
+  tier: 2,
+  supply: 0, hp: 35, armor: 1, speed: 6, sight: 6, size: 'small', air: true, attributes: ['light', 'bio'],
+  weapons: [{ name: 'Thistle Dart', damage: 3, cooldown: 1, range: 2, targets: 'both', fireWhileMoving: true, projectile: { speed: 16, look: 'spike' } }],
+  art: { ...puffseedArt, scale: 0.8 },
+  sound: voice(podPlop(980), wiltDeath(1100), sunny(1200)),
 });
 
 export const dreamcap = b.unit({

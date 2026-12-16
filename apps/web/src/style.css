@@ -3541,17 +3541,80 @@ a {
   box-shadow: 0 0 8px #ff5d5d;
 }
 
-.duel-sel {
-  width: auto !important;
+.duel-pick-wrap {
+  position: relative;
+}
+
+.duel-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-width: 185px;
-  max-width: 240px;
   background: rgba(11, 19, 32, 0.95);
   color: var(--text);
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  padding: 6px 10px;
+  padding: 3px 10px 3px 4px;
   font-size: 12px;
   font-family: var(--ui);
+  cursor: pointer;
+}
+
+.duel-pick-cost {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.duel-grid {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(11, 19, 32, 0.98);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.duel-pick-wrap.open .duel-grid {
+  display: flex;
+}
+
+.duel-grid-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.duel-grid-race {
+  display: inline-flex;
+  margin-right: 4px;
+}
+
+.duel-tile {
+  display: inline-flex;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.duel-tile:hover {
+  border-color: var(--line-strong);
+}
+
+.duel-tile.active {
+  border-color: #5cd4ff;
+}
+
+.duel-head-icon {
+  display: inline-flex;
+  align-self: center;
 }
 
 .duel-modes,

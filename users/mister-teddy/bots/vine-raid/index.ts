@@ -1,5 +1,5 @@
 // Vine Raid: a race-typed Plants bot that plays hit-and-run with two units. Volley Sprouts
-// (12-tile range) shoot; Shellnut Rollers (no attack) walk ahead and taunt whatever reaches
+// (rapid peas, outranging most fighters) shoot; Shellnut Rollers (no attack) walk ahead and taunt whatever reaches
 // the sprouts. Sprouts focus fire and step back between shots, everyone pulls back when hurt
 // or outnumbered, regrows (plants regenerate) and comes back.
 //
@@ -35,8 +35,6 @@ interface Mem {
 }
 
 type Place = 'sunbulb' | 'nectar-well' | 'potting-grove' | 'podspitter';
-
-const SPROUT_RANGE = 12;
 
 export default defineBot<typeof plants>({
   id: 'vine-raid',
@@ -328,6 +326,7 @@ export default defineBot<typeof plants>({
       for (const w of mode?.weapons ?? d?.weapons ?? []) if (w.targets === 'both' || (w.targets === 'air') === air) r = Math.max(r, w.range);
       return r;
     };
+    const sproutRange = Math.max(0, ...(ctx.data.unit('tumblepea', 'plants')?.weapons ?? []).map((w) => w.range));
     const value = (e: { type: string; race: string }, bld: boolean): number => {
       const d = bld ? ctx.data.building(e.type, e.race) : ctx.data.unit(e.type, e.race);
       return d ? d.minerals + d.gas * 1.5 : 100;
@@ -535,7 +534,7 @@ export default defineBot<typeof plants>({
       let best = 1e9;
       for (const e of hitList) {
         const d = dist(u, e);
-        if (d > SPROUT_RANGE + e.radius) continue;
+        if (d > sproutRange + e.radius) continue;
         const s = priority(e) * 10000 + (e.hp + e.shields) + d * 2;
         if (s < best) {
           best = s;
@@ -549,7 +548,7 @@ export default defineBot<typeof plants>({
         continue;
       }
       const hurt = u.hp < u.maxHp * 0.4 && !guard;
-      const chased = threat && gap < 5 && range(threat, false) < SPROUT_RANGE - 1;
+      const chased = threat && gap < 5 && range(threat, false) < sproutRange - 1;
       if (chased && threat && (u.weaponCooldown > 0.2 || !target || hurt)) {
         const to = stepAway(u, threat, 3);
         if (to && !heading(u, 'move', to, 1.5)) u.move(to);

@@ -3,7 +3,7 @@ import { ABILITY_DEFS, DEFS, mechanicsOf } from '../data/index.ts';
 import type { Entity } from '../entity.ts';
 import type { Game } from '../game.ts';
 import { clearanceFor } from '../grid.ts';
-import { datan2, dist, distToRect } from '../math.ts';
+import { datan2, dcos, dist, distToRect, dsin } from '../math.ts';
 import type { Player } from '../player.ts';
 import { baseSpeed, edgeDist, maxHp } from '../stats.ts';
 import {
@@ -31,8 +31,60 @@ export function updateUnits(g: Game): void {
       else insideUpdate(g, e);
       continue;
     }
+    if (e.mother) {
+      droneUpdate(g, e);
+      continue;
+    }
+    if (e.def.hangar) growDrones(g, e);
     unitUpdate(g, e);
   }
+}
+
+function growDrones(g: Game, e: Entity): void {
+  const h = e.def.hangar!;
+  if (e.drones.length) e.drones = e.drones.filter((id) => g.get(id));
+  if (e.docked + e.drones.length >= h.max) {
+    e.hangarT = 0;
+    return;
+  }
+  if (++e.hangarT >= Math.round(h.build * TICK_RATE)) {
+    e.hangarT = 0;
+    e.docked++;
+  }
+}
+
+/** Drone: circle and shoot foes within its carrier's leash, else fly home and dock. Orders are ignored. */
+function droneUpdate(g: Game, d: Entity): void {
+  for (let i = 0; i < d.cds.length; i++) if (d.cds[i] > 0) d.cds[i]--;
+  d.orders.length = 0;
+  const m = g.get(d.mother);
+  if (!m || m.inside) {
+    g.kill(d);
+    return;
+  }
+  if (d.stunned) return;
+  const leash = m.def.hangar!.range * TILE;
+  const inLeash = (t: Entity | undefined): t is Entity => !!t && isValidTarget(g, d, t) && edgeDist(m, t) <= leash + 2 * TILE;
+  let t = g.get(d.target);
+  if (!inLeash(t)) {
+    const mt = g.get(m.target);
+    t = inLeash(mt) ? mt : (g.tick + d.id) % 4 === 0 ? findTarget(g, m, leash) : undefined;
+    d.target = t?.id ?? 0;
+  }
+  if (!t) {
+    if (moveTo(g, d, m.x, m.y, m.r)) {
+      m.docked++;
+      m.drones = m.drones.filter((id) => id !== d.id);
+      g.removeSilently(d);
+    }
+    return;
+  }
+  const wi = weaponFor(d, t);
+  const w = d.def.weapons![wi]!;
+  const ring = (t.isBuilding ? (Math.min(t.tw, t.th) * TILE) / 2 : t.r) + d.r + w.range * TILE * 0.6;
+  const a = datan2(d.y - t.y, d.x - t.x) + (d.id & 1 ? 0.7 : -0.7);
+  moveTo(g, d, t.x + dcos(a) * ring, t.y + dsin(a) * ring, 0);
+  if (d.cds[wi] <= 0 && inWeaponRange(g, d, t, wi)) fireWeapon(g, d, wi, t);
 }
 
 // ------------------------------------------------------------------ helpers
