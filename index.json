@@ -24,33 +24,33 @@
       "desc": "Shellnuts taunt, sprouts shoot",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 1
+      "version": 2
     }
   ],
   "races": [
     {
       "id": "bears",
-      "version": 1,
+      "version": 2,
       "name": "Bears"
     },
     {
       "id": "birds",
-      "version": 1,
+      "version": 2,
       "name": "Birds"
     },
     {
       "id": "bugs",
-      "version": 1,
+      "version": 2,
       "name": "Bugs"
     },
     {
       "id": "fish",
-      "version": 1,
+      "version": 2,
       "name": "Fish"
     },
     {
       "id": "plants",
-      "version": 1,
+      "version": 2,
       "name": "Plants"
     }
   ]
