@@ -193,7 +193,8 @@ export interface Mode {
 
 // ---------------------------------------------------------------------------
 // Art & sound: data, drawn and synthesized by the engine (SVG-like conventions).
-// Coordinates are normalized: for a unit, its collision circle is radius 1 and it faces +x;
+// Coordinates are normalized: for a unit, its collision circle is radius 1 and it faces +x (seen from above,
+// or from a 3/4 angle with view: 'side');
 // for a building, its footprint spans -1..1 in x and y and the art must stay inside it. A unit must stay within 1.6
 // (after `scale`). y points down, like SVG/canvas.
 // ---------------------------------------------------------------------------
@@ -247,12 +248,22 @@ export interface Track {
   period: number;
   keys: readonly Keyframe[];
 }
-export interface Sprite {
+interface SpriteBase {
   parts: readonly Shape[];
   /** Multiplies every coordinate and size (default 1): draw at any size, then fit it. */
   scale?: number;
   anim?: { idle?: readonly Track[]; move?: readonly Track[]; attack?: readonly Track[]; death?: readonly Track[] };
 }
+/** Seen from above (the default): the engine turns it to the unit's heading. */
+export interface TopSprite extends SpriteBase {
+  view?: 'top';
+}
+/** Seen at a 3/4 angle, drawn facing right (+x) with the ground below: the engine mirrors it to face left and
+ * never turns it, so it stays upright. */
+export interface SideSprite extends SpriteBase {
+  view: 'side';
+}
+export type Sprite = TopSprite | SideSprite;
 
 export interface Tone {
   wave: 'sine' | 'square' | 'saw' | 'triangle' | 'noise';

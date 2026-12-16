@@ -142,6 +142,7 @@ const TRACK = shape<Track>('Track', {
   keys: req(arr(shape<Keyframe>('Keyframe', { t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
 });
 export const SPRITE: Obj = shape<Sprite>('Sprite', {
+  view: en('top', 'side'),
   parts: req(arr(SHAPE, 1, ART_LIMITS.parts)),
   scale: num(0.1, 2),
   anim: obj({

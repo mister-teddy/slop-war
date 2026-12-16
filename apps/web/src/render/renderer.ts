@@ -58,6 +58,8 @@ interface Memory {
 
 interface RState {
   walk: number;
+  /** A side-view unit faces left; flips only past a margin so units heading straight up or down don't jitter. */
+  left?: boolean;
   lx: number;
   ly: number;
 }
@@ -307,13 +309,21 @@ export class Renderer {
     // ground shadow for ground units
     if (!e.air && e.def.kind === 'unit') {
       ctx.globalAlpha = 0.28 * a;
-      ctx.drawImage(glowSprite(0, 0, 0), ix - e.r * 1.1 + 2, iy - e.r * 0.9 + 3, e.r * 2.2, e.r * 1.9);
+      if (e.def.sprite?.view === 'side') ctx.drawImage(glowSprite(0, 0, 0), ix - e.r * 1.05, iy + e.r * 0.45, e.r * 2.1, e.r * 0.7);
+      else ctx.drawImage(glowSprite(0, 0, 0), ix - e.r * 1.1 + 2, iy - e.r * 0.9 + 3, e.r * 2.2, e.r * 1.9);
       ctx.globalAlpha = a;
     }
     if (e.def.sprite) {
       const anim = g.tick - e.lastAttackTick < 12 ? 'attack' : moved > 0.05 ? 'move' : 'idle';
       const still = e.def.kind === 'cub' || e.def.kind === 'cocoon';
-      drawSprite(ctx, e.def.sprite, { x: ix, y: iy + bob, radius: e.r, facing: still ? 0 : e.angle, team: color < 0 ? '#9aa4ad' : teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 });
+      let facing = still ? 0 : e.angle;
+      if (e.def.sprite.view === 'side') {
+        const c = Math.cos(e.angle);
+        if (c < -0.25) rs.left = true;
+        else if (c > 0.25) rs.left = false;
+        facing = rs.left ? Math.PI : 0;
+      }
+      drawSprite(ctx, e.def.sprite, { x: ix, y: iy + bob, radius: e.r, facing, team: color < 0 ? '#9aa4ad' : teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 });
       ctx.globalAlpha = a;
     } else {
       const s = this.sprites.get(e.def, color, 'body', frame);

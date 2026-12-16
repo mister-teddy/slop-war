@@ -175,8 +175,8 @@ function paintShape(ctx: CanvasRenderingContext2D, s: Shape, team: string): void
 
 /**
  * Draw a sprite. Sprite space is normalized (unit: collision radius 1, facing +x; building:
- * footprint -1..1), y down; `opts.radius` px is one unit of sprite space, multiplied by the
- * sprite's own `scale`. Parts are drawn in order. Each animation Track moves every shape of
+ * footprint -1..1), y down. A top-view sprite turns to `opts.facing`; a side-view one mirrors
+ * to face left. `opts.radius` px is one unit of sprite space, multiplied by the sprite's own `scale`. Parts are drawn in order. Each animation Track moves every shape of
  * its part together: dx/dy in sprite space, rotate (degrees) and scale about the part's
  * bounding-box centre. If the sprite has no tracks at all for the requested animation, its
  * idle animation plays instead.
@@ -190,7 +190,10 @@ export function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, opts: 
   ctx.save();
   if (opts.alpha !== undefined) ctx.globalAlpha *= Math.max(0, Math.min(1, opts.alpha));
   ctx.translate(opts.x, opts.y);
-  if (opts.facing) ctx.rotate(opts.facing);
+  if (opts.facing) {
+    if (sprite.view !== 'side') ctx.rotate(opts.facing);
+    else if (Math.cos(opts.facing) < 0) ctx.scale(-1, 1);
+  }
   ctx.scale(k, k);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
