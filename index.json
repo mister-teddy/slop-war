@@ -5,21 +5,21 @@
       "name": "Cadet",
       "desc": "Slow build, one big wave",
       "avatar": "bears:slinger",
-      "version": 5
+      "version": 6
     },
     {
       "id": "captain",
       "name": "Captain",
       "desc": "Steady macro and timed pushes",
       "avatar": "bears:bruin",
-      "version": 5
+      "version": 6
     },
     {
       "id": "commander",
       "name": "Commander",
       "desc": "Macro, tech, counter, push",
       "avatar": "bears:ursa-major",
-      "version": 5
+      "version": 6
     },
     {
       "id": "ember-raid",
