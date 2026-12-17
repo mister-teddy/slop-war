@@ -2,7 +2,7 @@
 // data with the same syntax tree that highlights it, never evaluated, so only plain literals
 // count; anything else is marked where it stands.
 
-import { autocompletion, completionKeymap, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
+import { autocompletion, completionKeymap, startCompletion, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { typescriptLanguage } from '@codemirror/lang-javascript';
 import { HighlightStyle, LanguageSupport, bracketMatching, foldEffect, foldGutter, foldKeymap, indentOnInput, syntaxHighlighting, syntaxTree } from '@codemirror/language';
@@ -13,7 +13,7 @@ import type { SyntaxNode } from '@lezer/common';
 import { tags as t } from '@lezer/highlight';
 import { defaultFor, fieldsOf, parseDocs, resolve, step, typeLabel, variantDoc, type FieldInfo } from '@slopwar/check/codex.ts';
 import type { Issue } from '@slopwar/check/issues.ts';
-import { UNIT, type Spec } from '@slopwar/check/schema.ts';
+import { UNIT, type RefTo, type Spec } from '@slopwar/check/schema.ts';
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 
 export type Literal = string | number | boolean | null | Literal[] | { [k: string]: Literal };
@@ -169,34 +169,6 @@ export function parseObjectSource(src: string): ObjectParse {
   }
 }
 
-/** A plain number or true/false knob of a bot's `params = { ... }`, with where its value is written. */
-export interface Param {
-  key: string;
-  value: number | boolean;
-  from: number;
-  to: number;
-}
-
-export function findParams(src: string): Param[] {
-  const out: Param[] = [];
-  const top = typescriptLanguage.parser.parse(src).topNode;
-  const decls = [...top.getChildren('VariableDeclaration'), ...top.getChildren('ExportDeclaration').flatMap((e) => e.getChildren('VariableDeclaration'))];
-  for (const d of decls) {
-    const name = d.getChild('VariableDefinition');
-    if (!name || src.slice(name.from, name.to) !== 'params') continue;
-    const obj = d.getChild('ObjectExpression');
-    for (const p of obj?.getChildren('Property') ?? []) {
-      const [k, v] = kids(p);
-      if (!k || !v) continue;
-      const text = src.slice(v.from, v.to);
-      const value = v.name === 'BooleanLiteral' ? text === 'true' : Number(text);
-      if (typeof value === 'number' && !Number.isFinite(value)) continue;
-      out.push({ key: src.slice(k.from, k.to), value, from: v.from, to: v.to });
-    }
-  }
-  return out;
-}
-
 // ------------------------------------------------------------------ codex assist
 
 const docs = parseDocs(typesSource);
@@ -236,7 +208,8 @@ const tagOf = (obj: SyntaxNode, spec: Spec, src: string): unknown => {
 
 /** Where `pos` is inside the `unit: { ... }` object, and what the schema says is there. */
 /** Which object of the file the codex describes: a unit file's `unit: { ... }`, or the default export. */
-export type CodexRoot = { kind: 'unit' } | { kind: 'default'; spec: Spec };
+/** What the file is, and the race ids its refs can name. */
+export type CodexRoot = ({ kind: 'unit' } | { kind: 'default'; spec: Spec }) & { ids: (to: RefTo) => readonly string[] };
 
 const isRoot = (n: SyntaxNode, src: string, root: CodexRoot): boolean =>
   n.name === 'ObjectExpression' &&
@@ -305,13 +278,19 @@ const complete = (root: CodexRoot) => (ctx: CompletionContext): CompletionResult
   }
   const s = resolve(at.spec);
   const tagged = resolve(at.parent);
-  const values = s.t === 'enum' ? s.values : s.t === 'boolean' ? ['true', 'false'] : [];
+  const values = s.t === 'enum' ? s.values : s.t === 'ref' ? root.ids(s.to) : s.t === 'boolean' ? ['true', 'false'] : [];
   if (!values.length) return null;
+  const str = at.node?.name === 'String' ? at.node : null;
+  // CodeMirror would match the quotes too, so an empty '' finds nothing: match the text inside them instead.
+  // A value that is already valid lists every choice, so it can be swapped.
+  const inside = str ? ctx.state.sliceDoc(str.from + 1, str.to - 1) : '';
+  const typed = values.includes(inside) ? '' : inside;
   return {
-    from: at.node && at.node.name === 'String' ? at.node.from : from,
-    to: at.node && at.node.name === 'String' ? at.node.to : undefined,
-    options: values.map((v) => ({
-      label: s.t === 'enum' ? `'${v}'` : v,
+    from: str ? str.from : from,
+    to: str ? str.to : undefined,
+    filter: false,
+    options: values.filter((v) => v.includes(typed)).map((v) => ({
+      label: s.t === 'boolean' ? v : `'${v}'`,
       type: 'enum',
       info: info(tagged.t === 'tagged' && at.key === tagged.tag ? variantDoc(tagged, v, docs) : undefined),
     })),
@@ -425,7 +404,7 @@ export interface CodeEditor {
 }
 
 /** `root` null: plain TypeScript, no codex (a bot). */
-export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (text: string) => void, root: CodexRoot | null = { kind: 'unit' }): CodeEditor {
+export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (text: string) => void, root: CodexRoot | null, readOnly = false): CodeEditor {
   let outside = false;
   const view = new EditorView({
     parent,
@@ -442,6 +421,7 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
         indentOnInput(),
         bracketMatching(),
         EditorState.tabSize.of(2),
+        EditorState.readOnly.of(readOnly),
         new LanguageSupport(typescriptLanguage),
         syntaxHighlighting(highlight),
         ...(root ? [autocompletion({ override: [complete(root)], icons: false }), hover(root)] : []),
@@ -449,6 +429,12 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
         theme,
         EditorView.updateListener.of((u) => {
           if (u.docChanged && !outside) onChange(u.state.doc.toString());
+          // Moving the cursor into a value (click or arrow keys) lists its choices. Moves to another
+          // line are skipped, so arrowing up and down through the file isn't caught by the list.
+          const head = u.state.selection.main.head;
+          const moved = root && !u.docChanged && u.transactions.some((t) => t.isUserEvent('select'));
+          const sameLine = moved && (u.transactions.some((t) => t.isUserEvent('select.pointer')) || u.startState.doc.lineAt(u.startState.selection.main.head).number === u.state.doc.lineAt(head).number);
+          if (sameLine && locate(u.view, head, -1, root)?.mode === 'value') startCompletion(u.view);
         }),
       ],
     }),

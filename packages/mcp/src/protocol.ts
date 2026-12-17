@@ -48,9 +48,10 @@ export interface EditorState {
   buildings: string[];
   research: string[];
   bots: string[];
-  unit: string;
+  /** The open unit; null while a race file (its fields, a building or a research) is open. */
+  unit: string | null;
   /** The unit definition being edited, without art and sound. */
-  def: { [k: string]: Json };
+  def: { [k: string]: Json } | null;
   price: EditorPrice | null;
   issues: EditorIssue[];
 }
@@ -83,7 +84,7 @@ export interface MatchReport {
   result: 'win' | 'loss' | 'draw';
   minutes: number;
   summary: string;
-  /** Turning points: expansions, tech, big fights. */
+  /** Every placement, build, train, research, cast, death (with its killer) and defeat, `m:ss` timed, latest 300. */
   story: string[];
   /** Your bot's crashes and timeouts. */
   faults: { tick: number; code: string; message: string; stack?: string }[];

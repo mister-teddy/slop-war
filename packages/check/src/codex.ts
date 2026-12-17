@@ -2,7 +2,7 @@
 // checker's own schema (types, ranges, choices, required) plus the JSDoc in @slopwar/api's
 // types.ts (meaning). Browser-safe: the caller passes the types.ts source text.
 
-import { ABILITY, AURA, BUILDING, EFFECT, MODE, RACE, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, type Obj, type Spec } from './schema.ts';
+import { ABILITY, AURA, BUILDING, EFFECT, MODE, RACE, REF_NOUN, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, type Obj, type Spec } from './schema.ts';
 
 /** Interface name -> field (or Effect kind) -> doc text. */
 export type Docs = Record<string, Record<string, string>>;
@@ -95,6 +95,8 @@ export function typeLabel(spec: Spec, depth = 0): string {
       return `${s.int ? 'whole number' : 'number'}${s.min !== undefined && s.max !== undefined ? ` ${fmt(s.min)}..${fmt(s.max)}` : ''}`;
     case 'string':
       return 'string';
+    case 'ref':
+      return `${REF_NOUN[s.to]} id`;
     case 'boolean':
       return 'boolean';
     case 'enum':
@@ -118,8 +120,10 @@ export function typeLabel(spec: Spec, depth = 0): string {
       if (s.name) return s.name;
       if (depth > 1) return '{ ... }';
       return `{ ${Object.entries(s.fields).map(([k, f]) => `${k}${f.required ? '' : '?'}: ${typeLabel(f.spec, depth + 1)}`).join('; ')} }`;
+    case 'lazy':
+      return typeLabel(s.get(), depth);
     default:
-      return 'unknown';
+      return s satisfies never;
   }
 }
 
@@ -160,6 +164,8 @@ export function defaultFor(spec: Spec): unknown {
       return s.min !== undefined && s.max !== undefined ? (s.min > 0 ? s.min : Math.min(1, s.max)) : 0;
     case 'string':
       return 'new';
+    case 'ref':
+      return '';
     case 'boolean':
       return true;
     case 'enum':
@@ -180,8 +186,10 @@ export function defaultFor(spec: Spec): unknown {
     }
     case 'object':
       return Object.fromEntries(Object.entries(s.fields).filter(([, f]) => f.required).map(([k, f]) => [k, defaultFor(f.spec)]));
+    case 'lazy':
+      return defaultFor(s.get());
     default:
-      return null;
+      return s satisfies never;
   }
 }
 

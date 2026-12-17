@@ -898,58 +898,9 @@ function awayFromMinerals(ctx: Ctx, h: B): Pt {
   return { x: dx / l, y: dy / l };
 }
 
-function gapOk(ctx: Ctx, tx: number, ty: number, w: number, h: number): boolean {
-  const map = ctx.map;
-  for (let x = tx - 1; x <= tx + w; x++) {
-    if (!map.buildable(x, ty - 1) || !map.buildable(x, ty + h)) return false;
-  }
-  for (let y = ty; y < ty + h; y++) {
-    if (!map.buildable(tx - 1, y) || !map.buildable(tx + w, y)) return false;
-  }
-  return true;
-}
-
 function inKeepOut(s: Snap, tx: number, ty: number, w: number, h: number): boolean {
   for (const k of s.keepOut) if (tx < k.x1 && tx + w > k.x0 && ty < k.y1 && ty + h > k.y0) return true;
   return false;
-}
-
-function spiral(ctx: Ctx, s: Snap, bd: BuildingDataView, a: Pt, maxR: number, strict: boolean, powerSpots: Pt[], badTiles: Record<string, number>): Pt | null {
-  const [w, h] = bd.size;
-  const cx = Math.floor(a.x) - Math.floor(w / 2);
-  const cy = Math.floor(a.y) - Math.floor(h / 2);
-  for (let r = 0; r <= maxR; r++) {
-    for (let dy = -r; dy <= r; dy++) {
-      const edgeY = dy === -r || dy === r;
-      for (let dx = -r; dx <= r; dx += edgeY ? 1 : 2 * r) {
-        const tx = cx + dx;
-        const ty = cy + dy;
-        if (tx < 2 || ty < 2 || tx + w > ctx.map.width - 2 || ty + h > ctx.map.height - 2) {
-          if (r === 0) break;
-          continue;
-        }
-        if (inKeepOut(s, tx, ty, w, h)) {
-          if (r === 0) break;
-          continue;
-        }
-        if (strict && powerSpots.length) {
-          let close = false;
-          for (const p of powerSpots) if (d2(p, { x: tx + w / 2, y: ty + h / 2 }) < 25) close = true;
-          if (close) {
-            if (r === 0) break;
-            continue;
-          }
-        }
-        if (!ctx.map.explored(tx, ty) || !ctx.map.explored(tx + w - 1, ty + h - 1) || badTiles[tx + ',' + ty] !== undefined) {
-          if (r === 0) break;
-          continue;
-        }
-        if (ctx.map.canPlace(bd.type, tx, ty) && (!strict || gapOk(ctx, tx, ty, w, h))) return { x: tx, y: ty };
-        if (r === 0) break;
-      }
-    }
-  }
-  return null;
 }
 
 function findSpot(ctx: Ctx, m: Mem, s: Snap, bd: BuildingDataView, defensive: boolean): Pt | null {
@@ -975,9 +926,13 @@ function findSpot(ctx: Ctx, m: Mem, s: Snap, bd: BuildingDataView, defensive: bo
   }
   const powerSpots: Pt[] = [];
   if (bd.powerRadius > 0) for (const b of ctx.buildings) if ((ctx.data.building(b.type)?.powerRadius ?? 0) > 0) powerSpots.push(b);
+  const [w, h] = bd.size;
   for (const strict of [true, false]) {
+    // strict keeps power buildings apart so their fields cover more ground
+    const accept = (p: Vec2): boolean =>
+      !inKeepOut(s, p.x, p.y, w, h) && m.badTiles[p.x + ',' + p.y] === undefined && !(strict && powerSpots.some((q) => d2(q, { x: p.x + w / 2, y: p.y + h / 2 }) < 25));
     for (const a of anchors.slice(0, 6)) {
-      const spot = spiral(ctx, s, bd, a, strict ? 9 : 12, strict, powerSpots, m.badTiles);
+      const spot = ctx.map.findPlacement(bd.type, a, strict ? 9 : 12, accept);
       if (spot) return spot;
     }
   }
@@ -2320,7 +2275,7 @@ function learn(ctx: Ctx, m: Mem): void {
 }
 
 /** A built-in bot on this brain at `level`. */
-export function commander(lv: Level, meta: Pick<BotDef, 'id' | 'name' | 'desc'>): BotDef {
+export function commander(lv: Level, meta: Pick<BotDef, 'id' | 'name' | 'desc' | 'avatar'>): BotDef {
   const every = Math.max(1, Math.round(lv.think / 4));
   return defineBot({
     ...meta,

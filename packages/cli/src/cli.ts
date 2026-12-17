@@ -228,7 +228,7 @@ async function resolveSeatSpec(spec: string, idx: number): Promise<BotMatchSeat>
   const r = await seatRace(raceSpec, entry?.race);
   if (entry?.race && entry.race !== r.race) throw new Error(`Bot '${bot}' only plays ${entry.race}.`);
   const drivers = await prepareNodeSeats(contentSource(), [{ raceRef: r.raceRef, bot }]);
-  return { ...base, name: `${entry?.name ?? ref.id} (${RACES[r.race]!.name})`, ...r, raceHash: hashContent(JSON.stringify(RACES[r.race]!.data)), bot, driver: drivers[0]! };
+  return { ...base, name: entry?.name ?? ref.id, ...r, raceHash: hashContent(JSON.stringify(RACES[r.race]!.data)), bot, driver: drivers[0]! };
 }
 
 async function cmdMatch(): Promise<number> {

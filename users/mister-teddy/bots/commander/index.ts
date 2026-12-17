@@ -22,4 +22,4 @@ export const params: Level = {
   cautious: true,
 };
 
-export default defineBot(commander(params, { id: 'commander', name: 'Commander', desc: 'Macro, tech, counter, push' }));
+export default defineBot(commander(params, { id: 'commander', name: 'Commander', desc: 'Macro, tech, counter, push', avatar: 'bears:ursa-major' }));

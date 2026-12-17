@@ -8,6 +8,7 @@
 ## UI Direction
 
 - Keep text at a minimum, no em-dashes, no "never" wording, use visual elements to convey meaning.
+- Check apps/web/src/components for an existing component before building UI, and put new shared ones there.
 
 ## Code Direction
 

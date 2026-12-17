@@ -11,6 +11,8 @@ export * from './types.ts';
 
 export const RACES: Record<RaceId, RaceDef> = {};
 export const RACE_IDS: RaceId[] = [];
+/** Races a player picks: everything but the `<baseRace>+<unitId>` races composed around a standalone unit. */
+export const baseRaceIds = (): RaceId[] => RACE_IDS.filter((r) => !r.includes('+'));
 export const DEFS: Record<string, EntityDef> = {};
 export const RESEARCH_DEFS: Record<string, ResearchDef> = {};
 export const ABILITY_DEFS: Record<string, AbilityDef> = {};

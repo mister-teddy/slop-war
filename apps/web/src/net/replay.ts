@@ -12,7 +12,6 @@ import { LocalSession, disposeBots, type Session } from './session.ts';
 export {
   REPLAY_VERSION,
   TranscriptRecorder,
-  formatBattleReport,
   makeReplay,
   parseReplay,
   type ReplayFile,

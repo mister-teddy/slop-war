@@ -9,6 +9,7 @@ import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { bootContent, botInfo, botName, defaultBotRef, houseBotRef, startGame } from './net/content.ts';
 import { LocalSession } from './net/session.ts';
+import { Director } from './render/director.ts';
 import { IS_COPY, STASH_REF, readStash } from './net/builds.ts';
 
 const contentError = await bootContent();
@@ -96,26 +97,17 @@ async function startRoute(): Promise<void> {
       { name: botName(bot), race: r1, color: 1, team: 1, bot },
     ];
     app.launch(new LocalSession(await startGame({ map: loadMap(mapId), players, seed: (Math.random() * 2 ** 31) | 0 }), -1));
-    const cam = app.game!.renderer.cam;
-    let to = { x: cam.centerX, y: cam.centerY };
+    const director = new Director(app.game!.renderer.cam);
     let userUntil = 0;
     let team = -1;
     for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => (userUntil = performance.now() + 20000), { capture: true, passive: true });
-    const retarget = () => {
-      const g = app.game!.session.game;
-      const mine = g.entities.filter((e) => e.alive && e.owner >= 0 && (team < 0 || g.players[e.owner].team === team));
-      const army = mine.filter((e) => !e.isBuilding && !e.def.worker);
-      const fighting = army.filter((e) => e.cds.some((c) => c > 0));
-      to = pick(fighting.length ? fighting : army.length ? army : mine) ?? to;
-    };
-    setInterval(retarget, 8000);
     const glide = () => {
       if (app.game!.ctl.view.team !== team) {
         team = app.game!.ctl.view.team;
         userUntil = 0;
-        retarget();
+        director.retarget();
       }
-      if (performance.now() > userUntil) cam.centerOn(cam.centerX + (to.x - cam.centerX) * 0.02, cam.centerY + (to.y - cam.centerY) * 0.02);
+      if (performance.now() > userUntil) director.step(app.game!.session.game, team);
       requestAnimationFrame(glide);
     };
     glide();
@@ -125,7 +117,7 @@ async function startRoute(): Promise<void> {
     if (authCb.signedIn) {
       app.settings.name = authCb.signedIn.handle;
       saveSettings(app.settings);
-      notice = { text: `Signed in as @${authCb.signedIn.handle}. Ready for Multiplayer Arena!`, kind: 'ok' };
+      notice = { text: `Signed in as @${authCb.signedIn.handle}. Ready for the Bot Arena!`, kind: 'ok' };
     } else if (authCb.authError) {
       notice = { text: `Sign-in failed: ${authCb.authError}`, kind: 'err' };
     } else if (authCb.verified !== undefined) {

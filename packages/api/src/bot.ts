@@ -579,8 +579,9 @@ export interface MapView {
    * structures are remembered where last seen), resource gap for townhalls, spreading ground, power,
    * and visible enemy ground units, own cocoons and morphing units in the way. */
   canPlace(buildingType: string, tx: number, ty: number): boolean;
-  /** Find a valid top-left placement tile near `near` (tile coords) for `buildingType`. */
-  findPlacement(buildingType: string, near?: Vec2, maxRadius?: number): Vec2 | null;
+  /** Find a valid top-left placement tile near `near` (tile coords) for `buildingType`. It skips spots that
+   * would wall off an area so units can't get stuck, and any spot `accept` turns down. */
+  findPlacement(buildingType: string, near?: Vec2, maxRadius?: number, accept?: (spot: Vec2) => boolean): Vec2 | null;
   /** Walking distance in tiles over the static terrain (4-way steps, structures ignored), or null if unreachable. */
   pathDistance(from: Vec2, to: Vec2): number | null;
 }
@@ -759,10 +760,14 @@ type BotRace<R> = IsGenericRace<R> extends true
   ? {
       /** Target race id (e.g. 'bears'). Omit for a race-agnostic bot that plays any race. */
       race?: string;
+      /** The unit drawn as its Arena avatar, as `race:unit` (e.g. 'bears:bruin'), SW6010. */
+      avatar: `${string}:${string}`;
     }
   : {
       /** The race this bot plays: the id of the race in `defineBot<typeof race>`. */
       race: R extends { id: infer I extends string } ? I : string;
+      /** A unit of the bot's race drawn as its Arena avatar (default: its first fighter), SW6010. */
+      avatar?: BotUnitType<R>;
     };
 
 export type BotDef<R = RaceDef> = BotRace<R> & BotBody<R>;
@@ -773,8 +778,6 @@ interface BotBody<R> {
   name: string;
   /** One-line pitch, at most `BOT_DESC_MAX` characters (checked by `slop check`, SW6009). */
   desc?: string;
-  /** A unit of the bot's race shown as its Arena avatar (race-typed bots only, SW6010). */
-  avatar?: IsGenericRace<R> extends true ? never : BotUnitType<R>;
   /** Called once at match start (tick 0) before the first `onStep`. */
   onStart?: (ctx: BotContext<R>) => void;
   /** Called every `BOT_STEP_INTERVAL` ticks (5 Hz) to issue commands. */

@@ -411,7 +411,7 @@ export interface RaceDef<U extends string = string, B extends string = string, R
   /** Inspiration, for docs (e.g. "industrious, mechanical, defensive"). */
   theme: string;
   /** The race's flag, drawn wherever the race is named (radius-1 space, centred). */
-  emblem?: Sprite;
+  emblem: Sprite;
   mechanics: RaceMechanics;
   worker: U;
   townhall: B;

@@ -39,6 +39,7 @@ export function installTooltips(): void {
     if (el) show(el);
   });
   document.addEventListener('focusout', hide);
+  document.addEventListener('pointerdown', hide, true);
   document.addEventListener('scroll', hide, true);
   window.addEventListener('blur', hide);
   new MutationObserver(() => {

@@ -4,8 +4,8 @@ import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { botInfo, botName, defaultBotRef, houseBots, houseBotRef, startGame } from '../net/content.ts';
-import { catalogRef, HOUSE_OWNER } from '@slopwar/api';
+import { botInfo, botName, defaultBotRef, houseBotRef, playableBots, startGame } from '../net/content.ts';
+import { HOUSE_OWNER, parseRef } from '@slopwar/api';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
 import { BUILD, openOnRecordingBuild, type ReplayOpenOptions } from '../net/builds.ts';
@@ -13,20 +13,28 @@ import { AudioEngine } from '../audio/audio.ts';
 import { SpriteCache } from '../render/sprites.ts';
 import { GameScreen, type GameResult } from './gamescreen.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
-import { h, mapPreview, select } from './ui.ts';
-import { ReplaySession, downloadText, makeReplay, parseReplay, type ReplayFile } from '../net/replay.ts';
+import { h } from './ui.ts';
+import { icon } from '../components/icon.ts';
+import { modalHead } from '../components/modal.ts';
+import { mapPicker } from '../components/map-picker.ts';
+import { select } from '../components/select.ts';
+import { dropdown, pickFace } from '../components/dropdown.ts';
+import { botOption } from '../components/bot-avatar.ts';
+import { pageHead, screenShell } from '../components/shell.ts';
+import { racePicker, type RacePick } from '../components/race-picker.ts';
+import { ReplaySession, makeReplay, parseReplay, type ReplayFile } from '../net/replay.ts';
 import { createStartScreen } from './startscreen.ts';
 import { createManualScreen } from './manual.ts';
-import { createEditorScreen } from './editor.ts';
-import { battleReport, createArenaScreen, createReplayArchiveScreen, reportButton, type ArenaTab } from './arena.ts';
-import { emblemCanvas } from './emblem.ts';
+import { createEditorScreen, type EditorStart } from './editor.ts';
+import { createArenaScreen, createReplayArchiveScreen, type ArenaTab } from './arena.ts';
+import { replayButton } from '../components/match.ts';
+import { emblemCanvas } from '../components/emblem.ts';
 import { openAuthModal } from './auth.ts';
+import { defaultServerUrl } from '../net/client.ts';
 
 export const GAME_TITLE = 'Slop War';
 const SKIRMISH_KEY = 'slop-war:skirmish';
 export const VERSION = '0.1.0';
-
-type RacePick = RaceId | 'random';
 
 interface SlotCfg {
   name: string;
@@ -75,7 +83,7 @@ export class App {
         this.skirmish.slots = saved.slots;
         for (const [i, sl] of this.skirmish.slots.entries()) {
           if (sl.race !== 'random' && !RACES[sl.race]) sl.race = 'random';
-          sl.bot = i === 0 ? null : houseBotRef(botInfo(sl.bot)?.id ?? '') ?? defaultBotRef();
+          sl.bot = i === 0 ? null : parseRef(sl.bot ?? '') && parseRef(sl.bot ?? '')!.owner !== HOUSE_OWNER ? sl.bot : houseBotRef(botInfo(sl.bot)?.id ?? '') ?? defaultBotRef();
         }
         this.skirmish.slots[0].name = this.arena.session?.handle ?? this.settings.name;
       }
@@ -164,135 +172,94 @@ export class App {
   // ------------------------------------------------------------------ multiplayer arena & replay archive
 
   multiplayerMenu(tab: ArenaTab = 'bots'): void {
-    this.show(createArenaScreen(this, tab));
+    const view = createArenaScreen(this, tab);
+    this.show(view.el, view.dispose);
   }
 
-  editorScreen(start?: { race?: string; unit?: string }, back: () => void = () => this.mainMenu()): void {
+  editorScreen(start?: EditorStart, back: () => void = () => this.mainMenu()): void {
     const view = createEditorScreen(this, start);
     this.show(view.el, view.dispose, back);
   }
 
   replayArchiveScreen(): void {
-    this.show(createReplayArchiveScreen(this));
+    const view = createReplayArchiveScreen(this);
+    this.show(view.el, view.dispose);
   }
 
   // ------------------------------------------------------------------ skirmish
 
-  private raceOptions(): { value: string; label: string }[] {
-    return [...RACE_IDS.map((r) => ({ value: r, label: RACES[r].name })), { value: 'random', label: 'Random' }];
-  }
+  /** Published bots load once, the first time Skirmish opens. */
+  private botsFetched = false;
 
   skirmishMenu(): void {
     const sk = this.skirmish;
     const info = MAPS.find((m) => m.id === sk.map) ?? MAPS[0];
-    const maxPlayers = info.players;
-    sk.slots = sk.slots.slice(0, maxPlayers);
+    sk.slots = sk.slots.slice(0, info.players);
     const rerender = () => this.skirmishMenu();
-    const slotsEl = h('div', {});
-    sk.slots.forEach((s, i) => {
-      const row = h(
+    const teams = Array.from({ length: info.players }, (_, t) => ({ value: String(t), label: `Team ${t + 1}` }));
+    const createRace = () => this.editorScreen({ newRace: true }, rerender);
+    const slots = sk.slots.map((s, i) =>
+      h(
         'div',
         { class: 'slot' },
-        h('div', { class: 'who' }, i === 0 ? (this.arena.session?.handle ?? s.name) : 'Computer'),
-        i > 0 && botInfo(s.bot)?.race
-          ? h('span', { class: 'muted small' }, RACES[s.race as RaceId]?.name ?? s.race)
-          : select(this.raceOptions(), s.race, (v) => (s.race = v as RacePick)),
+        h('span', { class: 'swatch', style: { background: TEAM_COLORS[s.color].main } }),
         i === 0
-          ? h('span', { class: 'muted small' }, 'You')
-          : select(
-              houseBots().map((b) => ({ value: catalogRef(HOUSE_OWNER, b), label: `🤖 ${b.name}` })),
-              s.bot ?? '',
-              (v) => {
-                s.bot = v;
-                const race = botInfo(v)?.race;
-                if (race && RACES[race]) s.race = race as RaceId;
-                rerender();
-              },
-            ),
-        select(
-          Array.from({ length: maxPlayers }, (_, t) => ({ value: String(t), label: `Team ${t + 1}` })),
-          String(s.team),
-          (v) => (s.team = Number(v)),
-        ),
+          ? dropdown(this, [{ key: 'you', face: (px: number) => pickFace(icon('user', px * 0.7), this.arena.session?.handle ?? 'You') }], 'you', () => {}, { label: 'You', disabled: true })
+          : select(this, playableBots().map((b) => botOption(this, b, b.ref, s.color)), s.bot ?? '', (v) => {
+              s.bot = v;
+              const race = botInfo(v)?.race;
+              if (race && RACES[race]) s.race = race as RaceId;
+              rerender();
+            }, 'Bot that controls this player'),
+        racePicker(this, s.race, (r) => { s.race = r; rerender(); }, { disabled: i > 0 && !!botInfo(s.bot)?.race, create: createRace }),
+        select(this, teams, String(s.team), (v) => (s.team = Number(v)), 'Team this player fights on'),
         i === 0
-          ? h('span', { class: 'swatch', style: { background: TEAM_COLORS[s.color].main } })
-          : h('button', { class: 'qbtn', title: 'Remove', onclick: () => { sk.slots.splice(i, 1); rerender(); } }, '✕'),
-      );
-      slotsEl.appendChild(row);
-    });
-    const canAdd = sk.slots.length < maxPlayers;
-
-    const header = h(
-      'header',
-      { class: 'page-head rts-bezel' },
-      h(
-        'div',
-        { class: 'page-head-left' },
-        h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { this.audio.ui('click'); this.mainMenu(); } }, '← Star Map'),
-        h('div', {}, h('div', { class: 'kicker' }, 'OFFLINE COMBAT'), h('h1', { class: 'page-title' }, 'Skirmish')),
-      ),
-      h(
-        'div',
-        { class: 'page-head-right' },
-        h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void this.startSkirmish() }, 'Launch Battle ▶'),
+          ? h('span', {})
+          : h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Remove', onclick: () => { sk.slots.splice(i, 1); rerender(); } }, icon('cancel', 14)),
       ),
     );
+    const addPlayer = () => {
+      const used = new Set(sk.slots.map((s) => s.color));
+      const color = [0, 2, 3, 4, 5, 6, 7, 1].find((c) => !used.has(c)) ?? 0;
+      sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, bot: defaultBotRef() });
+      rerender();
+    };
 
-    const m = h(
-      'div',
-      { class: 'menu' },
-      h('div', { class: 'card' }, h('h3', {}, 'Choose your race'), this.raceCards(sk.slots[0].race, (r) => { sk.slots[0].race = r; rerender(); })),
-      h(
-        'div',
-        { class: 'card' },
-        h('h3', {}, 'Battlefield'),
+    if (!this.botsFetched) {
+      this.botsFetched = true;
+      void this.arena.fetchArena().then(() => document.querySelector('.lobby') && rerender());
+    }
+    this.show(
+      screenShell(
+        this,
+        'Skirmish',
+        () => this.mainMenu(),
+        [],
         h(
           'div',
-          { class: 'row' },
-          h('label', { class: 'field' }, 'Map', select(MAPS.map((m) => ({ value: m.id, label: `${m.name} (${m.players}p)` })), sk.map, (v) => { sk.map = v; rerender(); })),
-          h('label', { class: 'field' }, 'Game speed', select([
-            { value: '0.75', label: 'Slower' },
-            { value: '1', label: 'Normal' },
-            { value: '1.4', label: 'Faster' },
-          ], String(sk.speed), (v) => (sk.speed = Number(v)))),
+          { class: 'lobby' },
+          h(
+            'section',
+            { class: 'card lobby-players' },
+            h('h3', {}, 'Players'),
+            ...slots,
+            sk.slots.length < info.players ? h('button', { type: 'button', class: 'mbtn compact', onclick: addPlayer }, icon('plus', 14), 'Add computer') : null,
+          ),
+          h(
+            'section',
+            { class: 'card lobby-map' },
+            h('h3', {}, 'Map'),
+            mapPicker(sk.map, (id) => { sk.map = id; rerender(); }),
+            h('label', { class: 'field' }, 'Game speed', select(this, [
+              { value: '0.75', label: 'Slower' },
+              { value: '1', label: 'Normal' },
+              { value: '1.4', label: 'Faster' },
+            ], String(sk.speed), (v) => (sk.speed = Number(v)), null)),
+            h('button', { type: 'button', class: 'mbtn primary lobby-start', onclick: () => void this.startSkirmish() }, icon('attack', 16), 'Start'),
+          ),
         ),
-        h('div', { class: 'map-row' }, mapPreview(sk.map, 150), h('p', { class: 'muted small' }, info.desc)),
-      ),
-      h(
-        'div',
-        { class: 'card' },
-        h('h3', {}, 'Players'),
-        slotsEl,
-        canAdd
-          ? h('button', { class: 'mbtn compact', onclick: () => {
-              const used = new Set(sk.slots.map((s) => s.color));
-              const color = [0, 2, 3, 4, 5, 6, 7, 1].find((c) => !used.has(c)) ?? 0;
-              sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, bot: defaultBotRef() });
-              rerender();
-            } }, '+ Add computer player')
-          : null,
-      ),
-      h('div', { class: 'row' },
-        h('button', { class: 'mbtn', onclick: () => this.mainMenu() }, '← Star Map'),
-        h('button', { class: 'mbtn primary', onclick: () => void this.startSkirmish() }, 'Start Battle ▶'),
       ),
     );
-    this.show(h('div', { class: 'screen arena-screen' }, header, m));
-  }
-
-  private raceCards(cur: RacePick, pick: (r: RacePick) => void): HTMLElement {
-    const wrap = h('div', { class: 'races' });
-    for (const r of RACE_IDS) {
-      const race = RACES[r];
-      const poster = unitDefsFor(r).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[race.worker];
-      const icon = this.icons.icon(poster, 1, 128);
-      const tags = [race.mechanics.build, race.mechanics.production, race.mechanics.sustain].join(' · ');
-      const c = h('div', { class: 'race' + (cur === r ? ' sel' : ''), onclick: () => { this.audio.ui('click'); pick(r); } }, icon, h('b', {}, race.name), h('small', {}, tags));
-      wrap.appendChild(c);
-    }
-    const rnd = h('div', { class: 'race' + (cur === 'random' ? ' sel' : ''), onclick: () => { this.audio.ui('click'); pick('random'); }, style: { gridColumn: '1 / -1' } }, h('b', {}, '🎲 Random Race'));
-    wrap.appendChild(rnd);
-    return wrap;
   }
 
   async startSkirmish(): Promise<void> {
@@ -380,7 +347,7 @@ export class App {
 
     if (!this.arena.session) {
       openAuthModal(this, {
-        reason: '⚔ Sign in to take control',
+        reason: 'Login to take control',
         pendingTakeover: rs.sourceRef ? { replayRef: rs.sourceRef, tick: rs.game.tick } : undefined,
         onSuccess: () => this.openSeatPicker(gs, rs),
         onCancel: () => {
@@ -427,7 +394,7 @@ export class App {
           h('div', {}, h('b', {}, p.name), isMe ? h('span', { class: 'mchip good', style: { marginLeft: '6px' } }, 'YOU') : null),
           h('div', { class: 'muted small seat-stats' }, emblemCanvas(p.race, 16), ` ◆ ${Math.floor(p.minerals)} · ⌂ ${Math.ceil(p.supplyUsed)}/${p.supplyMax}`),
         ),
-        h('span', { class: 'seat-cta' }, p.defeated ? 'Defeated' : 'Command ▶'),
+        h('span', { class: 'seat-cta' }, p.defeated ? 'Defeated' : 'Command'),
       );
     });
 
@@ -437,12 +404,7 @@ export class App {
       h(
         'div',
         { class: 'modal-box rts-bezel' },
-        h(
-          'div',
-          { class: 'modal-head' },
-          h('div', {}, h('div', { class: 'kicker' }, `⏱ ${mins}:${secs}`), h('h2', {}, 'Take Control')),
-          h('button', { type: 'button', class: 'qbtn', onclick: () => cancel() }, '✕'),
-        ),
+        modalHead([icon('clock'), ` ${mins}:${secs} Take Control`], () => cancel()),
         h('div', { class: 'seat-list' }, ...seats),
       ),
     );
@@ -472,20 +434,17 @@ export class App {
         { class: 'menu', style: { maxWidth: '420px' } },
         h('div', { class: 'title' }, h('h1', { style: { fontSize: '28px' } }, s.online ? 'Menu' : isReplay ? 'Replay Paused' : 'Paused')),
         isReplay
-          ? h('button', { class: 'mbtn primary', onclick: () => { close(true); this.requestTakeControl(gs); } }, '⚔ Take Control')
+          ? h('button', { class: 'mbtn primary', onclick: () => { close(true); this.requestTakeControl(gs); } }, icon('attack', 14), 'Take Control')
           : null,
         s.localPlayer >= 0 && !s.online && s.log.length >= 0
-          ? h('button', { class: 'mbtn', onclick: () => {
-              const g = s.game;
-              downloadText(`slop-war-${g.tick}.json`, JSON.stringify(makeReplay(g, g.setups, s.log, BUILD)));
-            } }, '💾 Save replay so far')
+          ? replayButton(`slop-war-${s.game.tick}.json`, () => makeReplay(s.game, s.game.setups, s.log, BUILD))
           : null,
         h('button', { class: isReplay ? 'mbtn' : 'mbtn primary', onclick: () => close() }, 'Resume'),
         document.fullscreenEnabled ? h('button', { class: 'mbtn', onclick: () => toggleFullscreen() }, document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen') : null,
         h('button', { class: 'mbtn', onclick: () => { close(true); this.settingsScreen(() => this.ingameMenu(gs, wasPaused), true); } }, 'Settings'),
-        h('button', { class: 'mbtn', onclick: () => { close(true); this.manualScreen(true, () => this.ingameMenu(gs, wasPaused)); } }, 'Field Manual'),
+        h('button', { class: 'mbtn', onclick: () => { close(true); this.manualScreen(true, () => this.ingameMenu(gs, wasPaused)); } }, 'Wiki'),
         s.localPlayer >= 0 ? h('button', { class: 'mbtn danger', onclick: () => { s.issue({ c: 'surrender' }); close(); } }, 'Surrender') : null,
-        h('button', { class: 'mbtn danger', onclick: () => { if (s.online) s.issue({ c: 'leave' }); close(true); this.quitGame(); } }, this.parked ? '⬅ Back' : 'Quit to Star Map'),
+        h('button', { class: 'mbtn danger', onclick: () => { if (s.online) s.issue({ c: 'leave' }); close(true); this.quitGame(); } }, this.parked ? 'Back' : 'Quit to Star Map'),
       ),
     );
     close = this.modal(overlay, { onClose: () => { if (!s.online) s.paused = wasPaused; } });
@@ -531,7 +490,7 @@ export class App {
         h('td', {}, String(p.stats.unitsProduced)),
         h('td', {}, String(p.stats.unitsKilled + p.stats.buildingsKilled)),
         h('td', {}, String(p.stats.unitsLost + p.stats.buildingsLost)),
-        h('td', {}, g.winners.includes(p.index) ? '🏆' : '-'),
+        h('td', {}, g.winners.includes(p.index) ? icon('crown', 14) : '-'),
       ),
     );
     const spectator = r.session.localPlayer < 0;
@@ -592,25 +551,22 @@ export class App {
                 },
                 '⚔ Take Control',
               ),
-              reportButton(() => battleReport({ replay: replayRef.replay, game: g })),
+              replayButton(`slop-war-${g.tick}.json`, () => replayRef.replay),
             )
           : null,
         !spectator
           ? h(
               'div',
               { class: 'row' },
-              h('button', { class: 'mbtn', onclick: () => {
-                const rep = makeReplay(g, g.setups, r.session.log, BUILD, alt ? { meta: { forkedFrom: alt.fromMatch, forkedAtTick: alt.startedAtTick } } : undefined);
-                const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-                downloadText(`slop-war-${stamp}.json`, JSON.stringify(rep));
-              } }, alt ? '💾 Save Forked Replay' : '💾 Save Replay'),
-              alt ? reportButton(() => battleReport({ replay: makeReplay(g, g.setups, r.session.log, BUILD), game: g })) : null,
+              replayButton(`slop-war-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.json`, () =>
+                makeReplay(g, g.setups, r.session.log, BUILD, alt ? { meta: { forkedFrom: alt.fromMatch, forkedAtTick: alt.startedAtTick } } : undefined),
+              ),
             )
           : null,
         h('div', { class: 'row' },
           h('button', { class: 'mbtn', onclick: () => close() }, 'Keep watching'),
-          h('button', { class: 'mbtn', onclick: () => { close(true); this.game?.dispose(); this.game = null; this.multiplayerMenu('history'); } }, 'Multiplayer'),
-          h('button', { class: 'mbtn primary', onclick: () => { close(true); this.quitGame(); } }, this.parked ? '⬅ Back' : 'Star Map'),
+          h('button', { class: 'mbtn', onclick: () => { close(true); this.game?.dispose(); this.game = null; this.multiplayerMenu('history'); } }, 'Bot Arena'),
+          h('button', { class: 'mbtn primary', onclick: () => { close(true); this.quitGame(); } }, this.parked ? 'Back' : 'Star Map'),
         ),
       ),
     );
@@ -641,45 +597,31 @@ export class App {
 
     let done: () => void = back;
 
-    const header = !overlay
-      ? h(
-          'header',
-          { class: 'page-head rts-bezel' },
-          h(
-            'div',
-            { class: 'page-head-left' },
-            h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => done() }, '← Back'),
-            h('div', {}, h('div', { class: 'kicker' }, 'SYSTEM CONFIG'), h('h1', { class: 'page-title' }, 'Settings')),
-          ),
-        )
-      : null;
-
     const el = h(
       'div',
       { class: 'screen arena-screen' + (overlay ? ' overlay' : '') },
-      header,
+      pageHead(this, 'Settings', () => done()),
       h(
         'div',
-        { class: 'menu', style: { maxWidth: '560px' } },
-        overlay ? h('div', { class: 'title' }, h('h1', { style: { fontSize: '28px' } }, 'Settings')) : null,
-        h('div', { class: 'card' },
-          h('h3', {}, 'Commander'),
-          h('label', { class: 'field' }, 'Player name', h('input', { type: 'text', value: s.name, maxLength: 20, oninput: (e: Event) => { s.name = (e.target as HTMLInputElement).value.slice(0, 20); if (this.skirmish.slots[0]) this.skirmish.slots[0].name = s.name; save(); } })),
-        ),
+        { class: 'arena-wrap card-grid' },
         h('div', { class: 'card' }, h('h3', {}, 'Audio'), range('Master volume', 'master', 0, 1, 0.05), range('Effects', 'sfx', 0, 1, 0.05), range('Music', 'music', 0, 1, 0.05), toggle('Spoken announcements', 'voice')),
         h('div', { class: 'card' }, h('h3', {}, 'Controls'), range('Scroll speed', 'scrollSpeed', 0.4, 2.5, 0.1), toggle('Edge scrolling (mouse)', 'edgeScroll'), toggle('Show tips at the start of a game', 'tips')),
         h('div', { class: 'card' },
           h('h3', {}, 'Graphics'),
           toggle('Always show health bars', 'allBars'),
           toggle('Reduced effects (faster on old phones)', 'lowFx'),
-          h('label', { class: 'field' }, 'Resolution', select([
+          h('label', { class: 'field' }, 'Resolution', select(this, [
             { value: '1', label: 'Standard (fastest)' },
             { value: '1.5', label: 'High' },
             { value: '2', label: 'Retina' },
             { value: '3', label: 'Maximum' },
-          ], String(s.maxDpr), (v) => { s.maxDpr = Number(v); save(); })),
+          ], String(s.maxDpr), (v) => { s.maxDpr = Number(v); save(); }, null)),
         ),
-        h('button', { class: 'mbtn primary', onclick: () => done() }, 'Done'),
+        h('div', { class: 'card' },
+          h('h3', {}, 'Commander'),
+          h('label', { class: 'field' }, 'Player name', h('input', { type: 'text', value: s.name, maxLength: 20, oninput: (e: Event) => { s.name = (e.target as HTMLInputElement).value.slice(0, 20); if (this.skirmish.slots[0]) this.skirmish.slots[0].name = s.name; save(); } })),
+          h('label', { class: 'field' }, 'Live Room server', h('input', { type: 'url', value: s.server, placeholder: defaultServerUrl(), spellcheck: false, onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); s.server = v === defaultServerUrl() ? '' : v; save(); } })),
+        ),
       ),
     );
     if (overlay) done = this.modal(el, { onClose: back });
@@ -702,42 +644,16 @@ export class App {
     } else this.show(view.el, view.dispose, exit);
   }
 
-  /** Alias kept for compatibility */
-  helpScreen(overlay = false, back?: () => void): void {
-    this.manualScreen(overlay, back);
-  }
-
   aboutScreen(): void {
-    const header = h(
-      'header',
-      { class: 'page-head rts-bezel' },
-      h(
-        'div',
-        { class: 'page-head-left' },
-        h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => this.mainMenu() }, '← Star Map'),
-        h('div', {}, h('div', { class: 'kicker' }, 'OPEN SOURCE · MIT'), h('h1', { class: 'page-title' }, 'Credits & Licenses')),
-      ),
-    );
-    this.show(
-      h(
-        'div',
-        { class: 'screen arena-screen' },
-        header,
-        h(
-          'div',
-          { class: 'menu help' },
-          h('div', { class: 'card', html: ABOUT_HTML }),
-          h('button', { class: 'mbtn primary', onclick: () => this.mainMenu() }, '← Back to Star Map'),
-        ),
-      ),
-    );
+    this.show(screenShell(this, 'Credits', () => this.mainMenu(), [], h('div', { class: 'arena-wrap card-grid help' }, ...ABOUT.map(([title, html]) => h('div', { class: 'card' }, h('h3', {}, title), h('p', { html }))))));
   }
 }
 
-const ABOUT_HTML = `
-<p><b>${GAME_TITLE}</b> is a real-time strategy game whose races, units, buildings and bots are typed data, verified and auto-priced by <code>slop check</code>.</p>
-<p>The deterministic lockstep engine, canvas renderer, RTS HUD and procedural WebAudio are ported from <b>Bear War</b> (MIT). Unit and structure art and sounds are pure race data drawn by <code>@slopwar/render</code>.</p>
-<p>Released under the <b>MIT License</b>. Not affiliated with or endorsed by any commercial game publisher.</p>`;
+const ABOUT: [string, string][] = [
+  ['Game', `<b>${GAME_TITLE}</b> is a real-time strategy game whose races, units, buildings and bots are typed data, verified and auto-priced by <code>slop check</code>.`],
+  ['Engine', 'The deterministic lockstep engine, canvas renderer, RTS HUD and procedural WebAudio are ported from <b>Bear War</b> (MIT). Unit and structure art and sounds are pure race data drawn by <code>@slopwar/render</code>.'],
+  ['License', 'Released under the <b>MIT License</b>. Not affiliated with or endorsed by any commercial game publisher.'],
+];
 
 export function boot(root: HTMLElement): App {
   const app = new App(root);

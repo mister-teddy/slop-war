@@ -7,7 +7,7 @@ import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import { HOUSE_OWNER, catalogRef, formatRef } from '@slopwar/api';
-import { houseBots, startGame } from './content.ts';
+import { houseBots, setPublishedBots, startGame } from './content.ts';
 import {
   TranscriptRecorder,
   makeReplay,
@@ -49,7 +49,7 @@ export interface ArenaBot {
   race: RaceId | null;
   /** one line (BOT_DESC_MAX) */
   desc: string;
-  /** unit key of its race shown as the avatar */
+  /** unit drawn as its face: a unit key of its race, or `race:unit` for a bot that plays any race */
   avatar?: string;
   elo: number;
   wins: number;
@@ -489,6 +489,7 @@ export class ArenaClient {
     });
     for (const bb of builtinArenaBots()) if (!bots.some((b) => b.builtin && b.id === bb.id)) bots.push(bb);
     bots.sort((a, b) => b.elo - a.elo || a.name.localeCompare(b.name));
+    setPublishedBots(bots.map((b) => ({ id: b.id, version: b.version ?? 1, name: b.name, desc: b.desc, ref: b.ref, owner: b.owner, ...(b.race ? { race: b.race } : {}), ...(b.avatar ? { avatar: b.avatar } : {}) })));
 
     // Merge official remote matches + locally simulated instant matches
     const local = loadLocalMatches();
@@ -552,6 +553,9 @@ function normalizeRemoteBot(raw: unknown): ArenaBot | null {
   };
 }
 
+/** Seat name without the " (Race)" that ladder matches before Dec 2026 baked into it. */
+const seatName = (v: unknown, fallback: string): string => String(v ?? fallback).replace(/ \([^)]*\)$/, '');
+
 function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -569,13 +573,13 @@ function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
     challenger: {
       handle: String(c.handle ?? r.challenger_handle ?? 'challenger'),
       entry: String(c.entry ?? r.challenger_entry ?? 'bots/default'),
-      name: String(c.name ?? c.handle ?? 'Challenger'),
+      name: seatName(c.name ?? c.handle, 'Challenger'),
       race: cRace,
     },
     defender: {
       handle: String(d.handle ?? r.defender_handle ?? 'defender'),
       entry: String(d.entry ?? r.defender_entry ?? 'bots/default'),
-      name: String(d.name ?? d.handle ?? 'Defender'),
+      name: seatName(d.name ?? d.handle, 'Defender'),
       race: dRace,
     },
     winner: typeof r.winner === 'number' ? r.winner : -1,

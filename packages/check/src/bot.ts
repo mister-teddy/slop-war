@@ -326,27 +326,29 @@ export async function checkBotFile(
             fix: `Shorten desc so it fits on one line of an Arena card.`,
           });
         }
-        if (def.avatar !== undefined) {
-          const units = typeof def.race === 'string' ? opts.raceUnits?.(def.race) : undefined;
-          if (typeof def.race !== 'string') {
+        // A race-typed bot names a unit of its race; one that plays any race names `race:unit`.
+        const [avatarRace, avatarUnit] = typeof def.race === 'string' ? [def.race, def.avatar] : String(def.avatar ?? '').split(':');
+        if (def.avatar !== undefined || typeof def.race !== 'string') {
+          const units = avatarRace ? opts.raceUnits?.(avatarRace) : undefined;
+          if (typeof def.race !== 'string' && !avatarUnit) {
             issues.push({
               code: 'SW6010',
               severity: 'error',
               file,
               line: 1,
               column: 1,
-              message: `Bot 'avatar' needs a 'race': the avatar is a unit of the bot's race.`,
-              fix: `Set race (and type the bot with defineBot<typeof myRace>) or remove avatar.`,
+              message: `A bot that plays any race needs an 'avatar' as 'race:unit'.`,
+              fix: `Add avatar: 'bears:bruin' (any race's unit key).`,
             });
-          } else if (typeof def.avatar !== 'string' || (units && !units.includes(def.avatar))) {
+          } else if (typeof avatarUnit !== 'string' || (units && !units.includes(avatarUnit))) {
             issues.push({
               code: 'SW6010',
               severity: 'error',
               file,
               line: 1,
               column: 1,
-              message: `Bot 'avatar' ${JSON.stringify(def.avatar)} is not a unit of race '${def.race}'.`,
-              fix: units ? `Pick one of: ${units.join(', ')}.` : `Pick a unit key of race '${def.race}'.`,
+              message: `Bot 'avatar' ${JSON.stringify(def.avatar)} is not a unit of race '${avatarRace}'.`,
+              fix: units ? `Pick one of: ${units.join(', ')}.` : `Pick a unit key of race '${avatarRace}'.`,
             });
           }
         }

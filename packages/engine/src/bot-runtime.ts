@@ -232,7 +232,46 @@ export const BOT_RUNTIME_JS = /* js */ `
       }
       return true;
     }
-    function findPlacement(bType, near, maxRadius) {
+    // Would a building here close off an area? Floods the open tiles around it inside a box: a patch
+    // that reaches neither the box edge nor the other patches is sealed. 4-way, so diagonal gaps count as closed.
+    function seals(bw, bh, tx, ty) {
+      const free = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m.walkable[y * w + x] === 1 && !blockedSet.has(y * w + x);
+      let ringOpen = true;
+      for (let x = tx - 1; x <= tx + bw && ringOpen; x++) ringOpen = free(x, ty - 1) && free(x, ty + bh);
+      for (let y = ty; y < ty + bh && ringOpen; y++) ringOpen = free(tx - 1, y) && free(tx + bw, y);
+      if (ringOpen) return false;
+      const R = 6;
+      const x0 = Math.max(0, tx - R), y0 = Math.max(0, ty - R);
+      const x1 = Math.min(w - 1, tx + bw - 1 + R), y1 = Math.min(h - 1, ty + bh - 1 + R);
+      const bx = x1 - x0 + 1;
+      const seen = new Uint8Array(bx * (y1 - y0 + 1));
+      const stack = [];
+      const visit = (x, y) => {
+        if (x < x0 || x > x1 || y < y0 || y > y1 || (x >= tx && x < tx + bw && y >= ty && y < ty + bh)) return;
+        const k = (y - y0) * bx + x - x0;
+        if (seen[k] || !free(x, y)) return;
+        seen[k] = 1;
+        stack.push(k);
+      };
+      let patches = 0, sealed = false;
+      const flood = (x, y) => {
+        visit(x, y);
+        if (!stack.length) return;
+        patches++;
+        let edge = false;
+        while (stack.length) {
+          const k = stack.pop();
+          const px = x0 + (k % bx), py = y0 + ((k / bx) | 0);
+          if (px === x0 || px === x1 || py === y0 || py === y1) edge = true;
+          visit(px + 1, py); visit(px - 1, py); visit(px, py + 1); visit(px, py - 1);
+        }
+        if (!edge) sealed = true;
+      };
+      for (let x = tx; x < tx + bw; x++) { flood(x, ty - 1); flood(x, ty + bh); }
+      for (let y = ty; y < ty + bh; y++) { flood(tx - 1, y); flood(tx + bw, y); }
+      return sealed && patches > 1;
+    }
+    function findPlacement(bType, near, maxRadius, accept) {
       const b = _dataCatalog.building(bType, snap.me.race);
       if (!b) return null;
       const origin = near || snap.me.startPos;
@@ -250,12 +289,13 @@ export const BOT_RUNTIME_JS = /* js */ `
       const cx = Math.round(origin.x - b.size[0] / 2);
       const cy = Math.round(origin.y - b.size[1] / 2);
       const lim = maxRadius || 16;
-      if (canPlace(bType, cx, cy)) return { x: cx, y: cy };
+      const ok = (x, y) => (!accept || accept({ x, y })) && canPlace(bType, x, y) && !seals(b.size[0], b.size[1], x, y);
+      if (ok(cx, cy)) return { x: cx, y: cy };
       for (let r = 1; r <= lim; r++) {
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
             if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-            if (canPlace(bType, cx + dx, cy + dy)) return { x: cx + dx, y: cy + dy };
+            if (ok(cx + dx, cy + dy)) return { x: cx + dx, y: cy + dy };
           }
         }
       }

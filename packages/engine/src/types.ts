@@ -37,7 +37,7 @@ export type GameEvent =
   | { k: 'fire'; id: number; tid: number; fx: string; x: number; y: number; tx: number; ty: number; owner: number; air: boolean }
   | { k: 'hit'; fx: string; x: number; y: number; tid: number; shield: boolean }
   | { k: 'splash'; fx: string; x: number; y: number; r: number }
-  | { k: 'death'; id: number; def: string; owner: number; x: number; y: number; air: boolean; building: boolean; r: number }
+  | { k: 'death'; id: number; def: string; owner: number; x: number; y: number; air: boolean; building: boolean; r: number; by?: { def: string; owner: number } }
   | { k: 'built'; id: number; owner: number; def: string; x: number; y: number }
   | { k: 'placed'; id: number; owner: number; def: string; x: number; y: number }
   | { k: 'trained'; id: number; owner: number; def: string; x: number; y: number }

@@ -2,10 +2,9 @@
 // Automatically computes a layered DAG from any RaceDef's `requires` + `upgradeOf` edges
 // and nests trainable/unlocked unit portrait badges right beneath each building card.
 
-import { DEFS, RACES, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
-import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
+import { adaptRace } from '@slopwar/engine/data/adapter.ts';
+import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { BuildingRole, RaceDef } from '@slopwar/api';
-import { emblemCanvas } from './emblem.ts';
 import { h } from './ui.ts';
 
 export interface TechTreeCallbacks {
@@ -35,18 +34,16 @@ interface TreeNode {
   researchCount: number;
 }
 
-function buildTechGraph(raceId: RaceId): { rows: TreeNode[][]; edges: { from: string; to: string; upgrade: boolean }[] } {
-  const race = RACES[raceId];
-  if (!race) return { rows: [], edges: [] };
-  const raw: RaceDef = race.data;
-
-  const bDefs = Object.values(DEFS).filter((d) => d.race === raceId && d.kind === 'building');
+/** Built from the race's own data, so a race being edited draws as it stands. */
+function buildTechGraph(raw: RaceDef): { rows: TreeNode[][]; edges: { from: string; to: string; upgrade: boolean }[] } {
+  const { defs, research } = adaptRace(raw);
+  const bDefs = defs.filter((d) => d.kind === 'building');
   const byKey = new Map<string, EntityDef>(bDefs.map((d) => [d.key, d]));
 
   // Map each unit to its primary showcase building (trained at `from`, or for eggs races its highest `requires` building)
   const unitsByBuilding = new Map<string, EntityDef[]>();
-  const allUnits = Object.values(DEFS)
-    .filter((d) => d.race === raceId && d.kind === 'unit' && !d.base && d.trainable !== false)
+  const allUnits = defs
+    .filter((d) => d.kind === 'unit' && !d.base && d.trainable !== false)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   for (const u of allUnits) {
@@ -65,7 +62,7 @@ function buildTechGraph(raceId: RaceId): { rows: TreeNode[][]; edges: { from: st
   }
 
   // Also attach morph-from units to the building that unlocks them (or their base unit's building)
-  const morphUnits = Object.values(DEFS).filter((d) => d.race === raceId && d.kind === 'unit' && !d.base && (d.morphFrom || d.mergeFrom));
+  const morphUnits = defs.filter((d) => d.kind === 'unit' && !d.base && (d.morphFrom || d.mergeFrom));
   for (const u of morphUnits) {
     const rawU = raw.units[u.key];
     const hostKey = rawU?.requires?.[rawU.requires.length - 1] ?? raw.townhall;
@@ -94,7 +91,7 @@ function buildTechGraph(raceId: RaceId): { rows: TreeNode[][]; edges: { from: st
       }
     }
     // Keep townhall at root, and attach un-gated non-root tier-1 structures visually cleanly at row 0 or 1
-    const researchCount = Object.values(RESEARCH_DEFS).filter((r) => r.race === raceId && d.researches?.includes(r.id)).length;
+    const researchCount = research.filter((r) => d.researches?.includes(r.id)).length;
     nodeMap.set(d.key, {
       id: d.id,
       key: d.key,
@@ -162,16 +159,16 @@ function buildTechGraph(raceId: RaceId): { rows: TreeNode[][]; edges: { from: st
   return { rows, edges };
 }
 
-/** Render a live SC2-style deterministic Tech Tree for `raceId`. */
-export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks, selectedId?: string): { el: HTMLElement; dispose: () => void } {
-  const race = RACES[raceId]!;
-  const { rows, edges } = buildTechGraph(raceId);
+/** Render a live SC2-style deterministic Tech Tree for `race`. */
+/** `title` heads the tree: the Wiki puts its race picker there. */
+export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTMLElement, selectedId?: string): { el: HTMLElement; dispose: () => void } {
+  const { rows, edges } = buildTechGraph(race);
 
   const wrap = h('div', { class: 'tt-wrap rts-bezel' });
   const header = h(
     'div',
     { class: 'tt-head' },
-    h('h3', { class: 'tt-title' }, emblemCanvas(raceId, 28), race.name.toUpperCase()),
+    title,
     h(
       'div',
       { class: 'tt-legend' },
@@ -213,7 +210,7 @@ export function renderTechTree(raceId: RaceId, cb: TechTreeCallbacks, selectedId
                 {
                   type: 'button',
                   class: 'tt-unit-thumb' + (u.id === selectedId ? ' selected' : ''),
-                  title: `${u.name} (${u.cost.m}m${u.cost.g ? `/${u.cost.g}g` : ''})`,
+                  'data-tip': `${u.cost.m}m${u.cost.g ? ` ${u.cost.g}g` : ''}`,
                   onclick: (ev: Event) => {
                     ev.stopPropagation();
                     cb.onInspect(u);

@@ -2,20 +2,20 @@
 // branch (the house ones from users/mister-teddy), pinned to a version, through the same
 // loader as `slop match`. The service worker caches them for offline play.
 
-import { CATALOG_FILE, HOUSE_OWNER, HOUSE_RACES, botFilePath, isHouse, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
+import { HOUSE_OWNER, botFilePath, isHouse, catalogRef, formatRef, parseRef, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
 import { RACES } from '@slopwar/engine/data/index.ts';
 import { Game, type SeatDrivers } from '@slopwar/engine/game.ts';
 import type { GameMap } from '@slopwar/engine/map/gamemap.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import { githubSource, loadRace, prepareSeats, readCatalog, type ContentSource, type TypeScriptModule } from '@slopwar/sandbox/loader';
 
-/** In `pnpm dev` the dev server serves this repo's users/ folder in place of the branches. */
 const DEV = (import.meta as unknown as { env: { DEV: boolean } }).env.DEV;
+const github = githubSource();
+/** In `pnpm dev` the dev server serves this repo's users/ folder; owners not checked out here come from their branches. */
 const devSource: ContentSource = {
   async read(owner, path) {
     const res = await fetch(`/__content/${owner}/${path}`);
-    if (!res.ok) throw new Error(await res.text());
-    return res.text();
+    return res.ok ? res.text() : github.read(owner, path);
   },
 };
 
@@ -23,7 +23,7 @@ let tsModule: Promise<TypeScriptModule> | null = null;
 /** TypeScript is only downloaded the first time a bot has to be compiled. */
 const typescript = (): Promise<TypeScriptModule> => (tsModule ??= import('typescript').then((m) => (m.default ?? m) as TypeScriptModule));
 
-const source = DEV ? devSource : githubSource();
+const source = DEV ? devSource : github;
 // TODO: remove once old browsers have dropped the content copies that lived in localStorage before the service worker cached them.
 for (const k of Object.keys(localStorage)) if (k.startsWith('slopwar.content.')) localStorage.removeItem(k);
 
@@ -64,9 +64,6 @@ export const houseBots = (): readonly BotCatalogEntry[] => house.bots;
 /** What `owner` has published on their user branch. */
 export const userCatalog = (owner: string): Promise<Catalog> => (owner === HOUSE_OWNER ? Promise.resolve(house) : readCatalog(source, owner));
 /** The house races, the ones everyone forks from. */
-export const houseRaceList = (): readonly RaceDef[] => HOUSE_RACES.flatMap((id) => (RACES[id] ? [RACES[id]!.data] : []));
-/** The house bots, the ones everyone plays against and forks from. */
-export const houseBotList = (): readonly BotCatalogEntry[] => house.bots.filter((b) => isHouse(HOUSE_OWNER, 'bots', b.id));
 /** An owner's own published races (registered, so games can seat them) and bots. */
 export async function ownContent(owner: string): Promise<{ races: RaceDef[]; bots: BotCatalogEntry[] }> {
   const cat = await userCatalog(owner);
@@ -87,10 +84,25 @@ export const houseBotRef = (id: string): string | null => {
 /** The house default bot, or null when the catalog never loaded. */
 export const defaultBotRef = (): string | null => houseBotRef(DEFAULT_BOT_ID) ?? (house.bots[0] ? catalogRef(HOUSE_OWNER, house.bots[0]) : null);
 
-/** Catalog entry of a pinned house bot (any version), for its name, race and avatar. */
+/** A bot a game can seat, pinned by `ref`. */
+export interface PlayableBot extends BotCatalogEntry {
+  ref: string;
+  owner: string;
+}
+let published: PlayableBot[] = [];
+/** Every published bot, from the Arena registry. */
+export const setPublishedBots = (bots: readonly PlayableBot[]): void => void (published = [...bots]);
+/** The house account's bots, then every published one; a bot tied to a race this page has not loaded is left out. */
+export const playableBots = (): readonly PlayableBot[] => {
+  const all = [...house.bots.map((b) => ({ ...b, ref: catalogRef(HOUSE_OWNER, b), owner: HOUSE_OWNER })), ...published];
+  return all.filter((b, i) => all.findIndex((x) => x.owner === b.owner && x.id === b.id) === i && (!b.race || RACES[b.race]));
+};
+
+/** Catalog entry of a pinned bot, for its name, race and avatar; house bots match any version. */
 export function botInfo(ref: string | null | undefined): BotCatalogEntry | undefined {
   const r = ref ? parseRef(ref) : null;
-  return r?.owner === HOUSE_OWNER ? house.bots.find((b) => b.id === r.id) : undefined;
+  if (!r) return undefined;
+  return r.owner === HOUSE_OWNER ? house.bots.find((b) => b.id === r.id) : published.find((b) => b.owner === r.owner && b.id === r.id);
 }
 export const botName = (ref: string | null | undefined): string => botInfo(ref)?.name ?? (ref ? parseRef(ref)?.id ?? ref : 'Bot');
 

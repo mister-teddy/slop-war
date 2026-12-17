@@ -2,20 +2,23 @@
 // sounds, simulated matchups), the Battle Lab and the controls.
 
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
-import { ABILITY_DEFS, DEFS, RACES, RACE_IDS, RESEARCH_DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
+import { DEFS, RACES, RACE_IDS, baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { computeUnitCounters, type CounterMatrix, type DuelResult, type DuelUnitRef } from '@slopwar/engine/duel.ts';
 import { drawSprite } from '@slopwar/render';
-import type { RaceDef, Sound, UnitDef } from '@slopwar/api';
+import { parseRef, type RaceDef, type UnitDef } from '@slopwar/api';
 import type { App } from './app.ts';
 import { createDuelViewer } from './duelview.ts';
 import { renderTechTree } from './techtree.ts';
-import { emblemCanvas } from './emblem.ts';
-import { renderSpecTab } from './spec.ts';
 import { h } from './ui.ts';
+import { pageHead } from '../components/shell.ts';
+import { entityStage } from '../components/entity-stage.ts';
+import { entityInfo, registered } from '../components/entity-panel.ts';
+import { racePicker } from '../components/race-picker.ts';
+import { loader } from '../components/loader.ts';
+import { icon } from '../components/icon.ts';
 
-type ManualTab = 'tech' | 'duel' | 'spec' | 'controls';
-type AnimKind = 'idle' | 'move' | 'attack';
+type ManualTab = 'tech' | 'duel' | 'controls';
 
 const counterCache = new Map<string, CounterMatrix>();
 
@@ -24,7 +27,6 @@ interface StageItem {
   def: EntityDef;
   isBuilding: boolean;
   visible: boolean;
-  forceAnim?: AnimKind;
 }
 
 export function createManualScreen(
@@ -34,7 +36,6 @@ export function createManualScreen(
   let tab: ManualTab = opts.initialTab ?? 'tech';
   let curRace: RaceId = opts.initialRace && RACES[opts.initialRace] ? opts.initialRace : RACE_IDS[0]!;
   const teamColorIdx = 1;
-  const anim: AnimKind = 'idle';
   const spin = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let inspected: EntityDef | null = null;
   /** Browser Back closes the side panel first. */
@@ -43,7 +44,7 @@ export function createManualScreen(
   let activeSubDispose: (() => void) | null = null;
   let duelModalDispose: (() => void) | null = null;
 
-  const rawById = new Map<string, RaceDef>(RACE_IDS.filter((id) => !id.includes('+')).map((id) => [id, RACES[id]!.data]));
+  const rawById = new Map<string, RaceDef>(baseRaceIds().map((id) => [id, RACES[id]!.data]));
 
   const stages = new Set<StageItem>();
   const io = new IntersectionObserver(
@@ -95,7 +96,7 @@ export function createManualScreen(
         y: cy,
         radius,
         team: hex,
-        anim: s.forceAnim ?? anim,
+        anim: 'idle',
         time,
         facing,
       });
@@ -110,9 +111,9 @@ export function createManualScreen(
   };
   raf = requestAnimationFrame(loop);
 
-  const registerStage = (def: EntityDef, isBuilding: boolean, cls = 'man-sprite', forceAnim?: AnimKind): HTMLCanvasElement => {
+  const registerStage = (def: EntityDef, isBuilding: boolean, cls = 'man-sprite'): HTMLCanvasElement => {
     const canvas = h('canvas', { class: cls }) as HTMLCanvasElement & { _stage?: StageItem };
-    const item: StageItem = { canvas, def, isBuilding, visible: true, forceAnim };
+    const item: StageItem = { canvas, def, isBuilding, visible: true };
     canvas._stage = item;
     stages.add(item);
     io.observe(canvas);
@@ -124,11 +125,6 @@ export function createManualScreen(
     stages.clear();
   };
 
-  const playSfx = (snd: Sound | undefined) => {
-    app.audio.unlock();
-    if (!app.audio.data(snd, 0, 0.9)) app.audio.ui('click');
-  };
-
   const tierOf = (raceId: RaceId, def: EntityDef): number => {
     const raw = rawById.get(raceId);
     const u = raw?.units?.[def.key] as UnitDef | undefined;
@@ -137,16 +133,6 @@ export function createManualScreen(
     return def.requires.length >= 2 ? 3 : 2;
   };
 
-  const dpsOf = (def: EntityDef): number => {
-    if (!def.weapons?.length) return 0;
-    let best = 0;
-    for (const w of def.weapons) {
-      const hits = w.hits ?? 1;
-      const val = w.suicide ? w.dmg : (w.dmg * hits) / Math.max(0.1, w.cd);
-      if (val > best) best = val;
-    }
-    return best;
-  };
 
   const root = h('div', { class: 'screen man-screen' + (opts.overlay ? ' overlay' : '') });
   const body = h('div', { class: 'man-body' });
@@ -155,97 +141,14 @@ export function createManualScreen(
     const d = inspected;
     if (!d) return null;
     const isB = d.kind === 'building';
-    let localAnim: AnimKind = anim;
 
     const panel = h('aside', { class: 'man-side rts-bezel' });
-
-    const stageCanvas = registerStage(d, isB, 'man-inspect-canvas', localAnim);
-    const stageRef = (stageCanvas as HTMLCanvasElement & { _stage?: StageItem })._stage!;
-
-    const animBtns = (['idle', 'move', 'attack'] as const).map((a) => {
-      const has = a === 'idle' || !!d.sprite?.anim?.[a]?.length;
-      const btn = h(
-        'button',
-        {
-          type: 'button',
-          class: 'chip-btn' + (localAnim === a ? ' active' : ''),
-          disabled: !has,
-          onclick: () => {
-            localAnim = a;
-            stageRef.forceAnim = a;
-            for (const b of animBtns) b.classList.toggle('active', b === btn);
-          },
-        },
-        a,
-      );
-      return btn;
-    });
-
-    const soundList: [string, Sound][] = [];
-    if (d.sound?.ready) soundList.push(['Ready', d.sound.ready]);
-    if (d.sound?.attack) soundList.push(['Attack', d.sound.attack]);
-    if (d.sound?.death) soundList.push(['Death', d.sound.death]);
-    for (const [k, s] of Object.entries(d.sound?.ability ?? {})) soundList.push([k, s]);
-
-    const weaponsEl = d.weapons?.length
-      ? h(
-          'div',
-          { class: 'man-section' },
-          h('div', { class: 'kicker' }, 'WEAPONS'),
-          ...d.weapons.map((w) =>
-            h(
-              'div',
-              { class: 'man-row-item' },
-              h('b', {}, w.name),
-              h(
-                'div',
-                { class: 'man-chips' },
-                h('span', { class: 'mchip wpn' }, `⚔ ${w.dmg}${w.hits && w.hits > 1 ? `×${w.hits}` : ''}`),
-                h('span', { class: 'mchip' }, w.melee ? 'Melee' : `R ${w.range}`),
-                h('span', { class: 'mchip' }, `${w.targets.toUpperCase()}`),
-                !w.suicide ? h('span', { class: 'mchip' }, `${((w.dmg * (w.hits ?? 1)) / Math.max(0.1, w.cd)).toFixed(1)} DPS`) : h('span', { class: 'mchip bad' }, 'SUICIDE'),
-                w.splash ? h('span', { class: 'mchip warn' }, 'SPLASH') : null,
-                w.slow ? h('span', { class: 'mchip' }, 'SLOW') : null,
-              ),
-            ),
-          ),
-        )
-      : null;
-
-    const abList = (d.abilities ?? [])
-      .map((id) => ABILITY_DEFS[id])
-      .filter((a): a is NonNullable<typeof a> => !!a && !['gather', 'return', 'repair', 'build', 'build2'].includes(a.id));
-
-    const abilitiesEl = abList.length
-      ? h(
-          'div',
-          { class: 'man-section' },
-          h('div', { class: 'kicker' }, 'ABILITIES'),
-          ...abList.map((a) =>
-            h(
-              'div',
-              { class: 'man-row-item' },
-              h('div', { class: 'man-row-top' },
-                h('b', {}, a.name),
-                h('div', { class: 'man-chips' },
-                  a.energy ? h('span', { class: 'mchip' }, `⚡ ${a.energy}`) : null,
-                  a.cooldown ? h('span', { class: 'mchip' }, `⏱ ${a.cooldown}s`) : null,
-                  a.range ? h('span', { class: 'mchip' }, `R ${a.range}`) : null,
-                ),
-              ),
-              h('div', { class: 'muted small' }, a.desc),
-            ),
-          ),
-        )
-      : null;
-
-    const reqNames = (d.requires ?? []).map((id) => DEFS[id]?.name ?? id);
-    const prodNames = (d.produces ?? []).map((id) => DEFS[id]?.name ?? id);
-    const resNames = (d.researches ?? []).map((id) => RESEARCH_DEFS[id]?.name ?? id);
+    const raw = rawById.get(d.race);
+    const stage = raw ? entityStage(app, () => (isB ? raw.buildings?.[d.key] : raw.units?.[d.key])) : null;
 
     const isCombat = !isB && !d.worker && !!d.weapons?.length && d.race !== 'neutral';
     const counterHost = isCombat
-      ? h('div', { class: 'man-section man-counters' }, h('div', { class: 'kicker' }, 'MATCHUPS · EQUAL COST'), h('div', { class: 'muted small' }, '⏳'))
+      ? h('div', { class: 'man-section man-counters' }, h('div', { class: 'kicker' }, 'MATCHUPS · EQUAL COST'), loader())
       : null;
 
     const fillCounters = (mat: CounterMatrix) => {
@@ -317,10 +220,10 @@ export function createManualScreen(
           h(
             'div',
             { class: 'row' },
-            !isB && !opts.overlay
-              ? h('button', { type: 'button', class: 'qbtn', title: 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }, () => app.manualScreen(false, undefined, d.race)); } }, '✎')
+            !isB && !opts.overlay && parseRef(RACES[d.race]?.ref ?? '')?.owner === app.arena.session?.handle
+              ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }, () => app.manualScreen(false, undefined, d.race)); } }, icon('edit', 14))
               : null,
-            h('button', { type: 'button', class: 'qbtn', onclick: () => { inspected = null; render(); } }, '✕'),
+            h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => { inspected = null; render(); } }, icon('cancel', 14)),
           ),
         ),
         h(
@@ -329,17 +232,7 @@ export function createManualScreen(
           h(
             'div',
             { class: 'man-inspect-stage' },
-            stageCanvas,
-            h('div', { class: 'man-stage-bar' }, ...animBtns),
-            soundList.length
-              ? h(
-                  'div',
-                  { class: 'man-sound-bar' },
-                  ...soundList.map(([label, snd]) =>
-                    h('button', { type: 'button', class: 'chip-btn', onclick: () => playSfx(snd) }, `▶ ${label}`),
-                  ),
-                )
-              : null,
+            stage,
             isCombat
               ? h(
                   'button',
@@ -358,63 +251,16 @@ export function createManualScreen(
                       render();
                     },
                   },
-                  '⚔ Simulate Duel',
+                  icon('attack', 14), 'Simulate Duel',
                 )
               : null,
           ),
-          h(
-            'div',
-            { class: 'man-inspect-info' },
-            h('p', { class: 'muted small', style: { margin: '0 0 8px' } }, d.desc),
-            h(
-              'div',
-              { class: 'man-cost-row' },
-              h('span', { class: 'cost-m' }, h('i', { class: 'ico min' }), String(d.cost.m)),
-              d.cost.g ? h('span', { class: 'cost-g' }, h('i', { class: 'ico gas' }), String(d.cost.g)) : null,
-              d.supply ? h('span', { class: 'cost-s' }, h('i', { class: 'ico sup' }), String(d.supply)) : null,
-              d.provides ? h('span', { class: 'cost-s' }, `+${d.provides} Supply`) : null,
-              h('span', { class: 'muted' }, `⏱ ${d.time}s`),
-            ),
-            statBars(d, dpsOf(d)),
-            h(
-              'div',
-              { class: 'man-chips', style: { marginTop: '8px' } },
-              d.air ? h('span', { class: 'mchip accent' }, 'AIR') : h('span', { class: 'mchip' }, 'GROUND'),
-              ...d.attrs.map((a) => h('span', { class: 'mchip' }, a.toUpperCase())),
-              d.detector ? h('span', { class: 'mchip good' }, 'DETECTOR') : null,
-              d.cloaked ? h('span', { class: 'mchip warn' }, 'CLOAKED') : null,
-              d.cargo ? h('span', { class: 'mchip' }, `CARGO ${d.cargo}`) : null,
-            ),
-            reqNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Requires: '), reqNames.join(', ')) : null,
-            prodNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Trains: '), prodNames.join(', ')) : null,
-            resNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Research: '), resNames.join(', ')) : null,
-            counterHost,
-            weaponsEl,
-            abilitiesEl,
-          ),
+          entityInfo(d, registered, counterHost),
         ),
     );
     return panel;
   };
 
-  const statBars = (d: EntityDef, dps: number): HTMLElement => {
-    const bar = (label: string, valText: string, frac: number, cls: string) =>
-      h(
-        'div',
-        { class: 'sbar' },
-        h('span', { class: 'sbar-lbl' }, label),
-        h('div', { class: 'sbar-track' }, h('i', { class: cls, style: { width: `${Math.max(4, Math.min(100, frac * 100)).toFixed(0)}%` } })),
-        h('span', { class: 'sbar-val' }, valText),
-      );
-    return h(
-      'div',
-      { class: 'sbars' },
-      bar('HP', d.shields ? `${d.hp}+${d.shields}` : String(d.hp), (d.hp + (d.shields ?? 0)) / (d.kind === 'building' ? 1600 : 450), 'hp'),
-      bar('ARM', String(d.armor), Math.max(0.08, d.armor / 4), 'arm'),
-      dps > 0 ? bar('DPS', dps.toFixed(1), dps / 45, 'dps') : null,
-      d.speed ? bar('SPD', d.speed.toFixed(1), d.speed / 5, 'spd') : null,
-    );
-  };
 
   const renderControlsTab = (): HTMLElement => {
     const bears = RACES[RACE_IDS[0]!]!;
@@ -432,25 +278,22 @@ export function createManualScreen(
         registerStage(workerDef, false, 'ctrl-step-ico'),
         h('div', { class: 'kicker' }, '01 · HARVEST'),
         h('b', {}, 'Mine Minerals & Gas'),
-        h('small', { class: 'muted' }, '2–3 workers per crystal patch'),
       ),
-      h('div', { class: 'ctrl-arrow' }, '▶'),
+      h('div', { class: 'ctrl-arrow' }, icon('move')),
       h(
         'div',
         { class: 'ctrl-step rts-bezel' },
         registerStage(hallDef, true, 'ctrl-step-ico'),
         h('div', { class: 'kicker' }, '02 · EXPAND'),
         h('b', {}, 'Build Supply & Tech'),
-        h('small', { class: 'muted' }, 'Stay ahead of supply cap'),
       ),
-      h('div', { class: 'ctrl-arrow' }, '▶'),
+      h('div', { class: 'ctrl-arrow' }, icon('move')),
       h(
         'div',
         { class: 'ctrl-step rts-bezel' },
         registerStage(fighterDef, false, 'ctrl-step-ico'),
         h('div', { class: 'kicker' }, '03 · CONQUER'),
         h('b', {}, 'Destroy Enemy Bases'),
-        h('small', { class: 'muted' }, 'Attack-move · Cast · Scout'),
       ),
     );
 
@@ -530,35 +373,10 @@ export function createManualScreen(
     );
   };
 
-  const renderRaceStrip = (): HTMLElement => {
-    const raceStrip = h('div', { class: 'man-race-strip' });
-    for (const rid of RACE_IDS) {
-      if (rid.includes('+')) continue;
-      const r = RACES[rid]!;
-      raceStrip.appendChild(
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'man-race-pill' + (rid === curRace ? ' active' : ''),
-            onclick: () => {
-              app.audio.ui('click');
-              curRace = rid;
-              inspected = null;
-              render();
-            },
-          },
-          emblemCanvas(rid, 30),
-          h('span', { class: 'man-race-name' }, r.name),
-        ),
-      );
-    }
-    return raceStrip;
-  };
 
   const renderTechTab = (): HTMLElement => {
     const tree = renderTechTree(
-      curRace,
+      RACES[curRace]!.data,
       {
         registerStage: (def, isB, cls) => registerStage(def, isB, cls),
         onInspect: (def) => {
@@ -567,6 +385,7 @@ export function createManualScreen(
           render();
         },
       },
+      racePicker(app, curRace, (r) => { curRace = r; inspected = null; render(); }, { random: false, techTree: false, label: 'Race to browse', create: () => app.editorScreen({ newRace: true }, () => app.manualScreen(false, undefined, curRace)) }),
       inspected?.id,
     );
     activeSubDispose = tree.dispose;
@@ -580,7 +399,7 @@ export function createManualScreen(
       inspectLayerOff();
       inspectLayerOff = null;
     }
-    return h('div', { class: 'man-content' }, renderRaceStrip(), h('div', { class: 'man-split' + (inspected ? ' open' : '') }, tree.el, renderInspector()));
+    return h('div', { class: 'man-content' }, h('div', { class: 'man-split' + (inspected ? ' open' : '') }, tree.el, renderInspector()));
   };
 
   const renderDuelTab = (): HTMLElement => {
@@ -604,19 +423,13 @@ export function createManualScreen(
     const tabs: [ManualTab, string][] = [
       ['tech', 'Tech Tree'],
       ['duel', 'Battle Lab'],
-      ['spec', 'Spec'],
       ['controls', 'Controls'],
     ];
 
-    const header = h(
-      'header',
-      { class: 'page-head rts-bezel' },
-      h(
-        'div',
-        { class: 'page-head-left' },
-        h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); opts.onClose(); } }, '← Back'),
-        h('h1', { class: 'page-title' }, 'Field Manual'),
-      ),
+    const header = pageHead(
+      app,
+      'Wiki',
+      opts.onClose,
       h(
         'div',
         { class: 'seg-tabs' },
@@ -642,7 +455,6 @@ export function createManualScreen(
     body.innerHTML = '';
     if (tab === 'tech') body.appendChild(renderTechTab());
     else if (tab === 'duel') body.appendChild(renderDuelTab());
-    else if (tab === 'spec') body.appendChild(renderSpecTab());
     else body.appendChild(renderControlsTab());
 
     root.appendChild(header);

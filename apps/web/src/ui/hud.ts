@@ -139,12 +139,12 @@ export class Hud {
 
     this.elPlace = el('div', 'hud-place', root);
     const ok = el('button', 'ok', this.elPlace);
-    ok.textContent = '✓ Build';
+    ok.innerHTML = `${iconSvg('check', 14)}Build`;
     ok.addEventListener('click', () => {
       if (this.ctl.confirmPlacement(false)) this.refreshCard(true);
     });
     const no = el('button', 'no', this.elPlace);
-    no.textContent = '✕ Cancel';
+    no.innerHTML = `${iconSvg('cancel', 14)}Cancel`;
     no.addEventListener('click', () => {
       this.ctl.cancelModes();
       this.ctl.bump();
@@ -202,9 +202,8 @@ export class Hud {
     const ctrl = el('div', 'spec-ctrl', bar);
     if (this.cb.togglePause) {
       const pb = (this.pauseBtn = el('button', 'qbtn', ctrl));
-      pb.textContent = '⏸';
       pb.title = 'Pause / Resume';
-      pb.addEventListener('click', () => (pb.textContent = this.cb.togglePause!() ? '▶' : '⏸'));
+      pb.addEventListener('click', () => this.cb.togglePause!());
     }
     if (this.cb.setSpeed) {
       const sel = (this.speedSel = el('select', 'spec-speed', ctrl) as HTMLSelectElement);
@@ -288,7 +287,11 @@ export class Hud {
       }
     }
     if (this.pauseBtn) {
-      this.pauseBtn.textContent = this.ctl.session.paused ? '▶' : '⏸';
+      const glyph = this.ctl.session.paused ? 'play' : 'pause';
+      if (this.pauseBtn.dataset.glyph !== glyph) {
+        this.pauseBtn.dataset.glyph = glyph;
+        this.pauseBtn.innerHTML = iconSvg(glyph, 16);
+      }
     }
     if (this.scrubInput && this.cb.replayInfo && !this.scrubbing) {
       this.scrubInput.value = String(this.g.tick);
@@ -330,7 +333,7 @@ export class Hud {
 
     if (this.cb.chat) {
       const cbtn = el('button', 'qbtn rts-alert-btn', this.elAlerts);
-      cbtn.textContent = '💬';
+      cbtn.innerHTML = iconSvg('chat', 18);
       cbtn.title = 'Chat (Enter)';
       cbtn.addEventListener('click', () => this.openChat());
     }

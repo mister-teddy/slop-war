@@ -5,6 +5,7 @@
 import { BUILDING_HP, TIER_LIMITS, type Ability, type Aura, type BuildingDef, type Effect, type Paint, type RaceDef, type Sprite, type Tier, type UnitDef, type Weapon } from '@slopwar/api';
 import { Issues, suggest } from './issues.ts';
 import { K, priceDefense, priceRace, type Price } from './pricing.ts';
+import { BUILDING, RACE, REF_NOUN, RESEARCH, UNIT, refsIn, type RefTo, type Spec } from './schema.ts';
 
 export interface RaceReport {
   prices: Map<string, Price>;
@@ -21,19 +22,23 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
   const U = (id: string) => race.units[id]!;
   const Bd = (id: string) => race.buildings[id]!;
 
-  const refUnit = (owner: object, path: (string | number)[], id: unknown, what: string): boolean => {
-    if (typeof id === 'string' && race.units[id]) return true;
-    issues.error('SW2001', owner, path, `${what}: '${String(id)}' isn't a unit in race '${race.id}'.`, suggest(String(id), unitIds, `Units in race '${race.id}'`));
-    return false;
+  // --- references: every id field the schema marks as a ref -------------------
+  const ids: Record<RefTo, string[]> = { units: unitIds, buildings: bIds, research: rIds };
+  const CODE: Record<RefTo, string> = { units: 'SW2001', buildings: 'SW2002', research: 'SW2003' };
+  const checkRefs = (owner: object, spec: Spec, label: string) => {
+    for (const r of refsIn(owner, spec)) {
+      if (typeof r.id === 'string' && ids[r.to].includes(r.id)) continue;
+      const field = r.path.filter((p) => typeof p === 'string').join('.');
+      issues.error(CODE[r.to], owner, r.path, `${label}, field '${field}': '${String(r.id)}' isn't a ${REF_NOUN[r.to]} in race '${race.id}'.`, suggest(String(r.id), ids[r.to], `${r.to[0]!.toUpperCase()}${r.to.slice(1)} in race '${race.id}'`));
+    }
   };
-  const refBuilding = (owner: object, path: (string | number)[], id: unknown, what: string): boolean => {
-    if (typeof id === 'string' && race.buildings[id]) return true;
-    issues.error('SW2002', owner, path, `${what}: '${String(id)}' isn't a building in race '${race.id}'.`, suggest(String(id), bIds, `Buildings in race '${race.id}'`));
-    return false;
-  };
+  checkRefs(race, { ...RACE, fields: { worker: RACE.fields.worker!, townhall: RACE.fields.townhall! } }, `race '${race.id}'`);
+  for (const id of unitIds) checkRefs(U(id), UNIT, unitLabel(id));
+  for (const id of bIds) checkRefs(Bd(id), BUILDING, bLabel(id));
+  for (const id of rIds) checkRefs(race.research[id]!, RESEARCH, `research '${id}'`);
+  const hasUnit = (id: unknown): id is string => typeof id === 'string' && !!race.units[id];
+  const hasBuilding = (id: unknown): id is string => typeof id === 'string' && !!race.buildings[id];
 
-  // --- race-level references -------------------------------------------------
-  refUnit(race, ['worker'], race.worker, `race '${race.id}', field 'worker'`);
   if (race.units[race.worker] && !U(race.worker).worker) {
     issues.error('SW2004', race, ['worker'], `Race worker '${race.worker}' doesn't have worker: true.`, `Add worker: true to unit '${race.worker}'.`);
   }
@@ -43,7 +48,7 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
       issues.error('SW2005', U(id), ['worker'], `Only one worker per race; '${id}' is a second one (the race worker is '${race.worker}').`, `Remove worker: true from '${id}'.`);
     }
   }
-  if (refBuilding(race, ['townhall'], race.townhall, `race '${race.id}', field 'townhall'`) && Bd(race.townhall).role !== 'townhall') {
+  if (hasBuilding(race.townhall) && Bd(race.townhall).role !== 'townhall') {
     issues.error('SW2006', race, ['townhall'], `Townhall '${race.townhall}' has role '${Bd(race.townhall).role}'.`, `Set role: 'townhall' on building '${race.townhall}'.`);
   }
 
@@ -65,12 +70,6 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
   }
 
   // --- building references & tech depth ----------------------------------------
-  for (const id of bIds) {
-    const b = Bd(id);
-    b.requires?.forEach((r, i) => refBuilding(b, ['requires', i], r, `${bLabel(id)}, field 'requires'`));
-    if (b.upgradeOf !== undefined) refBuilding(b, ['upgradeOf'], b.upgradeOf, `${bLabel(id)}, field 'upgradeOf'`);
-    b.trains?.forEach((u, i) => refUnit(b, ['trains', i], u, `${bLabel(id)}, field 'trains'`));
-  }
   // Tech level a building needs = max over its requirement chain (and upgrade source).
   const depthMemo = new Map<string, number>();
   const stack: string[] = [];
@@ -131,7 +130,7 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     const u = U(id);
     const label = unitLabel(id);
     let derived = 1;
-    if (u.from !== undefined && refBuilding(u, ['from'], u.from, `${label}, field 'from'`)) {
+    if (hasBuilding(u.from)) {
       const fb = Bd(u.from);
       if (!producers.has(fb.role)) {
         issues.error('SW2008', u, ['from'], `${label} is trained at '${u.from}', which has role '${fb.role}' and can't train units.`, `Use a building with role 'production' or 'townhall'.`);
@@ -145,18 +144,18 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
       }
       derived = Math.max(derived, techNeeded(u.from), fb.role === 'tech' ? fb.techLevel ?? 1 : 1);
     }
-    u.requires?.forEach((r, i) => {
-      if (refBuilding(u, ['requires', i], r, `${label}, field 'requires'`)) {
+    u.requires?.forEach((r) => {
+      if (hasBuilding(r)) {
         const rb = Bd(r);
         derived = Math.max(derived, techNeeded(r), rb.role === 'tech' ? rb.techLevel ?? 1 : 1);
       }
     });
-    if (u.morphFrom !== undefined && refUnit(u, ['morphFrom'], u.morphFrom, `${label}, field 'morphFrom'`)) {
+    if (hasUnit(u.morphFrom)) {
       derived = Math.max(derived, U(u.morphFrom).tier ?? 1);
       if (u.morphFrom === id) issues.error('SW2013', u, ['morphFrom'], `${label} morphs from itself.`, `Name a different unit, or remove morphFrom.`);
     }
     u.mergeFrom?.forEach((m, i) => {
-      if (!refUnit(u, ['mergeFrom', i], m, `${label}, field 'mergeFrom'`)) return;
+      if (!hasUnit(m)) return;
       derived = Math.max(derived, U(m).tier ?? 1);
       if (m === id) issues.error('SW2013', u, ['mergeFrom', i], `${label} merges from itself.`, `Name different units in mergeFrom.`);
     });
@@ -171,7 +170,7 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
       issues.error('SW2016', u, [], `${label} can't be obtained: it has no 'from', no 'morphFrom' or 'mergeFrom', and no ability summons it.`,
         `Add from: '<production building>' (e.g. '${bIds.find((b) => Bd(b).role === 'production') ?? race.townhall}').`);
     }
-    if (u.hangar && refUnit(u, ['hangar', 'unit'], u.hangar.unit, `${label}, field 'hangar.unit'`)) {
+    if (u.hangar && hasUnit(u.hangar.unit)) {
       const d = U(u.hangar.unit);
       const why = u.hangar.unit === id ? 'is the carrier itself'
         : d.from !== undefined || grows(d) ? 'can also be trained or grown'
@@ -292,11 +291,10 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
   for (const id of rIds) {
     const r = race.research[id]!;
     const label = `research '${id}'`;
-    if (refBuilding(r, ['at'], r.at, `${label}, field 'at'`) && !['research', 'tech', 'production', 'townhall'].includes(Bd(r.at).role)) {
+    if (hasBuilding(r.at) && !['research', 'tech', 'production', 'townhall'].includes(Bd(r.at).role)) {
       issues.error('SW2017', r, ['at'], `${label} is researched at '${r.at}', which has role '${Bd(r.at).role}'.`, `Use a 'research', 'tech' or 'production' building.`);
     }
-    r.requires?.forEach((x, i) => refBuilding(r, ['requires', i], x, `${label}, field 'requires'`));
-    if (!refUnit(r, ['unit'], r.unit, `${label}, field 'unit'`)) continue;
+    if (!hasUnit(r.unit)) continue;
     const u = U(r.unit);
     {
       const gateOf = (bid: string) => (race.buildings[bid] ? Math.max(techNeeded(bid), Bd(bid).role === 'tech' ? Bd(bid).techLevel ?? 1 : 1) : 1);
@@ -323,14 +321,6 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
       }
     }
   }
-  for (const id of unitIds) {
-    for (const [aid, a] of Object.entries(U(id).abilities ?? {})) {
-      if (a.research !== undefined && !race.research[a.research]) {
-        issues.error('SW2003', U(id), ['abilities', aid, 'research'], `Ability '${aid}' of unit '${id}' requires unknown research '${a.research}'.`, suggest(a.research, rIds, `Research in race '${race.id}'`));
-      }
-    }
-  }
-
   return { prices, defensePrices };
 }
 

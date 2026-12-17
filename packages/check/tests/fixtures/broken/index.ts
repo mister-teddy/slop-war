@@ -7,7 +7,7 @@ const b = kit<string, string, string>();
 const blob: Sprite = { parts: [{ shape: 'circle', x: 0, y: 0, r: 1, fill: 'team' }] };
 
 export default b.race({
-  id: 'broken', name: 'Broken', desc: 'Mistakes.', theme: 'test',
+  id: 'broken', name: 'Broken', desc: 'Mistakes.', theme: 'test', emblem: blob,
   mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
   worker: 'worker', townhall: 'hall',
   units: {

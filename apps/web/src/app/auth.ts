@@ -4,6 +4,7 @@
 import type { App } from './app.ts';
 import { saveSettings } from './settings.ts';
 import { h } from './ui.ts';
+import { modalHead } from '../components/modal.ts';
 import { savePendingTakeover, type PendingTakeover } from '../net/arena-api.ts';
 
 export interface AuthModalOptions {
@@ -116,12 +117,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
     const dialog = h(
       'div',
       { class: 'modal-box rts-bezel' },
-      h(
-        'div',
-        { class: 'modal-head' },
-        h('h2', {}, tab === 'login' ? 'Sign In' : 'Create Account'),
-        h('button', { class: 'qbtn', type: 'button', title: 'Close', onclick: () => close(true) }, '✕'),
-      ),
+      modalHead([tab === 'login' ? 'Sign In' : 'Create Account'], () => close(true)),
       opts.reason ? h('div', { class: 'notice info' }, opts.reason) : null,
       h(
         'div',

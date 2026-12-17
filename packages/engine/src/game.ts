@@ -244,6 +244,7 @@ export class Game {
     }
     this.events.push({
       k: 'death', id: e.id, def: e.def.id, owner: e.owner, x: e.x, y: e.y, air: e.air, building: e.isBuilding, r: e.r,
+      ...(killer ? { by: { def: killer.def.id, owner: killer.owner } } : {}),
     });
     // bunkers let their units out; transports take theirs down with them
     if (e.cargo.length) releaseCargo(this, e, killer, true);

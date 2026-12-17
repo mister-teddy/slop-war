@@ -1,32 +1,47 @@
-// Editor: tune any unit of any race with sliders, a table or code, checked and priced live by
-// the real @slopwar/check rules. A coding agent can pair over MCP (127.0.0.1 bridge) and edit
-// here too: its cursor drags the same sliders, every step lands in an activity rail the player
-// can pause and undo, so nobody needs to read code to follow along.
+// Editor: edit any unit or part of a race as code, checked and priced live by the real
+// @slopwar/check rules. A coding agent can pair over MCP (127.0.0.1 bridge) and edit here too:
+// every step lands in an activity rail the player can pause and undo.
 
-import { HOUSE_RACES, TIER_LIMITS, UNIT_BOUNDS, type BotCatalogEntry, type RaceDef, type Size, type Sprite, type UnitDef } from '@slopwar/api';
+import { type BotCatalogEntry, type BuildingDef, type RaceDef, type UnitDef } from '@slopwar/api';
 import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
 import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
-import { defaultFor, fieldsOf, infoAt, parseDocs, resolve } from '@slopwar/check/codex.ts';
-import { ABILITY, BUILDING, RACE, RESEARCH, UNIT, WEAPON, validate, type Obj, type Spec } from '@slopwar/check/schema.ts';
-import typesSource from '../../../../packages/api/src/types.ts?raw';
+import { BUILDING, RACE, RESEARCH, UNIT, validate, type Obj, type RefTo, type Spec } from '@slopwar/check/schema.ts';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
-import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
+import { ABILITY_DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data/index.ts';
+import { adaptRace, type AdaptedRace } from '@slopwar/engine/data/adapter.ts';
+import { entityInfo } from '../components/entity-panel.ts';
+import type { RaceId } from '@slopwar/engine/data/types.ts';
 import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
 import { drawSprite } from '@slopwar/render';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
-import { houseRaceList, ownContent } from '../net/content.ts';
+import { ownContent } from '../net/content.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { createBotMode } from './editor-bot.ts';
-import { emblemCanvas } from './emblem.ts';
+import { agentLogo, agentStack } from '../components/agent-logos.ts';
+import { emblemCanvas, emblemSprite } from '../components/emblem.ts';
+import { codeBar as codeBarOf, edHead, edRow, edSection, edTabs, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
+import { openCreate } from '../components/create-modal.ts';
+import { renderTechTree } from './techtree.ts';
+import { openMenu } from '../components/context-menu.ts';
+import { copyable } from '../components/copyable.ts';
+import { entityStage, stageKeyOf, type StageDef, type StageKey } from '../components/entity-stage.ts';
+import { dropNew, dropdown, pickFace, type DropItem } from '../components/dropdown.ts';
+import { newButton } from '../components/new-button.ts';
+import { publishButton } from '../components/publish-button.ts';
 import { unitSourceUrl } from './source-link.ts';
 import { replayReport } from './test-match.ts';
 import { h } from './ui.ts';
+import { pageHead } from '../components/shell.ts';
+import { renderSpec } from './spec.ts';
+import { renderBotSpec } from './bot-spec.ts';
+import { openModal } from '../components/modal.ts';
+import { icon as uiIcon } from '../components/icon.ts';
+import { loader } from '../components/loader.ts';
 
-type Tab = 'guided' | 'table' | 'code';
 type Def = UnitDef & Record<string, unknown>;
 /** An edited or new unit file: `replaces` names the race's unit it stands in for (none for a new unit). */
 interface Draft {
@@ -49,10 +64,11 @@ const MCP_JSON = `{
 }`;
 /** How each coding agent adds the MCP server. Agents that read an `mcpServers` JSON file share one tab. */
 const MCP_CLIENTS = [
-  { id: 'claude', label: 'Claude Code', file: null, tip: null, text: `claude mcp add slop-war -- npx -y ${MCP_PACKAGE}` },
-  { id: 'codex', label: 'Codex', file: null, tip: null, text: `codex mcp add slop-war -- npx -y ${MCP_PACKAGE}` },
+  { id: 'claude', logo: 'claude', label: 'Claude Code', file: null, tip: null, text: `claude mcp add slop-war -- npx -y ${MCP_PACKAGE}` },
+  { id: 'codex', logo: 'codex', label: 'Codex', file: null, tip: null, text: `codex mcp add slop-war -- npx -y ${MCP_PACKAGE}` },
   {
     id: 'json',
+    logo: 'antigravity',
     label: 'Antigravity / Cursor / JSON',
     file: 'mcp.json',
     tip: 'Cursor: ~/.cursor/mcp.json\nAntigravity: its mcp_config.json\nWindsurf, VS Code and others: their MCP config file\nNeeds Node 22+',
@@ -63,7 +79,6 @@ type McpClientId = (typeof MCP_CLIENTS)[number]['id'];
 const STORE_KEY = 'slopwar.editor.drafts.v2';
 const LEGACY_STORE_KEY = 'slopwar.editor.drafts.v1';
 const MCP_CLIENT_KEY = 'slopwar.editor.mcpClient';
-const SIZES: Size[] = ['small', 'medium', 'large', 'massive'];
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -101,16 +116,14 @@ const ICONS = {
 type IconId = keyof typeof ICONS;
 const icon = (id: IconId): HTMLElement => h('span', { class: 'ed-icon', html: ICONS[id] });
 
-const DOCS = parseDocs(typesSource);
-/** Hover text for a unit field: its path, type and range, and what it means. */
-const fieldTip = (def: Def, path: string): string => {
-  const at = infoAt(UNIT, splitPath(path), def, DOCS);
-  return at ? `${path}: ${at.type}${at.doc ? `\n${at.doc}` : ''}` : path;
-};
-/** Optional unit fields the Guided palette can add; art, sound and links to other ids are left to code. */
-const PART_SKIP = new Set(['from', 'morphFrom', 'mergeFrom', 'requires', 'worker', 'sound', 'modes']);
 /** A race's own entries besides units. `race` is its top-level fields (name, mechanics, ...). */
 type PartKind = 'race' | 'building' | 'research';
+type PartRef = { kind: PartKind; id: string };
+/** The open file: a unit, or a race file (its own fields, a building or a research). */
+type Open = { kind: 'unit'; id: string } | PartRef;
+const raceFile = (r: string): PartRef => ({ kind: 'race', id: r });
+const NO_UNIT = 'No unit is open: select_unit or read_file a unit first.';
+const withoutMedia = ({ art: _a, sound: _s, ...rest }: Def) => rest;
 type PartDef = Record<string, Json>;
 const RACE_FIELDS: Obj = { ...RACE, fields: Object.fromEntries(Object.entries(RACE.fields).filter(([k]) => !['units', 'buildings', 'research'].includes(k))) };
 const PART_SPEC: Record<PartKind, Spec> = { race: RACE_FIELDS, building: BUILDING, research: RESEARCH };
@@ -122,14 +135,6 @@ interface Fork {
   from: string;
   race: RaceDef;
 }
-const FIELD_ICON: Record<string, IconId> = { hp: 'hp', armor: 'armor', shields: 'shields', speed: 'speed', sight: 'sight', damage: 'damage', cooldown: 'cooldown', range: 'range', tier: 'tier', supply: 'supply' };
-const niceStep = (min: number, max: number, int?: boolean) => (int ? 1 : 10 ** Math.floor(Math.log10((max - min) / 100 || 0.01)));
-
-const NEW_PART: Record<string, { label: string; make: () => Json }> = {
-  weapons: { label: 'weapon', make: () => defaultFor(WEAPON) as Json },
-  abilities: { label: 'ability', make: () => ({ ...(defaultFor(ABILITY) as Record<string, Json>), cooldown: 10 }) },
-};
-
 // ------------------------------------------------------------------ paths
 
 const splitPath = (path: string): (string | number)[] => path.split('.').filter(Boolean).map((p) => (/^\d+$/.test(p) ? Number(p) : p));
@@ -196,9 +201,11 @@ function evaluateRace(race: RaceDef, edited: Set<string>, parts: { kind: PartKin
     const u = race.units[id];
     if (u) validate(u, UNIT, issues, u, [], `unit '${id}'`);
   }
+  const { units: _u, buildings: _b, research: _r, ...own } = race;
+  validate(own, RACE_FIELDS, issues, race, [], `race '${race.id}'`);
   for (const p of parts) {
-    const v = p.kind === 'race' ? race : (p.kind === 'building' ? race.buildings : race.research)[p.id];
-    if (v) validate(v, p.kind === 'race' ? RACE_FIELDS : PART_SPEC[p.kind], issues, v, [], `${p.kind} '${p.id}'`);
+    const v = p.kind === 'race' ? null : (p.kind === 'building' ? race.buildings : race.research)[p.id];
+    if (v) validate(v, PART_SPEC[p.kind], issues, v, [], `${p.kind} '${p.id}'`);
   }
   try {
     checkRace(race, issues);
@@ -277,12 +284,14 @@ function emit(v: unknown, path: (string | number)[], key: string, indent: string
   out.push({ text: `${indent}${arr ? ']' : '}'},`, path: '' });
 }
 
+const camel = (id: string) => id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+
 function unitSource(race: string, id: string, replaces: string | undefined, def: Def): string {
   const out: CodeLine[] = [
     { text: `import { defineUnit } from '@slopwar/api';`, path: '' },
-    { text: `import type ${race} from '../races/${race}/index.ts';`, path: '' },
+    { text: `import type ${camel(race)} from '../races/${race}/index.ts';`, path: '' },
     { text: '', path: '' },
-    { text: `export default defineUnit<typeof ${race}>({`, path: '' },
+    { text: `export default defineUnit<typeof ${camel(race)}>({`, path: '' },
     { text: `  id: ${lit(id)},`, path: '' },
     { text: `  baseRace: ${lit(race)},`, path: '' },
     ...(replaces ? [{ text: `  replaces: ${lit(replaces)},`, path: '' }] : []),
@@ -292,35 +301,17 @@ function unitSource(race: string, id: string, replaces: string | undefined, def:
   return out.map((l) => l.text).join('\n') + '\n';
 }
 
-// ------------------------------------------------------------------ sliders
-
-interface SliderSpec {
-  path: string;
-  icon: IconId;
-  min: number;
-  max: number;
-  step: number;
-}
-
-function slidersFor(def: Def): SliderSpec[] {
-  const out: SliderSpec[] = [
-    { path: 'supply', icon: 'supply', min: 0.5, max: 8, step: 0.5 },
-    { path: 'hp', icon: 'hp', min: UNIT_BOUNDS.hp[0], max: UNIT_BOUNDS.hp[1], step: 5 },
-    { path: 'armor', icon: 'armor', min: UNIT_BOUNDS.armor[0], max: UNIT_BOUNDS.armor[1], step: 1 },
-  ];
-  if (def.shields !== undefined) out.push({ path: 'shields', icon: 'shields', min: 0, max: 500, step: 5 });
-  out.push({ path: 'speed', icon: 'speed', min: UNIT_BOUNDS.speed[0], max: UNIT_BOUNDS.speed[1], step: 0.05 });
-  out.push({ path: 'sight', icon: 'sight', min: UNIT_BOUNDS.sight[0], max: UNIT_BOUNDS.sight[1], step: 0.5 });
-  (def.weapons ?? []).forEach((_, i) => {
-    out.push({ path: `weapons.${i}.damage`, icon: 'damage', min: UNIT_BOUNDS.weaponDamage[0], max: UNIT_BOUNDS.weaponDamage[1], step: 1 });
-    out.push({ path: `weapons.${i}.cooldown`, icon: 'cooldown', min: UNIT_BOUNDS.weaponCooldown[0], max: 5, step: 0.01 });
-    out.push({ path: `weapons.${i}.range`, icon: 'range', min: UNIT_BOUNDS.weaponRange[0], max: UNIT_BOUNDS.weaponRange[1], step: 0.1 });
-  });
-  return out;
+/** Leaf paths where `after` differs from `before`; art, sound and emblem show on the stage instead. */
+function changedLeaves(before: unknown, after: unknown, path = ''): { path: string; from: unknown; to: unknown }[] {
+  const nested = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !(Array.isArray(v) && v.every((x) => typeof x !== 'object'));
+  if (nested(before) && nested(after) && Array.isArray(before) === Array.isArray(after))
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .filter((k) => path || !['art', 'sound', 'emblem'].includes(k))
+      .flatMap((k) => changedLeaves(before[k], after[k], path ? `${path}.${k}` : k));
+  return JSON.stringify(before) === JSON.stringify(after) ? [] : [{ path, from: before, to: after }];
 }
 
 const fmt = (v: unknown): string => (typeof v === 'number' ? String(Math.round(v * 100) / 100) : v === undefined ? '∅' : typeof v === 'string' ? v : JSON.stringify(v));
-const snap = (v: number, step: number) => Math.round(v / step) * step;
 
 // ------------------------------------------------------------------ screen
 
@@ -332,7 +323,22 @@ interface Step {
   undone?: boolean;
 }
 
-export function createEditorScreen(app: App, start?: { race?: string; unit?: string }): { el: HTMLElement; dispose: () => void } {
+/** Where the Editor opens: a race and unit of yours, a house unit to copy, or a new race. */
+const ECONOMY = new Set(['townhall', 'supply', 'gas']);
+/** The economy core of `base`: its worker, town hall, and the supply and gas buildings that need nothing. */
+function emptyRace(base: RaceDef): RaceDef {
+  const keep = Object.entries(base.buildings).filter(([k, b]) => k === base.townhall || (ECONOMY.has(b.role) && !b.requires?.length && !b.upgradeOf));
+  return {
+    ...base,
+    units: { [base.worker]: base.units[base.worker]! },
+    buildings: Object.fromEntries(keep.map(([k, b]) => [k, { ...b, trains: b.trains?.filter((u) => u === base.worker) }])),
+    research: {},
+  };
+}
+
+export type EditorStart = { race?: string; unit?: string; newRace?: boolean };
+
+export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLElement; dispose: () => void } {
   // Your races only: forks kept in this browser, then your published races once they load.
   // House races (and anyone's) are what you fork from.
   const forks = new Map<string, Fork>();
@@ -345,20 +351,17 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const races = new Map<string, RaceDef>([...forks].map(([id, f]) => [id, f.race]));
   const raceIds = () => [...races.keys()];
   /** Races you can fork from: the house races and every race you have. */
-  const forkable = (): RaceDef[] => [...houseRaceList(), ...races.values()];
+  const forkable = (): RaceDef[] => [...new Map([...baseRaceIds().map((id) => [id, RACES[id]!.data] as const), ...races]).values()];
   /** Emblem of a race: a fork shows the one of the race it came from. */
-  const emblem = (r: string, px: number) => emblemCanvas((RACES[r] ? r : forks.get(r)?.from ?? null) as never, px);
+  const emblem = (r: string, px: number) => emblemCanvas(races.get(r)?.emblem ?? (RACES[r] ? (r as RaceId) : null), px);
+  const raceName = (r: string) => races.get(r)?.name ?? RACES[r]?.name ?? r;
+  const raceItems = (ids: readonly string[]): DropItem<string>[] => ids.map((r) => ({ key: r, face: (px: number) => pickFace(emblem(r, px), raceName(r)) }));
   let raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
-  const firstUnit = (r: string) => {
-    const units = Object.entries(races.get(r)?.units ?? {}).sort((a, b) => a[1].tier - b[1].tier);
-    return (units.find(([, u]) => !u.worker) ?? units[0])?.[0] ?? '';
-  };
-  let unitId = start?.unit && races.get(raceId)?.units[start.unit] ? start.unit : firstUnit(raceId);
-  // a house unit (the Field Manual's ✎) is something to copy into a race of yours
-  let picking = (start?.race && !races.has(start.race) ? (races.size ? 'unit' : 'race') : null) as 'race' | 'unit' | null;
+  /** The race opens first unless a unit was asked for. */
+  const startFile = (): Open => (start?.unit && races.get(raceId)?.units[start.unit] ? { kind: 'unit', id: start.unit } : raceFile(raceId));
+  let open: Open = startFile();
   const owner = () => app.arena.session?.handle ?? null;
   let mineBots: BotCatalogEntry[] = [];
-  let tab: Tab = 'guided';
   let disposed = false;
 
   let code: { key: string; ed: CodeEditor; spans: Map<string, Span> } | null = null;
@@ -397,16 +400,15 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     localStorage.setItem(STORE_KEY, JSON.stringify(out));
   };
 
-  const key = (r = raceId, u = unitId) => `${r}:${u}`;
-  const replacesOf = (r = raceId, u = unitId): string | undefined => (drafts.has(key(r, u)) ? drafts.get(key(r, u))!.replaces : u);
+  const key = (u: string, r = raceId) => `${r}:${u}`;
+  const replacesOf = (u: string, r = raceId): string | undefined => (drafts.has(key(u, r)) ? drafts.get(key(u, r))!.replaces : u);
   /** The race's own unit this file stands in for; undefined for a new unit. */
-  const baseDef = (r = raceId, u = unitId) => raceUnit(r, replacesOf(r, u));
-  const cur = (r = raceId, u = unitId): Def => drafts.get(key(r, u))?.unit ?? (races.get(r)!.units[u] as Def);
-  const isEdited = (r = raceId, u = unitId) => drafts.has(key(r, u));
-  const isNew = (r = raceId, u = unitId) => isEdited(r, u) && !replacesOf(r, u);
+  const baseDef = (u: string, r = raceId) => raceUnit(r, replacesOf(u, r));
+  const cur = (u: string, r = raceId): Def => drafts.get(key(u, r))?.unit ?? (races.get(r)!.units[u] as Def);
+  const isEdited = (u: string, r = raceId) => drafts.has(key(u, r));
+  const isNew = (u: string, r = raceId) => isEdited(u, r) && !replacesOf(u, r);
 
   // race parts: edits to a race's own fields, buildings and research, keyed `${race}:${kind}:${id}`
-  let part = null as { kind: PartKind; id: string } | null;
   let botMode = false;
   const partEdits = new Map<string, PartDef>();
   let savedParts: Record<string, PartDef> = {};
@@ -423,8 +425,8 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     savedParts = { ...notLoaded(savedParts), ...Object.fromEntries(partEdits) };
     localStorage.setItem(PARTS_KEY, JSON.stringify(savedParts));
   };
-  const partKey = (r = raceId, p = part!) => `${r}:${p.kind}:${p.id}`;
-  const partBase = (r = raceId, p = part!): PartDef => {
+  const partKey = (p: PartRef, r = raceId) => `${r}:${p.kind}:${p.id}`;
+  const partBase = (p: PartRef, r = raceId): PartDef => {
     const race = races.get(r) ?? RACES[r]!.data;
     if (p.kind === 'race') {
       const { units: _u, buildings: _b, research: _r, ...own } = race;
@@ -432,16 +434,9 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     }
     return (p.kind === 'building' ? race.buildings : race.research)[p.id] as unknown as PartDef;
   };
-  const partCur = (r = raceId, p = part!): PartDef => partEdits.get(partKey(r, p)) ?? partBase(r, p);
-  const writePart = (path: string, value: Json, live = false) => {
-    const next = setPath(partCur(), path, value);
-    if (same(next, partBase())) partEdits.delete(partKey());
-    else partEdits.set(partKey(), next);
-    version++;
-    if (!live) saveParts();
-  };
+  const partCur = (p: PartRef, r = raceId): PartDef => partEdits.get(partKey(p, r)) ?? partBase(p, r);
   /** Where the open file lives, for the Code tab. */
-  const viewKey = () => (part ? `@${partKey()}` : key());
+  const viewKey = () => (open.kind === 'unit' ? key(open.id) : `@${partKey(open)}`);
 
   const composed = (r = raceId): RaceDef => {
     let race = races.get(r)!;
@@ -469,79 +464,147 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   };
 
   /** Store `unit` as the current file, dropping the draft when it is the race's unit unchanged. */
-  const putDraft = (unit: Def, replaces = replacesOf(), live = false) => {
-    if (replaces === unitId && same(unit, raceUnit(raceId, replaces))) drafts.delete(key());
-    else drafts.set(key(), { ...(replaces ? { replaces } : {}), unit });
+  const putDraft = (u: string, unit: Def, replaces = replacesOf(u), live = false) => {
+    if (replaces === u && same(unit, raceUnit(raceId, replaces))) drafts.delete(key(u));
+    else drafts.set(key(u), { ...(replaces ? { replaces } : {}), unit });
     version++;
     if (!live) save();
   };
-  const write = (path: string, value: Json, live = false) => putDraft(setPath(cur(), path, value), replacesOf(), live);
+  const write = (u: string, path: string, value: Json, live = false) => putDraft(u, setPath(cur(u), path, value), replacesOf(u), live);
 
-  /** Rename the current unit file; returns why not, or null. */
-  const rename = (next: string, replaces = replacesOf()): string | null => {
-    if (next === unitId) return null;
+  /** Rename unit file `u`, which is open; returns why not, or null. */
+  const rename = (u: string, next: string, replaces = replacesOf(u)): string | null => {
+    if (next === u) return null;
     if (!SLUG_RE.test(next)) return 'a-z, 0-9 and -';
     if (composed().units[next] || (races.get(raceId)!.units[next] && replaces !== next)) return `'${next}' is taken`;
-    const d: Draft = drafts.get(key()) ?? { ...(replaces ? { replaces } : {}), unit: cur() };
-    const old = key();
+    const d: Draft = drafts.get(key(u)) ?? { ...(replaces ? { replaces } : {}), unit: cur(u) };
+    const old = key(u);
     drafts.delete(old);
-    unitId = next;
-    drafts.set(key(), d);
-    if (code?.key === old) code.key = key();
+    open = { kind: 'unit', id: next };
+    drafts.set(key(next), d);
+    if (code?.key === old) code.key = key(next);
     version++;
     save();
     return null;
   };
 
-  /** A new unit in the open race: a copy of `from` (any race's unit), or of the open one. */
-  const addUnit = (from?: { id: string; def: Def }) => {
-    const taken = (id: string) => !!composed().units[id] || !!races.get(raceId)!.units[id];
-    const stem = from?.id ?? 'new-unit';
-    let id = stem;
-    for (let i = 2; taken(id); i++) id = `${stem}-${i}`;
-    const unit = from ? clone(from.def) : ({ ...clone(cur()), name: 'New Unit' } as Def);
-    unitId = id;
-    drafts.set(key(), { unit });
+  /** A new unit file `stem` (or a free variant) in the open race. */
+  const addUnit = (stem: string, unit: Def) => {
+    const id = freeId(stem, (x) => !!composed().units[x] || !!races.get(raceId)!.units[x]);
+    open = { kind: 'unit', id };
+    drafts.set(key(id), { unit });
     version++;
     save();
   };
 
-  /** A new race of yours, copied from a house race or one of yours (drafts included). */
-  const forkRace = (from: string) => {
-    const base = races.has(from) ? composed(from) : RACES[from]!.data;
-    let id = `my-${from.replace(/^my-/, '')}`;
-    for (let i = 2; races.has(id) || RACE_IDS.includes(id); i++) id = `my-${from.replace(/^my-/, '')}-${i}`;
-    const race = { ...clone(base), id, name: `My ${base.name.replace(/^My /, '')}` };
-    forks.set(id, { from: forks.get(from)?.from ?? from, race });
-    saveForks();
-    races.set(id, race);
-    raceId = id;
-    unitId = firstUnit(id);
-    part = null;
-    picking = null;
-    version++;
+  /** A unit from another race trains at a building of this one. */
+  const fitUnit = (u: Def): Def => (u.from && !composed().buildings[u.from] ? { ...u, from: composed().townhall } : u);
+  const emptyUnit = (d: Def, name: string): Def =>
+    fitUnit({ name, desc: name, tier: 1, supply: 1, hp: 40, armor: 0, ...(composed().mechanics.sustain === 'shields' ? { shields: 20 } : {}), speed: d.speed, sight: d.sight, size: d.size, attributes: d.attributes, art: d.art, ...(d.from ? { from: d.from } : {}), ...(d.air ? { air: true } : {}) } as Def);
+
+  const allRaces = (): RaceDef[] => forkable().map((r) => (races.has(r.id) ? composed(r.id) : r));
+  const afterCreate = () => {
+    renderAll();
+    return null;
   };
 
-  /** Back to the race's unit, or gone for a new one. */
-  const resetUnit = () => {
-    const replaces = replacesOf();
-    drafts.delete(key());
-    unitId = replaces ?? firstUnit(raceId);
+  const newRace = () =>
+    openCreate(app, {
+      title: 'New race',
+      icon: 'race',
+      name: 'My Race',
+      art: { items: [...baseRaceIds().map((r) => ({ key: r, tip: raceName(r), face: (px: number) => [emblem(r, px)] })), { key: '', tip: 'Draw it later in Code or with an agent', face: (px: number) => [uiIcon('code', px * 0.6)] }], cur: baseRaceIds()[0]! },
+      from: { items: raceItems(forkable().map((r) => r.id)), cur: baseRaceIds()[0]! },
+      create: (m) => {
+        const src = m.empty ? m.art || baseRaceIds()[0]! : m.from;
+        const base = races.has(src) ? composed(src) : RACES[src]!.data;
+        const id = freeId(slugOf(m.name), (x) => races.has(x) || RACE_IDS.includes(x));
+        const race = { ...clone(m.empty ? emptyRace(base) : base), id, name: m.name, emblem: m.art ? emblemSprite(m.art as RaceId) : { parts: [] } };
+        forks.set(id, { from: forks.get(m.from)?.from ?? m.from, race });
+        saveForks();
+        races.set(id, race);
+        raceId = id;
+        open = raceFile(id);
+        version++;
+        return afterCreate();
+      },
+    });
+
+  const newUnit = (cur?: string) => {
+    if (!races.has(raceId)) return newRace();
+    const all = allRaces().flatMap((r) => Object.entries(r.units).sort((a, b) => a[1].tier - b[1].tier).map(([id, u]) => ({ key: `${r.id}:${id}`, id, def: u as Def, race: r.name })));
+    openCreate(app, {
+      title: 'New unit',
+      icon: 'unit',
+      name: 'New Unit',
+      from: { items: all.map((u) => ({ key: u.key, face: (px: number) => pickFace(thumb(u.def, px), String(u.def.name), u.race) })), cur: cur && all.some((u) => u.key === cur) ? cur : open.kind === 'unit' ? `${raceId}:${open.id}` : all[0]!.key },
+      emptyFrom: true,
+      create: (m) => {
+        const src = all.find((u) => u.key === m.from)!;
+        addUnit(slugOf(m.name), m.empty ? emptyUnit(src.def, m.name) : fitUnit({ ...clone(src.def), name: m.name }));
+        return afterCreate();
+      },
+    });
+  };
+
+  const newPart = (kind: 'building' | 'research') => {
+    const race = composed();
+    const all = allRaces().flatMap((r) => Object.entries(kind === 'building' ? r.buildings : r.research).map(([id, d]) => ({ key: `${r.id}:${id}`, def: d as unknown as Record<string, unknown>, race: r.name })));
+    const keepIds = (ids: unknown, have: object) => (Array.isArray(ids) ? ids.filter((x) => x in have) : undefined);
+    const make = (d: Record<string, unknown>, name: string, empty: boolean): PartDef => {
+      if (kind === 'building') {
+        const b = d as unknown as RaceDef['buildings'][string];
+        return (empty
+          ? { name, desc: name, role: b.role, footprint: b.footprint, hp: b.hp, armor: b.armor, art: b.art }
+          : { ...clone(b), name, trains: keepIds(b.trains, race.units), requires: keepIds(b.requires, race.buildings), upgradeOf: b.upgradeOf && race.buildings[b.upgradeOf] ? b.upgradeOf : undefined }) as unknown as PartDef;
+      }
+      const r = d as unknown as RaceDef['research'][string];
+      const at = race.buildings[r.at] ? r.at : race.townhall;
+      const unit = race.units[r.unit] ? r.unit : race.worker;
+      return (empty ? { name, desc: name, at, tier: 1, unit } : { ...clone(r), name, at, unit, requires: keepIds(r.requires, race.buildings) }) as unknown as PartDef;
+    };
+    const label = kind === 'building' ? 'building' : 'research';
+    openCreate(app, {
+      title: `New ${label}`,
+      icon: kind,
+      name: kind === 'building' ? 'New Building' : 'New Research',
+      from: {
+        items: all.map((x) => ({ key: x.key, face: (px: number) => pickFace(kind === 'building' ? thumb({ art: x.def.art } as UnitDef, px) : uiIcon('research', px * 0.7), String(x.def.name), x.race) })),
+        cur: all.find((x) => x.key.startsWith(`${raceId}:`))?.key ?? all[0]!.key,
+      },
+      emptyFrom: kind === 'building',
+      create: (m) => {
+        const id = freeId(slugOf(m.name), (x) => x in race.buildings || x in race.research);
+        const p = { kind, id };
+        partEdits.set(partKey(p), JSON.parse(JSON.stringify(make(all.find((x) => x.key === m.from)!.def, m.name, m.empty))) as PartDef);
+        open = p;
+        version++;
+        saveParts();
+        return afterCreate();
+      },
+    });
+  };
+
+  /** Back to the race's unit, or gone for a new one; when it was open, open what is left (the unit, else the race). */
+  const resetUnit = (u: string) => {
+    const replaces = replacesOf(u);
+    drafts.delete(key(u));
+    if (open.kind === 'unit' && open.id === u) open = replaces ? { kind: 'unit', id: replaces } : raceFile(raceId);
     version++;
     save();
   };
 
-  const source = () => unitSource(raceId, unitId, replacesOf(), cur());
+  const source = (u: string) => unitSource(raceId, u, replacesOf(u), cur(u));
 
   const state = (): EditorState => {
     if (!races.has(raceId)) throw new Error('No race of yours is open. The player starts one with + in the race strip (a copy of a house race).');
     const ev = evaluate();
-    const { art: _a, sound: _s, ...def } = cur();
+    const unit = open.kind === 'unit' ? open.id : null;
     const units: UnitSummary[] = Object.entries(composed().units).map(([id, u]) => ({
       id,
       name: u.name,
       tier: u.tier,
-      edited: isEdited(raceId, id),
+      edited: isEdited(id),
       errors: (ev.issues.get(id) ?? []).filter((i) => i.severity === 'error').length,
     }));
     const rd = composed();
@@ -552,60 +615,56 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       buildings: Object.keys(rd.buildings),
       research: Object.keys(rd.research),
       bots: bots.slots(),
-      unit: unitId,
-      def: clone(def) as { [k: string]: Json },
-      price: ev.prices.get(unitId) ?? null,
-      issues: ev.issues.get(unitId) ?? [],
+      unit,
+      def: unit ? (clone(withoutMedia(cur(unit))) as { [k: string]: Json }) : null,
+      price: unit ? ev.prices.get(unit) ?? null : null,
+      issues: unit ? ev.issues.get(unit) ?? [] : [],
     };
   };
 
   // ------------------------------------------------------------ DOM skeleton
 
   const root = h('div', { class: 'screen ed-screen' });
-  const head = h('header', { class: 'page-head rts-bezel' });
+  let head = h('header', {});
   const left = h('nav', { class: 'ed-left rts-bezel', 'aria-label': 'Units' });
   const main = h('section', { class: 'ed-main rts-bezel' });
   const right = h('aside', { class: 'ed-right rts-bezel' });
   const cursor = h('div', { class: 'ed-cursor', html: `${ICONS.select}<span class="ed-cursor-tag"></span>` });
   root.append(head, h('div', { class: 'ed-body' }, left, main, right), cursor);
 
-  const stageArt = (): Sprite | undefined => {
-    if (!part) return cur().art;
-    const v = partCur() as Record<string, unknown>;
-    if (part.kind === 'research') return composed().units[String(v.unit)]?.art;
-    return (part.kind === 'race' ? v.emblem : v.art) as Sprite | undefined;
+  /** When each stage element last changed, so it glows. */
+  const pulses = new Map<StageKey, number>();
+  const glow = (k: StageKey) => Math.max(0, 1 - (performance.now() - (pulses.get(k) ?? -1e9)) / 1500);
+  /** The open file on the stage: a research shows the unit it improves. */
+  const stageDef = (): StageDef | undefined => {
+    const o = open;
+    if (o.kind === 'unit') return cur(o.id);
+    const v = partCur(o) as Record<string, unknown>;
+    return o.kind === 'research' ? composed().units[String(v.unit)] : o.kind === 'building' ? (v as unknown as BuildingDef) : undefined;
   };
+  const stage = () => entityStage(app, stageDef, glow);
 
-  // stage canvas, animated
-  const stage = h('canvas', { class: 'ed-stage' }) as HTMLCanvasElement;
-  let raf = 0;
-  const drawStage = (now: number) => {
-    if (disposed) return;
-    raf = requestAnimationFrame(drawStage);
-    const c = stage;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = c.clientWidth;
-    const hh = c.clientHeight;
-    if (!w || !hh) return;
-    if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
-    if (c.height !== Math.round(hh * dpr)) c.height = Math.round(hh * dpr);
-    const ctx = c.getContext('2d')!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, hh);
-    const art = stageArt();
-    const hex = TEAM_COLORS[1]?.main ?? '#4ecbff';
-    const radius = Math.min(w, hh) / 2 / 1.6;
-    ctx.strokeStyle = `${hex}33`;
-    ctx.beginPath();
-    ctx.arc(w / 2, hh / 2, radius, 0, Math.PI * 2);
-    ctx.stroke();
-    try {
-      if (art) drawSprite(ctx, art, { x: w / 2, y: hh / 2, radius, team: hex, anim: 'idle', time: now / 1000, facing: part ? 0 : (now / 1000) * 0.5 });
-    } catch {
-      /* art mid-edit */
+  let adaptedCache: { r: string; version: number; a: AdaptedRace | null } | null = null;
+  /** The engine's view of the open race, drafts applied; null while it doesn't adapt mid-edit. */
+  const adapted = (): AdaptedRace | null => {
+    if (adaptedCache?.r !== raceId || adaptedCache.version !== version) {
+      let a: AdaptedRace | null = null;
+      try {
+        a = adaptRace(composed());
+      } catch {
+        /* its issues say why */
+      }
+      adaptedCache = { r: raceId, version, a };
     }
+    return adaptedCache.a;
   };
-  raf = requestAnimationFrame(drawStage);
+  /** The same facts the Wiki shows, from the draft. */
+  const info = (building: boolean, id: string): HTMLElement | null => {
+    const a = adapted();
+    const d = a?.defs.find((x) => x.key === id && (x.kind === 'building') === building);
+    if (!a || !d) return null;
+    return entityInfo(d, { def: (k) => a.defs.find((x) => x.id === k), ability: (k) => a.abilities.find((x) => x.id === k) ?? ABILITY_DEFS[k], research: (k) => a.research.find((x) => x.id === k) });
+  };
 
   const thumb = (def: UnitDef, px: number): HTMLCanvasElement => {
     const c = h('canvas', { class: 'ed-thumb' }) as HTMLCanvasElement;
@@ -633,7 +692,6 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   const agentName = () => link?.agent || 'Agent';
 
   const renderHead = () => {
-    head.innerHTML = '';
     const status = link?.status;
     const chip =
       link && status === 'paired'
@@ -645,17 +703,12 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
             h('b', {}, agentName()),
           )
         : link
-          ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), `${link.code} · ${status === 'unreachable' ? '⚠' : '…'}`)
-          : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, icon('agent'), 'Connect agent');
-    head.append(
-      h(
-        'div',
-        { class: 'page-head-left' },
-        h('button', { type: 'button', class: 'qbtn back-btn', onclick: () => { app.audio.ui('click'); app.back(); } }, '← Back'),
-        h('h1', { class: 'page-title' }, 'Editor'),
-      ),
-      h('div', { class: 'page-head-right' }, chip),
-    );
+          ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), link.code, status === 'unreachable' ? uiIcon('warn', 14) : loader())
+          : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, 'Connect', agentStack(18));
+    const spec = h('button', { type: 'button', class: 'mbtn compact', onclick: openSpec }, uiIcon('book', 14), 'Spec');
+    const next = pageHead(app, 'Editor', () => app.back(), wiki, spec, chip);
+    head.replaceWith(next);
+    head = next;
   };
 
   const connectBody = h('div', { class: 'ed-connect-body' });
@@ -665,7 +718,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     const s = link.status;
     connectBody.innerHTML = '';
     const client = MCP_CLIENTS.find((c) => c.id === mcpClient) ?? MCP_CLIENTS[0];
-    const copy = h('button', { type: 'button', class: 'chip-btn ed-cmd-copy', title: 'Copy', onclick: () => void navigator.clipboard?.writeText(client.text).then(() => (copy.textContent = '✓')) }, '⧉');
+    const copy = h('button', { type: 'button', class: 'chip-btn ed-cmd-copy', 'data-tip': 'Copy', onclick: () => void navigator.clipboard?.writeText(client.text).then(() => copy.replaceChildren(uiIcon('check', 14))) }, uiIcon('copy', 14));
     const cmd = h(
       'div',
       { class: 'ed-cmd' + (client.file ? ' file' : '') },
@@ -688,6 +741,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
               renderConnect();
             },
           },
+          agentLogo(c.logo, 14),
           c.label,
         ),
       ),
@@ -698,7 +752,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         'div',
         { class: 'ed-step' },
         h('span', { class: 'ed-step-n' }, '2'),
-        h('div', { class: 'ed-pair' }, ...[...link.code].map((c) => h('span', {}, c))),
+        copyable(h('button', { type: 'button', class: 'ed-pair' }, ...[...link.code].map((c) => h('span', {}, c))), link.code),
       ),
       h(
         'div',
@@ -720,10 +774,24 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
                   '?',
                 ),
               ]
-            : [h('span', { class: 'ed-pulse' }), h('span', {}, `Tell your agent: pair ${link.code}`)]),
+            : [h('span', { class: 'ed-pulse' }), copyable(h('button', { type: 'button', class: 'ed-say' }, `Tell your agent: pair ${link.code}`), `pair ${link.code}`)]),
       ),
     );
   };
+
+  /** The race the Wiki opens on: the one you are working with, or for a fork the race it came from. */
+  const wikiRace = (): RaceId => {
+    const r = botMode ? bots.testRace() : forks.get(raceId)?.from ?? raceId;
+    return (RACES[r] ? r : baseRaceIds()[0]!) as RaceId;
+  };
+  const wiki = h('button', { type: 'button', class: 'mbtn compact', onclick: () => { app.audio.ui('click'); app.manualScreen(true, () => {}, wikiRace()); } });
+  const syncWiki = () => wiki.replaceChildren(emblemCanvas(wikiRace(), 16), 'Wiki');
+
+  function openSpec(): void {
+    app.audio.ui('click');
+    const spec = botMode ? renderBotSpec(app) : renderSpec(app);
+    openModal(app, 'modal-wide ed-spec-box', [uiIcon('book'), ' Spec'], [spec.el], { head: [spec.nav] });
+  }
 
   function openConnect(): void {
     app.audio.ui('click');
@@ -739,17 +807,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       link.open();
     }
     renderConnect();
-    const box = h(
-      'div',
-      { class: 'screen overlay modal-backdrop' },
-      h(
-        'div',
-        { class: 'modal-box rts-bezel ed-connect-box' },
-        h('div', { class: 'modal-head' }, h('h2', {}, icon('agent'), ' Connect agent'), h('button', { type: 'button', class: 'qbtn', onclick: () => closeConnect?.() }, '✕')),
-        connectBody,
-      ),
-    );
-    closeConnect = app.modal(box, { onClose: () => (closeConnect = null) });
+    closeConnect = openModal(app, 'ed-connect-box', [icon('agent'), ' Connect agent'], [connectBody], { onClose: () => (closeConnect = null) });
   }
 
   const waitIfPaused = async () => {
@@ -779,75 +837,36 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     renderRail();
   };
 
-  /** Where `path` shows in the current tab, switching tab when following the agent. */
+  /** The code line `path` is on, once the editor has caught up. */
   const targetFor = async (path: string): Promise<HTMLElement | null> => {
-    const inGuided = slidersFor(cur()).some((s) => s.path === path) || path === 'tier' || path === 'size';
-    if (follow && tab !== 'guided' && inGuided) setTab('guided');
-    if (follow && tab === 'guided' && !inGuided) setTab('table');
     await sleep(30);
-    const q = (sel: string) => main.querySelector<HTMLElement>(sel);
-    if (tab === 'guided') return q(`[data-path="${CSS.escape(path)}"]`);
-    if (tab === 'table') return q(`tr[data-path="${CSS.escape(path)}"]`) ?? q(`tr[data-path^="${CSS.escape(path)}."]`);
     const at = code?.spans.get(path);
     return at ? code!.ed.lineAt(at.from) : null;
   };
 
   const agentSet = async (change: FieldChange) => {
     await waitIfPaused();
+    const o = open;
+    if (o.kind !== 'unit') throw new Error(NO_UNIT);
+    const u = o.id;
     const { path, value } = change;
-    const from = getPath(cur(), path) as Json | undefined;
-    const iconId: IconId = (slidersFor(cur()).find((s) => s.path === path)?.icon ?? (path === 'tier' ? 'tier' : path === 'size' ? 'size' : 'edit'));
-    const step: Step = { icon: iconId, text: `${path} ${fmt(from)} → ${fmt(value)}`, live: true };
+    const from = getPath(cur(u), path) as Json | undefined;
+    const step: Step = { icon: 'edit', text: `${path} ${fmt(from)} → ${fmt(value)}`, live: true };
     pushStep(step);
     const el = await targetFor(path);
     scrollTo(el);
-    if (el) await moveCursor(el.querySelector('input, button.on, .ed-val') ?? el);
-    if (typeof from === 'number' && typeof value === 'number' && tab === 'guided' && el) {
-      // drag: the value glides, the cursor rides the slider thumb
-      const input = el.querySelector<HTMLInputElement>('input[type=range]');
-      const t0 = performance.now();
-      const dur = 850;
-      await new Promise<void>((res) => {
-        const tick = (t: number) => {
-          if (disposed) return res();
-          const k = Math.min(1, (t - t0) / dur);
-          const e = 1 - Math.pow(1 - k, 3);
-          const v = from + (value - from) * e;
-          write(path, Math.round(v * 100) / 100, true);
-          if (input) {
-            input.value = String(v);
-            const r = input.getBoundingClientRect();
-            const f = (Math.min(Math.max(v, +input.min), +input.max) - +input.min) / (+input.max - +input.min || 1);
-            cursor.style.transition = 'none';
-            cursor.style.transform = `translate(${r.left + f * r.width - 4}px, ${r.top + 2}px)`;
-            const val = el.querySelector('.ed-val');
-            if (val) val.textContent = fmt(v);
-          }
-          renderRight();
-          k < 1 ? requestAnimationFrame(tick) : res();
-        };
-        requestAnimationFrame(tick);
-      });
-    }
-    write(path, value);
+    if (el) await moveCursor(el);
+    write(u, path, value);
     renderAll();
     const after = await targetFor(path);
     flash(after);
-    const delta = after?.querySelector<HTMLElement>('.ed-delta');
-    if (delta && typeof from === 'number' && typeof value === 'number') {
-      delta.textContent = `${value > from ? '+' : ''}${fmt(value - from)}`;
-      delta.classList.add('on');
-    }
     step.live = false;
-    const u = unitId;
     const r = raceId;
     step.undo = () => {
-      const keep = { r: raceId, u: unitId };
+      const keep = raceId;
       raceId = r;
-      unitId = u;
-      write(path, from === undefined ? null : from);
-      raceId = keep.r;
-      unitId = keep.u;
+      write(u, path, from === undefined ? null : from);
+      raceId = keep;
       step.undone = true;
       renderAll();
     };
@@ -866,11 +885,11 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       if (race !== raceId) {
         await moveCursor(left.querySelector(`[data-race="${race}"]`));
         raceId = race;
+        open = raceFile(race);
         renderAll();
       }
       await moveCursor(left.querySelector(`[data-unit="${unit}"]`));
-      unitId = unit;
-      part = null;
+      open = { kind: 'unit', id: unit };
       renderAll();
       return state();
     },
@@ -881,9 +900,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     },
     reset: async () => {
       await waitIfPaused();
-      pushStep({ icon: 'reset', text: `reset ${unitId}`, live: false });
-      await moveCursor(right.querySelector('.ed-reset'));
-      resetUnit();
+      if (open.kind !== 'unit') throw new Error(NO_UNIT);
+      const u = open.id;
+      pushStep({ icon: 'reset', text: `reset ${u}`, live: false });
+      resetUnit(u);
       renderAll();
       return state();
     },
@@ -911,17 +931,17 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         if (!races.has(r) && RACES[r]) return readOnly(r, f);
       }
       await openFile(f, follow, false);
-      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id, follow), issues: [] };
+      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id), issues: [] };
       return openedFile();
     },
     write: async ({ file: f, source: text }: { file: FileRef; source: string }): Promise<EditorFile> => {
       await openFile(f, true, true);
-      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id, true, text), issues: [] };
+      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id, text), issues: [] };
       for (let i = 0; i < 100 && !(code && code.key === viewKey()); i++) await sleep(30);
       if (!code) throw new Error('The Code tab did not open.');
       await moveCursor(code.ed.view.dom);
       code.ed.setText(text);
-      const problem = part ? await applyPartCode(text) : await applyCode(text);
+      const problem = open.kind === 'unit' ? await applyCode(text) : await applyPartCode(text);
       cursor.classList.remove('on');
       const out = openedFile();
       return problem ? { ...out, source: text, issues: [{ code: 'SW0000', severity: 'error', message: problem, path: [] }, ...out.issues] } : out;
@@ -936,10 +956,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       if (!def) throw new Error(`Race '${r}' has no unit '${f.id}'. Units: ${Object.keys(rd.units).join(', ')}.`);
       return { file: `${r}/units/${f.id}.ts`, source: unitSource(r, f.id, undefined, def as Def), issues: [] };
     }
-    if (f.kind === 'race') return { file: `${r}/index.ts`, source: partSource(r, { kind: 'race', id: r }), issues: [] };
+    if (f.kind === 'race') return { file: `${r}/index.ts`, source: partSource(raceFile(r), r), issues: [] };
     const have = f.kind === 'building' ? rd.buildings : rd.research;
     if (!have[f.id]) throw new Error(`Race '${r}' has no ${f.kind} '${f.id}'. Ids: ${Object.keys(have).join(', ')}.`);
-    return { file: `${r}/${f.kind === 'building' ? 'buildings' : 'research'}/${f.id}.ts`, source: partSource(r, { kind: f.kind, id: f.id }), issues: [] };
+    return { file: `${r}/${f.kind === 'building' ? 'buildings' : 'research'}/${f.id}.ts`, source: partSource({ kind: f.kind, id: f.id }, r), issues: [] };
   };
 
   /** Open a file in the Editor for an agent: a unit, building, research, race fields or a bot. */
@@ -961,315 +981,76 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     botMode = false;
     raceId = r;
     if (f.kind === 'unit') {
-      part = null;
-      if (rd.units[f.id]) unitId = f.id;
-      else addUnit();
-    } else part = { kind: f.kind, id: f.kind === 'race' ? r : f.id };
+      if (rd.units[f.id]) open = { kind: 'unit', id: f.id };
+      else addUnit(f.id, { ...clone(open.kind === 'unit' && rd.units[open.id] ? cur(open.id) : (rd.units[rd.worker] as Def)), name: 'New Unit' } as Def);
+    } else open = { kind: f.kind, id: f.kind === 'race' ? r : f.id };
     pushStep({ icon: 'code', text: openedFile().file, live: false });
-    if (showCode) tab = 'code';
     renderAll();
   };
 
   const openedFile = (): EditorFile => {
-    if (!part) return { file: `${raceId}/units/${unitId}.ts`, source: source(), issues: (evaluate().issues.get(unitId) ?? []).filter((i) => i.severity !== 'info') };
-    const name = part.kind === 'race' ? 'index' : `${part.kind === 'building' ? 'buildings' : 'research'}/${part.id}`;
-    return { file: `${raceId}/${name}.ts`, source: partSource(), issues: partIssues() };
+    const o = open;
+    if (o.kind === 'unit') return { file: `${raceId}/units/${o.id}.ts`, source: source(o.id), issues: (evaluate().issues.get(o.id) ?? []).filter((i) => i.severity !== 'info') };
+    const name = o.kind === 'race' ? 'index' : `${o.kind === 'building' ? 'buildings' : 'research'}/${o.id}`;
+    return { file: `${raceId}/${name}.ts`, source: partSource(o), issues: partIssues(o) };
   };
 
   // ------------------------------------------------------------ left: races + units
 
-  const raceBtn = (r: string, on: boolean, pick: () => void) =>
-    h(
-      'button',
-      { type: 'button', class: 'ed-race' + (on ? ' on' : ''), 'data-race': r, 'data-tip': races.get(r)?.name ?? RACES[r]?.name ?? r, onclick: () => { app.audio.ui('click'); pick(); renderAll(); } },
-      emblem(r, 26),
-    );
-  /** Races a bot can play in ⚔ Test: yours, then the house ones. */
-  const testRaces = () => [...new Set([...raceIds(), ...HOUSE_RACES])];
+  /** Races a bot can play in Test: yours, then the house ones. */
+  /** Your races, then every race Skirmish offers. */
+  const testRaces = () => [...new Set([...raceIds(), ...baseRaceIds()])];
 
   const renderLeft = () => {
-    left.innerHTML = '';
-    const strip = h(
-      'div',
-      { class: 'ed-races' },
-      ...raceIds().map((r) =>
-        raceBtn(r, r === raceId && picking !== 'race', () => {
-          raceId = r;
-          unitId = firstUnit(r);
-          part = null;
-          picking = null;
-        }),
-      ),
-      h('button', { type: 'button', class: 'ed-race ed-race-add' + (picking === 'race' ? ' on' : ''), 'data-tip': 'New race', 'aria-label': 'New race', onclick: () => { app.audio.ui('click'); picking = 'race'; renderAll(); } }, icon('plus')),
-    );
-    const modes = h(
-      'div',
-      { class: 'seg-tabs fill' },
-      ...([
-        [false, '🧬', 'Races'],
-        [true, '🤖', 'Bots'],
-      ] as const).map(([bot, ic, label]) =>
-        h('button', { type: 'button', class: botMode === bot ? 'active' : '', 'data-mode': bot ? 'bots' : 'races', onclick: () => { app.audio.ui('click'); botMode = bot; renderAll(); } }, ic, ' ', label),
-      ),
-    );
-    if (botMode) {
-      const tied = bots.raceOf();
-      const testStrip = tied
-        ? h('div', { class: 'ed-races wrap locked', 'data-tip': '🔒' }, raceBtn(tied, true, () => {}))
-        : h('div', { class: 'ed-races wrap' }, ...testRaces().map((r) => raceBtn(r, r === botRace, () => (botRace = r))));
-      left.append(modes, testStrip, bots.left());
-      return;
-    }
-    if (!races.has(raceId) || picking === 'race') {
-      left.append(modes, strip);
-      return;
-    }
+    const modes = edTabs(app, [['races', 'race', 'Races'], ['bots', 'bot', 'Bots']] as const, botMode ? 'bots' : 'races', (m) => { botMode = m === 'bots'; renderAll(); });
+    modes.classList.add('fill');
+    if (botMode) return left.replaceChildren(modes, bots.left());
+    if (!races.has(raceId)) return left.replaceChildren(modes, newButton(app, 'New race', newRace));
     const ev = evaluate();
-    const units = Object.entries(composed().units).sort((a, b) => a[1].tier - b[1].tier || String(a[1].name).localeCompare(String(b[1].name)));
-    const list = h(
-      'div',
-      { class: 'ed-units' },
-      ...units.map(([id, u]) => {
-        const errs = (ev.issues.get(id) ?? []).some((i) => i.severity === 'error');
-        return h(
-          'button',
-          {
-            type: 'button',
-            class: 'ed-unit' + (id === unitId && !part ? ' on' : ''),
-            'data-unit': id,
-            onclick: () => {
-              app.audio.ui('click');
-              unitId = id;
-              part = null;
-              picking = null;
-              renderAll();
-            },
-          },
-          h('span', { class: `ed-tier t${u.tier}` }, `T${u.tier}`),
-          thumb(u, 24),
-          h('span', { class: 'ed-unit-name' }, String(u.name ?? id)),
-          isEdited(raceId, id) ? h('span', { class: 'ed-dot edited', title: 'Edited' }) : null,
-          errs ? h('span', { class: 'ed-dot bad', title: 'Problems' }) : null,
-        );
-      }),
-    );
-    list.appendChild(
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'ed-unit ed-add',
-          title: 'New unit',
-          'aria-label': 'New unit',
-          onclick: () => {
-            app.audio.ui('click');
-            part = null;
-            picking = 'unit';
-            renderAll();
-          },
-        },
-        icon('plus'),
-      ),
-    );
     const race = composed();
-    const partBtn = (kind: PartKind, id: string, label: string, art: Sprite | undefined, badge: string) => {
-      const p = { kind, id };
-      const errs = (ev.issues.get(kind === 'race' ? '@race:' : `@${kind}:${id}`) ?? []).some((i) => i.severity === 'error');
-      return h(
-        'button',
-        {
-          type: 'button',
-          class: (kind === 'race' ? 'ed-race-name' : 'ed-unit') + (part?.kind === kind && part.id === id ? ' on' : ''),
-          'data-part': `${kind}:${id}`,
-          onclick: () => {
-            app.audio.ui('click');
-            part = p;
-            picking = null;
-            renderAll();
-          },
-        },
-        kind === 'race' ? emblem(raceId, 18) : art ? thumb({ art } as UnitDef, 24) : h('span', { class: 'ed-tier' }, badge),
-        h('span', { class: 'ed-unit-name' }, label),
-        kind === 'race' ? icon('edit') : null,
-        partEdits.has(partKey(raceId, p)) ? h('span', { class: 'ed-dot edited', 'data-tip': 'Edited' }) : null,
-        errs ? h('span', { class: 'ed-dot bad', 'data-tip': 'Problems' }) : null,
-      );
+    const bad = (k: string) => (ev.issues.get(k) ?? []).some((i) => i.severity === 'error');
+    const partRow = (kind: 'building' | 'research', id: string, name: string, art: Node) => {
+      const on = open.kind === kind && open.id === id;
+      const p: PartRef = { kind, id };
+      const edited = partEdits.has(partKey(p));
+      const reset = () => {
+        partEdits.delete(partKey(p));
+        if (on && !partBase(p)) open = raceFile(raceId);
+        version++;
+        saveParts();
+        renderAll();
+      };
+      return edRow(app, { on, art, name, edited, bad: bad(`@${kind}:${id}`), data: { 'data-part': `${kind}:${id}` }, pick: toggle(on, () => (open = p)), menu: resetItems(edited, !partBase(p), reset) });
     };
-    const section = (badge: string, entries: HTMLElement[]) => h('div', { class: 'ed-units' }, h('div', { class: 'ed-sec' }, badge), ...entries);
-    left.append(
-      modes,
-      strip,
-      partBtn('race', raceId, String(race.name), undefined, ''),
-      list,
-      section('🏛', Object.entries(race.buildings).map(([id, b]) => partBtn('building', id, String(b.name ?? id), b.art, '🏛'))),
-      section('📜', Object.entries(race.research).map(([id, r]) => partBtn('research', id, String(r.name ?? id), undefined, '📜'))),
-    );
-  };
-
-  // ------------------------------------------------------------ main: guided / table / code
-
-  const setTab = (t: Tab) => {
-    if (tab === t) return;
-    tab = t;
-    renderMain();
-  };
-
-  const badPaths = (): string[] => (evaluate().issues.get(unitId) ?? []).filter((i) => i.severity !== 'info').map((i) => joinPath(i.path));
-  const isBad = (path: string, bad: string[]) => bad.some((b) => b === path || b.startsWith(path + '.') || (path && path.startsWith(b + '.') && b !== ''));
-
-  /** Chips for every optional part the unit doesn't have yet (or one more weapon / ability). */
-  const renderParts = (def: Def): HTMLElement => {
-    const add = (key: string) => {
-      app.audio.ui('click');
-      const now = getPath(def, key);
-      if (key === 'weapons') write(`weapons.${(def.weapons ?? []).length}`, NEW_PART.weapons!.make());
-      else if (key === 'abilities') {
-        let id = 'new-ability';
-        for (let n = 2; now && typeof now === 'object' && id in now; n++) id = `new-ability-${n}`;
-        write(`abilities.${id}`, NEW_PART.abilities!.make());
-      } else write(key, defaultFor(fieldsOf(UNIT, DOCS).find((f) => f.key === key)!.spec) as Json);
+    const openRace = (r: string) => {
+      raceId = r;
+      open = raceFile(r);
       renderAll();
     };
-    const chips = fieldsOf(UNIT, DOCS)
-      .filter((f) => !f.required && !PART_SKIP.has(f.key) && (f.key !== 'shields' || races.get(raceId)!.mechanics.sustain === 'shields'))
-      .filter((f) => f.key in NEW_PART ? f.key !== 'weapons' || (def.weapons ?? []).length < 3 : getPath(def, f.key) === undefined)
-      .map((f) =>
-        h('button', { type: 'button', class: 'chip-btn ed-part', 'data-tip': `${f.key}: ${f.type}${f.doc ? `\n${f.doc}` : ''}`, onclick: () => add(f.key) }, icon('plus'), NEW_PART[f.key]?.label ?? f.key),
-      );
-    return h('div', { class: 'ed-parts' }, ...chips);
-  };
-
-  const renderGuided = (): HTMLElement => {
-    const def = cur();
-    const bad = badPaths();
-    const pills = <T extends string | number>(path: string, ic: IconId, values: readonly T[], label: (v: T) => string, allowed: (v: T) => boolean) =>
-      h(
-        'div',
-        { class: 'ed-pills' + (isBad(path, bad) ? ' bad' : ''), 'data-path': path },
-        icon(ic),
-        ...values.map((v) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'ed-pill' + (getPath(def, path) === v ? ' on' : '') + (allowed(v) ? '' : ' off'),
-              onclick: () => {
-                app.audio.ui('click');
-                write(path, v as Json);
-                renderAll();
-              },
-            },
-            label(v),
-          ),
-        ),
-      );
-    const tierSizes = TIER_LIMITS[def.tier]?.sizes ?? SIZES;
-    const rows = slidersFor(def).map((s) => {
-      const v = getPath(def, s.path) as number | undefined;
-      const val = h('span', { class: 'ed-val' }, fmt(v));
-      const input = h('input', {
-        type: 'range',
-        min: String(s.min),
-        max: String(Math.max(s.max, v ?? 0)),
-        step: String(s.step),
-        value: String(v ?? s.min),
-        'aria-label': s.path,
-        oninput: (e: Event) => {
-          const n = Math.max(s.min, snap(Number((e.target as HTMLInputElement).value), s.step));
-          write(s.path, Math.round(n * 100) / 100, true);
-          val.textContent = fmt(n);
-          renderRight();
-        },
-        onchange: () => {
-          save();
-          renderAll();
-        },
-      });
-      const weapon = /^weapons\.(\d+)\./.exec(s.path);
-      return h(
-        'label',
-        { class: 'ed-slider' + (isBad(s.path, bad) ? ' bad' : ''), 'data-path': s.path, 'data-tip': fieldTip(def, s.path) },
-        icon(s.icon),
-        h('span', { class: 'ed-slider-k' }, weapon ? `${s.path.split('.').pop()}` : s.path),
-        input,
-        h('span', { class: 'ed-val-wrap' }, h('span', { class: 'ed-delta' }), val),
-      );
-    });
-    const groups: HTMLElement[] = [h('div', { class: 'ed-group' }, ...rows.filter((r) => !r.dataset.path!.startsWith('weapons.')))];
-    (def.weapons ?? []).forEach((w, i) => {
-      groups.push(
-        h(
-          'div',
-          { class: 'ed-group' },
-          h('div', { class: 'ed-group-head' }, icon('damage'), w.name ?? `weapon ${i + 1}`, h('span', { class: 'muted small' }, w.targets ?? 'ground')),
-          ...rows.filter((r) => r.dataset.path!.startsWith(`weapons.${i}.`)),
-        ),
-      );
-    });
-    return h(
-      'div',
-      { class: 'ed-guided' },
-      h(
-        'div',
-        { class: 'ed-pill-row' },
-        pills('tier', 'tier', [1, 2, 3] as const, (t) => `T${t}`, () => true),
-        pills('size', 'size', SIZES, (s) => s, (s) => tierSizes.includes(s)),
+    /** A second click on the open file goes back to the race and its tech tree. */
+    const toggle = (on: boolean, go: () => void) => () => (on ? openRace(raceId) : (go(), renderAll()));
+    const picker = dropdown(app, raceItems(raceIds()), raceId, openRace, { label: 'Race you are editing', footer: dropNew(app, 'New race', newRace) });
+    if (forks.has(raceId))
+      picker.oncontextmenu = (e) => {
+        e.preventDefault();
+        openMenu(app, e.clientX, e.clientY, [{ icon: 'trash', label: 'Delete', run: deleteRace, confirm: true }]);
+      };
+    left.replaceChildren(
+      modes,
+      picker,
+      edSection(
+        'Units',
+        'unit',
+        Object.entries(race.units)
+          .sort((a, b) => a[1].tier - b[1].tier || String(a[1].name).localeCompare(String(b[1].name)))
+          .map(([id, u]) => {
+            const on = open.kind === 'unit' && open.id === id;
+            return edRow(app, { on, badge: tierBadge(u.tier), art: thumb(u, 24), name: String(u.name ?? id), edited: isEdited(id), bad: bad(id), data: { 'data-unit': id }, pick: toggle(on, () => (open = { kind: 'unit', id })), menu: resetItems(isEdited(id), isNew(id), () => { resetUnit(id); renderAll(); }) });
+          }),
+        newButton(app, 'New unit', () => newUnit()),
       ),
-      ...groups,
-      renderParts(def),
-    );
-  };
-
-  const flatten = (v: unknown, p: (string | number)[], out: [string, unknown][]) => {
-    if (p[0] === 'art' || p[0] === 'sound' || p[0] === 'emblem') return;
-    if (v && typeof v === 'object' && !(Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object'))) {
-      for (const [k, x] of Object.entries(v)) flatten(x, [...p, Array.isArray(v) ? Number(k) : k], out);
-      return;
-    }
-    out.push([joinPath(p), v]);
-  };
-
-  const renderTable = (): HTMLElement => tableFor(cur(), baseDef(), write, badPaths(), (path) => fieldTip(cur(), path));
-
-  /** Every plain field as an editable row; art and sound stay in code. */
-  const tableFor = (def: object, base: object | undefined, onWrite: (path: string, v: Json) => void, bad: string[], tipOf: (path: string) => string): HTMLElement => {
-    const rows: [string, unknown][] = [];
-    flatten(def, [], rows);
-    return h(
-      'table',
-      { class: 'ed-table' },
-      h(
-        'tbody',
-        {},
-        ...rows.map(([path, v]) => {
-          const changed = !!base && !same(getPath(base, path), v);
-          const commit = (raw: string) => {
-            let next: Json;
-            if (typeof v === 'number') next = Number(raw);
-            else if (typeof v === 'boolean') next = raw === 'true';
-            else if (typeof v === 'string') next = raw;
-            else {
-              try {
-                next = JSON.parse(raw) as Json;
-              } catch {
-                return;
-              }
-            }
-            onWrite(path, next);
-            renderAll();
-          };
-          const input =
-            typeof v === 'boolean'
-              ? h('input', { type: 'checkbox', checked: v, onchange: (e: Event) => commit(String((e.target as HTMLInputElement).checked)) })
-              : h('input', {
-                  type: typeof v === 'number' ? 'number' : 'text',
-                  value: typeof v === 'string' ? v : JSON.stringify(v),
-                  step: 'any',
-                  onchange: (e: Event) => commit((e.target as HTMLInputElement).value),
-                });
-          return h('tr', { 'data-path': path, class: (isBad(path, bad) ? 'bad ' : '') + (changed ? 'changed' : '') }, h('td', { class: 'ed-k', 'data-tip': tipOf(path) }, path), h('td', {}, input));
-        }),
-      ),
+      edSection('Buildings', 'building', Object.entries(race.buildings).map(([id, b]) => partRow('building', id, String(b.name ?? id), thumb({ art: b.art } as UnitDef, 24))), newButton(app, 'New building', () => newPart('building'))),
+      edSection('Research', 'research', Object.entries(race.research).map(([id, r]) => partRow('research', id, String(r.name ?? id), uiIcon('research', 18))), newButton(app, 'New research', () => newPart('research'))),
     );
   };
 
@@ -1279,7 +1060,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   let codeTimer = 0;
 
   /** Mark parse errors, or the checks' issues on the fields they are about. */
-  const markCode = (m: CodeModule, text: string) => {
+  const markCode = (m: CodeModule, text: string, u: string) => {
     if (!code) return;
     const res = m.parseUnitSource(text);
     if (!res.ok) {
@@ -1292,7 +1073,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       return res.spans.get('@id') ?? { from: 0, to: 0 };
     };
     code.ed.setDiagnostics(
-      (evaluate().issues.get(unitId) ?? [])
+      (evaluate().issues.get(u) ?? [])
         .filter((i) => i.severity !== 'info')
         .map((i) => m.issueDiagnostic(text, where(joinPath(i.path)), i, res.spans.has(joinPath(i.path)))),
     );
@@ -1307,8 +1088,10 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
   /** What the player typed becomes the unit, once it reads as plain data. */
   const applyCode = async (text: string): Promise<string | null> => {
     const m = await loadCode();
-    if (!code || code.key !== viewKey()) return 'The Code tab closed.';
-    const res = markCode(m, text);
+    const o = open;
+    if (!code || code.key !== viewKey() || o.kind !== 'unit') return 'The Code tab closed.';
+    const u = o.id;
+    const res = markCode(m, text, u);
     if (!res) return 'The Code tab closed.';
     if (!res.ok) return res.error.message;
     const f = res.file;
@@ -1320,211 +1103,82 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     const replaces = f.replaces ?? undefined;
     const raceUnits = races.get(raceId)!.units;
     if (replaces !== undefined && (typeof replaces !== 'string' || !raceUnits[replaces])) return fail('@replaces', `replaces: one of ${Object.keys(raceUnits).join(', ')}, or remove it for a new unit.`);
-    for (const [k, d] of drafts) if (k !== key() && k.startsWith(`${raceId}:`) && replaces && d.replaces === replaces) return fail('@replaces', `'${k.slice(raceId.length + 1)}' already replaces '${replaces}'.`);
+    for (const [k, d] of drafts) if (k !== key(u) && k.startsWith(`${raceId}:`) && replaces && d.replaces === replaces) return fail('@replaces', `'${k.slice(raceId.length + 1)}' already replaces '${replaces}'.`);
     if (typeof f.id !== 'string') return fail('@id', 'id is a string.');
-    const why = rename(f.id, replaces);
+    const why = rename(u, f.id, replaces);
     if (why) return fail('@id', why);
-    putDraft(f.unit as Def, replaces);
+    putDraft(f.id, f.unit as Def, replaces);
     renderLeft();
     renderRight();
     renderTitle();
-    renderCodeBar();
-    markCode(m, text);
+    markCode(m, text, f.id);
     return null;
   };
 
-  const codeBar = h('div', { class: 'ed-code-bar' });
+  let codeBar: HTMLElement = h('div', { class: 'ed-code-bar' });
+  /** The open file's bar. */
+  const fileSpec = (o: Open) => {
+    const text = () => code?.ed.text() ?? (o.kind === 'unit' ? source(o.id) : partSource(o));
+    if (o.kind !== 'unit') return { dir: o.kind === 'race' ? `${raceId}/` : `${raceId}/${o.kind === 'building' ? 'buildings' : 'research'}/`, name: o.kind === 'race' ? 'index' : o.id, text };
+    const base = isNew(o.id) ? undefined : baseDef(o.id);
+    return { dir: `${raceId}/units/`, name: o.id, text, rename: (next: string) => rename(o.id, next), ...(base ? { url: unitSourceUrl(raceId, base.name) } : {}) };
+  };
   const renderCodeBar = () => {
-    codeBar.innerHTML = '';
-    const path = () => h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), h('b', {}, unitId), h('span', { class: 'muted' }, '.ts'));
-    const file = h('span', { class: 'chip-btn ed-file', 'data-tip': 'Local draft' }, icon('code'), path());
-    const base = isNew() ? undefined : baseDef();
-    if (base) {
-      const forKey = key();
-      void unitSourceUrl(raceId, base.name).then((url) => {
-        if (!url || forKey !== key() || !file.isConnected) return;
-        file.replaceWith(h('a', { class: 'chip-btn ed-file', href: url, target: '_blank', rel: 'noopener', 'data-tip': 'Open on GitHub' }, icon('code'), path(), h('span', { class: 'muted' }, '↗')));
-      });
-    }
-    const renameBtn = h(
-      'button',
-      {
-        type: 'button',
-        class: 'chip-btn',
-        'data-tip': 'Rename',
-        'aria-label': 'Rename',
-        onclick: () => {
-          const input = h('input', { class: 'ed-file-input', value: unitId, spellcheck: false, 'aria-label': 'Unit id' }) as HTMLInputElement;
-          input.size = Math.max(6, unitId.length + 1);
-          const done = (commit: boolean) => {
-            if (!input.isConnected) return;
-            const why = commit ? rename(input.value.trim()) : null;
-            if (why) {
-              input.classList.add('bad');
-              input.dataset.tip = why;
-              input.focus();
-              return;
-            }
-            renderAll();
-          };
-          input.oninput = () => {
-            input.size = Math.max(6, input.value.length + 1);
-            input.classList.remove('bad');
-          };
-          input.onkeydown = (e) => {
-            if (e.key === 'Enter') done(true);
-            if (e.key === 'Escape') done(false);
-          };
-          input.onblur = () => done(true);
-          codeBar.firstElementChild!.replaceWith(h('span', { class: 'chip-btn ed-file editing' }, icon('code'), h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, 'units/'), input, h('span', { class: 'muted' }, '.ts'))));
-          renameBtn.remove();
-          input.focus();
-          input.select();
-        },
-      },
-      icon('edit'),
-    );
-    const copy = h('button', { type: 'button', class: 'chip-btn', onclick: () => void navigator.clipboard?.writeText(code?.ed.text() ?? source()).then(() => (copy.textContent = '✓')) }, '⧉');
-    codeBar.append(file, renameBtn, copy);
+    const next = codeBarOf(fileSpec(open), renderAll);
+    codeBar.replaceWith(next);
+    codeBar = next;
   };
 
-  const renderCode = (): HTMLElement => {
+  const renderCode = (u: string): HTMLElement => {
     code?.ed.destroy();
     code = null;
-    renderCodeBar();
     const host = h('div', { class: 'ed-cm' });
-    const forKey = key();
+    const forKey = viewKey();
     void loadCode().then((m) => {
-      if (disposed || !host.isConnected || forKey !== key()) return;
-      const ed = m.mountCodeEditor(host, source(), (text) => {
+      if (disposed || !host.isConnected || forKey !== viewKey()) return;
+      const ed = m.mountCodeEditor(host, source(u), (text) => {
         window.clearTimeout(codeTimer);
         codeTimer = window.setTimeout(() => void applyCode(text), 180);
-      });
+      }, { kind: 'unit', ids: raceIdsOf });
       code = { key: forKey, ed, spans: new Map() };
-      markCode(m, ed.text());
+      markCode(m, ed.text(), u);
       foldArt();
     });
-    return h('div', { class: 'ed-code-wrap' }, codeBar, host);
+    return host;
   };
 
-  /** An outside change (slider, agent, rename) while the code is open: rewrite the text only if it now says something else. */
+  /** An outside change (agent, rename) while the code is open: rewrite the text only if it now says something else. */
   const syncCode = async () => {
     const m = await loadCode();
-    if (!code) return;
+    const o = open;
+    if (!code || o.kind !== 'unit') return;
+    const u = o.id;
     const res = m.parseUnitSource(code.ed.text());
-    const fresh = res.ok && res.file.id === unitId && (res.file.replaces ?? undefined) === replacesOf() && same(res.file.unit, cur());
+    const fresh = res.ok && res.file.id === u && (res.file.replaces ?? undefined) === replacesOf(u) && same(res.file.unit, cur(u));
     if (!fresh) {
-      code.ed.setText(source());
-      markCode(m, code.ed.text());
+      code.ed.setText(source(u));
+      markCode(m, code.ed.text(), u);
       foldArt();
-    } else markCode(m, code.ed.text());
-    renderCodeBar();
+    } else markCode(m, code.ed.text(), u);
   };
 
   const title = h('div', { class: 'ed-title' });
   // ------------------------------------------------------------ race parts: the same panes, driven by the schema
 
-  const partIssueKey = () => (part!.kind === 'race' ? '@race:' : `@${part!.kind}:${part!.id}`);
-  const partIssues = () => (evaluate().issues.get(partIssueKey()) ?? []).filter((i) => i.severity !== 'info');
-  const partTip = (path: string) => {
-    const at = infoAt(PART_SPEC[part!.kind], splitPath(path), partCur(), DOCS);
-    return at ? `${path}: ${at.type}${at.doc ? `\n${at.doc}` : ''}` : path;
-  };
-
-  const autoSlider = (path: string, min: number, max: number, stepBy: number, v: number, bad: string[]): HTMLElement => {
-    const val = h('span', { class: 'ed-val' }, fmt(v));
-    const input = h('input', {
-      type: 'range',
-      min: String(min),
-      max: String(Math.max(max, v)),
-      step: String(stepBy),
-      value: String(v),
-      'aria-label': path,
-      oninput: (e: Event) => {
-        const n = Math.max(min, snap(Number((e.target as HTMLInputElement).value), stepBy));
-        writePart(path, Math.round(n * 1000) / 1000, true);
-        val.textContent = fmt(n);
-        renderRight();
-      },
-      onchange: () => {
-        saveParts();
-        renderAll();
-      },
-    });
-    const name = path.split('.').pop()!;
-    return h(
-      'label',
-      { class: 'ed-slider' + (isBad(path, bad) ? ' bad' : ''), 'data-path': path, 'data-tip': partTip(path) },
-      icon(FIELD_ICON[name] ?? 'size'),
-      h('span', { class: 'ed-slider-k' }, name),
-      input,
-      h('span', { class: 'ed-val-wrap' }, h('span', { class: 'ed-delta' }), val),
-    );
-  };
-
-  const autoPills = (path: string, values: readonly string[], on: string, bad: string[], set: (v: string) => Json): HTMLElement =>
-    h(
-      'div',
-      { class: 'ed-pills' + (isBad(path, bad) ? ' bad' : ''), 'data-path': path, 'data-tip': partTip(path) },
-      h('span', { class: 'ed-pills-k' }, path.split('.').pop()),
-      ...values.map((v) =>
-        h('button', { type: 'button', class: 'ed-pill' + (v === on ? ' on' : ''), onclick: () => { app.audio.ui('click'); writePart(path, set(v)); renderAll(); } }, v),
-      ),
-    );
-
-  /** Guided, generated from the schema: numbers are sliders, choices are pills, missing optional fields are chips. */
-  const renderPartGuided = (): HTMLElement => {
-    const bad = partIssues().map((i) => joinPath(i.path));
-    const top = h('div', { class: 'ed-group' });
-    const pillRow = h('div', { class: 'ed-pill-row' });
-    const groups: HTMLElement[] = [top];
-    const chips: HTMLElement[] = [];
-    const skip = new Set(['art', 'sound', 'emblem', 'id']);
-    const walk = (spec: Spec, v: Record<string, unknown>, prefix: string, group: HTMLElement) => {
-      const t = resolve(spec);
-      for (const f of fieldsOf(spec, DOCS, t.t === 'tagged' ? v[t.tag] : undefined)) {
-        const path = prefix + f.key;
-        const r = resolve(f.spec);
-        const now = v[f.key];
-        if (skip.has(f.key) || r.t === 'record' || r.t === 'string') continue;
-        if (f.key === 'shields' && composed().mechanics.sustain !== 'shields') continue;
-        if (now === undefined) {
-          if (!f.required && r.t !== 'array' && r.t !== 'paint')
-            chips.push(h('button', { type: 'button', class: 'chip-btn ed-part', 'data-tip': `${path}: ${f.type}${f.doc ? `\n${f.doc}` : ''}`, onclick: () => { app.audio.ui('click'); writePart(path, defaultFor(f.spec) as Json); renderAll(); } }, icon('plus'), path));
-          continue;
-        }
-        if (r.t === 'number' && r.min !== undefined && r.max !== undefined && typeof now === 'number') group.append(autoSlider(path, r.min, r.max, niceStep(r.min, r.max, r.int), now, bad));
-        else if (r.t === 'enum' && typeof now === 'string') (prefix ? group : pillRow).append(autoPills(path, r.values, now, bad, (x) => x));
-        else if (r.t === 'boolean') (prefix ? group : pillRow).append(autoPills(path, ['true', 'false'], String(now), bad, (x) => x === 'true'));
-        else if ((r.t === 'object' || r.t === 'tagged') && now && typeof now === 'object') {
-          const g = h('div', { class: 'ed-group' }, h('div', { class: 'ed-group-head' }, f.key));
-          walk(r, now as Record<string, unknown>, `${path}.`, g);
-          groups.push(g);
-        } else if (r.t === 'array' && Array.isArray(now) && resolve(r.of).t === 'object')
-          now.forEach((item, i) => {
-            const g = h('div', { class: 'ed-group' }, h('div', { class: 'ed-group-head' }, String((item as { name?: string }).name ?? `${f.key} ${i + 1}`)));
-            walk(r.of, item as Record<string, unknown>, `${path}.${i}.`, g);
-            groups.push(g);
-          });
-      }
-    };
-    walk(PART_SPEC[part!.kind], partCur(), '', top);
-    return h('div', { class: 'ed-guided' }, pillRow, ...groups.filter((g) => g.children.length > (g === top ? 0 : 1)), chips.length ? h('div', { class: 'ed-parts' }, ...chips) : null);
-  };
-
-  const partSource = (r = raceId, p = part!): string => {
+  const partIssues = (p: PartRef) => (evaluate().issues.get(p.kind === 'race' ? '@race:' : `@${p.kind}:${p.id}`) ?? []).filter((i) => i.severity !== 'info');
+  const partSource = (p: PartRef, r = raceId): string => {
     const type = PART_TYPE[p.kind];
     const out: CodeLine[] = [
       { text: `import type { ${type.replace(/^Partial<(.*)>$/, '$1')} } from '@slopwar/api';`, path: '' },
       { text: '', path: '' },
       { text: 'export default {', path: '' },
     ];
-    for (const [k, v] of Object.entries(partCur(r, p))) if (v !== undefined) emit(v, [k], IDENT.test(k) ? k : lit(k), '  ', out);
+    for (const [k, v] of Object.entries(partCur(p, r))) if (v !== undefined) emit(v, [k], IDENT.test(k) ? k : lit(k), '  ', out);
     out.push({ text: `} satisfies ${type};`, path: '' });
     return out.map((l) => l.text).join('\n') + '\n';
   };
 
-  const markPartCode = (m: CodeModule, text: string) => {
+  const markPartCode = (m: CodeModule, text: string, p: PartRef) => {
     if (!code) return null;
     const res = m.parseObjectSource(text);
     if (!res.ok) {
@@ -1537,28 +1191,29 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       for (let p = path; p; p = p.includes('.') ? p.slice(0, p.lastIndexOf('.')) : '') if (res.spans.has(p)) return res.spans.get(p)!;
       return first;
     };
-    code.ed.setDiagnostics(partIssues().map((i) => m.issueDiagnostic(text, where(joinPath(i.path)), i, res.spans.has(joinPath(i.path)))));
+    code.ed.setDiagnostics(partIssues(p).map((i) => m.issueDiagnostic(text, where(joinPath(i.path)), i, res.spans.has(joinPath(i.path)))));
     return res;
   };
 
   const applyPartCode = async (text: string): Promise<string | null> => {
     const m = await loadCode();
-    if (!code || code.key !== viewKey()) return 'The Code tab closed.';
-    const res = markPartCode(m, text);
+    const p = open;
+    if (!code || code.key !== viewKey() || p.kind === 'unit') return 'The Code tab closed.';
+    const res = markPartCode(m, text, p);
     if (!res) return 'The Code tab closed.';
     if (!res.ok) return res.error.message;
-    if (same(res.value, partBase())) partEdits.delete(partKey());
-    else partEdits.set(partKey(), res.value as PartDef);
+    if (same(res.value, partBase(p))) partEdits.delete(partKey(p));
+    else partEdits.set(partKey(p), res.value as PartDef);
     version++;
     saveParts();
     renderLeft();
     renderRight();
     renderTitle();
-    markPartCode(m, text);
+    markPartCode(m, text, p);
     return null;
   };
 
-  const renderPartCode = (): HTMLElement => {
+  const renderPartCode = (p: PartRef): HTMLElement => {
     code?.ed.destroy();
     code = null;
     const host = h('div', { class: 'ed-cm' });
@@ -1567,51 +1222,39 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       if (disposed || !host.isConnected || forKey !== viewKey()) return;
       const ed = m.mountCodeEditor(
         host,
-        partSource(),
+        partSource(p),
         (text) => {
           window.clearTimeout(codeTimer);
           codeTimer = window.setTimeout(() => void applyPartCode(text), 180);
         },
-        { kind: 'default', spec: PART_SPEC[part!.kind] },
+        { kind: 'default', spec: PART_SPEC[p.kind], ids: raceIdsOf },
       );
       code = { key: forKey, ed, spans: new Map() };
-      markPartCode(m, ed.text());
+      markPartCode(m, ed.text(), p);
       ed.fold(['art', 'sound', 'emblem'].map((k) => code!.spans.get(k)).filter((x): x is Span => !!x));
     });
-    const file = part!.kind === 'race' ? 'index' : `${part!.kind === 'building' ? 'buildings' : 'research'}/${part!.id}`;
-    return h(
-      'div',
-      { class: 'ed-code-wrap' },
-      h('div', { class: 'ed-code-bar' }, h('span', { class: 'chip-btn ed-file' }, icon('code'), h('span', { class: 'ed-path' }, h('span', { class: 'muted' }, `${raceId}/`), h('b', {}, file), h('span', { class: 'muted' }, '.ts')))),
-      host,
-    );
+    return host;
   };
 
-  const renderPartMain = () => {
+  const renderPartMain = (p: PartRef) => {
     renderTitle();
-    if (tab === 'code' && code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
-      if (code.ed.text() !== partSource()) {
+    if (code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
+      if (code.ed.text() !== partSource(p)) {
         const text = code.ed.text();
         void loadCode().then((m) => {
           const res = m.parseObjectSource(text);
           if (!code) return;
-          if (!res.ok || !same(res.value, partCur())) code.ed.setText(partSource());
-          markPartCode(m, code.ed.text());
+          if (!res.ok || !same(res.value, partCur(p))) code.ed.setText(partSource(p));
+          markPartCode(m, code.ed.text(), p);
         });
       }
       return;
     }
-    if (tab !== 'code' && code) {
-      code.ed.destroy();
-      code = null;
-    }
-    const bad = partIssues().map((i) => joinPath(i.path));
-    const pane = h('div', { class: 'ed-pane' }, tab === 'guided' ? renderPartGuided() : tab === 'table' ? tableFor(partCur(), partBase(), (p, v) => writePart(p, v), bad, partTip) : renderPartCode());
-    main.innerHTML = '';
-    main.append(h('div', { class: 'ed-tabs' }, tabBar(), title), pane);
+    const pane = h('div', { class: 'ed-pane code' }, renderPartCode(p));
+    main.replaceChildren(edHead(null, title, codeBar), pane);
   };
 
-  const raceOwnId = () => String(partCur(raceId, { kind: 'race', id: raceId }).id ?? raceId);
+  const raceOwnId = () => String(partCur(raceFile(raceId)).id ?? raceId);
   /** Why the open race can't be published under its id, or null. */
   const raceIdProblem = (): string | null => {
     const id = raceOwnId();
@@ -1620,129 +1263,76 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     return null;
   };
 
-  const publishRace = async (btn: HTMLButtonElement) => {
-    app.audio.ui('click');
-    if (!app.arena.session) {
-      openAuthModal(app, { onSuccess: () => renderRight() });
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = '⏳';
-    try {
+  /** Publishes the whole race, from any of its files. */
+  const raceButton = () => {
+    const raceErrors = [...evaluate().issues.values()].flat().filter((i) => i.severity === 'error').length;
+    const why = raceIdProblem() ?? (raceErrors ? `${raceErrors} problem${raceErrors === 1 ? '' : 's'} in this race` : null);
+    return publishButton(app, why, async () => {
       const id = raceOwnId();
-      const res = await app.arena.publishCreation({ kind: 'race', id, content: JSON.stringify({ ...composed(), id }), format: 'json' });
-      btn.textContent = `✓ v${res.version}`;
-    } catch (e) {
-      btn.textContent = '⚠';
-      btn.dataset.tip = (e as Error).message;
-      btn.disabled = false;
-    }
+      return (await app.arena.publishCreation({ kind: 'race', id, content: JSON.stringify({ ...composed(), id }), format: 'json' })).version;
+    }, () => renderRight());
   };
 
-  const renderPartRight = () => {
-    const issues = partIssues();
-    const reset = h(
-      'button',
-      {
-        type: 'button',
-        class: 'mbtn compact ed-reset',
-        disabled: !partEdits.has(partKey()),
-        'data-tip': 'Reset',
-        onclick: () => {
-          app.audio.ui('click');
-          partEdits.delete(partKey());
-          version++;
-          saveParts();
-          renderAll();
+  const raceIdsOf = (to: RefTo) => Object.keys(composed()[to]);
+
+  const deleteRace = () => {
+    const own = (k: string) => k.startsWith(`${raceId}:`);
+    for (const m of [drafts, partEdits]) for (const k of [...m.keys()]) if (own(k)) m.delete(k);
+    saved = Object.fromEntries(Object.entries(saved).filter(([k]) => !own(k)));
+    savedParts = Object.fromEntries(Object.entries(savedParts).filter(([k]) => !own(k)));
+    forks.delete(raceId);
+    races.delete(raceId);
+    saveForks();
+    save();
+    saveParts();
+    raceId = raceIds()[0] ?? '';
+    open = raceFile(raceId);
+    version++;
+    renderAll();
+  };
+
+  /** The race file previews as its tech tree; a click opens that unit or building. */
+  const techTree = (): HTMLElement | null => {
+    let tree: ReturnType<typeof renderTechTree>;
+    try {
+      tree = renderTechTree(
+        composed(),
+        {
+          registerStage: (def, _building, cls) => Object.assign(thumb({ art: def.sprite } as UnitDef, 28), { className: cls }),
+          onInspect: (def) => {
+            app.audio.ui('click');
+            open = { kind: def.kind === 'building' ? 'building' : 'unit', id: def.key };
+            renderAll();
+          },
         },
-      },
-      icon('reset'),
-    );
-    const actions = h('div', { class: 'ed-actions' }, reset);
-    if (part!.kind === 'race') {
-      const raceErrors = [...evaluate().issues.values()].flat().filter((i) => i.severity === 'error').length;
-      const why = raceIdProblem() ?? (raceErrors ? `${raceErrors} problem${raceErrors === 1 ? '' : 's'} in this race` : null);
-      const btn = h(
-        'button',
-        { type: 'button', class: 'mbtn primary compact', disabled: !!why, 'data-tip': why ?? `Publish race '${raceOwnId()}'`, onclick: () => void publishRace(btn) },
-        app.arena.session ? '⬆ Publish race' : '🔑 Publish race',
+        h('b', {}, raceName(raceId)),
       );
-      actions.append(btn);
+    } catch {
+      // the race mid-edit may not adapt yet; its issues say why
+      return null;
     }
-    right.innerHTML = '';
-    right.append(stage, h('div', { class: 'ed-score' }, issueChips(issues)), actions);
+    disposeTree?.();
+    disposeTree = tree.dispose;
+    return tree.el;
+  };
+  let disposeTree: (() => void) | null = null;
+
+  const renderPartRight = (p: PartRef) => {
+    const race = p.kind === 'race';
+    fillSide(
+      right,
+      [race ? techTree() : stage(), issueChips(partIssues(p)), changesList(partBase(p), partCur(p)), p.kind === 'building' ? info(true, p.id) : null],
+      [raceButton()],
+      race,
+    );
   };
 
-  const PART_BADGE: Record<PartKind, string> = { race: '🧬', building: '🏛', research: '📜' };
+  const PART_ICON: Record<PartKind, string> = { race: 'race', building: 'building', research: 'research' };
   const renderTitle = () => {
-    title.innerHTML = '';
-    if (part) {
-      title.append(h('b', {}, String(partCur().name ?? part.id)), h('span', { class: 'ed-tier' }, PART_BADGE[part.kind]));
-      return;
-    }
-    const def = cur();
-    title.append(h('b', {}, String(def.name ?? unitId)), h('span', { class: `ed-tier t${def.tier}` }, `T${def.tier}`));
-  };
-
-  const tabBar = () =>
-    h(
-      'div',
-      { class: 'seg-tabs' },
-      ...([
-        ['guided', 'speed', 'Guided'],
-        ['table', 'size', 'Table'],
-        ['code', 'code', 'Code'],
-      ] as [Tab, IconId, string][]).map(([t, ic, label]) => h('button', { type: 'button', class: tab === t ? 'active' : '', onclick: () => { app.audio.ui('click'); setTab(t); } }, icon(ic), label)),
-    );
-
-  /** Pick what to copy: a race for a new race of yours, or any race's unit for a new unit. */
-  const renderPicker = (what: 'race' | 'unit') => {
-    code?.ed.destroy();
-    code = null;
-    main.innerHTML = '';
-    const pickRace = (r: RaceDef) =>
-      h(
-        'button',
-        { type: 'button', class: 'ed-fork', 'data-race': r.id, onclick: () => { app.audio.ui('click'); forkRace(r.id); renderAll(); } },
-        h('span', { class: 'ed-fork-ico' }, emblem(r.id, 40)),
-        h('b', {}, r.name),
-        h('span', { class: 'muted small' }, `${Object.keys(r.units).length} 🪖`),
-      );
-    const unitsOf = (r: RaceDef) => {
-      const all = races.has(r.id) ? composed(r.id) : r;
-      return h(
-        'div',
-        { class: 'ed-fork-race' },
-        h('div', { class: 'ed-fork-head' }, emblem(r.id, 20), h('b', {}, all.name)),
-        h(
-          'div',
-          { class: 'ed-fork-grid' },
-          ...Object.entries(all.units)
-            .sort((a, b) => a[1].tier - b[1].tier)
-            .map(([id, u]) =>
-              h(
-                'button',
-                { type: 'button', class: 'ed-fork', 'data-unit': `${r.id}:${id}`, onclick: () => { app.audio.ui('click'); addUnit({ id, def: u as Def }); picking = null; renderAll(); } },
-                h('span', { class: `ed-tier t${u.tier}` }, `T${u.tier}`),
-                thumb(u, 32),
-                h('b', {}, u.name),
-              ),
-            ),
-        ),
-      );
-    };
-    const own = forkable().filter((r) => races.has(r.id));
-    const others = forkable().filter((r) => !races.has(r.id));
-    main.append(
-      h('div', { class: 'ed-tabs' }, h('b', { class: 'ed-pick-title' }, '⑂ ', what === 'race' ? 'New race' : 'New unit')),
-      h(
-        'div',
-        { class: 'ed-pane ed-forks' },
-        ...(what === 'race'
-          ? [h('div', { class: 'ed-fork-grid' }, ...[...others, ...own].map(pickRace))]
-          : [...own, ...others].map(unitsOf)),
-      ),
-    );
+    const o = open;
+    if (o.kind !== 'unit') return setTitle(title, String(partCur(o).name ?? o.id), uiIcon(PART_ICON[o.kind], 16));
+    const def = cur(o.id);
+    setTitle(title, String(def.name ?? o.id), tierBadge(def.tier));
   };
 
   const renderMain = () => {
@@ -1753,26 +1343,30 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
       }
       return bots.main(main, title);
     }
-    if (!races.has(raceId) || picking === 'race') return renderPicker('race');
-    if (picking === 'unit') return renderPicker('unit');
-    if (part) return renderPartMain();
+    if (!races.has(raceId)) {
+      code?.ed.destroy();
+      code = null;
+      title.replaceChildren();
+      main.replaceChildren(
+        h(
+          'div',
+          { class: 'ed-empty' },
+          emblemCanvas(null, 64),
+          newButton(app, 'New race', newRace),
+          owner() ? null : h('button', { type: 'button', class: 'mbtn compact', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, 'Login for your races'),
+        ),
+      );
+      return;
+    }
+    const o = open;
+    if (o.kind !== 'unit') return renderPartMain(o);
     renderTitle();
-    if (tab === 'code' && code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
+    if (code && code.key === viewKey() && main.contains(code.ed.view.dom)) {
       void syncCode();
       return;
     }
-    if (tab !== 'code' && code) {
-      code.ed.destroy();
-      code = null;
-    }
-    const scroll = main.querySelector('.ed-pane')?.scrollTop ?? 0;
-    main.innerHTML = '';
-    const pane = h('div', { class: 'ed-pane' }, tab === 'guided' ? renderGuided() : tab === 'table' ? renderTable() : renderCode());
-    main.append(
-      h('div', { class: 'ed-tabs' }, tabBar(), title),
-      pane,
-    );
-    pane.scrollTop = scroll;
+    const pane = h('div', { class: 'ed-pane code' }, renderCode(o.id));
+    main.replaceChildren(edHead(null, title, codeBar), pane);
   };
 
   // ------------------------------------------------------------ right: stage, budget, checks, price, actions, agent
@@ -1812,66 +1406,50 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
         : [h('span', { class: 'ed-issue ok' }, icon('check'), h('code', {}, '0'))]),
     );
 
+  /** Every value that differs from `base` (the file as opened when it has no base), art left to the stage. A value that just changed flashes. */
+  const opened = new Map<string, unknown>();
+  let shown = new Map<string, string>();
+  let shownFor = '';
+  const changesList = (base: unknown, now: unknown): HTMLElement | null => {
+    const at = viewKey();
+    if (!opened.has(at)) opened.set(at, clone(now));
+    const list = changedLeaves(base ?? opened.get(at), now);
+    const prev = shownFor === at ? shown : new Map(list.map((c) => [c.path, fmt(c.to)]));
+    shown = new Map(list.map((c) => [c.path, fmt(c.to)]));
+    shownFor = at;
+    for (const c of list) {
+      const k = prev.get(c.path) === fmt(c.to) ? null : stageKeyOf(c.path);
+      if (k) pulses.set(k, performance.now());
+    }
+    if (!list.length) return null;
+    return h(
+      'div',
+      { class: 'ed-changes' },
+      ...list.map((c) => h('div', { class: 'ed-change' + (prev.get(c.path) === fmt(c.to) ? '' : ' ed-flash') }, h('code', {}, c.path), h('span', { class: 'muted' }, fmt(c.from)), uiIcon('move', 12), h('b', {}, fmt(c.to)))),
+    );
+  };
+
   const renderRight = () => {
     if (botMode) return bots.right(right);
-    if (!races.has(raceId) || picking) {
-      right.innerHTML = '';
-      if (!owner()) right.append(h('button', { type: 'button', class: 'mbtn primary compact', 'data-tip': 'Your published races and bots', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, '🔑 Sign in'));
-      return;
-    }
-    if (part) return renderPartRight();
+    if (!races.has(raceId)) return right.replaceChildren();
+    renderCodeBar();
+    const o = open;
+    if (o.kind !== 'unit') return renderPartRight(o);
+    const u = o.id;
     const ev = evaluate();
-    const p = ev.prices.get(unitId);
-    const issues = (ev.issues.get(unitId) ?? []).filter((i) => i.severity !== 'info');
+    const p = ev.prices.get(u);
+    const issues = (ev.issues.get(u) ?? []).filter((i) => i.severity !== 'info');
     const ratio = p?.budget ?? 0;
     const C = 2 * Math.PI * 44;
     const color = ratio > 1.0001 ? 'var(--bad)' : ratio > 0.9 ? 'var(--warn)' : 'var(--good)';
     const ring = h('div', {
       class: 'ed-ring',
-      'data-tip': `Strength ${p?.value ?? 0} of ${Math.round(K.valuePerSupply * cur().supply)} allowed for ${cur().supply} supply.\nOver 100% fails SW3007.`,
+      'data-tip': `Strength ${p?.value ?? 0} of ${Math.round(K.valuePerSupply * cur(u).supply)} allowed for ${cur(u).supply} supply.\nOver 100% fails SW3007.`,
       tabindex: 0,
       html: `<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="rgba(96,168,224,.22)" stroke-width="10"/><circle cx="55" cy="55" r="44" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, ratio))}"/><text x="55" y="62" text-anchor="middle">${Math.round(ratio * 100)}%</text></svg>`,
     });
     const checks = issueChips(issues);
-    const price = h(
-      'div',
-      { class: 'ed-price' },
-      h('div', { title: 'Minerals' }, icon('minerals'), String(p?.minerals ?? '–')),
-      h('div', { title: 'Gas' }, icon('gas'), String(p?.gas ?? '–')),
-      h('div', { title: 'Build time' }, icon('time'), p ? `${p.time}s` : '–'),
-    );
-    const signedIn = !!app.arena.session;
-    const publishBtn = h(
-      'button',
-      {
-        type: 'button',
-        class: 'mbtn primary compact',
-        disabled: issues.some((i) => i.severity === 'error'),
-        title: signedIn ? 'Publish to your account' : 'Sign in to publish',
-        onclick: () => void publish(publishBtn),
-      },
-      signedIn ? '⬆ Publish' : '🔑 Publish',
-    );
-    const actions = h(
-      'div',
-      { class: 'ed-actions' },
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'mbtn compact ed-reset',
-          disabled: !isEdited(),
-          title: isNew() ? 'Delete' : 'Reset',
-          onclick: () => {
-            app.audio.ui('click');
-            resetUnit();
-            renderAll();
-          },
-        },
-        icon(isNew() ? 'trash' : 'reset'),
-      ),
-      publishBtn,
-    );
+    const publish = publishButton(app, issues.some((i) => i.severity === 'error') ? 'Fix the problems first' : null, async () => (await app.arena.publishCreation({ kind: 'unit', id: u, content: source(u), format: 'ts' })).version, () => renderRight());
     const agentPanel =
       link?.status === 'paired'
         ? h(
@@ -1894,7 +1472,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
                     renderRight();
                   },
                 },
-                '👁',
+                uiIcon('eye', 14),
               ),
               h(
                 'button',
@@ -1908,49 +1486,32 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
                     renderRight();
                   },
                 },
-                paused ? '▶' : '⏸',
+                uiIcon(paused ? 'play' : 'pause', 14),
               ),
             ),
             rail,
           )
         : null;
-    right.innerHTML = '';
-    right.append(stage, h('div', { class: 'ed-score' }, ring, checks), price, actions);
-    if (agentPanel) {
-      right.appendChild(agentPanel);
-      renderRail();
-    }
+    fillSide(right, [stage(), h('div', { class: 'ed-score' }, ring, checks), changesList(isNew(u) ? undefined : baseDef(u), cur(u)), info(false, u), agentPanel], [publish]);
+    if (agentPanel) renderRail();
   };
 
-  const publish = async (btn: HTMLButtonElement) => {
-    app.audio.ui('click');
-    if (!app.arena.session) {
-      openAuthModal(app, { onSuccess: () => renderRight() });
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = '⏳';
-    try {
-      const res = await app.arena.publishCreation({ kind: 'unit', id: unitId, content: source(), format: 'ts' });
-      btn.textContent = `✓ v${res.version}`;
-    } catch (e) {
-      btn.textContent = '⚠';
-      btn.title = (e as Error).message;
-      btn.disabled = false;
-    }
-  };
-
-  /** The race a bot plays in ⚔ Test: one of yours (drafts applied) or a house race. */
-  let botRace = raceId || RACE_IDS[0]!;
   const bots = createBotMode({
     app,
     loadCode,
     raceDef: (id) => (races.has(id) ? composed(id) : RACES[id]?.data ?? null),
-    pickedRace: () => botRace,
     testRaces,
-    raceBtn,
+    raceItems,
+    raceErrors: (id) => (races.has(id) ? [...evaluate(id).issues.values()].flat().filter((i) => i.severity === 'error').length : 0),
+    openRace: (id) => {
+      botMode = false;
+      raceId = id;
+      open = raceFile(id);
+      renderAll();
+    },
     owner,
     mine: () => mineBots,
+    reloadMine: () => void loadMine(),
     rerender: () => renderAll(),
   });
 
@@ -1970,7 +1531,7 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     version++;
     if (!races.has(raceId)) {
       raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
-      unitId = start?.unit && races.get(raceId)?.units[start.unit] ? start.unit : firstUnit(raceId);
+      open = startFile();
     }
     renderAll();
   };
@@ -1981,16 +1542,18 @@ export function createEditorScreen(app: App, start?: { race?: string; unit?: str
     renderLeft();
     renderMain();
     renderRight();
+    syncWiki();
   };
 
   renderHead();
   renderAll();
+  if (start?.newRace) newRace();
+  else if (start?.race && !races.has(start.race)) newUnit(start.unit && `${start.race}:${start.unit}`);
 
   return {
     el: root,
     dispose: () => {
       disposed = true;
-      cancelAnimationFrame(raf);
       link?.close();
       closeConnect?.(true);
       code?.ed.destroy();

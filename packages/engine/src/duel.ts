@@ -9,7 +9,7 @@
 
 import { planCast } from './systems/spells.ts';
 import { TICK_RATE, TILE } from './constants.ts';
-import { ABILITY_DEFS, DEFS, RACES, RACE_IDS } from './data/index.ts';
+import { ABILITY_DEFS, DEFS, RACES, baseRaceIds } from './data/index.ts';
 import type { EntityDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
 import { Game } from './game.ts';
@@ -360,7 +360,7 @@ export function computeUnitCounters(
   if (!cand) throw new Error(`Unknown unit '${defId}'`);
   const budget = opts.budget ?? DUEL_DEFAULT_BUDGET;
   const topN = opts.topN ?? 3;
-  const oppRaces = opts.opponentRaces ?? RACE_IDS.filter((r) => !r.includes('+'));
+  const oppRaces = opts.opponentRaces ?? baseRaceIds();
 
   const canHitGround = (cand.weapons ?? []).some((w) => w.targets === 'ground' || w.targets === 'both');
   const canHitAir = (cand.weapons ?? []).some((w) => w.targets === 'air' || w.targets === 'both');

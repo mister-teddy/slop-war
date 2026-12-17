@@ -27,19 +27,27 @@ function draw(ctx: CanvasRenderingContext2D, sprite: Sprite, x: number, y: numbe
   drawSprite(ctx, sprite, { x, y, radius, team: '#9aa4ad', anim: 'idle', time: 0 });
 }
 
-function clone(src: HTMLCanvasElement, cls: string): HTMLCanvasElement {
+function clone(src: HTMLCanvasElement, cls: string, px: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = src.width;
   c.height = src.height;
   c.className = cls;
   c.getContext('2d')!.drawImage(src, 0, 0);
+  c.style.width = `${px}px`;
+  c.style.height = `${px}px`;
   return c;
 }
 
-/** A race's emblem at `px` CSS pixels; `null` = the "any race" badge. */
-export function emblemCanvas(race: RaceId | null, px: number): HTMLCanvasElement {
+/** A race's emblem at `px` CSS pixels: a registered race, a race's own emblem sprite, or `null` for the "any race" badge. */
+export function emblemCanvas(race: RaceId | Sprite | null, px: number): HTMLCanvasElement {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const size = Math.round(px * dpr);
+  if (race && typeof race === 'object') {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    draw(c.getContext('2d')!, race, size / 2, size / 2, (size / 2) * 0.98);
+    return clone(c, 'emblem', px);
+  }
   const key = `${race ?? '*'}|${size}`;
   let src = cache.get(key);
   if (!src) {
@@ -59,8 +67,5 @@ export function emblemCanvas(race: RaceId | null, px: number): HTMLCanvasElement
     }
     cache.set(key, src);
   }
-  const c = clone(src, 'emblem');
-  c.style.width = `${px}px`;
-  c.style.height = `${px}px`;
-  return c;
+  return clone(src, 'emblem', px);
 }

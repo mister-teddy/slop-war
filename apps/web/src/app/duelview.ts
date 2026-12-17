@@ -3,7 +3,7 @@
 // playable inline inside Field Manual or launched directly from any Strong/Weak Against badge!
 
 import { TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
-import { DEFS, RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
+import { DEFS, RACES, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import {
   DUEL_DEFAULT_BUDGET,
@@ -15,8 +15,10 @@ import {
 } from '@slopwar/engine/duel.ts';
 import { Renderer, type ViewState } from '../render/renderer.ts';
 import type { App } from './app.ts';
-import { emblemCanvas } from './emblem.ts';
+import { emblemCanvas } from '../components/emblem.ts';
 import { h } from './ui.ts';
+import { versus } from '../components/versus.ts';
+import { icon } from '../components/icon.ts';
 
 type ArmyMode = 'budget' | '10' | '25' | '50' | '100';
 
@@ -30,8 +32,7 @@ export interface DuelViewOptions {
 
 function allCombatUnits(): { race: string; unit: string; def: EntityDef }[] {
   const out: { race: string; unit: string; def: EntityDef }[] = [];
-  for (const r of RACE_IDS) {
-    if (r.includes('+')) continue;
+  for (const r of baseRaceIds()) {
     const defs = Object.values(DEFS)
       .filter((d) => d.race === r && d.kind === 'unit' && !d.base && !d.worker && d.trainable !== false && (d.weapons?.length || Object.values(DEFS).some((m) => m.base === d.id && m.weapons?.length)))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -72,8 +73,7 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
     const grid = h('div', { class: 'duel-grid' });
     const wrap = h('div', { class: 'duel-pick-wrap' }, face, grid);
     const close = () => wrap.classList.remove('open');
-    for (const r of RACE_IDS) {
-      if (r.includes('+')) continue;
+    for (const r of baseRaceIds()) {
       const items = combat.filter((c) => c.race === r);
       if (!items.length) continue;
       grid.appendChild(
@@ -149,11 +149,6 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
     return btn;
   });
 
-  const titleA = h('span', { class: 'duel-side-a' }, '');
-  const titleB = h('span', { class: 'duel-side-b' }, '');
-  const iconA = h('span', { class: 'duel-head-icon' });
-  const iconB = h('span', { class: 'duel-head-icon' });
-  const subStatus = h('span', { class: 'duel-sub' }, '');
   const barA = h('i', { class: 'duel-bar-a', style: { width: '50%' } });
   const barB = h('i', { class: 'duel-bar-b', style: { width: '50%' } });
   const banner = h('div', { class: 'duel-victory', style: { display: 'none' } }, '');
@@ -170,10 +165,11 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
       class: 'chip-btn',
       onclick: () => {
         paused = !paused;
-        pauseBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
+        pauseBtn.replaceChildren(icon(paused ? 'play' : 'pause', 14));
       },
+      'aria-label': 'Pause',
     },
-    '⏸ Pause',
+    icon('pause', 14),
   );
 
   const speedBtns = [0.5, 1, 2, 4].map((sp) => {
@@ -199,45 +195,23 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
       class: 'chip-btn',
       onclick: () => {
         muted = !muted;
-        muteBtn.textContent = muted ? '🔇 Muted' : '🔊 SFX';
+        muteBtn.replaceChildren(icon(muted ? 'mute' : 'sound', 14));
       },
+      'aria-label': 'Sound',
     },
-    '🔊 SFX',
-  );
-
-  box.appendChild(
-    h(
-      'div',
-      { class: 'duel-head' },
-      h(
-        'div',
-        {},
-        h('div', { class: 'kicker' }, 'DETERMINISTIC BATTLE LAB · LIVE ENGINE SIMULATION'),
-        h('div', { class: 'duel-headline' }, iconA, titleA, h('span', { class: 'duel-vs' }, 'VS'), iconB, titleB),
-      ),
-      opts.modal
-        ? h('button', { type: 'button', class: 'qbtn', onclick: () => opts.onClose?.() }, '✕')
-        : null,
-    ),
+    icon('sound', 14),
   );
 
   box.appendChild(
     h(
       'div',
       { class: 'duel-controls' },
-      h('div', { class: 'duel-pickers' }, h('span', { class: 'duel-dot-a' }), pickA.el, h('span', { class: 'muted' }, 'vs'), pickB.el, h('span', { class: 'duel-dot-b' })),
-      h('div', { class: 'duel-modes' }, ...modeBtns),
+      h('div', { class: 'duel-pickers' }, h('span', { class: 'duel-dot-a' }), pickA.el, versus(), pickB.el, h('span', { class: 'duel-dot-b' })),
+      opts.modal ? h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => opts.onClose?.() }, icon('cancel', 14)) : null,
     ),
   );
 
-  box.appendChild(
-    h(
-      'div',
-      { class: 'duel-meter' },
-      h('div', { class: 'duel-meter-track' }, barA, barB),
-      subStatus,
-    ),
-  );
+  box.appendChild(h('div', { class: 'duel-meter' }, h('div', { class: 'duel-meter-track' }, barA, barB)));
 
   box.appendChild(stageWrap);
 
@@ -250,12 +224,13 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
         { class: 'duel-play-ctrl' },
         pauseBtn,
         ...speedBtns,
-        h('button', { type: 'button', class: 'chip-btn', onclick: () => startDuel() }, '↻ Replay'),
+        h('button', { type: 'button', class: 'chip-btn', 'aria-label': 'Replay', onclick: () => startDuel() }, icon('replay', 14)),
         h(
           'button',
           {
             type: 'button',
             class: 'chip-btn',
+            'aria-label': 'Swap',
             onclick: () => {
               const tmp = unitA;
               unitA = unitB;
@@ -265,11 +240,11 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
               startDuel();
             },
           },
-          '⇄ Swap',
+          icon('swap', 14),
         ),
         muteBtn,
       ),
-      h('span', { class: 'muted small' }, 'Same lockstep engine & spells as live matches · 0 stored replay bytes'),
+      h('div', { class: 'duel-modes' }, ...modeBtns),
     ),
   );
 
@@ -312,14 +287,10 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
   };
 
   const updateHud = () => {
-    const tSec = (duel.game.tick / TICK_RATE).toFixed(1);
-    titleA.textContent = `${liveStats.aliveA} ${duel.defA.name.toUpperCase()}`;
-    titleB.textContent = `${liveStats.aliveB} ${duel.defB.name.toUpperCase()}`;
     const total = liveStats.hpFracA + liveStats.hpFracB;
     const pctA = total > 0.001 ? (liveStats.hpFracA / total) * 100 : 50;
     barA.style.width = `${pctA.toFixed(1)}%`;
     barB.style.width = `${(100 - pctA).toFixed(1)}%`;
-    subStatus.textContent = `Start: ${duel.countA} vs ${duel.countB} · HP ${Math.round(liveStats.hpFracA * 100)}% vs ${Math.round(liveStats.hpFracB * 100)}% · ${tSec}s`;
 
     if (liveStats.done) {
       banner.style.display = 'flex';
@@ -357,9 +328,7 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
     };
     accMs = 0;
     paused = false;
-    pauseBtn.textContent = '⏸ Pause';
-    iconA.replaceChildren(unitIcon(duel.defA, 1, 34));
-    iconB.replaceChildren(unitIcon(duel.defB, 0, 34));
+    pauseBtn.replaceChildren(icon('pause', 14));
     renderer.setGame(duel.game);
     if (renderer.terrain) renderer.terrain.budgetMs = 60;
     fitCamera();

@@ -5,7 +5,7 @@
 
 import { BotSeat } from './bot-bridge.ts';
 import { TICK_RATE } from './constants.ts';
-import { DEFS, RACES } from './data/index.ts';
+import { ABILITY_DEFS, DEFS, RESEARCH_DEFS } from './data/index.ts';
 import { Game, type SeatDrivers } from './game.ts';
 import { loadMap } from './map/maps.ts';
 import type { PlayerSetup } from './player.ts';
@@ -126,7 +126,7 @@ export function replayGame(r: ReplayFile, bots: SeatDrivers): Game {
 }
 
 /** Re-simulate a whole replay headlessly; returns the final game. */
-export function simulateReplay(r: ReplayFile, bots: SeatDrivers, ticks = r.ticks): Game {
+export function simulateReplay(r: ReplayFile, bots: SeatDrivers, ticks = r.ticks, onTick?: (g: Game) => void): Game {
   const g = replayGame(r, bots);
   let idx = 0;
   while (g.tick < ticks) {
@@ -136,6 +136,7 @@ export function simulateReplay(r: ReplayFile, bots: SeatDrivers, ticks = r.ticks
       cmds.push({ p, c });
     }
     g.step(cmds);
+    onTick?.(g);
   }
   return g;
 }
@@ -170,6 +171,34 @@ interface DeathSample {
   val: number;
   x: number;
   y: number;
+}
+
+/** Every gameplay event of a match as one timed line, from `owner`'s side: "2:06 enemy Teddy Crab died (by you: Archerfish Lancer)". */
+export class EventLog {
+  lines: string[] = [];
+  private owner: number;
+  constructor(owner: number) {
+    this.owner = owner;
+  }
+
+  observe(g: Game): void {
+    const sec = Math.floor(g.tick / TICK_RATE);
+    const at = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    const who = (p: number) => (p === this.owner ? 'you' : p < 0 ? 'neutral' : 'enemy');
+    const def = (id: string) => DEFS[id]?.name ?? id;
+    for (const ev of g.events) {
+      const line =
+        ev.k === 'placed' ? `${who(ev.owner)} placed ${def(ev.def)}`
+        : ev.k === 'built' ? `${who(ev.owner)} built ${def(ev.def)}`
+        : ev.k === 'trained' ? `${who(ev.owner)} trained ${def(ev.def)}`
+        : ev.k === 'researched' ? `${who(ev.owner)} researched ${RESEARCH_DEFS[ev.id]?.name ?? ev.id} ${ev.level}`
+        : ev.k === 'ability' ? `${who(ev.owner)} cast ${ABILITY_DEFS[ev.ab]?.name ?? ev.ab}`
+        : ev.k === 'death' && ev.owner >= 0 ? `${who(ev.owner)} ${def(ev.def)} died${ev.by ? ` (by ${who(ev.by.owner)}: ${def(ev.by.def)})` : ''}`
+        : ev.k === 'defeat' ? `${who(ev.player)} defeated`
+        : null;
+      if (line) this.lines.push(`${at} ${line}`);
+    }
+  }
 }
 
 /**
@@ -283,29 +312,4 @@ function fmtSec(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = String(Math.floor(sec % 60)).padStart(2, '0');
   return `${m}:${s}`;
-}
-
-/** Build a compact markdown battle report ready to paste into Claude / coding agents. */
-export function formatBattleReport(replay: ReplayFile, g: Game, focusPlayer = -1): string {
-  const lines: string[] = [
-    `# Slop War Match Report`,
-    `- **Map:** ${replay.map} | **Seed:** ${replay.seed} | **Duration:** ${fmtSec(Math.floor(g.time))}`,
-  ];
-  if (replay.meta?.summary) lines.push(`- **Summary:** ${replay.meta.summary}`);
-  lines.push('', '## Players');
-  for (const p of g.players) {
-    const tag = g.winners.includes(p.index) ? 'WIN' : 'LOSS';
-    const you = p.index === focusPlayer ? ' (YOU)' : '';
-    const raceName = RACES[p.race]?.name ?? p.race;
-    lines.push(
-      `- **${p.name}${you}** [${raceName}] — ${tag} | Mined: ${p.stats.mineralsGathered}m / ${p.stats.gasGathered}g | Produced: ${p.stats.unitsProduced} | Kills: ${p.stats.unitsKilled + p.stats.buildingsKilled} | Losses: ${p.stats.unitsLost + p.stats.buildingsLost}`,
-    );
-  }
-  if (replay.milestones?.length) {
-    lines.push('', '## Turning Points');
-    for (const m of replay.milestones.slice(0, 12)) {
-      lines.push(`- \`${fmtSec(m.time)}\` ${m.text}`);
-    }
-  }
-  return lines.join('\n');
 }

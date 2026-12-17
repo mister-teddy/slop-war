@@ -40,7 +40,7 @@ const building = (name: string, role: 'townhall' | 'supply' | 'gas' | 'productio
   ({ name, desc: name, role, footprint, hp, armor: 1, art: blob }) as const;
 
 export default b.race({
-  id: 'mini', name: 'Mini', desc: 'Test race.', theme: 'test',
+  id: 'mini', name: 'Mini', desc: 'Test race.', theme: 'test', emblem: blob,
   mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
   worker: 'worker', townhall: 'hall',
   units: { worker, grunt, tank, titan },

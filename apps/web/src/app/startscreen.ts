@@ -10,13 +10,13 @@ import type { App } from './app.ts';
 import { GAME_TITLE, VERSION, toggleFullscreen } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { h } from './ui.ts';
+import { icon } from '../components/icon.ts';
 
 type NodeId = 'skirmish' | 'multiplayer' | 'editor' | 'manual' | 'replays';
 
 interface SpaceNode {
   id: NodeId;
   label: string;
-  sub: string;
   brief: string;
   /** normalized desktop anchor [0..1, 0..1] */
   x: number;
@@ -47,8 +47,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     {
       id: 'skirmish',
       label: 'Skirmish',
-      sub: `VS BOTS · ${RACE_IDS.length} RACES`,
-      brief: 'Offline battle against built-in bots.',
+      brief: 'Offline battle against any bot.',
       x: 0.27,
       y: 0.30,
       action: () => {
@@ -58,9 +57,8 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     },
     {
       id: 'multiplayer',
-      label: 'Multiplayer',
-      sub: 'BOT ARENA · CHALLENGES',
-      brief: 'Bot ladder, challenges, replays, Take Control.',
+      label: 'Bot Arena',
+      brief: "Challenge other players' bots, or take control and fight them yourself.",
       x: 0.28,
       y: 0.63,
       action: () => {
@@ -71,8 +69,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     {
       id: 'editor',
       label: 'Editor',
-      sub: 'UNITS · AGENT',
-      brief: 'Tune units live, or let your agent do it.',
+      brief: 'Create and edit units, races and bots, or connect Claude, Codex or Antigravity over MCP.',
       x: 0.5,
       y: 0.5,
       action: () => {
@@ -82,9 +79,8 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     },
     {
       id: 'manual',
-      label: 'Field Manual',
-      sub: 'TECH TREE · LAB · CONTROLS',
-      brief: 'Tech trees, unit stats, duels, controls.',
+      label: 'Wiki',
+      brief: 'Learn how every race and unit works.',
       x: 0.72,
       y: 0.36,
       action: () => {
@@ -95,7 +91,6 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     {
       id: 'replays',
       label: 'Replays',
-      sub: 'WATCH · TAKE CONTROL',
       brief: 'Watch any battle, take control anytime.',
       x: 0.73,
       y: 0.74,
@@ -157,7 +152,6 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       },
       h('span', { class: 'sc-node-art', 'aria-hidden': 'true' }),
       h('span', { class: 'sc-node-label' }, n.label),
-      h('span', { class: 'sc-node-sub' }, n.sub),
     ) as HTMLButtonElement;
     nodeEls.set(n.id, btn);
     stage.appendChild(btn);
@@ -191,10 +185,10 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       onclick: () => {
         app.settings.master = muted() ? 0.8 : 0;
         app.audio.applySettings();
-        muteBtn.textContent = muted() ? '🔇' : '🔊';
+        muteBtn.replaceChildren(icon(muted() ? 'mute' : 'sound'));
       },
     },
-    muted() ? '🔇' : '🔊',
+    icon(muted() ? 'mute' : 'sound'),
   );
 
   const topBar = h(
@@ -207,7 +201,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
       authBtn,
       muteBtn,
       document.fullscreenEnabled
-        ? h('button', { type: 'button', class: 'sc-chip icon-only', title: 'Fullscreen', onclick: () => toggleFullscreen() }, '⛶')
+        ? h('button', { type: 'button', class: 'sc-chip icon-only', title: 'Fullscreen', onclick: () => toggleFullscreen() }, icon('fullscreen'))
         : null,
     ),
   );
@@ -231,7 +225,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
         'div',
         { class: `sc-toast ${notice.kind}` },
         notice.text,
-        h('button', { type: 'button', onclick: () => toast?.remove() }, '✕'),
+        h('button', { type: 'button', onclick: () => toast?.remove() }, icon('cancel', 14)),
       )
     : null;
 

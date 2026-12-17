@@ -7,11 +7,16 @@ import type { Ability, Aura, ProjectileLook, BuildingDef, CurveSegment, Keyframe
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };
+/** The race collections an id can point into. */
+export type RefTo = 'units' | 'buildings' | 'research';
+export const REF_NOUN: Record<RefTo, string> = { units: 'unit', buildings: 'building', research: 'research' };
 /** `name` is the interface in @slopwar/api's types.ts that documents the fields. */
 export type Obj = { t: 'object'; fields: Record<string, { spec: Spec; required?: boolean }>; name?: string };
 export type Spec =
   | Num
   | { t: 'string'; nonEmpty?: boolean }
+  /** The id of a unit, building or research of the same race. */
+  | { t: 'ref'; to: RefTo }
   | { t: 'boolean' }
   | { t: 'enum'; values: readonly string[] }
   | { t: 'array'; of: Spec; min?: number; max?: number }
@@ -27,6 +32,7 @@ const num = (min?: number, max?: number, int = false): Num => ({ t: 'number', ..
 const bound = (b: readonly [number, number]) => num(b[0], b[1]);
 const str: Spec = { t: 'string', nonEmpty: true };
 const bool: Spec = { t: 'boolean' };
+const ref = (to: RefTo): Spec => ({ t: 'ref', to });
 const en = (...values: string[]): Spec => ({ t: 'enum', values });
 const arr = (of: Spec, min?: number, max?: number): Spec => ({ t: 'array', of, ...(min !== undefined && { min }), ...(max !== undefined && { max }) });
 const obj = (fields: Record<string, Spec | [Spec, 'required']>): Obj => ({
@@ -90,7 +96,7 @@ export const EFFECT: Spec = {
     projectile: obj({ kind: req(str), speed: req(num(1, 40)), look: req(en(...LOOKS)), effect: req({ t: 'lazy', get: () => EFFECT }) }),
     channel: obj({ kind: req(str), duration: req(dur), every: req(num(0.1, 5)), effect: req({ t: 'lazy', get: () => EFFECT }), leash: num(1, 16) }),
     sequence: obj({ kind: req(str), effects: req(arr({ t: 'lazy', get: () => EFFECT }, 1, 6)) }),
-    summon: obj({ kind: req(str), unit: req(str), count: req(num(1, 8, true)), duration: dur }),
+    summon: obj({ kind: req(str), unit: req(ref('units')), count: req(num(1, 8, true)), duration: dur }),
     pull: obj({ kind: req(str), distance: req(num(0.5, 12)) }),
     push: obj({ kind: req(str), distance: req(num(0.5, 12)) }),
     blink: obj({ kind: req(str), distance: req(num(0.5, 14)) }),
@@ -114,7 +120,7 @@ export const ABILITY: Obj = shape<Ability>('Ability', {
   range: bound(B.abilityRange), energy: bound(B.abilityEnergy), cooldown: bound(B.abilityCooldown),
   hp: num(1, 200),
   only: ONLY,
-  effect: req(EFFECT), research: str, autocast: bool,
+  effect: req(EFFECT), research: ref('research'), autocast: bool,
 });
 
 // Raw coordinates may be large (art can be drawn big and shrunk with `scale`); the real
@@ -168,7 +174,7 @@ export const SOUNDS: Obj = shape<Sounds>('Sounds', { attack: SOUND, death: SOUND
 
 export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   name: req(str), desc: req(str), tier: req(num(1, 3, true)),
-  from: str, morphFrom: str, mergeFrom: arr(str, 2, 4), requires: arr(str),
+  from: ref('buildings'), morphFrom: ref('units'), mergeFrom: arr(ref('units'), 2, 4), requires: arr(ref('buildings')),
   supply: req(num(0, 8)), hp: req(bound(B.hp)), armor: req(bound(B.armor)), shields: bound(B.shields),
   energy: obj({ max: req(bound(B.energyMax)), start: req(num(0, 250)) }),
   speed: req(bound(B.speed)), sight: req(bound(B.sight)),
@@ -181,7 +187,7 @@ export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   invulnerable: bool,
   aura: AURA,
   cargo: num(B.cargo[0], B.cargo[1], true), detector: bool, cloaked: bool, worker: bool,
-  hangar: obj({ unit: req(str), max: req(num(1, 8, true)), build: req(num(1, 60)), range: req(num(3, 12)) }),
+  hangar: obj({ unit: req(ref('units')), max: req(num(1, 8, true)), build: req(num(1, 60)), range: req(num(3, 12)) }),
   gas: en('none', 'low', 'normal', 'high', 'only'), limit: num(B.limit[0], B.limit[1], true),
   art: req(SPRITE), sound: SOUNDS,
 });
@@ -190,7 +196,7 @@ export const BUILDING: Obj = shape<BuildingDef>('BuildingDef', {
   name: req(str), desc: req(str),
   role: req(en('townhall', 'supply', 'gas', 'production', 'tech', 'research', 'defense', 'utility')),
   footprint: req(en('small', 'medium', 'large')),
-  techLevel: num(2, 3, true), upgradeOf: str, requires: arr(str), trains: arr(str),
+  techLevel: num(2, 3, true), upgradeOf: ref('buildings'), requires: arr(ref('buildings')), trains: arr(ref('units')),
   hp: req(num(1, 3000)), armor: req(bound(B.armor)), shields: bound(B.shields),
   weapons: arr(WEAPON, 0, 2), aura: AURA, detector: bool, cargo: num(1, 8, true), field: num(2, 10), spread: num(2, 14),
   gas: en('none', 'low', 'normal', 'high', 'only'),
@@ -198,20 +204,20 @@ export const BUILDING: Obj = shape<BuildingDef>('BuildingDef', {
 });
 
 export const RESEARCH: Obj = shape<ResearchDef>('ResearchDef', {
-  name: req(str), desc: req(str), at: req(str), tier: req(num(1, 3, true)), requires: arr(str), unit: req(str),
+  name: req(str), desc: req(str), at: req(ref('buildings')), tier: req(num(1, 3, true)), requires: arr(ref('buildings')), unit: req(ref('units')),
   stats: obj({ hp: num(1, 300), armor: num(1, 3), shields: num(1, 200), speed: num(0.1, 2), sight: num(1, 4), range: num(0.5, 3) }),
   unlocks: str,
 });
 
 export const RACE: Obj = shape<RaceDef>('RaceDef', {
-  id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: SPRITE,
+  id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: req(SPRITE),
   mechanics: req(shape<RaceMechanics>('RaceMechanics', {
     build: req(en('construct', 'summon', 'morph')),
     production: req(en('queue', 'eggs')),
     placement: req(en('anywhere', 'field', 'ground')),
     sustain: req(en('repair', 'shields', 'regenerate')),
   })),
-  worker: req(str), townhall: req(str),
+  worker: req(ref('units')), townhall: req(ref('buildings')),
   // Members are validated individually (each has its own source location).
   units: req({ t: 'record', of: { t: 'lazy', get: () => ({ t: 'boolean' }) } }),
   buildings: req({ t: 'record', of: { t: 'lazy', get: () => ({ t: 'boolean' }) } }),
@@ -250,12 +256,15 @@ const expected = (s: Spec): string => {
   switch (s.t) {
     case 'number': return 'a number';
     case 'string': return 'a string';
+    case 'ref': return `the id of a ${REF_NOUN[s.to]}`;
     case 'boolean': return 'true or false';
     case 'enum': return `one of ${s.values.map((v) => `'${v}'`).join(', ')}`;
     case 'array': case 'tuple': return 'an array';
     case 'numOrPair': return 'a number or [start, end]';
     case 'paint': return "a colour like '#a0522d' or 'team' / 'team-dark' / 'team-light'";
-    default: return 'an object';
+    case 'lazy': return expected(s.get());
+    case 'object': case 'record': case 'tagged': return 'an object';
+    default: return s satisfies never;
   }
 };
 
@@ -283,8 +292,9 @@ export function validate(value: unknown, spec: Spec, issues: Issues, owner: obje
       return;
     }
     case 'string':
+    case 'ref':
       if (typeof value !== 'string') return issues.error('SW1002', owner, path, `${at} must be a string, got ${show(value)}.`, `Write it in quotes.`);
-      if (spec.nonEmpty && !value.trim()) return issues.error('SW1006', owner, path, `${at} must not be empty.`, `Write a short ${path.at(-1) === 'desc' ? 'description' : 'value'}.`);
+      if ((spec.t === 'ref' || spec.nonEmpty) && !value.trim()) return issues.error('SW1006', owner, path, `${at} must not be empty.`, `Write a short ${path.at(-1) === 'desc' ? 'description' : 'value'}.`);
       return;
     case 'boolean':
       if (typeof value !== 'boolean') return issues.error('SW1002', owner, path, `${at} must be true or false, got ${show(value)}.`);
@@ -381,5 +391,36 @@ export function validate(value: unknown, spec: Spec, issues: Issues, owner: obje
       }
       return;
     }
+  }
+}
+
+export interface RefAt {
+  to: RefTo;
+  id: unknown;
+  path: Path;
+}
+
+/** Every id `value` points to, found from `spec`: what the checker resolves and the editor completes. */
+export function refsIn(value: unknown, spec: Spec, path: Path = []): RefAt[] {
+  if (value === undefined || value === null) return [];
+  switch (spec.t) {
+    case 'lazy':
+      return refsIn(value, spec.get(), path);
+    case 'ref':
+      return [{ to: spec.to, id: value, path }];
+    case 'array':
+      return Array.isArray(value) ? value.flatMap((v, i) => refsIn(v, spec.of, [...path, i])) : [];
+    case 'tuple':
+      return Array.isArray(value) ? spec.of.flatMap((s, i) => refsIn(value[i], s, [...path, i])) : [];
+    case 'object':
+      return typeof value === 'object' ? Object.entries(spec.fields).flatMap(([k, f]) => refsIn((value as Record<string, unknown>)[k], f.spec, [...path, k])) : [];
+    case 'record':
+      return typeof value === 'object' ? Object.entries(value as object).flatMap(([k, v]) => refsIn(v, spec.of, [...path, k])) : [];
+    case 'tagged': {
+      const v = spec.variants[String((value as Record<string, unknown>)[spec.tag])];
+      return v ? refsIn(value, v, path) : [];
+    }
+    default:
+      return [];
   }
 }

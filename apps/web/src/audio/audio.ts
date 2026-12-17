@@ -341,6 +341,13 @@ export class AudioEngine {
     return true;
   }
 
+  /** A sound played from a click, once the browser has resumed audio (a paused context drops it otherwise). */
+  async preview(sound: Sound): Promise<void> {
+    this.unlock();
+    if (this.ctx?.state === 'suspended') await this.ctx.resume();
+    this.data(sound, 0, 0.9);
+  }
+
   /** Unit acknowledgement: the unit's own 'ready' sound, else a chirp flavoured by its race's mechanics. */
   ack(kind: string, race?: string, sound?: Sound): void {
     if (!this.ctx || this.ctx.state !== 'running' || !this.allow('ack', 1, 0.18)) return;
