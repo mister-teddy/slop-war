@@ -1,7 +1,7 @@
 // Fish flag: a shielded fish on a deep-water badge.
-import type { Sprite } from '@slopwar/api';
+import type { TopSprite } from '@slopwar/api';
 
-export const emblem: Sprite = {
+export const emblem: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#0e3a5c', stroke: '#5fd0ff', width: 0.1 },
     { shape: 'poly', points: [[0.22, 0], [0.62, -0.32], [0.62, 0.32]], fill: '#2f9fd8' },

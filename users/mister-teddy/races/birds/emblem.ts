@@ -1,7 +1,7 @@
 // Birds flag: spread wings on a dusk-violet badge.
-import type { Sprite } from '@slopwar/api';
+import type { TopSprite } from '@slopwar/api';
 
-export const emblem: Sprite = {
+export const emblem: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#2a1f4a', stroke: '#c58cff', width: 0.1 },
     {

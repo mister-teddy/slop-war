@@ -1,6 +1,6 @@
 // Procedural sprites and synth sounds of the Fish race. Unit space: facing +x, collision
 // circle radius 1. Team colour goes on shells, bells and fins; glows are bioluminescent cyan.
-import type { Shape, Sound, Sprite, Track } from './ids.ts';
+import type { Shape, Sound, TopSprite, Track } from './ids.ts';
 
 const C = {
   pearl: '#f4efe6',
@@ -47,7 +47,7 @@ const eyes = (x: number, y: number, r = 0.07): Shape[] => [
 // Units
 // ---------------------------------------------------------------------------
 
-export const shrimpArt: Sprite = {
+export const shrimpArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'poly', points: [[-0.55, 0], [-1.0, 0.35], [-0.95, -0.35]], fill: 'team-light' },
     { part: 'legs', shape: 'line', from: [-0.1, -0.45], to: [-0.1, 0.45], stroke: C.coral, width: 0.06 },
@@ -67,7 +67,7 @@ export const shrimpArt: Sprite = {
   },
 };
 
-export const crabArt: Sprite = {
+export const crabArt: TopSprite = {
   parts: [
     { part: 'legs', shape: 'line', from: [-0.4, 0.5], to: [-0.8, 1.05], stroke: C.shell, width: 0.08 },
     { part: 'legs', shape: 'line', from: [-0.1, 0.6], to: [-0.3, 1.15], stroke: C.shell, width: 0.08 },
@@ -89,7 +89,7 @@ export const crabArt: Sprite = {
   },
 };
 
-export const archerArt: Sprite = {
+export const archerArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'poly', points: [[-0.6, 0], [-1.15, 0.45], [-1.05, 0], [-1.15, -0.45]], fill: 'team-dark' },
     { part: 'fin', shape: 'poly', points: [[-0.2, 0], [-0.55, 0.55], [0.15, 0.3]], fill: 'team-light' },
@@ -108,7 +108,7 @@ export const archerArt: Sprite = {
   },
 };
 
-export const minnowArt: Sprite = {
+export const minnowArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'poly', points: [[-0.4, 0], [-0.9, 0.35], [-0.9, -0.35]], fill: 'team-light' },
     { part: 'body', shape: 'ellipse', x: 0, y: 0, rx: 0.6, ry: 0.28, fill: 'team', stroke: C.glow, width: 0.05 },
@@ -121,7 +121,7 @@ export const minnowArt: Sprite = {
   },
 };
 
-export const pufferArt: Sprite = {
+export const pufferArt: TopSprite = {
   parts: [
     { part: 'spines', shape: 'poly', fill: C.sand, points: [
       [1.15, 0], [0.8, 0.3], [0.85, 0.85], [0.3, 0.8], [0, 1.15], [-0.3, 0.8], [-0.85, 0.85], [-0.8, 0.3],
@@ -142,7 +142,7 @@ export const pufferArt: Sprite = {
   },
 };
 
-export const eelArt: Sprite = {
+export const eelArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'poly', points: [[-0.9, 0.12], [-1.5, 0], [-0.9, -0.12]], fill: 'team-dark' },
     { part: 'seg3', shape: 'ellipse', x: -0.75, y: 0, rx: 0.32, ry: 0.15, fill: 'team-dark' },
@@ -164,7 +164,7 @@ const tentacle = (n: number, y0: number, y1: number): Shape => ({
   part: `tent${n}`, shape: 'poly', points: [[-0.2, y0 - 0.08], [-1.3, y1], [-0.2, y0 + 0.08]], fill: 'team-dark',
 });
 
-export const octopusArt: Sprite = {
+export const octopusArt: TopSprite = {
   parts: [
     tentacle(1, 0.35, 0.95), tentacle(2, 0.12, 0.4), tentacle(3, -0.12, -0.4), tentacle(4, -0.35, -0.95),
     { part: 'head', shape: 'ellipse', x: 0.15, y: 0, rx: 0.65, ry: 0.55, fill: 'team', stroke: C.pearl, width: 0.04 },
@@ -180,7 +180,7 @@ export const octopusArt: Sprite = {
   },
 };
 
-export const jellyArt: Sprite = {
+export const jellyArt: TopSprite = {
   parts: [
     { part: 'tendrils', shape: 'line', from: [-0.2, 0.35], to: [-1.3, 0.5], stroke: C.glow, width: 0.03 },
     { part: 'tendrils', shape: 'line', from: [-0.2, 0.1], to: [-1.4, 0.15], stroke: C.glow, width: 0.03 },
@@ -197,7 +197,7 @@ export const jellyArt: Sprite = {
   },
 };
 
-export const flyingfishArt: Sprite = {
+export const flyingfishArt: TopSprite = {
   parts: [
     { part: 'wing-l', shape: 'poly', points: [[0.25, 0.15], [-0.5, 1.2], [-0.35, 0.2]], fill: 'team-light', stroke: C.pearl, width: 0.03 },
     { part: 'wing-r', shape: 'poly', points: [[0.25, -0.15], [-0.5, -1.2], [-0.35, -0.2]], fill: 'team-light', stroke: C.pearl, width: 0.03 },
@@ -214,7 +214,7 @@ export const flyingfishArt: Sprite = {
   },
 };
 
-export const mantaArt: Sprite = {
+export const mantaArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'line', from: [-0.5, 0], to: [-1.5, 0], stroke: 'team-dark', width: 0.06 },
     { part: 'wings', shape: 'poly', points: [[0.8, 0], [0.1, 0.35], [-0.35, 1.35], [-0.55, 0.3], [-0.55, -0.3], [-0.35, -1.35], [0.1, -0.35]], fill: 'team', stroke: C.pearl, width: 0.04 },
@@ -230,7 +230,7 @@ export const mantaArt: Sprite = {
   },
 };
 
-export const hammerheadArt: Sprite = {
+export const hammerheadArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'poly', points: [[-0.8, 0], [-1.5, 0.55], [-1.3, 0], [-1.5, -0.4]], fill: 'team-dark' },
     { part: 'fins', shape: 'poly', points: [[0.1, 0.25], [-0.45, 0.95], [-0.2, 0.25]], fill: 'team-dark' },
@@ -250,7 +250,7 @@ export const hammerheadArt: Sprite = {
   },
 };
 
-export const whaleArt: Sprite = {
+export const whaleArt: TopSprite = {
   parts: [
     { part: 'flukes', shape: 'poly', points: [[-1.15, 0], [-1.6, 0.7], [-1.4, 0], [-1.6, -0.7]], fill: 'team-dark', stroke: C.pearl, width: 0.04 },
     { part: 'flippers', shape: 'ellipse', x: 0.1, y: 0.8, rx: 0.45, ry: 0.15, rotate: -25, fill: 'team-dark' },
@@ -271,7 +271,7 @@ export const whaleArt: Sprite = {
   },
 };
 
-export const turtleArt: Sprite = {
+export const turtleArt: TopSprite = {
   parts: [
     { part: 'flipper-fl', shape: 'ellipse', x: 0.6, y: 0.95, rx: 0.5, ry: 0.18, rotate: -30, fill: 'team-dark' },
     { part: 'flipper-fr', shape: 'ellipse', x: 0.6, y: -0.95, rx: 0.5, ry: 0.18, rotate: 30, fill: 'team-dark' },
@@ -299,7 +299,7 @@ export const turtleArt: Sprite = {
 // ---------------------------------------------------------------------------
 
 /** Pearl Oyster: a ribbed shell hinged at the back, gaping open at the front around its pearl. */
-export const oysterArt: Sprite = {
+export const oysterArt: TopSprite = {
   parts: [
     { part: 'base', shape: 'ellipse', x: -0.05, y: 0, rx: 0.95, ry: 0.82, fill: 'team-dark', stroke: C.pearl, width: 0.04 },
     { part: 'pearl', shape: 'circle', x: 0.6, y: 0, r: 0.24, fill: { kind: 'radial', x: 0.52, y: -0.08, r: 0.28, stops: [C.white, C.pearl] }, stroke: C.glow, width: 0.03 },
@@ -320,7 +320,7 @@ export const oysterArt: Sprite = {
 };
 
 /** Abyss Pearl: a glowing pearl wrapped in a crackling halo, about to burst. */
-export const pearlArt: Sprite = {
+export const pearlArt: TopSprite = {
   parts: [
     { part: 'halo', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#9ff3ff22', stroke: 'team-light', width: 0.05 },
     { part: 'pearl', shape: 'circle', x: 0, y: 0, r: 0.75, fill: { kind: 'radial', x: -0.25, y: -0.25, r: 0.95, stops: [C.white, '#e7c9d6'] }, stroke: C.glow, width: 0.06 },
@@ -333,7 +333,7 @@ export const pearlArt: Sprite = {
 };
 
 /** Torpedo Ray: a flat electric disc with two glowing kidney organs and a whip tail. */
-export const torpedoRayArt: Sprite = {
+export const torpedoRayArt: TopSprite = {
   parts: [
     { part: 'tail', shape: 'curve', start: [-0.6, 0], segments: [{ cp1: [-1.0, 0.3], to: [-1.45, 0] }], stroke: 'team-dark', width: 0.08 },
     { part: 'disc', shape: 'ellipse', x: 0.05, y: 0, rx: 0.72, ry: 0.9, fill: 'team', stroke: C.pearl, width: 0.04 },
@@ -350,7 +350,7 @@ export const torpedoRayArt: Sprite = {
 };
 
 /** Storm Siphonophore: a ring of fused zooid bells around a crackling charge, trailing stingers. */
-export const siphonophoreArt: Sprite = {
+export const siphonophoreArt: TopSprite = {
   parts: [
     { part: 'stingers', shape: 'line', from: [-0.5, 0.45], to: [-1.45, 0.75], stroke: C.glow, width: 0.035 },
     { part: 'stingers', shape: 'line', from: [-0.6, 0.15], to: [-1.5, 0.25], stroke: C.glow, width: 0.035 },
@@ -371,7 +371,7 @@ export const siphonophoreArt: Sprite = {
 };
 
 /** Abyssal Oarfish: a ribbon-long silver serpent with a crimson crest that crackles with lightning. */
-export const oarfishArt: Sprite = {
+export const oarfishArt: TopSprite = {
   parts: [
     { part: 'ribbon', shape: 'curve', start: [0.9, 0], segments: [{ cp1: [0.2, 0.55], to: [-0.4, 0] }, { cp1: [-0.95, -0.55], to: [-1.5, 0] }], stroke: 'team', width: 0.34 },
     { part: 'ribbon', shape: 'curve', start: [0.9, 0], segments: [{ cp1: [0.2, 0.55], to: [-0.4, 0] }, { cp1: [-0.95, -0.55], to: [-1.5, 0] }], stroke: C.pearl, width: 0.08 },
@@ -391,7 +391,7 @@ const coralBranch = (part: string, x: number, y: number, dx: number, dy: number)
   part, shape: 'line', from: [x, y], to: [x + dx, y + dy], stroke: C.coral, width: 0.1,
 });
 
-export const throneArt: Sprite = {
+export const throneArt: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 1.4, fill: C.sand, stroke: C.shell, width: 0.06 },
     coralBranch('coral', -0.9, -0.9, -0.4, -0.5), coralBranch('coral', 0.9, -0.9, 0.4, -0.5),
@@ -403,7 +403,7 @@ export const throneArt: Sprite = {
   anim: { idle: [pulse('pearl', 3, 1.15), sway('coral', 4, 3)] },
 };
 
-export const beaconArt: Sprite = {
+export const beaconArt: TopSprite = {
   parts: [
     { shape: 'poly', points: [[0.9, 0], [0.5, 0.75], [-0.6, 0.85], [-0.9, 0], [-0.6, -0.85], [0.5, -0.75]], fill: 'team', stroke: C.shell, width: 0.06 },
     { shape: 'line', from: [-0.8, 0], to: [0.6, 0.6], stroke: C.shell, width: 0.04 },
@@ -414,7 +414,7 @@ export const beaconArt: Sprite = {
   anim: { idle: [pulse('pearl', 2, 1.2)] },
 };
 
-export const ventArt: Sprite = {
+export const ventArt: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 1.2, fill: C.abyss, stroke: 'team', width: 0.12 },
     { shape: 'poly', points: [[0.5, 0.2], [0.2, 0.6], [-0.3, 0.5], [-0.55, 0], [-0.3, -0.5], [0.2, -0.6], [0.5, -0.2]], fill: C.shell },
@@ -424,7 +424,7 @@ export const ventArt: Sprite = {
   anim: { idle: [pulse('plume', 1.2, 1.5), bob('plume2', 1.2, 0.2)] },
 };
 
-export const grottoArt: Sprite = {
+export const grottoArt: TopSprite = {
   parts: [
     { shape: 'ellipse', x: 0, y: 0, rx: 1.4, ry: 1.2, fill: C.shell, stroke: C.sand, width: 0.06 },
     { shape: 'ellipse', x: 0.4, y: 0, rx: 0.8, ry: 0.7, fill: C.abyss },
@@ -437,7 +437,7 @@ export const grottoArt: Sprite = {
   anim: { idle: [pulse('eggs', 2.4, 1.2)] },
 };
 
-export const skyreefArt: Sprite = {
+export const skyreefArt: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 1.35, fill: C.deep, stroke: 'team', width: 0.1 },
     { part: 'arch', shape: 'ellipse', x: 0, y: 0, rx: 1.0, ry: 0.4, fill: 'team-light' },
@@ -448,7 +448,7 @@ export const skyreefArt: Sprite = {
   anim: { idle: [{ part: 'arch', period: 8, keys: [{ t: 0, rotate: 0 }, { t: 0.5, rotate: 90 }, { t: 1, rotate: 180 }] }, sway('fronds', 3, 5)] },
 };
 
-export const abyssForgeArt: Sprite = {
+export const abyssForgeArt: TopSprite = {
   parts: [
     { shape: 'rect', x: -1.4, y: -1.2, w: 2.8, h: 2.4, round: 0.3, fill: C.abyss, stroke: C.shell, width: 0.08 },
     { shape: 'rect', x: -0.9, y: -0.25, w: 1.8, h: 0.5, round: 0.5, fill: 'team' },
@@ -458,7 +458,7 @@ export const abyssForgeArt: Sprite = {
   anim: { idle: [pulse('heart', 1.5, 1.25)] },
 };
 
-export const tideArchiveArt: Sprite = {
+export const tideArchiveArt: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 1.3, fill: C.sand, stroke: C.shell, width: 0.06 },
     { part: 'spiral', shape: 'circle', x: 0, y: 0, r: 0.95, fill: 'team', stroke: C.pearl, width: 0.05 },
@@ -469,7 +469,7 @@ export const tideArchiveArt: Sprite = {
   anim: { idle: [sway('spiral', 6, 25)] },
 };
 
-export const sanctumArt: Sprite = {
+export const sanctumArt: TopSprite = {
   parts: [
     { shape: 'poly', points: [[1.4, 0], [0.7, 1.2], [-0.7, 1.2], [-1.4, 0], [-0.7, -1.2], [0.7, -1.2]], fill: C.abyss, stroke: 'team', width: 0.1 },
     { shape: 'poly', points: [[0.9, 0], [0.45, 0.78], [-0.45, 0.78], [-0.9, 0], [-0.45, -0.78], [0.45, -0.78]], fill: 'team-dark' },
@@ -479,7 +479,7 @@ export const sanctumArt: Sprite = {
   anim: { idle: [pulse('eye', 3.5, 1.15)] },
 };
 
-export const nacreForgeArt: Sprite = {
+export const nacreForgeArt: TopSprite = {
   parts: [
     { shape: 'rect', x: -1.3, y: -1.1, w: 2.6, h: 2.2, round: 0.5, fill: C.shell, stroke: C.sand, width: 0.06 },
     { shape: 'ellipse', x: 0, y: 0, rx: 0.95, ry: 0.75, fill: 'team', stroke: C.pearl, width: 0.05 },
@@ -489,7 +489,7 @@ export const nacreForgeArt: Sprite = {
   anim: { idle: [pulse('spark', 0.8, 1.8), bob('anvil', 1.6, 0.05)] },
 };
 
-export const coralSpireArt: Sprite = {
+export const coralSpireArt: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 1.0, fill: C.sand, stroke: C.shell, width: 0.06 },
     coralBranch('branches', 0, 0, 0.8, 0.5), coralBranch('branches', 0, 0, -0.6, 0.7),
@@ -500,7 +500,7 @@ export const coralSpireArt: Sprite = {
   anim: { idle: [sway('branches', 3, 4), pulse('tip', 2, 1.2)], attack: [pulse('tip', 0.4, 1.9)] },
 };
 
-export const sonarPolypArt: Sprite = {
+export const sonarPolypArt: TopSprite = {
   parts: [
     { part: 'ring', shape: 'circle', x: 0, y: 0, r: 1.1, stroke: C.glow, width: 0.04 },
     { shape: 'circle', x: 0, y: 0, r: 0.75, fill: 'team', stroke: C.pearl, width: 0.05 },

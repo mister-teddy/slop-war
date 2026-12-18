@@ -1,7 +1,7 @@
 // Bugs flag: a beetle on a hive-green badge.
-import type { Sprite } from '@slopwar/api';
+import type { TopSprite } from '@slopwar/api';
 
-export const emblem: Sprite = {
+export const emblem: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#22301a', stroke: '#b6e03c', width: 0.1 },
     { shape: 'line', from: [-0.12, -0.5], to: [-0.3, -0.72], stroke: '#b6e03c', width: 0.06 },

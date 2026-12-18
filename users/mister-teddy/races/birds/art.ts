@@ -1,7 +1,7 @@
 // Procedural art and synth sounds for the Birds. Everything is seen from above, facing +x:
 // tail at -x, head and beak at +x, wings either folded along the body (ground birds that run
 // and hop) or spread wide (flyers). Bodies are team-coloured so ownership is always readable.
-import type { Color, Paint, Shape, Sound, Sounds, Sprite, Track } from '@slopwar/api';
+import type { Color, Paint, Shape, Sound, Sounds, TopSprite, Track } from '@slopwar/api';
 
 const EYE: Color = '#111111';
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -80,7 +80,7 @@ const shuffle = (wingPart: string, period: number, dy: number) =>
   track(wingPart, period, [{ t: 0, dy: 0 }, { t: 0.5, dy }, { t: 1, dy: 0 }]);
 
 /** Animations for a bird that walks / hops: head bobs, tail wags, wings ruffle, pecks. */
-export function walkerAnim(speed = 1, peckReach = 0.25): Sprite['anim'] {
+export function walkerAnim(speed = 1, peckReach = 0.25): TopSprite['anim'] {
   return {
     idle: [bob(1.4, 0.05), wag(2, 6), shuffle('wingL', 2.2, 0.03), shuffle('wingR', 2.2, -0.03)],
     move: [bob(0.4 / speed, 0.1), wag(0.4 / speed, 12), track('body', 0.4 / speed, [{ t: 0, dy: 0 }, { t: 0.5, dy: 0.04 }, { t: 1, dy: 0 }])],
@@ -89,7 +89,7 @@ export function walkerAnim(speed = 1, peckReach = 0.25): Sprite['anim'] {
 }
 
 /** Animations for a flyer: slow glide flaps when idle, fast flaps on the move, a lunge to attack. */
-export function flyerAnim(flapPeriod = 0.35, lunge = 0.2): Sprite['anim'] {
+export function flyerAnim(flapPeriod = 0.35, lunge = 0.2): TopSprite['anim'] {
   return {
     idle: [flap('wingL', flapPeriod * 3, 0.85), flap('wingR', flapPeriod * 3, 0.85), bob(1.6, 0.04)],
     move: [flap('wingL', flapPeriod, 0.55), flap('wingR', flapPeriod, 0.55), wag(flapPeriod * 2, 5)],

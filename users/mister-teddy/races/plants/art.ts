@@ -1,7 +1,7 @@
 // Expressive, handcrafted living-garden sprites and cheerful pop/chime/boom sounds for Plants.
 // Mobile units waddle in terracotta pots or cruise on lily pads; rooted garden turrets bloom
 // directly out of lush soil-beds with animated snouts, jaws, slings, nozzles and petals.
-import type { Color, Shape, Sound, Sounds, Sprite, Track } from '@slopwar/api';
+import type { Color, Shape, Sound, Sounds, TopSprite, Track } from '@slopwar/api';
 
 const C = {
   pot: '#c96b3b',
@@ -93,7 +93,7 @@ export const turfBed = (r = 1.0): Shape[] => [
 // ---------------------------------------------------------------------------
 
 /** Sun Sprout (worker): cheerful smiling golden blossom waddling in a tiny terracotta pot. */
-export const sproutlingArt: Sprite = {
+export const sproutlingArt: TopSprite = {
   parts: [
     ...potBase(0.62),
     ...Array.from({ length: 10 }, (_, i): Shape => {
@@ -117,7 +117,7 @@ export const sproutlingArt: Sprite = {
 };
 
 /** Volley Sprout (mobile T1 shooter): nimble helmeted potted rapid pea-shooter! */
-export const tumblepeaArt: Sprite = {
+export const tumblepeaArt: TopSprite = {
   parts: [
     ...potBase(0.66),
     { part: 'crest', shape: 'ellipse', x: -0.68, y: 0, rx: 0.38, ry: 0.18, fill: C.leafLight, stroke: C.leafDark, width: 0.04 },
@@ -136,7 +136,7 @@ export const tumblepeaArt: Sprite = {
 };
 
 /** Blastberry: twin furious crimson explosive berries joined by a sizzling stem! */
-export const blastberryArt: Sprite = {
+export const blastberryArt: TopSprite = {
   parts: [
     { part: 'stem', shape: 'curve', start: [-0.08, 0.42], segments: [{ cp1: [-0.62, 0.25], to: [-0.95, 0] }], stroke: C.leafDark, width: 0.12 },
     { part: 'stem', shape: 'curve', start: [-0.08, -0.42], segments: [{ cp1: [-0.62, -0.25], to: [-0.95, 0] }], stroke: C.leafDark, width: 0.12 },
@@ -162,7 +162,7 @@ export const blastberryArt: Sprite = {
 };
 
 /** Shellnut Roller: sturdy bowling chestnut tank with determined grin! */
-export const shellnutArt: Sprite = {
+export const shellnutArt: TopSprite = {
   parts: [
     ...potBase(0.76),
     { part: 'nut', shape: 'ellipse', x: 0.02, y: 0, rx: 0.78, ry: 0.88, fill: { kind: 'radial', x: 0.2, y: -0.15, r: 0.9, stops: [C.nutLight, C.nut] }, stroke: C.nutDark, width: 0.08 },
@@ -178,7 +178,7 @@ export const shellnutArt: Sprite = {
 };
 
 /** Reedpaw: cat-eared marsh reed skimming across the sky on a floating lily pad! */
-export const reedpawArt: Sprite = {
+export const reedpawArt: TopSprite = {
   parts: [
     { part: 'pad', shape: 'circle', x: -0.05, y: 0, r: 1.02, fill: { kind: 'radial', x: 0.1, y: 0, r: 1.02, stops: [C.leaf, C.padDark] }, stroke: C.padDark, width: 0.06 },
     { part: 'pad', shape: 'poly', points: [[0.0, 0], [-1.05, 0.24], [-1.05, -0.24]], fill: C.padDark },
@@ -201,7 +201,7 @@ export const reedpawArt: Sprite = {
 };
 
 /** Reed Thorn: a sharp red spike that darts out of a Reedpaw's lily pad and slashes through foes. */
-export const puffseedArt: Sprite = {
+export const puffseedArt: TopSprite = {
   parts: [
     { part: 'trail', shape: 'poly', points: [[-0.3, -0.22], [-1.25, 0], [-0.3, 0.22]], fill: '#ffffff40' },
     { part: 'thorn', shape: 'poly', points: [[1.25, 0], [0.1, -0.34], [-0.55, -0.2], [-0.7, 0], [-0.55, 0.2], [0.1, 0.34]], fill: { kind: 'linear', from: [0, -0.34], to: [0, 0.34], stops: ['#ff7a6a', '#b8281e'] }, stroke: '#5a120c', width: 0.06 },
@@ -216,7 +216,7 @@ export const puffseedArt: Sprite = {
 };
 
 /** Ember Sprout: the Volley Sprout's flame-crested cousin, firing heavy burning peas! */
-export const cinderpodArt: Sprite = {
+export const cinderpodArt: TopSprite = {
   parts: [
     ...potBase(0.72),
     { part: 'flame', shape: 'poly', points: [[-0.38, 0.34], [-1.18, 0.44], [-0.72, 0.14], [-1.32, 0], [-0.72, -0.14], [-1.18, -0.44], [-0.38, -0.34]], fill: { kind: 'linear', from: [-0.4, 0], to: [-1.32, 0], stops: [C.flame, C.flameHot] }, stroke: C.berryDark, width: 0.04 },
@@ -235,7 +235,7 @@ export const cinderpodArt: Sprite = {
 };
 
 /** Dreamcap: swirling neon pink-and-teal mushroom caster. */
-export const dreamcapArt: Sprite = {
+export const dreamcapArt: TopSprite = {
   parts: [
     ...potBase(0.66),
     { part: 'cap', shape: 'circle', x: 0, y: 0, r: 0.76, fill: { kind: 'radial', x: 0, y: 0, r: 0.76, stops: [C.dreamTeal, C.dreamPink] }, stroke: C.capDark, width: 0.06 },
@@ -252,7 +252,7 @@ export const dreamcapArt: Sprite = {
 };
 
 /** Glowgourd: warm glowing wooden-framed pumpkin lantern floating on a lily pad! */
-export const glowgourdArt: Sprite = {
+export const glowgourdArt: TopSprite = {
   parts: [
     { part: 'pad', shape: 'circle', x: 0, y: 0, r: 0.92, fill: C.pad, stroke: C.padDark, width: 0.06 },
     { part: 'glow', shape: 'circle', x: 0, y: 0, r: 0.78, fill: { kind: 'radial', x: 0, y: 0, r: 0.78, stops: [C.white, C.sun] }, stroke: C.sunWarm, width: 0.05 },
@@ -270,7 +270,7 @@ export const glowgourdArt: Sprite = {
 };
 
 /** Duskcap: armored 8-nozzle dark-indigo mushroom juggernaut! */
-export const duskcapArt: Sprite = {
+export const duskcapArt: TopSprite = {
   parts: [
     ...potBase(0.95),
     ...Array.from({ length: 8 }, (_, i): Shape => {
@@ -300,7 +300,7 @@ export const duskcapArt: Sprite = {
 };
 
 /** Maize Mortar (Flagship): colossal wheeled golden-corn siege engine! */
-export const maizeMortarArt: Sprite = {
+export const maizeMortarArt: TopSprite = {
   scale: 0.95,
   parts: [
     { part: 'wheels', shape: 'rect', x: -0.95, y: 0.68, w: 0.65, h: 0.32, round: 0.35, fill: C.nutDark, stroke: C.black, width: 0.05 },
@@ -329,7 +329,7 @@ export const maizeMortarArt: Sprite = {
 // Rooted Living-Plant Turret Sprites (Buildings!)
 // ---------------------------------------------------------------------------
 
-function rootedSpitterArt(light: Color, main: Color, dark: Color, frost = false): Sprite {
+function rootedSpitterArt(light: Color, main: Color, dark: Color, frost = false): TopSprite {
   return {
     parts: [
       ...turfBed(1.0),
@@ -358,7 +358,7 @@ export const podspitterArt = rootedSpitterArt(C.leafLight, C.leaf, C.leafDark, f
 export const frostpodArt = rootedSpitterArt(C.frostLight, C.frost, C.frostDark, true);
 
 /** Snapmaw: purple toothy flytrap hopping along in its clay pot. */
-export const snapmawArt: Sprite = {
+export const snapmawArt: TopSprite = {
   parts: [
     ...potBase(0.62),
     { part: 'jawL', shape: 'curve', start: [-0.18, 0.06], segments: [{ cp1: [0.35, 0.81], cp2: [0.78, 0.68], to: [0.99, 0.13] }, { cp1: [0.43, 0.3], to: [-0.18, 0.06] }], closed: true, fill: C.maw, stroke: '#3d1452', width: 0.06 },
@@ -381,7 +381,7 @@ export const snapmawArt: Sprite = {
 };
 
 /** Rooted Frostmelon Catapult Turret: giant striped icy melon lobbing freezing siege artillery! */
-export const frostmelonArt: Sprite = {
+export const frostmelonArt: TopSprite = {
   parts: [
     ...turfBed(1.16),
     { part: 'sling', shape: 'curve', start: [0.1, 0], segments: [{ cp1: [-0.62, 0.18], to: [-1.18, 0] }], stroke: C.leafDark, width: 0.2 },

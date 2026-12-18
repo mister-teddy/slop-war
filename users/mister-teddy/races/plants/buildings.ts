@@ -1,7 +1,7 @@
 // Plants buildings: 6 core structures (Sunbloom Heart -> Elder Sunbloom -> Solstice Crown,
 // Sunbulb, Nectar Cup, Potting Grove) and 5 rooted defenders (Podspitter, Frostpod, Ironnut
 // Bastion, Frostmelon Catapult, Emberstump aura) planted anywhere on the spreading turf.
-import type { Color, Shape, Sprite } from '@slopwar/api';
+import type { Color, Shape, TopSprite } from '@slopwar/api';
 import { b } from './ids.ts';
 import {
   buildingSounds, frostmelonArt, frostpodArt, iceChime, podPlop, podspitterArt, pulse, sunny, sway, turfBed,
@@ -33,7 +33,7 @@ const seedHead = (r: number, seeds: number, light: Color, dark: Color): Shape[] 
 ];
 
 /** The townhall line grows one petal ring per tier: Heart (1), Elder (2), Crown (3). */
-const hallArt = (tier: 1 | 2 | 3): Sprite => {
+const hallArt = (tier: 1 | 2 | 3): TopSprite => {
   const parts: Shape[] = [...turfBed(1.38 + tier * 0.03)];
   if (tier >= 2) parts.push(...ring('leaves', 6, 1.1, 0.42, 0.16, ['#6bd138', '#3b9636'], 0.5));
   if (tier >= 3) {

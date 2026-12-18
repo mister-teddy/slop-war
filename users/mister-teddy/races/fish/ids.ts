@@ -20,4 +20,4 @@ export const b = kit<Units, Buildings, Research>();
 export {
   area, barrier, blink, damage, delay, heal, projectile, pull, push, reveal, sequence, status, channel,
 } from '@slopwar/api';
-export type { Sound, Sprite, Track, Shape } from '@slopwar/api';
+export type { Sound, TopSprite, Track, Shape } from '@slopwar/api';

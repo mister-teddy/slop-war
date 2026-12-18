@@ -1,7 +1,7 @@
 // Plants flag: a leaf on a garden badge.
-import type { Sprite } from '@slopwar/api';
+import type { TopSprite } from '@slopwar/api';
 
-export const emblem: Sprite = {
+export const emblem: TopSprite = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#183a22', stroke: '#6fe08a', width: 0.1 },
     {

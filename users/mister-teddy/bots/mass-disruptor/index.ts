@@ -281,37 +281,12 @@ export default defineBot<typeof fish>({
       const beacons = bd.powerRadius > 0 ? ctx.buildings.filter((b) => b.type === 'beacon') : [];
 
       for (const strict of [true, false]) {
+        // strict keeps beacons apart so their fields cover more ground
+        const accept = (p: Pos): boolean =>
+          !inKeepOut(p.x, p.y, w, h) && badTiles[`${p.x},${p.y}`] === undefined && !(strict && beacons.some((b) => d2(b, { x: p.x + w / 2, y: p.y + h / 2 }) < 20));
         for (const a of anchors.slice(0, 7)) {
-          const cx = Math.floor(a.x) - Math.floor(w / 2);
-          const cy = Math.floor(a.y) - Math.floor(h / 2);
-          const maxR = strict ? 8 : 12;
-          for (let r = 0; r <= maxR; r++) {
-            for (let dy = -r; dy <= r; dy++) {
-              const edgeY = dy === -r || dy === r;
-              for (let dx = -r; dx <= r; dx += edgeY ? 1 : 2 * r) {
-                const tx = cx + dx;
-                const ty = cy + dy;
-                if (tx < 2 || ty < 2 || tx + w > ctx.map.width - 2 || ty + h > ctx.map.height - 2) {
-                  if (r === 0) break;
-                  continue;
-                }
-                if (inKeepOut(tx, ty, w, h) || badTiles[`${tx},${ty}`] !== undefined) {
-                  if (r === 0) break;
-                  continue;
-                }
-                if (strict && beacons.length && beacons.some((b) => d2(b, { x: tx + w / 2, y: ty + h / 2 }) < 20)) {
-                  if (r === 0) break;
-                  continue;
-                }
-                if (!ctx.map.explored(tx, ty) || !ctx.map.explored(tx + w - 1, ty + h - 1)) {
-                  if (r === 0) break;
-                  continue;
-                }
-                if (ctx.map.canPlace(type, tx, ty)) return { x: tx, y: ty };
-                if (r === 0) break;
-              }
-            }
-          }
+          const spot = ctx.map.findPlacement(type, a, strict ? 8 : 12, accept);
+          if (spot) return spot;
         }
       }
       return null;

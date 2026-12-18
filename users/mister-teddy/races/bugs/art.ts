@@ -1,6 +1,6 @@
 // Handcrafted insectoid sprites and synth sounds for the Bugs swarm.
 // Every bug has segmented chitin, articulated legs/wings/mandibles, facing +x within radius 1.6.
-import type { Color, Shape, Sound, Sounds, Sprite, Track } from '@slopwar/api';
+import type { Color, Shape, Sound, Sounds, TopSprite, Track } from '@slopwar/api';
 
 const C = {
   chitin: '#342438',
@@ -47,7 +47,7 @@ const legs6 = (spanY = 0.72, stroke: Color = C.chitinDark, w = 0.07): Shape[] =>
 // ---------------------------------------------------------------------------
 
 /** Worker Grub: plump segmented hive larva with antennae and tiny nippers. */
-export const grubArt: Sprite = {
+export const grubArt: TopSprite = {
   parts: [
     ...legs6(0.55, C.grubDark, 0.06),
     { part: 'tail', shape: 'ellipse', x: -0.58, y: 0, rx: 0.36, ry: 0.26, fill: C.grubDark, stroke: C.chitinDark, width: 0.04 },
@@ -67,7 +67,7 @@ export const grubArt: Sprite = {
 };
 
 /** Scythe Mantid: sleek praying-mantis runner with serrated raptorial scythes. */
-export const mantidArt: Sprite = {
+export const mantidArt: TopSprite = {
   parts: [
     ...legs6(0.76, C.chitin, 0.07),
     { part: 'abdomen', shape: 'ellipse', x: -0.58, y: 0, rx: 0.54, ry: 0.26, fill: 'team-dark', stroke: C.chitinDark, width: 0.04 },
@@ -90,7 +90,7 @@ export const mantidArt: Sprite = {
 };
 
 /** Bombardier Beetle: bloated rolling beetle with glowing volatile acid abdomen. */
-export const bombardierArt: Sprite = {
+export const bombardierArt: TopSprite = {
   parts: [
     ...legs6(0.74, C.chitinDark, 0.07),
     { part: 'sac', shape: 'circle', x: -0.18, y: 0, r: 0.72, fill: { kind: 'radial', x: -0.1, y: -0.1, r: 0.75, stops: [C.acidGlow, '#4f9c18'] }, stroke: C.chitinDark, width: 0.06 },
@@ -108,7 +108,7 @@ export const bombardierArt: Sprite = {
 };
 
 /** Acid Termite: crested soldier termite with swollen venom-gland brow and pincers. */
-export const spitterArt: Sprite = {
+export const spitterArt: TopSprite = {
   parts: [
     ...legs6(0.76, C.chitin, 0.08),
     { part: 'abdomen', shape: 'ellipse', x: -0.62, y: 0, rx: 0.52, ry: 0.36, fill: 'team-dark', stroke: C.chitinDark, width: 0.05 },
@@ -131,7 +131,7 @@ export const spitterArt: Sprite = {
 // ---------------------------------------------------------------------------
 
 /** Armored Scarab: heavy plated beetle with curved horn and acid-spitting jaws. */
-export const scarabArt: Sprite = {
+export const scarabArt: TopSprite = {
   parts: [
     ...legs6(0.95, C.chitinDark, 0.11),
     { part: 'shell', shape: 'ellipse', x: -0.15, y: 0, rx: 0.85, ry: 0.66, fill: { kind: 'radial', x: 0.05, y: 0, r: 0.85, stops: ['team', C.chitinDark] }, stroke: C.amber, width: 0.06 },
@@ -148,7 +148,7 @@ export const scarabArt: Sprite = {
 };
 
 /** Burrowing Antlion: flat armored sand-predator with giant serrated sickle mandibles. */
-export const antlionArt: Sprite = {
+export const antlionArt: TopSprite = {
   parts: [
     ...legs6(0.95, C.chitin, 0.09),
     { part: 'body', shape: 'ellipse', x: -0.22, y: 0, rx: 0.78, ry: 0.62, fill: 'team-dark', stroke: C.chitinDark, width: 0.06 },
@@ -166,7 +166,7 @@ export const antlionArt: Sprite = {
   },
 };
 
-export const antlionBurrowedArt: Sprite = {
+export const antlionBurrowedArt: TopSprite = {
   parts: [
     { part: 'pit', shape: 'circle', x: 0, y: 0, r: 1.15, fill: '#3d2d20aa', stroke: C.chitinDark, width: 0.08 },
     { part: 'pit', shape: 'circle', x: 0, y: 0, r: 0.65, stroke: C.amber, width: 0.06 },
@@ -179,7 +179,7 @@ export const antlionBurrowedArt: Sprite = {
 };
 
 /** Brood Cicada: wide-eyed sonic caster with veined gossamer wings & glowing spore sac. */
-export const cicadaArt: Sprite = {
+export const cicadaArt: TopSprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: -0.25, y: 0.56, rx: 0.82, ry: 0.3, rotate: 22, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
     { part: 'wingR', shape: 'ellipse', x: -0.25, y: -0.56, rx: 0.82, ry: 0.3, rotate: -22, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -196,7 +196,7 @@ export const cicadaArt: Sprite = {
 };
 
 /** Glaive Wasp: banded yellow-and-team hornet with rapid buzzing wings and stinger tail. */
-export const waspArt: Sprite = {
+export const waspArt: TopSprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: -0.05, y: 0.82, rx: 0.36, ry: 0.72, rotate: -18, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
     { part: 'wingR', shape: 'ellipse', x: -0.05, y: -0.82, rx: 0.36, ry: 0.72, rotate: 18, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -217,7 +217,7 @@ export const waspArt: Sprite = {
 };
 
 /** Balloon Beetle: huge open-elytra flying beetle ferrying ground troops. */
-export const juneBugArt: Sprite = {
+export const juneBugArt: TopSprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: -0.1, y: 0.92, rx: 0.68, ry: 0.46, rotate: -15, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
     { part: 'wingR', shape: 'ellipse', x: -0.1, y: -0.92, rx: 0.68, ry: 0.46, rotate: 15, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -234,7 +234,7 @@ export const juneBugArt: Sprite = {
 };
 
 /** Lantern Firefly: glowing-abdomen night beetle detector. */
-export const fireflyArt: Sprite = {
+export const fireflyArt: TopSprite = {
   parts: [
     { part: 'wingL', shape: 'ellipse', x: 0.02, y: 0.65, rx: 0.32, ry: 0.58, rotate: -15, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
     { part: 'wingR', shape: 'ellipse', x: 0.02, y: -0.65, rx: 0.32, ry: 0.58, rotate: 15, fill: C.wing, stroke: C.wingEdge, width: 0.04 },
@@ -254,7 +254,7 @@ export const fireflyArt: Sprite = {
 // ---------------------------------------------------------------------------
 
 /** Dread Dragonfly: colossal four-winged hunter with long iridescent tail. */
-export const dragonflyArt: Sprite = {
+export const dragonflyArt: TopSprite = {
   parts: [
     // Four long swept veined dragonfly wings
     { part: 'wingL', shape: 'ellipse', x: 0.15, y: 0.9, rx: 0.28, ry: 0.68, rotate: -8, fill: { kind: 'linear', from: [0.15, 0.25], to: [0.15, 1.56], stops: ['team', C.wing] }, stroke: C.chitinDark, width: 0.04 },
@@ -279,7 +279,7 @@ export const dragonflyArt: Sprite = {
 };
 
 /** Goliath Rhino Beetle: colossal armored tank with huge sweeping crescent horn! */
-export const rhinoArt: Sprite = {
+export const rhinoArt: TopSprite = {
   parts: [
     ...legs6(1.22, C.chitinDark, 0.16),
     { part: 'shell', shape: 'ellipse', x: -0.25, y: 0, rx: 1.0, ry: 0.86, fill: { kind: 'radial', x: 0, y: 0, r: 1.0, stops: ['team', C.chitinDark] }, stroke: C.chitinDark, width: 0.08 },
@@ -298,7 +298,7 @@ export const rhinoArt: Sprite = {
 };
 
 /** Sovereign Hive Moth (Flagship): colossal giant Saturniid moth with glowing eyespot wings! */
-export const mothQueenArt: Sprite = {
+export const mothQueenArt: TopSprite = {
   parts: [
     // Giant sculpted Saturniid moth wings with glowing eyespots
     { part: 'wingL', shape: 'curve', start: [0.4, 0.2], segments: [{ cp1: [0.75, 1.35], cp2: [-0.2, 1.58], to: [-0.75, 1.42] }, { cp1: [-1.25, 0.95], to: [-0.5, 0.2] }], closed: true, fill: { kind: 'radial', x: -0.15, y: 0.85, r: 0.95, stops: ['team', C.chitinDark] }, stroke: C.amber, width: 0.06 },
@@ -323,7 +323,7 @@ export const mothQueenArt: Sprite = {
 // ---------------------------------------------------------------------------
 // Sounds: chittering clicks, wasp buzzes, acid pops and beetle slams.
 /** Swarm Cricket: a fat brood cricket with a swollen egg-sac abdomen and long hind legs. */
-export const cricketArt: Sprite = {
+export const cricketArt: TopSprite = {
   parts: [
     { part: 'hind', shape: 'line', from: [-0.2, 0.3], to: [-1.0, 0.85], stroke: C.chitin, width: 0.12 },
     { part: 'hind', shape: 'line', from: [-0.2, -0.3], to: [-1.0, -0.85], stroke: C.chitin, width: 0.12 },
@@ -347,7 +347,7 @@ export const cricketArt: Sprite = {
 };
 
 /** Locust: a lean green hopper that spits acid. */
-export const locustArt: Sprite = {
+export const locustArt: TopSprite = {
   parts: [
     ...legs6(0.55, C.chitinDark, 0.05),
     { part: 'wings', shape: 'ellipse', x: -0.35, y: 0.16, rx: 0.55, ry: 0.14, rotate: 8, fill: C.wing, stroke: C.wingEdge, width: 0.02 },

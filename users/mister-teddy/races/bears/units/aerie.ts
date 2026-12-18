@@ -1,48 +1,57 @@
 // Aerie flyers: a healing balloon transport, a landing ornithopter, a cloaking bomber glider, a detector
 // blimp with its stinger box, and the flagship.
-import { blink as jump, damage, delay, heal, mode, status, type Shape } from '@slopwar/api';
+import { blink as jump, damage, delay, heal, mode, status, type PaintColor, type Track } from '@slopwar/api';
 import { b } from '../ids.ts';
-import {
-  C, FUR, S, blink, bob, breathe, burst, crash, drift, flap, flash, flicker, glow, head, hide, propeller, pt, pulse, puffs, recoil,
-  rivets, shade, side, steam, stride, sway, throb, vertical, whirl,
-} from '../art.ts';
+import { C, FUR, S, bob, drift, flash, pulse, sway, throb, type Fur } from '../art.ts';
+import { add, bear, bearClips, bearHead, flash3, lunge3, model, mul, recoil3, unit, type Fill, type V3, type View } from '../model.ts';
 
-const sink = (part: string): ReturnType<typeof crash> => ({ part, period: 1.4, keys: [{ t: 0, dy: 0, alpha: 1 }, { t: 1, dy: 0.5, alpha: 0 }] });
-const fallen = (parts: string[], hidden: string[] = []): ReturnType<typeof crash>[] => [
-  ...parts.map((p, i) => crash(p, 0.9, i % 2 ? -40 : 40)), hide('head-lids'), ...hidden.map(hide),
+/** A point on the surface of an egg `r` wide around `c`, `turn` degrees round from the front and `rise` up from the middle, with its normal. */
+function onEgg(c: V3, r: V3, turn: number, rise: number): [V3, V3] {
+  const [t, p] = [(turn * Math.PI) / 180, (rise * Math.PI) / 180];
+  const n: V3 = [Math.cos(t) * Math.cos(p), Math.sin(t) * Math.cos(p), Math.sin(p)];
+  return [add(c, [r[0] * n[0], r[1] * n[1], r[2] * n[2]]), unit([n[0] / r[0], n[1] / r[1], n[2] / r[2]])];
+}
+
+/** Stripes from top to bottom of an egg, drawn on the side the camera sees. */
+function gores(v: View, host: number, c: V3, r: V3, n: number, stroke: PaintColor, width: number): void {
+  for (let i = 0; i < n; i++) {
+    const turn = (i * 360) / n;
+    if (v.sees(onEgg(c, r, turn, 0)[1]) < 0.05) continue;
+    v.curve([-70, -35, 0, 35, 70].map((rise) => onEgg(c, r, turn, rise)[0]), stroke, width, { part: 'body', near: v.onto(host, onEgg(c, r, turn, 0)[1]) });
+  }
+}
+
+/** Two wing poses that `beat` swaps. */
+const beat = (period: number): Track[] => [
+  { part: 'wings-up', period, keys: [{ t: 0, alpha: 1 }, { t: 0.49, alpha: 1 }, { t: 0.5, alpha: 0 }, { t: 1, alpha: 0 }] },
+  { part: 'wings-down', period, keys: [{ t: 0, alpha: 0 }, { t: 0.49, alpha: 0 }, { t: 0.5, alpha: 1 }, { t: 1, alpha: 1 }] },
 ];
 
-const bee = (x: number, y: number, part: string): Shape[] => [
-  { part, shape: 'ellipse', x: x - 0.01, y: y - 0.05, rx: 0.045, ry: 0.03, fill: '#ffffffb0' },
-  { part, shape: 'ellipse', x, y, rx: 0.055, ry: 0.04, fill: C.honey, stroke: C.ink, width: 0.012 },
-  { part, shape: 'line', from: pt(x - 0.005, y - 0.035), to: pt(x - 0.005, y + 0.035), stroke: C.ink, width: 0.016 },
-];
+function bees(v: View, spots: readonly V3[]): void {
+  spots.forEach((at, i) => {
+    const part = `bee${i}`;
+    v.mass([{ at, r: [0.085, 0.065, 0.065] }], [C.honey, C.darkBrass], { part, near: v.near(at) + 0.05 });
+    v.disc(add(at, [-0.01, 0, 0.07]), [0, 0, 1], 0.065, '#ffffffc0', { part, both: true, near: v.near(at) + 0.051 });
+  });
+}
 
 // --- Ambulloon ---------------------------------------------------------------------
 
-function balloon(): Shape[] {
-  return [
-    { part: 'envelope', shape: 'curve', start: pt(-0.26, -0.06), closed: true, fill: shade(-0.2, -0.75, 0.9, FUR.team), stroke: C.ink, width: 0.035,
-      segments: [
-        { cp1: pt(-0.9, -0.42), cp2: pt(-0.86, -1.36), to: pt(0, -1.4) },
-        { cp1: pt(0.86, -1.36), cp2: pt(0.9, -0.42), to: pt(0.26, -0.06) },
-      ] },
-    ...[-0.42, 0, 0.42].map((x): Shape => ({ part: 'envelope', shape: 'curve', start: pt(x * 0.4, -0.08), segments: [{ cp1: pt(x * 1.5, -0.7), to: pt(0, -1.4) }], stroke: C.canvas, width: 0.05 })),
-    { part: 'envelope', shape: 'circle', x: 0.08, y: -0.74, r: 0.2, fill: C.white, stroke: C.ink, width: 0.02 },
-    { part: 'envelope', shape: 'curve', start: pt(0.08, -0.88), closed: true, fill: C.honey, stroke: C.darkBrass, width: 0.015,
-      segments: [{ cp1: pt(0.2, -0.7), to: pt(0.08, -0.62) }, { cp1: pt(-0.04, -0.7), to: pt(0.08, -0.88) }] },
-    { part: 'envelope', shape: 'ellipse', x: -0.36, y: -1.04, rx: 0.12, ry: 0.2, fill: '#ffffff38', rotate: 25 },
-    ...[[-0.26, -0.06, -0.32, 0.32], [0.26, -0.06, 0.32, 0.32]].map(([x0, y0, x1, y1]): Shape => ({ shape: 'line', from: pt(x0!, y0!), to: pt(x1!, y1!), stroke: C.darkWood, width: 0.02 })),
-    { part: 'burner', shape: 'curve', start: pt(-0.08, 0.04), closed: true, fill: C.fire, segments: [{ cp1: pt(-0.06, -0.14), to: pt(0, -0.24) }, { cp1: pt(0.06, -0.14), to: pt(0.08, 0.04) }] },
-    { part: 'burner', shape: 'curve', start: pt(-0.04, 0.04), closed: true, fill: C.flame, segments: [{ cp1: pt(-0.03, -0.06), to: pt(0, -0.14) }, { cp1: pt(0.03, -0.06), to: pt(0.04, 0.04) }] },
-    { shape: 'rect', x: -0.1, y: 0.04, w: 0.2, h: 0.08, fill: C.iron, stroke: C.ink, width: 0.015 },
-    ...head(0.1, 0.18, 0.6, FUR.brown, 'nurse'),
-    { shape: 'rect', x: -0.38, y: 0.3, w: 0.76, h: 0.36, round: 0.15, fill: vertical(0.3, 0.66, FUR.wood), stroke: C.ink, width: 0.03 },
-    ...[0.42, 0.54].map((y): Shape => ({ shape: 'line', from: pt(-0.36, y), to: pt(0.36, y), stroke: C.darkWood, width: 0.02 })),
-    { shape: 'rect', x: -0.4, y: 0.28, w: 0.8, h: 0.06, round: 0.5, fill: 'team-dark', stroke: C.ink, width: 0.015 },
-    { part: 'bags', shape: 'ellipse', x: -0.44, y: 0.52, rx: 0.07, ry: 0.09, fill: C.canvas, stroke: C.darkWood, width: 0.015 },
-    { part: 'bags', shape: 'ellipse', x: 0.44, y: 0.52, rx: 0.07, ry: 0.09, fill: C.canvas, stroke: C.darkWood, width: 0.015 },
-  ];
+function balloon(v: View): void {
+  const [c, r]: [V3, V3] = [[0, 0, 1.16], [0.6, 0.58, 0.52]];
+  const env = v.mass([{ at: c, r }], FUR.canvas, { part: 'body' });
+  gores(v, env, c, r, 8, 'team', 0.08);
+  for (const y of [1, -1]) {
+    const [at, n] = onEgg(c, r, 90 * y, 8);
+    v.disc(at, n, 0.17, C.white, { part: 'body', near: v.onto(env, n, 2), stroke: C.ink, width: 0.014 });
+    v.mass([{ at: add(at, mul(n, 0.02)), r: [0.07, 0.07, 0.09] }], [C.honey, C.darkBrass], { part: 'body', near: v.onto(env, n, 3), outline: false });
+  }
+  for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) v.line([0.24 * x, 0.24 * y, 0.38], [0.3 * x, 0.3 * y, 0.72], C.darkWood, 0.018, { part: 'body' });
+  v.cyl([0, 0, 0.56], [0, 0, 0.66], 0.07, FUR.iron, { part: 'body', cap: C.ink });
+  v.glow([0, 0, 0.7], 0.16, C.fire, { part: 'burner' });
+  bear(v, { fur: FUR.brown, s: 0.5, hat: 'nurse', bust: true, at: [-0.02, 0, 0.02] });
+  v.box([0, 0, 0.24], [0.28, 0.28, 0.14], FUR.wood, { part: 'body' });
+  v.mass([{ at: [0.12, 0.1, 0.06], r: [0.04, 0.04, 0.06] }], [C.honey, C.darkBrass], { part: 'drip' });
 }
 
 export const ambulloon = b.unit({
@@ -62,65 +71,48 @@ export const ambulloon = b.unit({
       effect: status({ speed: 0.7 }, 4),
     },
   },
-  art: side({
-    parts: balloon(),
-    anim: {
-      idle: [flicker('burner', 0.3), sway('bags', 2.2, 8), breathe('envelope', 3, 0.012), blink()],
-      move: [flicker('burner', 0.2), sway('bags', 0.8, 14), drift('envelope', 1.2, -0.03), blink()],
-      attack: [flicker('burner', 0.2), throb('burner', 0.5, 1.3), blink()],
-      death: fallen(['envelope', 'head', 'bags'], ['burner']),
-    },
-  }),
+  art: model((v) => {
+    balloon(v);
+    const drip = v.track('drip', 1.6, [{ t: 0, move: [0, 0, 0], alpha: 1 }, { t: 1, move: [0, 0, -0.35], alpha: 0 }]);
+    return bearClips(v, { idle: [drip, pulse('burner', 1.2, 0.5)], move: [drip, pulse('burner', 0.6, 0.6)] });
+  }, 2.2),
   sound: { death: S.crash, ready: S.whistle, ability: { mend: S.heal, afterburner: S.steam } },
 });
 
 // --- Flapjack ----------------------------------------------------------------------
 
-const wing = (x: number, y: number, part: string, fill: Shape['fill'], s = 1): Shape[] => [
-  { part, shape: 'curve', start: pt(x, y), closed: true, fill, stroke: C.ink, width: 0.025,
-    segments: [
-      { cp1: pt(x - 0.2 * s, y - 0.6 * s), cp2: pt(x - 0.7 * s, y - 0.9 * s), to: pt(x - 1.0 * s, y - 0.86 * s) },
-      { cp1: pt(x - 0.86 * s, y - 0.6 * s), cp2: pt(x - 0.6 * s, y - 0.2 * s), to: pt(x - 0.4 * s, y + 0.04 * s) },
-    ] },
-  ...[0.3, 0.55, 0.8].map((f): Shape => ({ part, shape: 'line', from: pt(x - 0.05 * s, y), to: pt(x - f * 1.0 * s, y - (0.3 + f * 0.6) * s), stroke: C.darkWood, width: 0.02 })),
-];
-
-function boatHull(y: number): Shape[] {
-  return [
-    { part: 'hull', shape: 'poly', points: [pt(-1.22, y - 0.34), pt(-1.32, y - 0.12), pt(-1.12, y + 0.04)], fill: 'team', stroke: C.ink, width: 0.02 },
-    { part: 'hull', shape: 'poly', points: [pt(-1.2, y - 0.02), pt(-1.42, y - 0.02), pt(-1.2, y + 0.14)], fill: C.canvas, stroke: C.ink, width: 0.02 },
-    { part: 'hull', shape: 'curve', start: pt(-1.16, y - 0.04), closed: true, fill: vertical(y - 0.1, y + 0.34, FUR.wood), stroke: C.ink, width: 0.03,
-      segments: [{ cp1: pt(-0.2, y - 0.12), to: pt(0.86, y - 0.04) }, { cp1: pt(0.8, y + 0.3), cp2: pt(0.2, y + 0.34), to: pt(-0.4, y + 0.3) }, { cp1: pt(-0.9, y + 0.26), to: pt(-1.16, y - 0.04) }] },
-    { part: 'hull', shape: 'line', from: pt(-1.0, y + 0.08), to: pt(0.74, y + 0.08), stroke: 'team', width: 0.05 },
-    { part: 'hull', shape: 'rect', x: 0.3, y: y + 0.2, w: 0.5, h: 0.1, round: 0.4, fill: C.iron, stroke: C.ink, width: 0.015 },
-  ];
+function wing(v: View, y: number, tip: number, part: string, fill: Fill = FUR.canvas): void {
+  const root: V3 = [0.14, 0.14 * y, 0.7];
+  const edge: V3 = [-0.02, 0.95 * y, tip];
+  v.face([root, edge, [-0.26, 0.85 * y, tip - 0.05], [-0.24, 0.14 * y, 0.7]], fill, { part, both: true });
+  v.line(root, edge, C.darkWood, 0.035, { part, near: v.near(edge) * 0.5 + v.near(root) * 0.5 + 1e-3 });
 }
 
-function flapjackArt(): Shape[] {
-  return [
-    ...wing(0.0, -0.3, 'wing-f', FUR.canvas[1], 0.9),
-    ...head(0.24, -0.3, 0.62, FUR.brown, 'goggles'),
-    { part: 'scarf', shape: 'poly', points: [pt(0.1, -0.12), pt(-0.32, -0.24), pt(-0.26, -0.1), pt(0.06, -0.06)], fill: 'team', stroke: C.ink, width: 0.015 },
-    ...boatHull(0.0),
-    ...wing(0.1, -0.24, 'wing', vertical(-1.1, -0.2, FUR.canvas)),
-    ...burst(0.9, 0.25, 0.7),
-  ];
+function flapjackBody(v: View): void {
+  v.mass([{ at: [0, 0, 0.62], r: [0.5, 0.2, 0.18] }, { at: [0.44, 0, 0.62], r: 0.11, fill: FUR.brass }], FUR.wood, { part: 'body' });
+  v.face([[-0.38, 0, 0.7], [-0.74, 0, 1], [-0.7, 0, 0.66]], FUR.team, { part: 'body', both: true });
+  v.face([[-0.42, -0.24, 0.64], [-0.72, 0, 0.66], [-0.42, 0.24, 0.64], [-0.5, 0, 0.64]], FUR.team, { part: 'body', both: true });
+  bear(v, { fur: FUR.grizzly, s: 0.45, hat: 'goggles', bust: true, at: [-0.06, 0, 0.48] });
+  flash3(v, [0.62, 0, 0.6]);
 }
 
-function landedFlapjackArt(): Shape[] {
-  const birdLeg = (x: number, part: string, dark: boolean): Shape[] => [
-    { part, shape: 'line', from: pt(x, 0.0), to: pt(x - 0.14, 0.36), stroke: dark ? C.darkWood : C.wood, width: 0.07 },
-    { part, shape: 'line', from: pt(x - 0.14, 0.36), to: pt(x + 0.04, 0.72), stroke: dark ? C.darkWood : C.wood, width: 0.06 },
-    { part, shape: 'poly', points: [pt(x - 0.12, 0.74), pt(x + 0.24, 0.7), pt(x + 0.08, 0.78)], fill: C.iron },
-  ];
-  return [
-    ...birdLeg(0.1, 'leg-f', true),
-    ...head(0.24, -0.62, 0.62, FUR.brown, 'goggles'),
-    ...boatHull(-0.32),
-    { part: 'wing', shape: 'poly', points: [pt(0.2, -0.5), pt(-1.1, -0.66), pt(-0.9, -0.42), pt(0.1, -0.36)], fill: vertical(-0.66, -0.36, FUR.canvas), stroke: C.ink, width: 0.025 },
-    ...birdLeg(-0.3, 'leg-n', false),
-    ...burst(0.9, -0.07, 0.7),
-  ];
+function ornithopter(v: View): void {
+  flapjackBody(v);
+  for (const y of [1, -1]) {
+    wing(v, y, 1.02, 'wings-up');
+    wing(v, y, 0.44, 'wings-down');
+  }
+}
+
+/** Landed on stilts with its wings folded back. */
+function landedFlapjack(v: View): void {
+  for (const [x, y, part] of [[0.12, 1, 'legs-a'], [0.12, -1, 'legs-b'], [-0.26, -1, 'legs-a'], [-0.26, 1, 'legs-b']] as const) {
+    const foot: V3 = [x * 1.6, 0.34 * y, 0.03];
+    v.limb([x, 0.14 * y, 0.5], foot, 0.03, FUR.steel, { part });
+    v.disc(foot, [0, 0, 1], 0.07, C.iron, { part, both: true, stroke: C.ink, width: 0.012 });
+  }
+  flapjackBody(v);
+  for (const y of [1, -1]) v.face([[0.12, 0.16 * y, 0.76], [-0.66, 0.36 * y, 0.8], [-0.62, 0.22 * y, 0.7], [-0.2, 0.18 * y, 0.72]], FUR.canvas, { part: 'body', both: true });
 }
 
 export const flapjack = b.unit({
@@ -137,67 +129,50 @@ export const flapjack = b.unit({
     landed: {
       name: 'Landed', switchTime: 1.5, air: false, speed: 2.5, armor: 1,
       weapons: [{ name: 'Dart Volley', damage: 12, cooldown: 0.86, range: 6, targets: 'ground', projectile: { speed: 24, look: 'spike' } }],
-      art: side({
-        parts: landedFlapjackArt(),
-        anim: {
-          idle: [blink(), hide('flash'), bob('hull', 2, 0.015), bob('wing', 2, 0.015), bob('head', 2, 0.015)],
-          move: [...stride(0.4, 0.12), bob('hull', 0.2, 0.03), bob('wing', 0.2, 0.03), bob('head', 0.2, 0.03), blink(), hide('flash')],
-          attack: [recoil('hull', 0.86, 0.05), flash('flash', 0.86), blink('head', 5)],
-          death: [crash('hull', 0.8, 30), crash('wing', 0.8, -30), hide('head-lids'), hide('flash')],
-        },
-      }),
+      art: model((v) => {
+        landedFlapjack(v);
+        return bearClips(v, { period: 0.4, hidden: ['flash'], attack: [flash('flash', 0.86)] });
+      }, 1.7),
     },
   },
   abilities: {
     land: { name: 'Land', desc: 'Touches down on stilt legs: a ground skirmisher with more armor. Cannot hit air.', target: 'self', effect: mode('landed') },
     'take-off': { name: 'Take Off', desc: 'Back into the sky.', target: 'self', effect: mode('flying') },
   },
-  art: side({
-    parts: flapjackArt(),
-    anim: {
-      idle: [flap('wing', 0.5), flap('wing-f', 0.5), sway('scarf', 1.2, 8), blink(), hide('flash')],
-      move: [flap('wing', 0.32), flap('wing-f', 0.32), sway('scarf', 0.4, 14), bob('hull', 0.32, 0.03), bob('head', 0.32, 0.03), blink(), hide('flash')],
-      attack: [flap('wing', 0.4), flap('wing-f', 0.4), recoil('hull', 1, 0.04), flash('flash', 1), blink('head', 5)],
-      death: fallen(['hull', 'wing', 'wing-f', 'head'], ['flash']),
-    },
-  }),
+  art: model((v) => {
+    ornithopter(v);
+    return bearClips(v, { hidden: ['flash'], idle: beat(0.3), move: beat(0.22), attack: [...beat(0.2), flash('flash', 2)] });
+  }, 1.7),
   sound: { attack: S.rockets, death: S.crash, ready: S.prop, ability: { land: S.clank, 'take-off': S.prop } },
 });
 
 // --- Nightglider -------------------------------------------------------------------
 
-const hive = (x: number, y: number, part: string): Shape[] => [
-  { part, shape: 'line', from: pt(x, y - 0.2), to: pt(x, y - 0.1), stroke: C.darkWood, width: 0.02 },
-  { part, shape: 'ellipse', x, y, rx: 0.1, ry: 0.12, fill: shade(x, y, 0.12, [C.honey, C.darkBrass]), stroke: C.ink, width: 0.015 },
-  { part, shape: 'line', from: pt(x - 0.09, y + 0.02), to: pt(x + 0.09, y + 0.02), stroke: C.darkBrass, width: 0.015 },
-];
+const BAT: Fur = ['#5d5270', '#1d1826'];
 
-function glider(): Shape[] {
-  return [
-    ...propeller(-0.92, -0.08, 0.3, 'prop'),
-    { shape: 'line', from: pt(-0.86, -0.08), to: pt(0.3, -0.08), stroke: C.iron, width: 0.04 },
-    { shape: 'line', from: pt(-0.1, -0.5), to: pt(-0.1, -0.08), stroke: C.iron, width: 0.035 },
-    { shape: 'line', from: pt(0.3, -0.48), to: pt(0.2, -0.08), stroke: C.iron, width: 0.035 },
-    ...hive(-0.3, 0.24, 'bombs'),
-    ...hive(0.04, 0.24, 'bombs'),
-    { part: 'pilot', shape: 'ellipse', x: -0.22, y: 0.0, rx: 0.42, ry: 0.13, fill: shade(-0.22, 0.0, 0.42, FUR.night), stroke: C.ink, width: 0.025 },
-    { part: 'pilot', shape: 'line', from: pt(-0.6, 0.02), to: pt(0.1, 0.0), stroke: 'team', width: 0.03 },
-    ...head(0.32, -0.06, 0.58, FUR.black, 'hood'),
-    { part: 'goggle', shape: 'rect', x: 0.36, y: -0.13, w: 0.18, h: 0.06, round: 0.5, fill: 'team-light', stroke: C.ink, width: 0.012 },
-    { part: 'wing', shape: 'poly', points: [
-      pt(0.74, -0.52), pt(-0.3, -0.98), pt(-1.04, -0.86), pt(-0.9, -0.62), pt(-0.98, -0.42), pt(-0.66, -0.4), pt(-0.6, -0.24), pt(-0.28, -0.34), pt(0.0, -0.3),
-    ], fill: vertical(-0.98, -0.24, FUR.night), stroke: C.ink, width: 0.03 },
-    { part: 'wing', shape: 'line', from: pt(0.74, -0.52), to: pt(-0.3, -0.98), stroke: 'team', width: 0.05 },
-    ...[[-1.0, -0.84], [-0.94, -0.44], [-0.6, -0.26]].map(([x, y]): Shape => ({ part: 'wing', shape: 'line', from: pt(0.6, -0.5), to: pt(x!, y!), stroke: '#6c7499', width: 0.02 })),
-    ...burst(0.04, 0.42, 0.6),
-  ];
+/** A black bear flying on its own bat wings, two hive bombs in its hind paws. */
+function batBear(v: View): void {
+  const f = bear(v, { fur: FUR.black, s: 0.6, hat: 'goggles', at: [0, 0, 0.5] });
+  const k = f.s;
+  for (const [pose, lift] of [['wings-up', 0.55], ['wings-down', -0.15]] as const) {
+    for (const y of [1, -1]) {
+      const root = add(f.hump, [0, 0.16 * y * k, -0.06 * k]);
+      const elbow = add(root, [0.1, 0.42 * y, 0.12 + lift * 0.4]);
+      const tip = add(root, [-0.02, 1.08 * y, lift]);
+      const hem: V3[] = [add(root, [-0.32, 0.92 * y, lift * 0.8 - 0.05]), add(root, [-0.26, 0.66 * y, lift * 0.5 - 0.02]), add(root, [-0.5, 0.42 * y, lift * 0.3 - 0.04]), add(f.back, [-0.24 * k, 0.18 * y * k, -0.04 * k])];
+      v.face([root, elbow, tip, ...hem], BAT, { part: pose, both: true });
+      for (const h of hem.slice(0, 3)) v.line(elbow, h, '#14111c', 0.022, { part: pose, near: v.near(elbow) + 0.01 });
+      v.curve([root, elbow, tip], 'team', 0.045, { part: pose, near: v.near(elbow) + 0.011 });
+    }
+  }
+  for (const y of [1, -1]) v.mass([{ at: add(f.back, [-0.42 * k, 0.2 * y * k, -0.62 * k]), r: [0.1, 0.09, 0.11] }], [C.honey, C.darkBrass], { part: 'bombs' });
 }
 
 export const nightglider = b.unit({
   name: 'Nightglider',
-  desc: 'Bat-winged glider that drops beehive bombs on ground targets. Vanish (researched): cloaked for 12 seconds.',
+  desc: 'A black bear on its own bat wings that drops beehive bombs on ground targets. Vanish (researched): cloaked for 12 seconds.',
   tier: 2, from: 'aerie', requires: ['armory'], gas: 'high',
-  supply: 3, hp: 140, armor: 0, speed: 3.85, sight: 10, size: 'medium', air: true, attributes: ['light', 'mech'],
+  supply: 3, hp: 140, armor: 0, speed: 3.85, sight: 10, size: 'medium', air: true, attributes: ['light', 'bio'],
   energy: { max: 200, start: 50 },
   weapons: [{ name: 'Hive Bombs', damage: 12, hits: 2, cooldown: 1.25, range: 6, targets: 'ground', projectile: { speed: 14, look: 'shell' } }],
   abilities: {
@@ -206,42 +181,39 @@ export const nightglider = b.unit({
       effect: status({ cloak: true }, 12),
     },
   },
-  art: side({
-    parts: glider(),
-    anim: {
-      idle: [whirl('prop', 0.12), sway('wing', 2.4, 3), pulse('goggle', 2, 0.5), blink(), hide('flash')],
-      move: [whirl('prop', 0.1), bob('wing', 0.8, 0.03), bob('pilot', 0.8, 0.03), bob('head', 0.8, 0.03), pulse('goggle', 1, 0.5), blink(), hide('flash')],
-      attack: [whirl('prop', 0.1), flash('flash', 1.25), bob('bombs', 1.25, 0.12), blink('head', 5)],
-      death: fallen(['wing', 'pilot', 'head', 'bombs'], ['flash']),
-    },
-  }),
+  art: model((v) => {
+    batBear(v);
+    const drop = v.track('bombs', 1.25, [{ t: 0, move: [0, 0, 0], alpha: 1 }, { t: 0.6, move: [0, 0, -0.45], alpha: 0 }, { t: 0.61, move: [0, 0, 0], alpha: 0 }, { t: 1, move: [0, 0, 0], alpha: 1 }]);
+    return bearClips(v, { idle: beat(0.7), move: beat(0.45), attack: [drop, ...beat(0.45)] });
+  }, 1.2),
   sound: { attack: S.bombs, death: S.crash, ready: S.hush, ability: { vanish: S.hush } },
 });
 
-// --- Lookout & Stinger Box ---------------------------------------------------------
+// --- Lookout -----------------------------------------------------------------------
 
-function blimp(): Shape[] {
-  return [
-    { part: 'fins', shape: 'poly', points: [pt(-0.72, -0.62), pt(-1.14, -0.98), pt(-1.04, -0.56), pt(-1.14, -0.18), pt(-0.72, -0.44)], fill: 'team-dark', stroke: C.ink, width: 0.025 },
-    { part: 'envelope', shape: 'ellipse', x: 0, y: -0.56, rx: 0.96, ry: 0.4, fill: shade(-0.1, -0.6, 0.96, FUR.canvas), stroke: C.ink, width: 0.035 },
-    ...[-0.5, 0, 0.5].map((x): Shape => ({ part: 'envelope', shape: 'curve', start: pt(x, -0.95), segments: [{ cp1: pt(x + 0.12, -0.56), to: pt(x, -0.17) }], stroke: 'team', width: 0.06 })),
-    { part: 'envelope', shape: 'ellipse', x: -0.2, y: -0.76, rx: 0.4, ry: 0.08, fill: '#ffffff50' },
-    { part: 'lens', shape: 'circle', x: 0.86, y: -0.56, r: 0.17, fill: shade(0.86, -0.56, 0.17, FUR.brass), stroke: C.ink, width: 0.025 },
-    glow(0.9, -0.56, 0.26, C.glass, 'lens-glow'),
-    { part: 'lens-glow', shape: 'circle', x: 0.9, y: -0.56, r: 0.1, fill: C.glass, stroke: C.ink, width: 0.015 },
-    ...[[-0.3, -0.18, -0.34, 0.06], [0.3, -0.18, 0.32, 0.06]].map(([x0, y0, x1, y1]): Shape => ({ shape: 'line', from: pt(x0!, y0!), to: pt(x1!, y1!), stroke: C.darkWood, width: 0.02 })),
-    ...head(0.02, -0.02, 0.56, FUR.grizzly, 'cap'),
-    { part: 'spyglass', shape: 'rect', x: 0.12, y: -0.09, w: 0.46, h: 0.08, round: 0.3, fill: shade(0.35, -0.05, 0.23, FUR.brass), stroke: C.ink, width: 0.015 },
-    { part: 'spyglass', shape: 'circle', x: 0.6, y: -0.05, r: 0.05, fill: C.glass, stroke: C.darkBrass, width: 0.015 },
-    { shape: 'curve', start: pt(-0.44, 0.06), closed: true, fill: vertical(0.06, 0.3, FUR.wood), stroke: C.ink, width: 0.025,
-      segments: [{ cp1: pt(0, 0.04), to: pt(0.42, 0.06) }, { cp1: pt(0.36, 0.3), to: pt(0, 0.3) }, { cp1: pt(-0.36, 0.3), to: pt(-0.44, 0.06) }] },
-    ...propeller(-0.5, 0.14, 0.18, 'prop'),
-  ];
+/** A cub on a swing seat under a big team kite, watching through a brass spyglass. */
+function kite(v: View): void {
+  // nearly flat, so it reads from every facing, not edge-on from the front
+  const mid3: V3 = [0, 0, 1.62];
+  const d: V3 = [0.94, 0, -0.34];
+  const [top, left, low, right]: [V3, V3, V3, V3] = [add(mid3, mul(d, 0.62)), add(mid3, [0, -0.64, 0]), add(mid3, mul(d, -0.55)), add(mid3, [0, 0.64, 0])];
+  ([[top, right], [right, low], [low, left], [left, top]] as const).forEach(([a, c], i) => v.face([mid3, a, c], i % 2 ? FUR.canvas : FUR.team, { part: 'kite', both: true }));
+  v.line(top, low, C.darkWood, 0.03, { part: 'kite', near: v.near(mid3) + 0.01 });
+  v.line(left, right, C.darkWood, 0.03, { part: 'kite', near: v.near(mid3) + 0.011 });
+  const bows: V3[] = [[-0.82, 0.08, 1.62], [-1.04, -0.07, 1.48]];
+  v.curve([low, ...bows, [-1.24, 0.04, 1.34]], 'team-light', 0.035, { part: 'tail' });
+  for (const [x, y, z] of bows) v.face([[x, y - 0.08, z], [x - 0.04, y, z + 0.08], [x, y + 0.08, z], [x + 0.04, y, z - 0.08]], FUR.team, { part: 'tail', both: true });
+  for (const y of [-0.22, 0.22]) v.line([0.05, y * 1.6, 1.6], [0, y, 0.38], '#4a3a2c', 0.014, { part: 'body' });
+  v.box([0, 0, 0.3], [0.2, 0.26, 0.04], FUR.wood, { part: 'body' });
+  const f = bear(v, { fur: FUR.brown, s: 0.44, hat: 'cap', bust: true, at: [-0.04, 0, 0.12] });
+  const eye = add(f.head, [0.12, 0.08, 0.06]);
+  v.cyl(eye, add(eye, [0.3, 0, 0.04]), 0.04, FUR.brass, { part: 'head', cap: C.glass, near: v.onto(f.skull, [1, 0, 0], 9) });
+  v.glow(add(eye, [0.33, 0, 0.04]), 0.12, C.glass, { part: 'lens' });
 }
 
 export const lookout = b.unit({
   name: 'Lookout',
-  desc: 'Detector blimp with a great lens. Drops a Stinger Box that shoots at anything near it; Static Net jams a machine for 6 seconds.',
+  desc: 'A cub on a team kite with a brass spyglass: a detector. Drops a Stinger Box that shoots at anything near it; Static Net jams a machine for 6 seconds.',
   tier: 2, from: 'aerie', requires: ['armory'], gas: 'high',
   supply: 2, hp: 140, armor: 1, speed: 3.85, sight: 11, size: 'medium', air: true, attributes: ['light', 'mech'],
   energy: { max: 200, start: 50 },
@@ -256,17 +228,22 @@ export const lookout = b.unit({
       target: 'enemy', range: 9, energy: 75, only: { attributes: ['mech'] }, effect: status({ stun: true }, 6),
     },
   },
-  art: side({
-    parts: blimp(),
-    anim: {
-      idle: [whirl('prop'), pulse('lens-glow', 1.6, 0.4), sway('spyglass', 3, 4), bob('envelope', 2.6, 0.02), bob('lens', 2.6, 0.02), bob('fins', 2.6, 0.02), blink()],
-      move: [whirl('prop', 0.1), pulse('lens-glow', 0.8, 0.4), bob('envelope', 1.2, 0.03), bob('lens', 1.2, 0.03), bob('fins', 1.2, 0.03), blink()],
-      attack: [whirl('prop'), throb('lens-glow', 0.4, 1.4), blink()],
-      death: fallen(['envelope', 'fins', 'lens', 'head', 'spyglass'], ['lens-glow']),
-    },
-  }),
+  art: model((v) => {
+    kite(v);
+    return bearClips(v, { idle: [sway('tail', 1.4, 8), bob('kite', 2, 0.03), pulse('lens', 1.6, 0.4)], move: [sway('tail', 0.6, 12), pulse('lens', 1.6, 0.4)] });
+  }, 1.3),
   sound: { death: S.crash, ready: S.prop, ability: { 'stinger-box': S.buzz, 'static-net': S.zap } },
 });
+
+function hiveBox(v: View): void {
+  for (const [x, y, part] of [[1, 1, 'legs-a'], [1, -1, 'legs-b'], [-1, -1, 'legs-a'], [-1, 1, 'legs-b']] as const) v.limb([0.22 * x, 0.22 * y, 0.22], [0.36 * x, 0.36 * y, 0.02], 0.035, FUR.wood, { part });
+  const box = v.box([0, 0, 0.46], [0.26, 0.26, 0.26], FUR.wood, { part: 'body' });
+  for (const z of [0.36, 0.56]) v.box([0, 0, z], [0.27, 0.27, 0.03], [C.honey, C.darkBrass], { part: 'body', near: box + 1e-4 });
+  for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]] as const) v.disc(add([0, 0, 0.3], mul(n, 0.275)), n, 0.06, '#2b1a0e', { part: 'body', near: v.onto(box, n, 2) });
+  for (const x of [1, -1]) v.face([[0.3 * x, -0.32, 0.7], [0.3 * x, 0, 0.94], [0.3 * x, 0.32, 0.7]], FUR.wood, { part: 'body' });
+  for (const y of [1, -1]) v.face([[-0.34, 0.34 * y, 0.68], [-0.34, 0, 0.95], [0.34, 0, 0.95], [0.34, 0.34 * y, 0.68]], FUR.team, { part: 'body', both: true });
+  bees(v, [[0.46, 0.22, 0.74], [-0.24, 0.5, 0.92], [0.14, -0.48, 1.02]]);
+}
 
 export const stingerBox = b.unit({
   name: 'Stinger Box',
@@ -274,74 +251,66 @@ export const stingerBox = b.unit({
   tier: 2,
   supply: 1, hp: 150, armor: 1, speed: 0, sight: 7, size: 'small', attributes: ['armored', 'mech'],
   weapons: [{ name: 'Bee Swarm', damage: 18, cooldown: 0.57, range: 6, targets: 'both', projectile: { speed: 18, look: 'spike' } }],
-  art: side({
-    parts: [
-      ...[[-0.36, 0.74], [0.4, 0.74], [0.04, 0.78]].map(([x, y]): Shape => ({ shape: 'line', from: pt(0, 0.1), to: pt(x!, y!), stroke: C.darkWood, width: 0.06 })),
-      { part: 'box', shape: 'rect', x: -0.4, y: -0.4, w: 0.8, h: 0.6, round: 0.08, fill: vertical(-0.4, 0.2, FUR.wood), stroke: C.ink, width: 0.03 },
-      ...[-0.2, 0.0].map((y): Shape => ({ part: 'box', shape: 'line', from: pt(-0.38, y), to: pt(0.38, y), stroke: C.darkWood, width: 0.02 })),
-      { part: 'box', shape: 'poly', points: [pt(-0.5, -0.38), pt(0, -0.7), pt(0.5, -0.38)], fill: 'team', stroke: C.ink, width: 0.025 },
-      { part: 'box', shape: 'ellipse', x: 0.22, y: 0.06, rx: 0.1, ry: 0.06, fill: C.ink },
-      { part: 'box', shape: 'curve', start: pt(-0.3, 0.2), segments: [{ cp1: pt(-0.28, 0.34), to: pt(-0.24, 0.36) }], stroke: C.honey, width: 0.05 },
-      ...bee(-0.5, -0.5, 'bee0'),
-      ...bee(0.56, -0.24, 'bee1'),
-      ...bee(0.2, -0.86, 'bee2'),
-      ...[[0.42, 0.0], [0.56, 0.1], [0.5, -0.08]].flatMap(([x, y]) => bee(x!, y!, 'swarm')),
-    ],
-    anim: {
-      idle: [drift('bee0', 0.7, 0.14), bob('bee1', 0.5, 0.12), drift('bee2', 0.6, -0.12), hide('swarm'), breathe('box', 1.2, 0.02)],
-      attack: [drift('bee0', 0.4, 0.16), bob('bee1', 0.3, 0.14), drift('bee2', 0.35, -0.14), { part: 'swarm', period: 0.57, keys: [{ t: 0, dx: 0, alpha: 1 }, { t: 1, dx: 0.5, alpha: 0 }] }, throb('box', 0.57, 1.05)],
-      death: [{ part: 'box', period: 0.6, keys: [{ t: 0, dy: 0, alpha: 1 }, { t: 1, dy: 0.3, alpha: 0 }] }, hide('swarm')],
-    },
+  art: model((v) => {
+    hiveBox(v);
+    return bearClips(v, {
+      idle: [drift('bee0', 0.7, 0.06), drift('bee1', 0.9, -0.05), drift('bee2', 0.8, 0.05)],
+      attack: [lunge3(v, 'bee0', 0.57, 0.3), lunge3(v, 'bee1', 0.57, 0.25), lunge3(v, 'bee2', 0.57, 0.3)],
+    });
   }),
   sound: { attack: S.sting, death: S.whack, ready: S.buzz },
 });
 
 // --- Ursa Major --------------------------------------------------------------------
 
-const DIPPER: readonly [number, number][] = [[-0.81, -0.78], [-0.51, -0.83], [-0.23, -0.76], [0.04, -0.68], [0.09, -0.44], [0.44, -0.41], [0.48, -0.66]];
+const DIPPER: readonly [number, number][] = [[-0.62, 0.12], [-0.4, 0.16], [-0.18, 0.1], [0.02, 0.04], [0.06, -0.14], [0.34, -0.18], [0.38, 0.02]];
 
-function star(x: number, y: number, r: number, part: string): Shape {
-  const pts: [number, number][] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
-    const rr = i % 2 ? r * 0.42 : r;
-    pts.push(pt(x + Math.cos(a) * rr, y + Math.sin(a) * rr));
+const NAVY: Fur = ['#56617e', '#161b2b'];
+const GOLD: Fur = ['#ffe9a0', '#a87a1c'];
+/** A walking bear in profile, (along, up) from its middle: the inlay on each side of the hull. */
+const BEAR_INLAY: readonly [number, number][] = [
+  [-0.27, 0.06], [-0.22, 0.13], [0.02, 0.17], [0.12, 0.13], [0.17, 0.16], [0.19, 0.2], [0.22, 0.16], [0.31, 0.1], [0.23, 0.07],
+  [0.15, 0.02], [0.15, -0.1], [0.09, -0.1], [0.07, -0.02], [-0.12, -0.02], [-0.14, -0.1], [-0.2, -0.1], [-0.23, -0.01],
+];
+
+/** A flagship sky-cruiser: armored hull with a golden bear on its prow and bears inlaid along its sides. */
+function cruiser(v: View): void {
+  const w = 0.27;
+  for (const y of [1, -1]) {
+    const W = w * y;
+    v.face([[-0.94, 0.1 * y, 0.16], [0.6, 0.1 * y, 0.14], [0.74, W, 0.3], [-0.98, W, 0.3]], NAVY, { part: 'body', out: [0, y, -1] });
+    v.face([[0.74, W, 0.3], [0.6, 0.1 * y, 0.14], [1.08, 0, 0.36]], NAVY, { part: 'body', out: [1, y, -1] });
+    const side = v.face([[-0.98, W, 0.3], [0.74, W, 0.3], [0.74, W, 0.6], [-0.98, W, 0.6]], NAVY, { part: 'body', out: [0, y, 0] });
+    v.face([[0.74, W, 0.3], [1.08, 0, 0.36], [1.24, 0, 0.62], [0.74, W, 0.6]], NAVY, { part: 'body', out: [1, 2 * y, 0] });
+    v.line([-0.98, W * 1.01, 0.32], [0.74, W * 1.01, 0.32], 'team', 0.05, { part: 'body', near: side + 0.01 });
+    v.face(BEAR_INLAY.map(([u, z]): V3 => [-0.14 + u * 1.25, W * 1.01, 0.45 + z * 0.8]), GOLD, { part: 'body', near: side + 0.02, width: 0.012, both: true });
+    flash3(v, [-0.12, 0.42 * y, 0.4], 1.1);
+    const fin: V3[] = [[0.2, W, 0.3], [-0.34, 0.82 * y, 0.2], [-0.62, 0.82 * y, 0.24], [-0.5, W, 0.32]];
+    v.face(fin, FUR.team, { part: 'body', both: true });
+    const pad: V3 = [-0.32, 0.56 * y, 0.27];
+    v.disc(pad, [0, 0, 1], 0.075, C.brass, { part: 'body', near: v.near(pad) + 0.02, stroke: C.darkBrass, width: 0.012 });
+    for (const d of [-0.07, 0, 0.07]) v.disc(add(pad, [0.1, d, 0]), [0, 0, 1], 0.03, C.brass, { part: 'body', near: v.near(pad) + 0.021, stroke: C.darkBrass, width: 0.01 });
+    v.cyl([-1.06, 0.17 * y, 0.44], [-0.74, 0.17 * y, 0.44], 0.1, FUR.iron, { part: 'body', cap: C.ink });
+    v.glow([-1.12, 0.17 * y, 0.44], 0.17, '#7fd4ff', { part: 'engines' });
   }
-  return { part, shape: 'poly', points: pts, fill: C.brass, stroke: C.flame, width: 0.01 };
-}
-
-function ursaMajorArt(): Shape[] {
-  return [
-    { part: 'fins', shape: 'poly', points: [pt(-1.0, -0.72), pt(-1.28, -0.94), pt(-1.24, -0.62), pt(-1.28, -0.34), pt(-1.0, -0.5)], fill: 'team-dark', stroke: C.ink, width: 0.03 },
-    { part: 'envelope', shape: 'curve', start: pt(1.1, -0.62), closed: true, fill: shade(-0.25, -0.75, 1.1, FUR.night), stroke: C.ink, width: 0.04,
-      segments: [
-        { cp1: pt(1.1, -0.885), cp2: pt(0.585, -1.1), to: pt(-0.05, -1.1) },
-        { cp1: pt(-0.685, -1.1), cp2: pt(-1.2, -0.885), to: pt(-1.2, -0.62) },
-        { cp1: pt(-1.2, -0.355), cp2: pt(-0.685, -0.14), to: pt(-0.05, -0.14) },
-        { cp1: pt(0.585, -0.14), cp2: pt(1.1, -0.355), to: pt(1.1, -0.62) },
-      ] },
-    { part: 'envelope', shape: 'curve', start: pt(-1.16, -0.56), segments: [{ cp1: pt(-0.05, -0.18), to: pt(1.06, -0.5) }], stroke: 'team', width: 0.08 },
-    ...DIPPER.map(([x, y], i) => star(x, y, i === 6 ? 0.09 : 0.07, 'stars')),
-    ...[[-0.8, -0.2, -0.84, 0.06], [-0.1, -0.16, -0.1, 0.06], [0.6, -0.2, 0.64, 0.06]].map(([x0, y0, x1, y1]): Shape => ({ shape: 'line', from: pt(x0!, y0!), to: pt(x1!, y1!), stroke: C.iron, width: 0.04 })),
-    { shape: 'rect', x: -0.72, y: -0.24, w: 0.14, h: 0.3, fill: vertical(-0.24, 0.06, FUR.iron), stroke: C.ink, width: 0.02 },
-    ...puffs(-0.65, -0.3, 2),
-    ...head(-0.2, -0.06, 0.58, FUR.grizzly, 'cap'),
-    { part: 'hull', shape: 'curve', start: pt(-1.3, 0.02), closed: true, fill: vertical(0, 0.6, FUR.wood), stroke: C.ink, width: 0.04,
-      segments: [{ cp1: pt(-0.2, 0.08), to: pt(0.92, 0.02) }, { cp1: pt(0.96, 0.46), cp2: pt(0.4, 0.6), to: pt(-0.4, 0.58) }, { cp1: pt(-1.0, 0.56), cp2: pt(-1.3, 0.4), to: pt(-1.3, 0.02) }] },
-    { part: 'hull', shape: 'line', from: pt(-1.24, 0.14), to: pt(0.9, 0.14), stroke: 'team', width: 0.06 },
-    { part: 'hull', shape: 'line', from: pt(-1.1, 0.44), to: pt(0.6, 0.44), stroke: C.iron, width: 0.04 },
-    ...[-0.86, -0.4, 0.06, 0.5].map((x): Shape => ({ part: 'guns', shape: 'circle', x, y: 0.3, r: 0.08, fill: C.iron, stroke: C.brass, width: 0.025 })),
-    ...rivets([[-1.1, 0.44], [-0.6, 0.44], [-0.1, 0.44], [0.4, 0.44]], 0.025, 'hull'),
-    ...head(1.06, 0.12, 0.95, FUR.brass, 'none', 'figure').filter((sh) => sh.part === 'figure'),
-    glow(1.18, 0.05, 0.14, '#9fe8ff', 'figure-eyes'),
-    ...propeller(-1.32, 0.24, 0.26, 'prop'),
-    ...[-0.63, 0.28].flatMap((x) => burst(x, 0.3, 0.6, 'flash')),
-  ];
+  v.face([[-0.98, w, 0.6], [0.74, w, 0.6], [1.24, 0, 0.62], [0.74, -w, 0.6], [-0.98, -w, 0.6]], [NAVY[0], '#3a4360'], { part: 'body', out: [0, 0, 1] });
+  v.face([[-0.98, w, 0.6], [-0.98, w, 0.3], [-0.94, 0.1, 0.16], [-0.94, -0.1, 0.16], [-0.98, -w, 0.3], [-0.98, -w, 0.6]], NAVY, { part: 'body', out: [-1, 0, 0] });
+  const deck = v.box([-0.28, 0, 0.7], [0.5, 0.19, 0.1], FUR.steel, { part: 'body' });
+  for (const [x, dz] of DIPPER) v.disc([-0.26 + x * 0.75, dz * 0.9, 0.805], [0, 0, 1], 0.03, C.flame, { part: 'stars', near: v.onto(deck, [0, 0, 1], 2), stroke: C.white, width: 0.01 });
+  const tower = v.box([-0.5, 0, 0.94], [0.17, 0.14, 0.14], NAVY, { part: 'body' });
+  v.box([-0.32, 0, 0.98], [0.012, 0.12, 0.035], [C.glass, '#3d7f94'], { part: 'body', near: v.onto(tower, [1, 0, 0], 2) });
+  v.box([-0.54, 0, 1.12], [0.1, 0.09, 0.04], FUR.team, { part: 'body' });
+  v.line([-0.57, 0, 1.16], [-0.62, 0, 1.46], C.darkSteel, 0.022, { part: 'body' });
+  for (const [x, z] of [[0.42, 0.64], [0.16, 0.84]] as const) {
+    v.mass([{ at: [x, 0, z], r: [0.14, 0.13, 0.07] }], FUR.steel, { part: 'gun' });
+    for (const y of [0.045, -0.045]) v.cyl([x + 0.06, y, z + 0.02], [x + 0.42, y, z + 0.04], 0.024, FUR.iron, { part: 'gun', cap: C.ink });
+  }
+  bearHead(v, [1.16, 0, 0.7], 0.5, GOLD, { muzzle: GOLD, ears: C.darkBrass });
 }
 
 export const ursaMajor = b.unit({
   name: 'Ursa Major',
-  desc: 'The flagship: a great sky-galleon under a starry envelope, with a golden bear on its prow. Broadside batteries hit ground and air. Star Jump crosses 14 tiles in a flash; Big Dipper (researched) fires a giant shell that lands 1.5 seconds later.',
+  desc: 'The flagship: an armored sky-cruiser inlaid with golden bears. Broadside batteries hit ground and air. Star Jump crosses 14 tiles in a flash; Big Dipper (researched) fires a giant shell that lands 1.5 seconds later.',
   tier: 3, from: 'aerie', requires: ['observatory'], limit: 1, gas: 'high',
   supply: 8, hp: 820, armor: 3, speed: 2.6, sight: 12, size: 'massive', air: true, attributes: ['armored', 'mech', 'massive'],
   weapons: [{ name: 'Broadside', damage: 8, cooldown: 0.25, range: 6, targets: 'both' }],
@@ -355,14 +324,14 @@ export const ursaMajor = b.unit({
       target: 'enemy', range: 10, cooldown: 60, research: 'big-dipper', effect: delay(1.5, damage(240)),
     },
   },
-  art: side({
-    parts: ursaMajorArt(),
-    anim: {
-      idle: [whirl('prop'), pulse('stars', 2.4, 0.6), pulse('figure-eyes', 1.8, 0.5), hide('flash'), ...steam(2, 1.8), blink()],
-      move: [whirl('prop', 0.1), pulse('stars', 1.2, 0.6), pulse('figure-eyes', 1, 0.5), hide('flash'), ...steam(2, 1, [-0.45, -0.3]), blink()],
-      attack: [whirl('prop'), flash('flash', 0.25), recoil('guns', 0.25, 0.03), pulse('figure-eyes', 0.3, 0.6), ...steam(2, 1), blink()],
-      death: [sink('envelope'), sink('stars'), sink('fins'), crash('hull', 1.4, 12), crash('guns', 1.4, 12), crash('figure', 1.4, 12), hide('head-lids'), hide('flash')],
-    },
-  }),
+  art: model((v) => {
+    cruiser(v);
+    return bearClips(v, {
+      hidden: ['flash'],
+      idle: [pulse('stars', 2.4, 0.5), pulse('engines', 0.8, 0.6)],
+      move: [pulse('stars', 2.4, 0.5), throb('engines', 0.3, 1.3)],
+      attack: [flash('flash', 0.25), recoil3(v, 'gun', 0.5, 0.05), pulse('stars', 2.4, 0.5), pulse('engines', 0.8, 0.6)],
+    });
+  }, 2.3),
   sound: { attack: S.broadside, death: S.crash, ready: S.horn, ability: { 'star-jump': S.aurora, 'big-dipper': S.mortar } },
 });

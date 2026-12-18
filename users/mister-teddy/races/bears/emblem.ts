@@ -1,7 +1,7 @@
 // Bears flag: a honey paw on a timber badge.
-import type { Sprite } from '@slopwar/api';
+import type { Picture } from '@slopwar/api';
 
-export const emblem: Sprite = {
+export const emblem: Picture = {
   parts: [
     { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#3d2b1f', stroke: '#c9a03c', width: 0.1 },
     { shape: 'ellipse', x: 0, y: 0.28, rx: 0.4, ry: 0.32, fill: '#f2b632' },

@@ -178,26 +178,6 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       const m = e.command === 'build' ? /'build ([a-z-]+)'/.exec(e.message) : null;
       if (m) refused[m[1]!] = ctx.tick + 60;
     }
-    // a free tile ring around every building, so new sprouts never get walled in
-    const blocks = [...ctx.buildings, ...ctx.resources.filter((r) => r.kind !== 'refinery')];
-    const roomy = (t: Place, size: readonly [number, number], near: Vec2): Vec2 | null => {
-      const [w, h] = size;
-      const cx = Math.round(near.x - w / 2);
-      const cy = Math.round(near.y - h / 2);
-      for (let r = 0; r <= 10; r++) {
-        for (let dy = -r; dy <= r; dy++) {
-          for (let dx = -r; dx <= r; dx++) {
-            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-            const tx = cx + dx;
-            const ty = cy + dy;
-            if (!ctx.map.canPlace(t, tx, ty)) continue;
-            if (blocks.some((b) => b.tx < tx + w + 1 && b.tx + b.tw > tx - 1 && b.ty < ty + h + 1 && b.ty + b.th > ty - 1)) continue;
-            return { x: tx, y: ty };
-          }
-        }
-      }
-      return null;
-    };
     const place = (t: Place, near?: Vec2): boolean => {
       const d = ctx.data.building(t);
       if (!d || minerals - reserve < d.minerals || gas < d.gas || (refused[t] ?? 0) > ctx.tick) return false;
@@ -205,7 +185,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       // the turf only spreads so far: fall back to other halls when the yard is full
       const anchors = near ? [near] : t === 'nectar-well' ? [home] : [yard, home, ...ready];
       let spot: Vec2 | null = null;
-      for (const a of anchors) if ((spot = t === 'nectar-well' ? ctx.map.findPlacement(t, a, 12) : roomy(t, d.size, a))) break;
+      for (const a of anchors) if ((spot = ctx.map.findPlacement(t, a, 12))) break;
       if (!w || !spot) return false;
       w.build(t, spot);
       minerals -= d.minerals;
