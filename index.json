@@ -22,12 +22,12 @@
       "version": 6
     },
     {
-      "avatar": "cinderpod",
+      "avatar": "plants:cinderpod",
+      "color": "green",
       "desc": "Shellnuts taunt, fire peas burn",
       "id": "ember-raid",
       "name": "Ember Raid",
-      "race": "plants",
-      "version": 2
+      "version": 3
     },
     {
       "avatar": "oyster",
