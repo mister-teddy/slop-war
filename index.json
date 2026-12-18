@@ -1,76 +1,85 @@
 {
   "bots": [
     {
+      "avatar": "bears:slinger",
+      "desc": "Slow build, one big wave",
       "id": "cadet",
       "name": "Cadet",
-      "desc": "Slow build, one big wave",
-      "avatar": "bears:slinger",
       "version": 6
     },
     {
+      "avatar": "bears:bruin",
+      "desc": "Steady macro and timed pushes",
       "id": "captain",
       "name": "Captain",
-      "desc": "Steady macro and timed pushes",
-      "avatar": "bears:bruin",
       "version": 6
     },
     {
+      "avatar": "bears:ursa-major",
+      "desc": "Macro, tech, counter, push",
       "id": "commander",
       "name": "Commander",
-      "desc": "Macro, tech, counter, push",
-      "avatar": "bears:ursa-major",
       "version": 6
     },
     {
+      "avatar": "cinderpod",
+      "desc": "Shellnuts taunt, fire peas burn",
       "id": "ember-raid",
       "name": "Ember Raid",
-      "desc": "Shellnuts taunt, fire peas burn",
       "race": "plants",
-      "avatar": "cinderpod",
       "version": 2
     },
     {
+      "avatar": "oyster",
+      "desc": "Pearl blasts behind flyingfish and waterspouts",
       "id": "mass-disruptor",
       "name": "Mass Disruptor",
-      "desc": "Pearl blasts behind flyingfish and waterspouts",
       "race": "fish",
-      "avatar": "oyster",
       "version": 5
     },
     {
+      "avatar": "tumblepea",
+      "desc": "Shellnuts taunt, sprouts shoot",
       "id": "vine-raid",
       "name": "Vine Raid",
-      "desc": "Shellnuts taunt, sprouts shoot",
       "race": "plants",
-      "avatar": "tumblepea",
+      "version": 4
+    },
+    {
+      "avatar": "bears:shaman",
+      "color": "pink",
+      "desc": "Bears-only: Shaman + Iron Kodiak at 1:1. Until Kodiaks unlock, Shamans hold home with Purge, Lightning Shield and Chain Lightning.",
+      "id": "shaman-iron-kodiak",
+      "name": "Shaman Iron Kodiak",
+      "race": "bears",
       "version": 4
     }
   ],
   "races": [
     {
       "id": "bears",
-      "version": 5,
-      "name": "Bears"
+      "name": "Bears",
+      "version": 5
     },
     {
       "id": "birds",
-      "version": 2,
-      "name": "Birds"
+      "name": "Birds",
+      "version": 2
     },
     {
       "id": "bugs",
-      "version": 2,
-      "name": "Bugs"
+      "name": "Bugs",
+      "version": 2
     },
     {
       "id": "fish",
-      "version": 2,
-      "name": "Fish"
+      "name": "Fish",
+      "version": 2
     },
     {
       "id": "plants",
-      "version": 3,
-      "name": "Plants"
+      "name": "Plants",
+      "version": 3
     }
   ]
 }
