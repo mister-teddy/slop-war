@@ -27,7 +27,7 @@
       "desc": "Shellnuts taunt, fire peas burn",
       "race": "plants",
       "avatar": "cinderpod",
-      "version": 1
+      "version": 2
     },
     {
       "id": "mass-disruptor",
@@ -35,7 +35,7 @@
       "desc": "Pearl blasts behind flyingfish and waterspouts",
       "race": "fish",
       "avatar": "oyster",
-      "version": 4
+      "version": 5
     },
     {
       "id": "vine-raid",
@@ -43,13 +43,13 @@
       "desc": "Shellnuts taunt, sprouts shoot",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 3
+      "version": 4
     }
   ],
   "races": [
     {
       "id": "bears",
-      "version": 4,
+      "version": 5,
       "name": "Bears"
     },
     {
