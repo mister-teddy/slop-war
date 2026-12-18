@@ -106,6 +106,7 @@ export function effectValue(e: Effect<string>, priceOf: (unit: string) => number
       return (e.amount + bonus * 0.35) * 0.9;
     }
     case 'heal': return e.amount * 0.7;
+    case 'dispel': return 30;
     case 'barrier': return e.amount * 0.5;
     // Drained energy is often less than asked (half on average); Feedback damage scales with it.
     case 'energy': return Math.abs(e.amount) * 0.6 + (e.amount < 0 ? -e.amount * 0.5 * (e.damage ?? 0) * 0.9 : 0);

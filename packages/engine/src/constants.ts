@@ -2,6 +2,8 @@
 // exact same ticks with the exact same commands (lockstep), so nothing in src/game
 // may depend on wall-clock time, Math.random, or non-deterministic Math functions.
 
+import type { BotColor } from '@slopwar/api';
+
 /** World pixels per map tile. */
 export const TILE = 32;
 /** Pathing grid cell size in world pixels (2x2 cells per tile). */
@@ -52,7 +54,7 @@ export const STARTING_MINERALS = 50;
 export const STARTING_GAS = 0;
 export const STARTING_WORKERS = 12;
 
-export const TEAM_COLORS: { name: string; main: string; light: string; dark: string }[] = [
+export const TEAM_COLORS: { name: Capitalize<BotColor>; main: string; light: string; dark: string }[] = [
   { name: 'Red', main: '#e0352b', light: '#ff7a63', dark: '#7a1510' },
   { name: 'Blue', main: '#2f6fe8', light: '#78a6ff', dark: '#14306e' },
   { name: 'Teal', main: '#1fbfae', light: '#6cf0de', dark: '#0b5c54' },

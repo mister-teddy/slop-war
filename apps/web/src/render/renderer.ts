@@ -1,10 +1,18 @@
 // Draws the game world: terrain, structures, units, projectiles, effects, fog of war
 // and world-space UI (selection rings, health bars, rally points, placement ghost).
 
+import { spriteReach } from '@slopwar/api';
 import { cargoUsed } from '@slopwar/engine/systems/cargo.ts';
 import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
 import { DEFS, mechanicsOf, switchingMode } from '@slopwar/engine/data/index.ts';
 import { drawSprite } from '@slopwar/render';
+
+const EIGHTH = Math.PI / 4;
+/** `angle` snapped to 45°, kept at `shown` until the unit turns 30° away from it, so it doesn't flicker between two drawings. */
+const settle = (shown: number | undefined, angle: number): number => {
+  if (shown !== undefined && Math.abs(Math.atan2(Math.sin(angle - shown), Math.cos(angle - shown))) <= Math.PI / 6) return shown;
+  return Math.round(angle / EIGHTH) * EIGHTH;
+};
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
@@ -58,8 +66,8 @@ interface Memory {
 
 interface RState {
   walk: number;
-  /** A side-view unit faces left; flips only past a margin so units heading straight up or down don't jitter. */
-  left?: boolean;
+  /** A 3/4 sprite's shown heading, snapped to 45°. */
+  heading?: number;
   lx: number;
   ly: number;
 }
@@ -210,6 +218,8 @@ export class Renderer {
       if (e.isBuilding || e.isResource) continue;
       this.drawUnit(g, e, alpha, team);
     }
+    // lightning that circles a unit passes in front of it
+    for (const fx of g.effects) if (fx.zone?.look === 'sparks') this.drawSparks(fx, team, g);
     this.drawProjectiles(g, alpha, false, team);
     this.fx.draw(ctx, false);
 
@@ -217,8 +227,9 @@ export class Renderer {
     for (const e of air) {
       const ix = e.px + (e.x - e.px) * alpha;
       const iy = e.py + (e.y - e.py) * alpha;
+      const k = e.r * (e.def.sprite?.scale ?? 1);
       ctx.globalAlpha = 0.3;
-      ctx.drawImage(glowSprite(0, 0, 0), ix - e.r + 10, iy - e.r * 0.8 + 16, e.r * 2, e.r * 1.6);
+      ctx.drawImage(glowSprite(0, 0, 0), ix - k + 10, iy - k * 0.8 + 16, k * 2, k * 1.6);
       ctx.globalAlpha = 1;
     }
     for (const e of air) if (sel.has(e.id) || v.hover === e) this.drawSelRing(g, e, alpha, v, sel.has(e.id));
@@ -309,7 +320,8 @@ export class Renderer {
     // ground shadow for ground units
     if (!e.air && e.def.kind === 'unit') {
       ctx.globalAlpha = 0.28 * a;
-      if (e.def.sprite?.view === 'side') ctx.drawImage(glowSprite(0, 0, 0), ix - e.r * 1.05, iy + e.r * 0.45, e.r * 2.1, e.r * 0.7);
+      const k = e.r * (e.def.sprite?.scale ?? 1);
+      if (e.def.sprite?.view === '3/4') ctx.drawImage(glowSprite(0, 0, 0), ix - k * 1.05, iy + k * 0.15, k * 2.1, k * 0.7);
       else ctx.drawImage(glowSprite(0, 0, 0), ix - e.r * 1.1 + 2, iy - e.r * 0.9 + 3, e.r * 2.2, e.r * 1.9);
       ctx.globalAlpha = a;
     }
@@ -317,12 +329,7 @@ export class Renderer {
       const anim = g.tick - e.lastAttackTick < 12 ? 'attack' : moved > 0.05 ? 'move' : 'idle';
       const still = e.def.kind === 'cub' || e.def.kind === 'cocoon';
       let facing = still ? 0 : e.angle;
-      if (e.def.sprite.view === 'side') {
-        const c = Math.cos(e.angle);
-        if (c < -0.25) rs.left = true;
-        else if (c > 0.25) rs.left = false;
-        facing = rs.left ? Math.PI : 0;
-      }
+      if (e.def.sprite.view === '3/4' && !still) facing = rs.heading = settle(rs.heading, e.angle);
       drawSprite(ctx, e.def.sprite, { x: ix, y: iy + bob, radius: e.r, facing, team: color < 0 ? '#9aa4ad' : teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 });
       ctx.globalAlpha = a;
     } else {
@@ -595,7 +602,8 @@ export class Renderer {
       ctx.ellipse(ix, iy + 2, w * 0.58, h * 0.58, 0, 0, Math.PI * 2);
     } else {
       const yo = e.air ? 14 : 2;
-      ctx.ellipse(ix, iy + yo, e.r + 3, (e.r + 3) * 0.8, 0, 0, Math.PI * 2);
+      const r = e.r * (e.def.sprite?.scale ?? 1) + 3;
+      ctx.ellipse(ix, iy + yo, r, r * 0.8, 0, 0, Math.PI * 2);
     }
     ctx.stroke();
     ctx.globalAlpha = 1;
@@ -611,7 +619,7 @@ export class Renderer {
     const iy = e.py + (e.y - e.py) * alpha;
     const isS = e.isBuilding;
     const w = isS ? (e.x1 - e.x0) * 0.7 : Math.max(18, e.r * 2.2);
-    const top = isS ? e.y0 - 6 : iy - e.r - (e.air ? 10 : 7);
+    const top = isS ? e.y0 - 6 : iy - e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1) - (e.air ? 10 : 7);
     const z = this.cam.zoom;
     const bh = Math.max(2.5, 3.5 / z);
     let y = top;
@@ -914,6 +922,53 @@ export class Renderer {
     }
   }
 
+  /** Balls of lightning circling a zone's centre (its host unit, if it follows one), crackling to each other. */
+  private drawSparks(fx: AreaEffect, team: number, g: Game): void {
+    if (team >= 0 && fx.team !== team && !g.vision.visibleAt(team, fx.x, fx.y)) return;
+    const ctx = this.ctx;
+    const time = this.time;
+    const fade = Math.min(1, (fx.t / fx.total) * 4);
+    const host = g.get(fx.target);
+    const orbit = host ? host.r * 1.3 + 6 : fx.r * 0.45;
+    const size = Math.max(18, (host?.r ?? 14) * 1.1);
+    const n = 3;
+    const balls = Array.from({ length: n }, (_, i) => {
+      const a = time * 4 + fx.id + (i * Math.PI * 2) / n;
+      return [fx.x + Math.cos(a) * orbit, fx.y + Math.sin(a) * orbit * 0.8] as const;
+    });
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(200,235,255,${0.75 * fade})`;
+    ctx.lineWidth = 1.5 / this.cam.zoom;
+    const flick = Math.floor(time * 14);
+    for (let i = 0; i < n; i++) {
+      if ((flick + i) % 3 === 0) continue;
+      const [x0, y0] = balls[i]!;
+      const [x1, y1] = balls[(i + 1) % n]!;
+      const nx = -(y1 - y0);
+      const ny = x1 - x0;
+      const len = Math.hypot(nx, ny) || 1;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      for (let k = 1; k < 5; k++) {
+        const off = Math.sin(flick * 2.3 + i * 7 + k * 3.1) * 5;
+        ctx.lineTo(x0 + ((x1 - x0) * k) / 5 + (nx / len) * off, y0 + ((y1 - y0) * k) / 5 + (ny / len) * off);
+      }
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = fade;
+    const glow = glowSprite(120, 190, 255);
+    for (const [x, y] of balls) {
+      ctx.drawImage(glow, x - size / 2, y - size / 2, size, size);
+      ctx.fillStyle = '#f2fbff';
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   private drawArea(fx: AreaEffect, team: number, g: Game): void {
     const ctx = this.ctx;
     const t = fx.t / fx.total;
@@ -974,6 +1029,15 @@ export class Renderer {
       case 'zone': {
         // persistent ground hazard or buff field (Psi Storm / Time Warp / Healing Ward)
         const fade = Math.min(1, t * 4);
+        if (fx.zone?.look === 'sparks') {
+          // the reach on the ground; the balls themselves are drawn over the units
+          ctx.strokeStyle = `rgba(140,200,255,${0.16 * fade})`;
+          ctx.lineWidth = 1 / this.cam.zoom;
+          ctx.beginPath();
+          ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+          ctx.stroke();
+          return;
+        }
         const pulse = 0.75 + 0.25 * Math.sin(time * 8 + fx.id);
         ctx.fillStyle = `rgba(${r},${gg},${b},${0.14 * fade * pulse})`;
         ctx.strokeStyle = `rgba(${r},${gg},${b},${0.65 * fade})`;

@@ -11,6 +11,9 @@
 export type Tier = 1 | 2 | 3;
 
 export type Attribute = 'light' | 'armored' | 'bio' | 'mech' | 'massive' | 'psionic';
+/** What bonus damage can key on: a unit attribute, any building, or any unit an ability or hangar summoned. */
+export type BonusTag = Attribute | 'structure' | 'summoned';
+export type Bonus = Partial<Record<BonusTag, number>>;
 export type TargetFilter = 'ground' | 'air' | 'both';
 /** Collision size. 'massive' is tier 3 only. */
 export type Size = 'small' | 'medium' | 'large' | 'massive';
@@ -63,8 +66,8 @@ export interface Weapon {
   /** The attacker dies when it hits (suicide bomber). Priced as one burst, not damage over time. */
   suicide?: boolean;
   targets: TargetFilter;
-  /** Extra damage per hit against an attribute (or against buildings). */
-  bonus?: Partial<Record<Attribute | 'structure', number>>;
+  /** Extra damage per hit against an attribute, buildings or summoned units. */
+  bonus?: Bonus;
   /** Damage also hits everything within `radius` of the target. */
   splash?: { radius: number; falloff?: 'none' | 'linear'; /** Also hurts own units. */ friendly?: boolean };
   /** Penetrates along a line from attacker to max `range`, hitting enemies within `width` tiles. */
@@ -84,6 +87,8 @@ export interface Weapon {
 }
 
 export type ProjectileLook = 'bullet' | 'shell' | 'spit' | 'feather' | 'bubble' | 'spike' | 'orb' | 'beam' | 'pea' | 'firepea';
+/** How a zone looks: a glowing field on the ground, or balls of lightning circling its centre (best on a zone that follows a unit). */
+export type ZoneLook = 'field' | 'sparks';
 
 // ---------------------------------------------------------------------------
 // Abilities: built from typed effect blocks. The checker prices each block, so
@@ -118,8 +123,10 @@ export interface Status {
 }
 
 export type Effect<U extends string = never> =
-  | { kind: 'damage'; amount: number; bonus?: Partial<Record<Attribute | 'structure', number>> }
+  | { kind: 'damage'; amount: number; bonus?: Bonus }
   | { kind: 'heal'; amount: number }
+  /** Removes the statuses and barrier the target's own side gave it (on an enemy), or that enemies put on it (on an ally). */
+  | { kind: 'dispel' }
   | { kind: 'barrier'; amount: number; duration: number }
   /** Negative `amount` drains energy; `damage` then hurts the target per point actually drained (Feedback). */
   | { kind: 'energy'; amount: number; damage?: number }
@@ -130,7 +137,7 @@ export type Effect<U extends string = never> =
   | { kind: 'cone'; radius: number; arc: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
   | { kind: 'line'; length: number; width: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
   /** Persistent ground zone that pulses `effect` every `every` seconds (default 0.5) for `duration` seconds. */
-  | { kind: 'zone'; radius: number; duration: number; every?: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U> }
+  | { kind: 'zone'; radius: number; duration: number; every?: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<U>; look?: ZoneLook }
   /** Temporary impassable ground barrier (Force Field) of `radius` tiles for `duration` seconds. Tier 2+. */
   | { kind: 'wall'; radius: number; duration: number }
   | { kind: 'delay'; seconds: number; effect: Effect<U> }
@@ -193,10 +200,10 @@ export interface Mode {
 
 // ---------------------------------------------------------------------------
 // Art & sound: data, drawn and synthesized by the engine (SVG-like conventions).
-// Coordinates are normalized: for a unit, its collision circle is radius 1 and it faces +x (seen from above,
-// or from a 3/4 angle with view: 'side');
-// for a building, its footprint spans -1..1 in x and y and the art must stay inside it. A unit must stay within 1.6
-// (after `scale`). y points down, like SVG/canvas.
+// Coordinates are normalized: for a unit, its collision circle is radius 1 and it faces +x (seen from above),
+// or toward each of its 5 facings (view: '3/4');
+// for a building, its footprint spans -1..1 in x and y and the art must stay inside it. A unit must stay within
+// ART_LIMITS.reach for its size (after `scale`). y points down, like SVG/canvas.
 // ---------------------------------------------------------------------------
 
 export type Color = `#${string}`;
@@ -248,22 +255,39 @@ export interface Track {
   period: number;
   keys: readonly Keyframe[];
 }
-interface SpriteBase {
+export interface Clips {
+  idle?: readonly Track[];
+  move?: readonly Track[];
+  attack?: readonly Track[];
+  death?: readonly Track[];
+}
+/** Shapes and how they move. */
+export interface Drawing {
   parts: readonly Shape[];
+  /** Tracks per clip: idle, move, attack, and death (played once). */
+  anim?: Clips;
+}
+interface Fit {
   /** Multiplies every coordinate and size (default 1): draw at any size, then fit it. */
   scale?: number;
-  anim?: { idle?: readonly Track[]; move?: readonly Track[]; attack?: readonly Track[]; death?: readonly Track[] };
 }
-/** Seen from above (the default): the engine turns it to the unit's heading. */
-export interface TopSprite extends SpriteBase {
+/** Art that keeps one pose: a building or an emblem. */
+export interface Picture extends Drawing, Fit {}
+export interface TopSprite extends Picture {
+  /** Quick look: 1 drawing seen from above, facing +x, which the game rotates to any heading. */
   view?: 'top';
 }
-/** Seen at a 3/4 angle, drawn facing right (+x) with the ground below: the engine mirrors it to face left and
- * never turns it, so it stays upright. */
-export interface SideSprite extends SpriteBase {
-  view: 'side';
+/** Where a 3/4 drawing faces: s is toward the camera, n away from it. */
+export type Facing = 's' | 'se' | 'e' | 'ne' | 'n';
+/** One drawing per facing, each with the ground below and light from the top left. */
+export type Facings = Readonly<Record<Facing, Drawing>>;
+export interface ThreeQuarterSprite extends Fit {
+  /** High-quality look: the classic RTS 3/4 view: 5 drawings (front, back, side and diagonals), mirrored to 8 facings. */
+  view: '3/4';
+  /** Mirrored to face sw, w and nw. Use the same part names in each so they move alike. */
+  facings: Facings;
 }
-export type Sprite = TopSprite | SideSprite;
+export type Sprite = TopSprite | ThreeQuarterSprite;
 
 export interface Tone {
   wave: 'sine' | 'square' | 'saw' | 'triangle' | 'noise';
@@ -384,7 +408,7 @@ export interface BuildingDef<U extends string = string, B extends string = strin
   spread?: number;
   /** Share of a defense building's price paid in gas (role 'defense' only). Default 'none'. */
   gas?: GasShare;
-  art: Sprite;
+  art: Picture;
   sound?: Sounds;
 }
 
@@ -411,7 +435,7 @@ export interface RaceDef<U extends string = string, B extends string = string, R
   /** Inspiration, for docs (e.g. "industrious, mechanical, defensive"). */
   theme: string;
   /** The race's flag, drawn wherever the race is named (radius-1 space, centred). */
-  emblem: Sprite;
+  emblem: Picture;
   mechanics: RaceMechanics;
   worker: U;
   townhall: B;

@@ -42,6 +42,30 @@ export const TILESETS: Record<Tileset, Palette> = {
     low: '#3b5230', mid: '#53703f', high: '#6e8c50', rock: '#585c50', water: '#1d5160', deep: '#0f2f3a', edge: '#0a0e08',
     tintA: '#6a7a3a', tintB: '#3f5a4a', pebble: '#9aa37a', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
   },
+  jungle: {
+    low: '#24402c', mid: '#2f5634', high: '#3f6b3a', rock: '#3b5838', water: '#3f7a6a', deep: '#1b4a40', edge: '#060a07',
+    tintA: '#8fa898', tintB: '#56782e', pebble: '#7fa257', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
+  },
+  lava: {
+    low: '#2b2421', mid: '#3a302c', high: '#4d3f38', rock: '#1d1817', water: '#ff7420', deep: '#a82508', edge: '#050303',
+    tintA: '#6e2f17', tintB: '#34343a', pebble: '#8c5a3a', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
+  },
+  tropic: {
+    low: '#d2bf8e', mid: '#a9b46c', high: '#7c9c50', rock: '#8a8173', water: '#1fb0bf', deep: '#0b5f80', edge: '#04141a',
+    tintA: '#eadcb0', tintB: '#6c9c4c', pebble: '#f3ecd6', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
+  },
+  desert: {
+    low: '#9a5030', mid: '#c07a46', high: '#dfa86e', rock: '#8c4a2c', water: '#3f8088', deep: '#1d4a52', edge: '#140905',
+    tintA: '#dcb57c', tintB: '#9a4a2a', pebble: '#e3bd8c', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
+  },
+  salt: {
+    low: '#c9c3b6', mid: '#d8d2c6', high: '#e8e4da', rock: '#8a7f70', water: '#d0909c', deep: '#8c5664', edge: '#0d0b0a',
+    tintA: '#f4f1ea', tintB: '#b3a48c', pebble: '#f7f4ee', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
+  },
+  savanna: {
+    low: '#8f7b3c', mid: '#a89048', high: '#bda457', rock: '#6e6253', water: '#40706a', deep: '#21413e', edge: '#0d0b06',
+    tintA: '#c8ab58', tintB: '#6c7a38', pebble: '#dbc68c', comb: '#a8731d', combDark: '#5a3a0e', combVein: '#e9b545',
+  },
 };
 
 const CHUNK_TILES = COMB_CHUNK; // 8 tiles per chunk side

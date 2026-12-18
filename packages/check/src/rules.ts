@@ -2,10 +2,10 @@
 // SW5xxx race mechanics). Structural validity is checked first by schema.ts; these rules
 // assume a definition passed it, but still guard against missing data.
 
-import { BUILDING_HP, TIER_LIMITS, type Ability, type Aura, type BuildingDef, type Effect, type Paint, type RaceDef, type Sprite, type Tier, type UnitDef, type Weapon } from '@slopwar/api';
+import { ART_LIMITS, BUILDING_HP, TIER_LIMITS, shapeReach, type Ability, type Aura, type BuildingDef, type Effect, type Drawing, type Paint, type RaceDef, type Sprite, type Tier, type UnitDef, type Weapon } from '@slopwar/api';
 import { Issues, suggest } from './issues.ts';
 import { K, priceDefense, priceRace, type Price } from './pricing.ts';
-import { BUILDING, RACE, REF_NOUN, RESEARCH, UNIT, refsIn, type RefTo, type Spec } from './schema.ts';
+import { BUILDING, FACINGS, RACE, REF_NOUN, RESEARCH, UNIT, refsIn, type RefTo, type Spec } from './schema.ts';
 
 export interface RaceReport {
   prices: Map<string, Price>;
@@ -202,9 +202,10 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     if (race.mechanics?.sustain === 'shields' && !u.worker && u.shields === undefined) {
       issues.warn('SW5002', u, [], `${label} has no shields although race '${race.id}' uses sustain: 'shields'.`, `Add shields: <number> (shield points are priced like hp).`);
     }
-    spriteCheck(u.art, u, label, issues);
+    const reach = ART_LIMITS.reach[u.size];
+    spriteCheck(u.art, u, label, issues, reach);
     for (const [mk, m] of Object.entries(u.modes ?? {})) {
-      if (m.art) spriteCheck(m.art, u, `mode '${mk}' of ${label}`, issues, ['modes', mk, 'art']);
+      if (m.art) spriteCheck(m.art, u, `mode '${mk}' of ${label}`, issues, reach, ['modes', mk, 'art']);
     }
     soundCheck(u, label, issues);
   }
@@ -276,8 +277,8 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     }
     if (b.field !== undefined && race.mechanics?.placement !== 'field') issues.warn('SW5004', b, ['field'], `${label} has a power field, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove field.`);
     if (b.spread !== undefined && race.mechanics?.placement !== 'ground') issues.warn('SW5004', b, ['spread'], `${label} spreads ground, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove spread.`);
-    spriteCheck(b.art, b, label, issues, ['art'], true);
-    spriteCheck(b.art, b, label, issues);
+    spriteCheck(b.art, b, label, issues, 1, ['art'], true);
+    spriteCheck(b.art, b, label, issues, ART_LIMITS.buildingReach);
     soundCheck(b, label, issues);
   }
   if (race.mechanics?.placement === 'field' && !bIds.some((id) => (Bd(id).field ?? 0) > 0 && Bd(id).role === 'supply')) {
@@ -418,27 +419,18 @@ function usesTeam(p: Paint | undefined): boolean {
 }
 
 // Past the footprint edge is a warning, not an error: published race versions are immutable and older ones overshoot.
-function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, basePath: (string | number)[] = ['art'], footprint = false): void {
-  const lim = footprint ? 1 : 1.6;
-  if (!art?.parts) return;
-  const scale = art.scale ?? 1;
+function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, lim: number, basePath: (string | number)[] = ['art'], footprint = false): void {
+  if (!art) return;
+  const drawings: [Drawing | undefined, (string | number)[], string][] =
+    art.view === '3/4' ? FACINGS.map((f) => [art.facings?.[f], [...basePath, 'facings', f], `${label} facing ${f}`]) : [[art, basePath, label]];
+  for (const [d, at, name] of drawings) if (d?.parts) drawingCheck(d, art.scale ?? 1, owner, name, issues, at, lim, footprint);
+}
+
+function drawingCheck(art: Drawing, scale: number, owner: object, label: string, issues: Issues, basePath: (string | number)[], lim: number, footprint: boolean): void {
   let worst = { ext: 0, i: -1 };
   art.parts.forEach((p, i) => {
-    let ext = 0;
-    if (p.shape === 'circle') ext = Math.max(Math.abs(p.x), Math.abs(p.y)) + p.r;
-    if (p.shape === 'ellipse') ext = Math.max(Math.abs(p.x), Math.abs(p.y)) + Math.max(p.rx, p.ry);
-    if (p.shape === 'rect') ext = Math.max(Math.abs(p.x), Math.abs(p.x + p.w), Math.abs(p.y), Math.abs(p.y + p.h));
-    if (p.shape === 'poly') ext = Math.max(...p.points.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
-    if (p.shape === 'line') ext = Math.max(...[p.from, p.to].map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
-    if (p.shape === 'curve') {
-      const pts: (readonly [number, number])[] = [p.start];
-      for (const seg of p.segments ?? []) {
-        pts.push(seg.cp1, seg.to);
-        if (seg.cp2) pts.push(seg.cp2);
-      }
-      ext = Math.max(...pts.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
-    }
-    if (ext * scale > worst.ext) worst = { ext: ext * scale, i };
+    const ext = shapeReach(p) * scale;
+    if (ext > worst.ext) worst = { ext, i };
   });
   if (worst.ext > lim + 1e-9) {
     const p = art.parts[worst.i]!;

@@ -1,4 +1,4 @@
-import type { Effect } from '@slopwar/api';
+import type { Effect, ZoneLook } from '@slopwar/api';
 import type { AbilityDef, WeaponDef } from './data/types.ts';
 
 /** Player commands. These are what travels over the network in lockstep. */
@@ -141,6 +141,6 @@ export interface AreaEffect {
   /** ability id that made it */
   ab?: string;
   /** for 'zone': pulse cadence & inner effect; for 'wall': blocked grid cell indices */
-  zone?: { every: number; next: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<string>; cast: Cast };
+  zone?: { every: number; next: number; affects: 'enemies' | 'allies' | 'all'; effect: Effect<string>; cast: Cast; look?: ZoneLook };
   wallCells?: number[];
 }

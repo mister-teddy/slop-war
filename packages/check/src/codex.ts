@@ -2,7 +2,7 @@
 // checker's own schema (types, ranges, choices, required) plus the JSDoc in @slopwar/api's
 // types.ts (meaning). Browser-safe: the caller passes the types.ts source text.
 
-import { ABILITY, AURA, BUILDING, EFFECT, MODE, RACE, REF_NOUN, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, type Obj, type Spec } from './schema.ts';
+import { ABILITY, AURA, BUILDING, DRAWING, EFFECT, MODE, PICTURE, RACE, REF_NOUN, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, variantOf, type Obj, type Spec } from './schema.ts';
 
 /** Interface name -> field (or Effect kind) -> doc text. */
 export type Docs = Record<string, Record<string, string>>;
@@ -15,9 +15,10 @@ export interface FieldInfo {
   doc?: string;
 }
 
-/** Parse the JSDoc of every interface field, and of each `kind` of a union like Effect. */
+/** Parse the JSDoc of every interface field (its own and those it extends), and of each `kind` of a union like Effect. */
 export function parseDocs(src: string): Docs {
   const docs: Docs = {};
+  const parents: Record<string, string[]> = {};
   let owner: string | null = null;
   let pending: string[] | null = null;
   let last: string | null = null;
@@ -27,9 +28,10 @@ export function parseDocs(src: string): Docs {
   };
   for (const raw of src.split('\n')) {
     const line = raw.trim();
-    const head = /^(?:export )?(?:interface|type) (\w+)/.exec(raw);
+    const head = /^(?:export )?(?:interface|type) (\w+)(?:<.*?>)?(?: extends ([\w, ]+))?/.exec(raw);
     if (head) {
       owner = head[1]!;
+      if (head[2]) parents[owner] = head[2].split(',').map((p) => p.trim());
       last = null;
       continue;
     }
@@ -54,6 +56,9 @@ export function parseDocs(src: string): Docs {
     if (variant) put(variant[1]!);
     if (raw.startsWith('}')) owner = null;
   }
+  const inherit = (name: string): Record<string, string> =>
+    (docs[name] = Object.assign({}, ...(parents[name] ?? []).map(inherit), docs[name]));
+  for (const name of Object.keys(parents)) inherit(name);
   return docs;
 }
 
@@ -63,7 +68,7 @@ export const resolve = (s: Spec): Spec => (s.t === 'lazy' ? resolve(s.get()) : s
 export function objectOf(spec: Spec, tag?: unknown): Obj | null {
   const s = resolve(spec);
   if (s.t === 'object') return s;
-  if (s.t === 'tagged') return (typeof tag === 'string' && s.variants[tag]) || null;
+  if (s.t === 'tagged') return variantOf(s, { [s.tag]: tag }) ?? null;
   return null;
 }
 
@@ -150,10 +155,12 @@ export function infoAt(root: Spec, path: (string | number)[], value: unknown, do
   return spec && { spec, type: typeLabel(spec), doc };
 }
 
-/** Doc for one choice of a tagged spec (an Effect kind, a Shape). */
+/** Doc for one choice of a tagged spec (an Effect kind, a Shape), else the doc of its tag field (a Sprite view). */
 export function variantDoc(spec: Spec, value: string, docs: Docs): string | undefined {
   const s = resolve(spec);
-  return s.t === 'tagged' && s.name ? docs[s.name]?.[value] : undefined;
+  if (s.t !== 'tagged') return undefined;
+  const own = s.variants[value]?.name;
+  return (s.name && docs[s.name]?.[value]) || (own && docs[own]?.[s.tag]) || undefined;
 }
 
 /** A valid starting value, for adding an optional field. */
@@ -203,6 +210,8 @@ export const CODEX: { title: string; spec: Spec }[] = [
   { title: 'Aura', spec: AURA },
   { title: 'Mode', spec: MODE },
   { title: 'Sprite', spec: SPRITE },
+  { title: 'Drawing', spec: DRAWING },
+  { title: 'Picture', spec: PICTURE },
   { title: 'Sounds', spec: SOUNDS },
   { title: 'Building', spec: BUILDING },
   { title: 'Research', spec: RESEARCH },
@@ -220,7 +229,7 @@ export function describeApi(docs: Docs, only?: string): string {
       out.push(`${title}: pick one by '${s.tag}'`);
       for (const [v, o] of Object.entries(s.variants)) {
         const doc = variantDoc(s, v, docs);
-        out.push(`  ${s.tag}: '${v}'${doc ? `. ${doc}` : ''}`);
+        out.push(`  ${s.tag}: '${v}'${v === s.default ? ' (default)' : ''}${doc ? `. ${doc}` : ''}`);
         for (const f of fieldsOf(o, docs)) if (f.key !== s.tag) out.push(`  ${line(f)}`);
       }
     } else {

@@ -44,7 +44,7 @@ export async function botMeta(entry: string): Promise<BotMeta> {
   const mod = (await import(pathToFileURL(resolve(entry)).href)) as { default?: Partial<BotDef> };
   const d = mod.default;
   if (!d || typeof d.id !== 'string' || typeof d.name !== 'string') throw new Error(`${entry}: default export is not a bot`);
-  return { id: d.id, name: d.name, desc: typeof d.desc === 'string' ? d.desc : '', ...(d.race ? { race: d.race } : {}), ...(d.avatar ? { avatar: d.avatar } : {}) };
+  return { id: d.id, name: d.name, desc: typeof d.desc === 'string' ? d.desc : '', ...(d.race ? { race: d.race } : {}), ...(d.avatar ? { avatar: d.avatar } : {}), ...(d.color ? { color: d.color } : {}) };
 }
 
 /** Folders `<root>/<kind>/<id>/index.ts`. */

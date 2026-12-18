@@ -9,7 +9,7 @@ export const F_ROCK = 32;
 export const F_EDGE = 64;
 export const F_ROUGH = 128; // walkable, not buildable (decorative rubble)
 
-export type Tileset = 'badlands' | 'frost' | 'ash' | 'verdant';
+export type Tileset = 'badlands' | 'frost' | 'ash' | 'verdant' | 'jungle' | 'lava' | 'tropic' | 'desert' | 'salt' | 'savanna';
 
 export interface ResourceSpawn {
   kind: 'mineral' | 'geyser';

@@ -2,7 +2,7 @@
 // simulation only ever reads these, never the authoring types directly.
 
 import type {
-  Ability, Aura, BuildingRole, Effect, ProjectileLook, RaceDef as SlopRace, RaceMechanics, Sounds, Sprite, Status,
+  Ability, Aura, Bonus, BuildingRole, Effect, ProjectileLook, RaceDef as SlopRace, RaceMechanics, Sounds, Sprite, Status,
 } from '@slopwar/api';
 
 /** A race id (any registered race). */
@@ -31,7 +31,7 @@ export interface WeaponDef {
   /** hits per attack, armor applies to each (e.g. 8x2) */
   hits?: number;
   /** bonus damage against attributes */
-  bonus?: Partial<Record<Attr, number>>;
+  bonus?: Bonus;
   /** seconds between attacks */
   cd: number;
   /** tiles, edge-to-edge */

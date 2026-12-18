@@ -66,7 +66,7 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW3012 | Research tier doesn't match its gate (building, requires, unit tier). |
 | SW3013 | Garrison (`cargo`) on a non-defense building. |
 | SW3014 | `aura` on a building whose role isn't `'defense'` or `'utility'`, or utility aura exceeds fixed-cost cap. |
-| SW4002 | Art reaches past 1.6 from the centre (after `scale`). |
+| SW4002 | Art reaches past ART_LIMITS.reach for its size (small 1.6, medium 2, large 2.6, massive 3.4) or 1.6 for a building, after `scale`. |
 | SW4003 | Not a colour or gradient (`linearGradient` / `radialGradient`). |
 | SW4004 | Animation moves a part no shape is named. |
 | SW4005 | Keyframes not in increasing `t` order. |

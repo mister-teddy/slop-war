@@ -1,12 +1,13 @@
 // Declarative, symmetric map construction. Shapes are described once in "canonical"
 // space; the builder evaluates every tile through each symmetry transform so maps are
-// perfectly fair (rotational or mirror symmetry).
+// fair (rotational or mirror symmetry). rot3 and rot6 turn by non-right angles, so their
+// tiles only match up to rounding.
 
 import { GameMap, F_BUILD, F_CLIFF, F_EDGE, F_RAMP, F_ROCK, F_ROUGH, F_WALK, F_WATER, type ResourceSpawn, type Tileset } from './gamemap.ts';
-import { dcos, dsin, datan2 } from '../math.ts';
+import { TAU, dcos, dsin, datan2 } from '../math.ts';
 import { GEYSER_AMOUNT, MINERAL_AMOUNT, MINERAL_SMALL } from '../constants.ts';
 
-export type Sym = 'none' | 'rot2' | 'rot4' | 'mirrorX' | 'mirrorY';
+export type Sym = 'none' | 'rot2' | 'rot3' | 'rot4' | 'rot6' | 'rot4mirror' | 'mirrorX' | 'mirrorY';
 type P = [number, number];
 interface Xf {
   f(x: number, y: number): P;
@@ -14,7 +15,10 @@ interface Xf {
   /** true if axis-aligned rectangles keep their orientation (no 90° turn) */
   keepsAxes: boolean;
 }
-export type Shape = (x: number, y: number) => boolean;
+/** Canonical-space bounds [x0, y0, x1, y1] that hold every point of a shape. */
+type Box = readonly [number, number, number, number];
+export type Shape = ((x: number, y: number) => boolean) & { readonly box: Box };
+const withBox = (box: Box, test: (x: number, y: number) => boolean): Shape => Object.assign(test, { box });
 
 export interface BaseOpts {
   start?: boolean;
@@ -34,19 +38,21 @@ interface CanonBase {
 
 export function disc(cx: number, cy: number, r: number): Shape {
   const r2 = r * r;
-  return (x, y) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r2;
+  return withBox([cx - r, cy - r, cx + r, cy + r], (x, y) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r2);
 }
 
 export function ellipse(cx: number, cy: number, rx: number, ry: number): Shape {
-  return (x, y) => ((x - cx) * (x - cx)) / (rx * rx) + ((y - cy) * (y - cy)) / (ry * ry) <= 1;
+  return withBox([cx - rx, cy - ry, cx + rx, cy + ry], (x, y) => ((x - cx) * (x - cx)) / (rx * rx) + ((y - cy) * (y - cy)) / (ry * ry) <= 1);
 }
 
 export function rect(x0: number, y0: number, x1: number, y1: number): Shape {
-  return (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  return withBox([x0, y0, x1, y1], (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
 }
 
 export function poly(pts: P[]): Shape {
-  return (x, y) => {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return withBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], (x, y) => {
     let inside = false;
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
       const [xi, yi] = pts[i];
@@ -54,7 +60,7 @@ export function poly(pts: P[]): Shape {
       if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
     }
     return inside;
-  };
+  });
 }
 
 /** A thick line segment (stadium shape). */
@@ -62,33 +68,41 @@ export function capsule(x0: number, y0: number, x1: number, y1: number, width: n
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len2 = dx * dx + dy * dy;
-  const hw2 = (width / 2) * (width / 2);
-  return (x, y) => {
+  const hw = width / 2;
+  const hw2 = hw * hw;
+  return withBox([Math.min(x0, x1) - hw, Math.min(y0, y1) - hw, Math.max(x0, x1) + hw, Math.max(y0, y1) + hw], (x, y) => {
     let t = len2 > 0 ? ((x - x0) * dx + (y - y0) * dy) / len2 : 0;
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     const px = x0 + dx * t - x;
     const py = y0 + dy * t - y;
     return px * px + py * py <= hw2;
-  };
+  });
 }
 
 export function union(...shapes: Shape[]): Shape {
-  return (x, y) => shapes.some((s) => s(x, y));
+  const box: Box = [
+    Math.min(...shapes.map((s) => s.box[0])),
+    Math.min(...shapes.map((s) => s.box[1])),
+    Math.max(...shapes.map((s) => s.box[2])),
+    Math.max(...shapes.map((s) => s.box[3])),
+  ];
+  return withBox(box, (x, y) => shapes.some((s) => s(x, y)));
 }
 
 export function minus(a: Shape, b: Shape): Shape {
-  return (x, y) => a(x, y) && !b(x, y);
+  return withBox(a.box, (x, y) => a(x, y) && !b(x, y));
 }
 
 /** Domain-warp a shape so its edges look organic. amp is in tiles. */
 export function warp(s: Shape, amp: number, seed = 1): Shape {
   const s1 = seed * 1.7;
   const s2 = seed * 2.3;
-  return (x, y) => {
+  const [x0, y0, x1, y1] = s.box;
+  return withBox([x0 - amp, y0 - amp, x1 + amp, y1 + amp], (x, y) => {
     const nx = dsin(x * 0.31 + y * 0.17 + s1) * 0.6 + dsin(x * 0.73 - y * 0.41 + s2) * 0.4;
     const ny = dcos(y * 0.29 - x * 0.19 + s2) * 0.6 + dsin(y * 0.67 + x * 0.37 + s1) * 0.4;
     return s(x + nx * amp, y + ny * amp);
-  };
+  });
 }
 
 // ---------------------------------------------------------------- builder
@@ -127,6 +141,22 @@ export class MapBuilder {
     const H = h;
     const id2: Xf = { f: (x, y) => [x, y], inv: (x, y) => [x, y], keepsAxes: true };
     const r180: Xf = { f: (x, y) => [W - x, H - y], inv: (x, y) => [W - x, H - y], keepsAxes: true };
+    const r90: Xf = { f: (x, y) => [W - y, x], inv: (x, y) => [y, W - x], keepsAxes: false };
+    const r270: Xf = { f: (x, y) => [y, W - x], inv: (x, y) => [W - y, x], keepsAxes: false };
+    const mx: Xf = { f: (x, y) => [W - x, y], inv: (x, y) => [W - x, y], keepsAxes: true };
+    const my: Xf = { f: (x, y) => [x, H - y], inv: (x, y) => [x, H - y], keepsAxes: true };
+    const spin = (k: number, n: number): Xf => {
+      const c = dcos((TAU * k) / n);
+      const s = dsin((TAU * k) / n);
+      const ox = W / 2;
+      const oy = H / 2;
+      return {
+        f: (x, y) => [ox + (x - ox) * c - (y - oy) * s, oy + (x - ox) * s + (y - oy) * c],
+        inv: (x, y) => [ox + (x - ox) * c + (y - oy) * s, oy - (x - ox) * s + (y - oy) * c],
+        keepsAxes: false,
+      };
+    };
+    if (W !== H && (sym === 'rot3' || sym === 'rot4' || sym === 'rot6' || sym === 'rot4mirror')) throw new Error(`${sym} symmetry needs a square map`);
     switch (sym) {
       case 'none':
         this.xfs = [id2];
@@ -134,35 +164,46 @@ export class MapBuilder {
       case 'rot2':
         this.xfs = [id2, r180];
         break;
-      case 'rot4': {
-        if (W !== H) throw new Error('rot4 symmetry needs a square map');
-        const r90: Xf = { f: (x, y) => [W - y, x], inv: (x, y) => [y, W - x], keepsAxes: false };
-        const r270: Xf = { f: (x, y) => [y, W - x], inv: (x, y) => [W - y, x], keepsAxes: false };
+      case 'rot3':
+        this.xfs = [id2, spin(1, 3), spin(2, 3)];
+        break;
+      case 'rot4':
         // order: P1 canonical, P2 opposite corner, then the other two
         this.xfs = [id2, r180, r90, r270];
         break;
+      case 'rot6':
+        this.xfs = [id2, spin(1, 6), spin(2, 6), r180, spin(4, 6), spin(5, 6)];
+        break;
+      case 'rot4mirror': {
+        const tr: Xf = { f: (x, y) => [y, x], inv: (x, y) => [y, x], keepsAxes: false };
+        const anti: Xf = { f: (x, y) => [W - y, W - x], inv: (x, y) => [W - y, W - x], keepsAxes: false };
+        // clockwise around the map, starting from a canonical spot on the top edge
+        this.xfs = [id2, mx, r90, anti, r180, my, r270, tr];
+        break;
       }
       case 'mirrorX':
-        this.xfs = [id2, { f: (x, y) => [W - x, y], inv: (x, y) => [W - x, y], keepsAxes: true }];
+        this.xfs = [id2, mx];
         break;
       case 'mirrorY':
-        this.xfs = [id2, { f: (x, y) => [x, H - y], inv: (x, y) => [x, H - y], keepsAxes: true }];
+        this.xfs = [id2, my];
         break;
     }
   }
 
+  /** Calls fn for every tile whose centre lies in the shape under any symmetry transform. fn must be idempotent. */
   private paint(shape: Shape, fn: (i: number) => void): void {
     const { w, h } = this;
-    for (let ty = 0; ty < h; ty++) {
-      for (let tx = 0; tx < w; tx++) {
-        const cx = tx + 0.5;
-        const cy = ty + 0.5;
-        for (const xf of this.xfs) {
-          const [ux, uy] = xf.inv(cx, cy);
-          if (shape(ux, uy)) {
-            fn(ty * w + tx);
-            break;
-          }
+    const [x0, y0, x1, y1] = shape.box;
+    for (const xf of this.xfs) {
+      const corners = [xf.f(x0, y0), xf.f(x1, y0), xf.f(x0, y1), xf.f(x1, y1)];
+      const tx0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[0]))) - 1);
+      const ty0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[1]))) - 1);
+      const tx1 = Math.min(w - 1, Math.ceil(Math.max(...corners.map((c) => c[0]))) + 1);
+      const ty1 = Math.min(h - 1, Math.ceil(Math.max(...corners.map((c) => c[1]))) + 1);
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const [ux, uy] = xf.inv(tx + 0.5, ty + 0.5);
+          if (shape(ux, uy)) fn(ty * w + tx);
         }
       }
     }
@@ -186,6 +227,10 @@ export class MapBuilder {
   }
   addWater(shape: Shape): this {
     this.paint(shape, (i) => (this.water[i] = 1));
+    return this;
+  }
+  clearWater(shape: Shape): this {
+    this.paint(shape, (i) => (this.water[i] = 0));
     return this;
   }
   addRamp(shape: Shape): this {
@@ -258,29 +303,38 @@ export class MapBuilder {
     for (const b of this.bases) if (b.opts.start) startCount++;
     map.maxPlayers = Math.max(1, startCount * this.xfs.length);
     const canonStarts = this.bases.filter((b) => b.opts.start);
+    // a base on a mirror line or the centre maps onto itself, so it is placed once
+    const placed = new Set<number>();
     this.xfs.forEach((xf, t) => {
       for (const b of this.bases) {
         const [X, Y] = xf.f(b.cx, b.cy);
+        const at = Math.round(Y * 2) * (w * 2 + 1) + Math.round(X * 2);
+        if (!b.opts.start && placed.has(at)) continue;
+        placed.add(at);
         const [X2, Y2] = xf.f(b.cx + dcos(b.angle), b.cy + dsin(b.angle));
         const ang = datan2(Y2 - Y, X2 - X);
-        const htx = Math.round(X - 2.5);
-        const hty = Math.round(Y - 2.5);
-        const start = b.opts.start ? t * canonStarts.length + canonStarts.indexOf(b) : -1;
-        map.bases.push({ tx: htx, ty: hty, start });
+        let htx = Math.round(X - 2.5);
+        let hty = Math.round(Y - 2.5);
         let res: ResourceSpawn[];
         if (t === 0 || !xf.keepsAxes) {
           res = layoutResources(htx, hty, ang, b.opts);
         } else {
           // map the canonical layout exactly, so mirrored bases are pixel-identical
-          const c = layoutResources(Math.round(b.cx - 2.5), Math.round(b.cy - 2.5), b.angle, b.opts);
-          res = c.map((r) => {
-            const sw = r.kind === 'mineral' ? 2 : 3;
-            const sh = r.kind === 'mineral' ? 1 : 3;
-            const [ax, ay] = xf.f(r.tx, r.ty);
-            const [bx, by] = xf.f(r.tx + sw, r.ty + sh);
-            return { ...r, tx: Math.round(Math.min(ax, bx)), ty: Math.round(Math.min(ay, by)) };
+          const mapRect = (tx: number, ty: number, sw: number, sh: number): P => {
+            const [ax, ay] = xf.f(tx, ty);
+            const [bx, by] = xf.f(tx + sw, ty + sh);
+            return [Math.round(Math.min(ax, bx)), Math.round(Math.min(ay, by))];
+          };
+          const chx = Math.round(b.cx - 2.5);
+          const chy = Math.round(b.cy - 2.5);
+          [htx, hty] = mapRect(chx, chy, 5, 5);
+          res = layoutResources(chx, chy, b.angle, b.opts).map((r) => {
+            const [tx, ty] = mapRect(r.tx, r.ty, r.kind === 'mineral' ? 2 : 3, r.kind === 'mineral' ? 1 : 3);
+            return { ...r, tx, ty };
           });
         }
+        const start = b.opts.start ? t * canonStarts.length + canonStarts.indexOf(b) : -1;
+        map.bases.push({ tx: htx, ty: hty, start });
         map.resources.push(...res);
       }
     });
@@ -302,13 +356,24 @@ export class MapBuilder {
         }
       }
     }
-    for (const r of map.resources) {
-      const sw = r.kind === 'mineral' ? 2 : 3;
-      const sh = r.kind === 'mineral' ? 1 : 3;
+    const size = (r: ResourceSpawn): P => (r.kind === 'mineral' ? [2, 1] : [3, 3]);
+    for (const [ri, r] of map.resources.entries()) {
+      const [sw, sh] = size(r);
       for (let y = r.ty; y < r.ty + sh; y++) {
         for (let x = r.tx; x < r.tx + sw; x++) {
           if (!map.walkable(x, y)) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} on unwalkable tile`);
         }
+      }
+      for (const o of map.resources.slice(ri + 1)) {
+        if (overlap(r.tx, r.ty, sw, sh, o.tx, o.ty, ...size(o))) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} overlaps ${o.kind} at ${o.tx},${o.ty}`);
+      }
+      for (const [bi, b] of map.bases.entries()) {
+        if (overlap(r.tx, r.ty, sw, sh, b.tx - 3, b.ty - 3, 11, 11)) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} crowds base ${bi}`);
+      }
+    }
+    for (const [bi, b] of map.bases.entries()) {
+      for (const o of map.bases.slice(bi + 1)) {
+        if (overlap(b.tx, b.ty, 5, 5, o.tx, o.ty, 5, 5)) this.warnings.push(`${map.id}: base ${bi} at ${b.tx},${b.ty} overlaps base at ${o.tx},${o.ty}`);
       }
     }
     // connectivity between all bases

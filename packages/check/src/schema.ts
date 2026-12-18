@@ -3,7 +3,7 @@
 // checker re-validates everything at load time with messages that say exactly what to change.
 
 import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwar/api';
-import type { Ability, Aura, ProjectileLook, BuildingDef, CurveSegment, Keyframe, Mode, RaceDef, RaceMechanics, ResearchDef, Sounds, Sprite, Status, Tone, Track, UnitDef, Weapon } from '@slopwar/api';
+import type { Ability, Aura, ProjectileLook, BuildingDef, Clips, CurveSegment, Drawing, Facing, Keyframe, Mode, Picture, RaceDef, RaceMechanics, ResearchDef, Sounds, Status, ThreeQuarterSprite, Tone, TopSprite, Track, UnitDef, Weapon, ZoneLook } from '@slopwar/api';
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };
@@ -22,7 +22,8 @@ export type Spec =
   | { t: 'array'; of: Spec; min?: number; max?: number }
   | Obj
   | { t: 'record'; of: Spec }
-  | { t: 'tagged'; tag: string; variants: Record<string, Obj>; name?: string }
+  /** `default` is the variant of a value with no tag. */
+  | { t: 'tagged'; tag: string; variants: Record<string, Obj>; name?: string; default?: string }
   | { t: 'tuple'; of: Spec[] }
   | { t: 'numOrPair'; min: number; max: number }
   | { t: 'paint' }
@@ -45,10 +46,11 @@ type FieldsOf<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? Spec : [Spec, 're
 const shape = <T>(name: string, fields: FieldsOf<T>): Obj => ({ ...obj(fields as Record<string, Spec | [Spec, 'required']>), name });
 
 const ATTR = ['light', 'armored', 'bio', 'mech', 'massive', 'psionic'];
+const ZONE_LOOKS = Object.keys({ field: 1, sparks: 1 } satisfies Record<ZoneLook, 1>) as ZoneLook[];
 const LOOKS = Object.keys({ bullet: 1, shell: 1, spit: 1, feather: 1, bubble: 1, spike: 1, orb: 1, beam: 1, pea: 1, firepea: 1 } satisfies Record<ProjectileLook, 1>);
 const B = UNIT_BOUNDS;
 
-const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure'].map((a) => [a, num(0, 200)])));
+const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure', 'summoned'].map((a) => [a, num(0, 200)])));
 
 export const STATUS = shape<Status>('Status', {
   speed: num(-0.9, 1), attackSpeed: num(-0.9, 1), damage: num(-0.9, 1), armor: num(-5, 5),
@@ -81,7 +83,8 @@ export const EFFECT: Spec = {
   tag: 'kind',
   name: 'Effect',
   variants: {
-    damage: obj({ kind: req(str), amount: req(num(1, 500)), bonus }),
+    damage: obj({ kind: req(str), amount: req(num(0, 500)), bonus }),
+    dispel: obj({ kind: req(str) }),
     heal: obj({ kind: req(str), amount: req(num(1, 500)) }),
     barrier: obj({ kind: req(str), amount: req(num(1, 500)), duration: req(dur) }),
     energy: obj({ kind: req(str), amount: req(num(-200, 200)), damage: num(0.1, 3) }),
@@ -90,7 +93,7 @@ export const EFFECT: Spec = {
     area: obj({ kind: req(str), radius: req(bound(B.effectRadius)), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }) }),
     cone: obj({ kind: req(str), radius: req(num(1, 10)), arc: req(num(15, 180)), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }) }),
     line: obj({ kind: req(str), length: req(num(1, 12)), width: req(num(0.2, 3)), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }) }),
-    zone: obj({ kind: req(str), radius: req(bound(B.effectRadius)), duration: req(num(0.5, 30)), every: num(0.2, 5), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }) }),
+    zone: obj({ kind: req(str), radius: req(bound(B.effectRadius)), duration: req(num(0.5, 30)), every: num(0.2, 5), affects: req(en('enemies', 'allies', 'all')), effect: req({ t: 'lazy', get: () => EFFECT }), look: en(...ZONE_LOOKS) }),
     wall: obj({ kind: req(str), radius: req(num(0.5, 2.5)), duration: req(num(1, 20)) }),
     delay: obj({ kind: req(str), seconds: req(num(0.1, 10)), effect: req({ t: 'lazy', get: () => EFFECT }) }),
     projectile: obj({ kind: req(str), speed: req(num(1, 40)), look: req(en(...LOOKS)), effect: req({ t: 'lazy', get: () => EFFECT }) }),
@@ -147,17 +150,22 @@ const TRACK = shape<Track>('Track', {
   part: req(str), period: req(num(0.1, 10)),
   keys: req(arr(shape<Keyframe>('Keyframe', { t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
 });
-export const SPRITE: Obj = shape<Sprite>('Sprite', {
-  view: en('top', 'side'),
-  parts: req(arr(SHAPE, 1, ART_LIMITS.parts)),
-  scale: num(0.1, 2),
-  anim: obj({
-    idle: arr(TRACK, 0, ART_LIMITS.tracksPerAnim),
-    move: arr(TRACK, 0, ART_LIMITS.tracksPerAnim),
-    attack: arr(TRACK, 0, ART_LIMITS.tracksPerAnim),
-    death: arr(TRACK, 0, ART_LIMITS.tracksPerAnim),
-  }),
-});
+const clips = arr(TRACK, 0, ART_LIMITS.tracksPerAnim);
+const drawing = { parts: req(arr(SHAPE, 1, ART_LIMITS.parts)), anim: shape<Clips>('Clips', { idle: clips, move: clips, attack: clips, death: clips }) };
+const scale = num(0.1, ART_LIMITS.reach.massive);
+export const DRAWING: Obj = shape<Drawing>('Drawing', drawing);
+export const PICTURE: Obj = shape<Picture>('Picture', { ...drawing, scale });
+export const FACINGS = Object.keys({ s: 1, se: 1, e: 1, ne: 1, n: 1 } satisfies Record<Facing, 1>) as Facing[];
+export const SPRITE: Spec = {
+  t: 'tagged',
+  tag: 'view',
+  name: 'Sprite',
+  default: 'top',
+  variants: {
+    top: shape<TopSprite>('TopSprite', { view: str, ...drawing, scale }),
+    '3/4': shape<ThreeQuarterSprite>('ThreeQuarterSprite', { view: req(str), facings: req(obj(Object.fromEntries(FACINGS.map((f) => [f, req(DRAWING)])))), scale }),
+  },
+};
 
 export const MODE: Obj = shape<Mode>('Mode', {
   name: req(str), switchTime: req(num(0, 10)), speed: bound(B.speed), armor: bound(B.armor),
@@ -200,7 +208,7 @@ export const BUILDING: Obj = shape<BuildingDef>('BuildingDef', {
   hp: req(num(1, 3000)), armor: req(bound(B.armor)), shields: bound(B.shields),
   weapons: arr(WEAPON, 0, 2), aura: AURA, detector: bool, cargo: num(1, 8, true), field: num(2, 10), spread: num(2, 14),
   gas: en('none', 'low', 'normal', 'high', 'only'),
-  art: req(SPRITE), sound: SOUNDS,
+  art: req(PICTURE), sound: SOUNDS,
 });
 
 export const RESEARCH: Obj = shape<ResearchDef>('ResearchDef', {
@@ -210,7 +218,7 @@ export const RESEARCH: Obj = shape<ResearchDef>('ResearchDef', {
 });
 
 export const RACE: Obj = shape<RaceDef>('RaceDef', {
-  id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: req(SPRITE),
+  id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: req(PICTURE),
   mechanics: req(shape<RaceMechanics>('RaceMechanics', {
     build: req(en('construct', 'summon', 'morph')),
     production: req(en('queue', 'eggs')),
@@ -273,6 +281,12 @@ const expected = (s: Spec): string => {
  * is relative to it, `label` names the thing for messages ("unit 'chonk'").
  * Record members whose spec is the placeholder above are skipped (checked elsewhere).
  */
+/** The variant `value` picks by its tag, or the default one when it has none. */
+export function variantOf(spec: Extract<Spec, { t: 'tagged' }>, value: unknown): Obj | undefined {
+  const tag = (value && typeof value === 'object' ? (value as Record<string, unknown>)[spec.tag] : undefined) ?? spec.default;
+  return typeof tag === 'string' && Object.hasOwn(spec.variants, tag) ? spec.variants[tag] : undefined;
+}
+
 export function validate(value: unknown, spec: Spec, issues: Issues, owner: object, path: Path, label: string): void {
   const field = path.length ? path.map((p) => (typeof p === 'number' ? `[${p}]` : p)).join('.').replace(/\.\[/g, '[') : label;
   const at = `'${field}' in ${label}`;
@@ -361,7 +375,7 @@ export function validate(value: unknown, spec: Spec, issues: Issues, owner: obje
     case 'tagged': {
       if (!value || typeof value !== 'object') return issues.error('SW1002', owner, path, `${at} must be an object with '${spec.tag}', got ${show(value)}.`);
       const tagValue = (value as Record<string, unknown>)[spec.tag];
-      const variant = typeof tagValue === 'string' ? spec.variants[tagValue] : undefined;
+      const variant = variantOf(spec, value);
       if (!variant) {
         return issues.error('SW1005', owner, [...path, spec.tag], `${at} has ${spec.tag} ${show(tagValue)}, which isn't allowed.`,
           suggest(String(tagValue), Object.keys(spec.variants), `Allowed ${spec.tag} values`));
@@ -417,7 +431,7 @@ export function refsIn(value: unknown, spec: Spec, path: Path = []): RefAt[] {
     case 'record':
       return typeof value === 'object' ? Object.entries(value as object).flatMap(([k, v]) => refsIn(v, spec.of, [...path, k])) : [];
     case 'tagged': {
-      const v = spec.variants[String((value as Record<string, unknown>)[spec.tag])];
+      const v = variantOf(spec, value);
       return v ? refsIn(value, v, path) : [];
     }
     default:

@@ -2,6 +2,8 @@
 // versioned file on its owner's `users/<handle>` branch of the game repo. A ContentRef pins one
 // exact version, so replays and lockstep rooms run the same content on every machine.
 
+import type { BotColor } from './bot.ts';
+
 /** Owner of the house content, published on their branch next to their own. */
 export const HOUSE_OWNER = 'mister-teddy';
 /** The house bots and races everyone plays and forks from; the rest of HOUSE_OWNER's content is personal. */
@@ -19,6 +21,7 @@ export interface BotCatalogEntry {
   desc: string;
   race?: string;
   avatar?: string;
+  color?: BotColor;
 }
 
 export interface RaceCatalogEntry {

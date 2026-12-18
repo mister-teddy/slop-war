@@ -16,6 +16,7 @@ import type {
   Ability,
   AbilityTarget,
   Attribute,
+  Bonus,
   BuildingDef,
   Effect,
   BuildingRole,
@@ -284,6 +285,7 @@ export interface EffectView extends Vec2 {
 export interface UnitCommonActions<R> {
   move(pos: Vec2, opts?: { queue?: boolean }): void;
   amove(pos: Vec2, opts?: { queue?: boolean }): void;
+  /** Attack any unit or building, your own included (to break out of your own wall). */
   attack(target: number | EntityRef, opts?: { queue?: boolean }): void;
   patrol(pos: Vec2, opts?: { queue?: boolean }): void;
   stop(): void;
@@ -360,7 +362,7 @@ export interface WeaponDataView {
   readonly splashRadius: number;
   readonly suicide: boolean;
   /** Extra damage per hit against an attribute (or against buildings). */
-  readonly bonus: Readonly<Partial<Record<Attribute | 'structure', number>>>;
+  readonly bonus: Readonly<Bonus>;
 }
 
 /** An alternate stat block of a unit (siege, burrow, land...). Only modes that change something are listed. */
@@ -752,6 +754,10 @@ export interface BotContext<R = RaceDef> {
   readonly memory: Record<string, unknown>;
 }
 
+/** The team colours a bot's avatar can wear. */
+export const BOT_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink'] as const;
+export type BotColor = (typeof BOT_COLORS)[number];
+
 /** Longest bot `desc` (characters): it must fit on one line of an Arena card. */
 export const BOT_DESC_MAX = 48;
 
@@ -778,6 +784,8 @@ interface BotBody<R> {
   name: string;
   /** One-line pitch, at most `BOT_DESC_MAX` characters (checked by `slop check`, SW6009). */
   desc?: string;
+  /** The team colour its avatar wears in the Arena (default: red). */
+  color?: BotColor;
   /** Called once at match start (tick 0) before the first `onStep`. */
   onStart?: (ctx: BotContext<R>) => void;
   /** Called every `BOT_STEP_INTERVAL` ticks (5 Hz) to issue commands. */

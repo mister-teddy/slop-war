@@ -1,5 +1,6 @@
 // Derived unit statistics: research bonuses and status effects modify the base data.
 
+import type { Bonus } from '@slopwar/api';
 import type { Entity } from './entity.ts';
 import type { Player } from './player.ts';
 import type { EntityDef, WeaponDef } from './data/types.ts';
@@ -57,16 +58,17 @@ export function weaponRangePx(e: Entity, w: WeaponDef, p: Player | undefined): n
   return r * TILE;
 }
 
+/** Extra damage a bonus table adds against t: its attributes, plus 'summoned' for summons. */
+export function bonusVs(bonus: Bonus | undefined, t: Entity): number {
+  if (!bonus) return 0;
+  let add = t.summoned ? (bonus.summoned ?? 0) : 0;
+  for (const a of t.def.attrs) add += bonus[a] ?? 0;
+  return add;
+}
+
 /** Damage per hit of weapon `w` (owned by player p) against target t. */
 export function weaponDamage(_p: Player | undefined, w: WeaponDef, t: Entity): number {
-  let dmg = w.dmg;
-  if (w.bonus) {
-    for (const a of t.def.attrs) {
-      const b = w.bonus[a];
-      if (b) dmg += b;
-    }
-  }
-  return dmg;
+  return w.dmg + bonusVs(w.bonus, t);
 }
 
 export function cooldownTicks(e: Entity, w: WeaponDef): number {

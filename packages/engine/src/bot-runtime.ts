@@ -2,6 +2,8 @@
 // the wire commands it issues. It is plain JS that runs inside the QuickJS sandbox.
 
 import { TOWNHALL_RESOURCE_GAP } from './constants.ts';
+/** Free tiles kept around a placed building: wide enough for the largest units (1.5 tiles) to pass, so a base can't wall itself in. */
+const BUILDING_GAP = 2;
 
 /** Body of `function (host) { ... }`: installs defineBot, __slopRegisterBot, __slopInit and __slopStep on `host`. */
 export const BOT_RUNTIME_JS = /* js */ `
@@ -163,6 +165,7 @@ export const BOT_RUNTIME_JS = /* js */ `
   let _dataCatalog = null;
   // distance fields over the static terrain, by source tile (most recent last)
   let _distCache = [];
+  let _reserve = null;
 
   function makeMapView(snap) {
     const m = _static.map;
@@ -232,44 +235,36 @@ export const BOT_RUNTIME_JS = /* js */ `
       }
       return true;
     }
-    // Would a building here close off an area? Floods the open tiles around it inside a box: a patch
-    // that reaches neither the box edge nor the other patches is sealed. 4-way, so diagonal gaps count as closed.
-    function seals(bw, bh, tx, ty) {
-      const free = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m.walkable[y * w + x] === 1 && !blockedSet.has(y * w + x);
-      let ringOpen = true;
-      for (let x = tx - 1; x <= tx + bw && ringOpen; x++) ringOpen = free(x, ty - 1) && free(x, ty + bh);
-      for (let y = ty; y < ty + bh && ringOpen; y++) ringOpen = free(tx - 1, y) && free(tx + bw, y);
-      if (ringOpen) return false;
-      const R = 6;
-      const x0 = Math.max(0, tx - R), y0 = Math.max(0, ty - R);
-      const x1 = Math.min(w - 1, tx + bw - 1 + R), y1 = Math.min(h - 1, ty + bh - 1 + R);
-      const bx = x1 - x0 + 1;
-      const seen = new Uint8Array(bx * (y1 - y0 + 1));
-      const stack = [];
-      const visit = (x, y) => {
-        if (x < x0 || x > x1 || y < y0 || y > y1 || (x >= tx && x < tx + bw && y >= ty && y < ty + bh)) return;
-        const k = (y - y0) * bx + x - x0;
-        if (seen[k] || !free(x, y)) return;
-        seen[k] = 1;
-        stack.push(k);
-      };
-      let patches = 0, sealed = false;
-      const flood = (x, y) => {
-        visit(x, y);
-        if (!stack.length) return;
-        patches++;
-        let edge = false;
-        while (stack.length) {
-          const k = stack.pop();
-          const px = x0 + (k % bx), py = y0 + ((k / bx) | 0);
-          if (px === x0 || px === x1 || py === y0 || py === y1) edge = true;
-          visit(px + 1, py); visit(px - 1, py); visit(px, py + 1); visit(px, py - 1);
-        }
-        if (!edge) sealed = true;
-      };
-      for (let x = tx; x < tx + bw; x++) { flood(x, ty - 1); flood(x, ty + bh); }
-      for (let y = ty; y < ty + bh; y++) { flood(tx - 1, y); flood(tx + bw, y); }
-      return sealed && patches > 1;
+    // tiles within BUILDING_GAP of a building or an ordered site; built on first use, once per think
+    let near = null;
+    function markNear(k) {
+      const x0 = k % w, y0 = (k - x0) / w;
+      for (let y = Math.max(0, y0 - ${BUILDING_GAP}); y <= Math.min(h - 1, y0 + ${BUILDING_GAP}); y++)
+        for (let x = Math.max(0, x0 - ${BUILDING_GAP}); x <= Math.min(w - 1, x0 + ${BUILDING_GAP}); x++) near[y * w + x] = 1;
+    }
+    const pending = [];
+    function reserve(bType, tx, ty) {
+      const b = _dataCatalog.building(bType, snap.me.race);
+      if (!b || b.refinery) return;
+      for (let dy = 0; dy < b.size[1]; dy++) for (let dx = 0; dx < b.size[0]; dx++) {
+        const k = (ty + dy) * w + tx + dx;
+        if (near) markNear(k);
+        else pending.push(k);
+      }
+    }
+    function spaced(bw, bh, tx, ty) {
+      if (!near) {
+        near = new Uint8Array(w * h);
+        for (const k of blockedSet) markNear(k);
+        for (const k of pending) markNear(k);
+      }
+      for (let y = ty; y < ty + bh; y++) for (let x = tx; x < tx + bw; x++) if (near[y * w + x]) return false;
+      return true;
+    }
+    _reserve = reserve;
+    for (let i = 0; i < snap.units.length; i++) {
+      const o = snap.units[i].order;
+      if (o && o.kind === 'build' && o.buildType) reserve(o.buildType, o.x, o.y);
     }
     function findPlacement(bType, near, maxRadius, accept) {
       const b = _dataCatalog.building(bType, snap.me.race);
@@ -289,7 +284,7 @@ export const BOT_RUNTIME_JS = /* js */ `
       const cx = Math.round(origin.x - b.size[0] / 2);
       const cy = Math.round(origin.y - b.size[1] / 2);
       const lim = maxRadius || 16;
-      const ok = (x, y) => (!accept || accept({ x, y })) && canPlace(bType, x, y) && !seals(b.size[0], b.size[1], x, y);
+      const ok = (x, y) => (!accept || accept({ x, y })) && spaced(b.size[0], b.size[1], x, y) && canPlace(bType, x, y);
       if (ok(cx, cy)) return { x: cx, y: cy };
       for (let r = 1; r <= lim; r++) {
         for (let dy = -r; dy <= r; dy++) {
@@ -388,7 +383,7 @@ export const BOT_RUNTIME_JS = /* js */ `
       gather(workers, res, opts) { queue.push({ c: 'gather', ids: toIds(workers), t: toId(res), ...(opts && opts.queue ? { q: true } : {}) }); },
       returnCargo(workers, opts) { queue.push({ c: 'return', ids: toIds(workers), ...(opts && opts.queue ? { q: true } : {}) }); },
       repair(workers, target, opts) { queue.push({ c: 'repair', ids: toIds(workers), t: toId(target), ...(opts && opts.queue ? { q: true } : {}) }); },
-      build(worker, building, tile, opts) { queue.push({ c: 'build', ids: toIds(worker), d: String(building), tx: tile.x, ty: tile.y, ...(opts && opts.queue ? { q: true } : {}) }); },
+      build(worker, building, tile, opts) { if (_reserve) _reserve(String(building), tile.x, tile.y); queue.push({ c: 'build', ids: toIds(worker), d: String(building), tx: tile.x, ty: tile.y, ...(opts && opts.queue ? { q: true } : {}) }); },
       train(building, unit) { queue.push({ c: 'train', ids: toIds(building), d: String(unit) }); },
       research(building, r) { queue.push({ c: 'research', ids: toIds(building), r: String(r) }); },
       morph(entity, to) { queue.push({ c: 'morph', ids: toIds(entity), d: String(to) }); },

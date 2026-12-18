@@ -1,4 +1,4 @@
-import type { Paint, Shape, Sprite } from '@slopwar/api';
+import type { Drawing, Facing, Paint, Shape, Sprite } from '@slopwar/api';
 import { animate } from './anim.ts';
 import { resolvePaint } from './paint.ts';
 
@@ -8,7 +8,7 @@ export interface DrawOptions {
   y: number;
   /** Px per 1 unit of sprite space (unit: collision radius; building: half footprint). */
   radius: number;
-  /** Radians, 0 = +x (buildings: omit). */
+  /** Radians, 0 = +x (buildings: omit). Omitted, a 3/4 sprite faces se. */
   facing?: number;
   /** Team base colour '#rrggbb'. */
   team: string;
@@ -173,32 +173,42 @@ function paintShape(ctx: CanvasRenderingContext2D, s: Shape, team: string): void
   }
 }
 
+/** The 8 headings, clockwise from +x (y points down), as a 3/4 sprite draws them: a facing, mirrored or not. */
+const HEADINGS: readonly (readonly [Facing, boolean])[] = [['e', false], ['se', false], ['s', false], ['se', true], ['e', true], ['ne', true], ['n', false], ['ne', false]];
+
+/** What a sprite shows heading `facing` radians: one drawing, turned (top view) or mirrored (3/4 view). */
+export function pose(sprite: Sprite, facing: number | undefined): { drawing: Drawing; turn: number; mirror: boolean } {
+  if (sprite.view !== '3/4') return { drawing: sprite, turn: facing ?? 0, mirror: false };
+  const i = Math.round((facing ?? Math.PI / 4) / (Math.PI / 4));
+  const [f, mirror] = HEADINGS[((i % 8) + 8) % 8]!;
+  return { drawing: sprite.facings[f], turn: 0, mirror };
+}
+
 /**
  * Draw a sprite. Sprite space is normalized (unit: collision radius 1, facing +x; building:
- * footprint -1..1), y down. A top-view sprite turns to `opts.facing`; a side-view one mirrors
- * to face left. `opts.radius` px is one unit of sprite space, multiplied by the sprite's own `scale`. Parts are drawn in order. Each animation Track moves every shape of
+ * footprint -1..1), y down. A top-view sprite turns to `opts.facing`; a 3/4 one shows the
+ * drawing of the nearest of 8 headings. `opts.radius` px is one unit of sprite space, multiplied by the sprite's own `scale`. Parts are drawn in order. Each animation Track moves every shape of
  * its part together: dx/dy in sprite space, rotate (degrees) and scale about the part's
  * bounding-box centre. If the sprite has no tracks at all for the requested animation, its
  * idle animation plays instead.
  */
 export function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, opts: DrawOptions): void {
   const k = opts.radius * (sprite.scale ?? 1);
-  if (!(k > 0) || !sprite.parts?.length) return;
-  const transforms = animate(sprite, opts.anim ?? 'idle', opts.time ?? 0);
-  const centre = partCentres(sprite.parts);
+  const { drawing, turn, mirror } = pose(sprite, opts.facing);
+  if (!(k > 0) || !drawing.parts?.length) return;
+  const transforms = animate(drawing, opts.anim ?? 'idle', opts.time ?? 0);
+  const centre = partCentres(drawing.parts);
 
   ctx.save();
   if (opts.alpha !== undefined) ctx.globalAlpha *= Math.max(0, Math.min(1, opts.alpha));
   ctx.translate(opts.x, opts.y);
-  if (opts.facing) {
-    if (sprite.view !== 'side') ctx.rotate(opts.facing);
-    else if (Math.cos(opts.facing) < 0) ctx.scale(-1, 1);
-  }
+  if (turn) ctx.rotate(turn);
+  if (mirror) ctx.scale(-1, 1);
   ctx.scale(k, k);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  for (const s of sprite.parts) {
+  for (const s of drawing.parts) {
     const tf = s.part ? transforms.get(s.part) : undefined;
     ctx.save();
     if (tf) {

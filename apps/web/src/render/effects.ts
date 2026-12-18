@@ -1,7 +1,7 @@
 // Visual effects driven by simulation events: muzzle flashes, tracers, beams,
 // explosions, splats, sparks and scorch decals. Purely cosmetic.
 
-import { drawSprite } from '@slopwar/render';
+import { drawSprite, pose } from '@slopwar/render';
 import type { ProjectileLook, Sprite as SpriteData } from '@slopwar/api';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import type { Game } from '@slopwar/engine/game.ts';
@@ -334,9 +334,10 @@ export class Effects {
       }
       case 'death': {
         const def = DEFS[ev.def];
-        if (def?.sprite?.anim?.death?.length) {
-          const max = Math.max(0.25, ...def.sprite.anim.death.map((tr) => tr.period));
-          const ent = g.byId.get(ev.id);
+        const ent = g.byId.get(ev.id);
+        const death = def?.sprite && pose(def.sprite, ev.building ? 0 : ent?.angle).drawing.anim?.death;
+        if (def?.sprite && death?.length) {
+          const max = Math.max(0.25, ...death.map((tr) => tr.period));
           const color = ev.owner >= 0 ? (TEAM_COLORS[g.players[ev.owner]?.color ?? 0]?.main ?? '#9aa4ad') : '#9aa4ad';
           this.dying.push({
             sprite: def.sprite, x: ev.x, y: ev.y, r: ev.r,
@@ -424,6 +425,10 @@ export class Effects {
             break;
           case 'status':
             this.burst(ev.x, ev.y, 4, ev.harm ? [190, 110, 255] : [255, 90, 60], 25, 2, 0.4);
+            break;
+          case 'dispel':
+            this.add({ x: ev.x, y: ev.y, life: 0.5, max: 0.5, size: ev.r * 3, grow: -ev.r * 4, r: 235, g: 245, b: 255, a: 0.8, kind: 2 });
+            this.burst(ev.x, ev.y, 8, [235, 245, 255], 45, 2, 0.4);
             break;
           case 'summon':
             this.add({ x: ev.x, y: ev.y, life: 0.6, max: 0.6, size: 20, grow: ev.r, r: 200, g: 240, b: 255, a: 0.7, kind: 2 });

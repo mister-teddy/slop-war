@@ -36,7 +36,7 @@ function sameBehaviour(published: string, next: string, was: BotCatalogEntry | u
   if (published === next) return true;
   if (!was) return false;
   let back = next;
-  for (const k of ['name', 'desc', 'avatar'] as const) {
+  for (const k of ['name', 'desc', 'avatar', 'color'] as const) {
     const a = was[k];
     const b = now[k];
     if (a === b) continue;

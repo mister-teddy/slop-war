@@ -5,7 +5,7 @@
 //    definition (and of the field inside it) when it reports a problem.
 
 import type {
-  Ability, BuildingDef, Effect, GradientPaint, PaintColor, ProjectileLook, RaceDef, ResearchDef, Status, UnitDef,
+  Ability, BuildingDef, Effect, GradientPaint, PaintColor, ProjectileLook, RaceDef, ResearchDef, Status, UnitDef, ZoneLook,
 } from './types.ts';
 
 export interface SourceLocation {
@@ -74,6 +74,7 @@ export function kit<U extends string, B extends string, R extends string = never
 export const damage = (amount: number, bonus?: Extract<Effect, { kind: 'damage' }>['bonus']): Effect =>
   bonus ? { kind: 'damage', amount, bonus } : { kind: 'damage', amount };
 export const heal = (amount: number): Effect => ({ kind: 'heal', amount });
+export const dispel = (): Effect => ({ kind: 'dispel' });
 export const barrier = (amount: number, duration: number): Effect => ({ kind: 'barrier', amount, duration });
 export const energy = (amount: number): Effect => ({ kind: 'energy', amount });
 export const drain = (amount: number, damagePerEnergy?: number): Effect =>
@@ -86,8 +87,8 @@ export const cone = <U extends string = never>(radius: number, arc: number, affe
   ({ kind: 'cone', radius, arc, affects, effect });
 export const line = <U extends string = never>(length: number, width: number, affects: 'enemies' | 'allies' | 'all', effect: Effect<U>): Effect<U> =>
   ({ kind: 'line', length, width, affects, effect });
-export const zone = <U extends string = never>(radius: number, duration: number, affects: 'enemies' | 'allies' | 'all', effect: Effect<U>, every?: number): Effect<U> =>
-  every === undefined ? { kind: 'zone', radius, duration, affects, effect } : { kind: 'zone', radius, duration, every, affects, effect };
+export const zone = <U extends string = never>(radius: number, duration: number, affects: 'enemies' | 'allies' | 'all', effect: Effect<U>, every?: number, look?: ZoneLook): Effect<U> =>
+  ({ kind: 'zone', radius, duration, affects, effect, ...(every === undefined ? {} : { every }), ...(look ? { look } : {}) });
 export const wall = (radius: number, duration: number): Effect => ({ kind: 'wall', radius, duration });
 export const delay = <U extends string = never>(seconds: number, effect: Effect<U>): Effect<U> => ({ kind: 'delay', seconds, effect });
 export const projectile = <U extends string = never>(speed: number, look: ProjectileLook, effect: Effect<U>): Effect<U> =>

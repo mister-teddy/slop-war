@@ -504,7 +504,7 @@ function doAttack(g: Game, e: Entity, targetId: number): void {
   }
   e.ost = 0;
   e.target = t.id;
-  if (weaponFor(e, t) < 0 || !g.isEnemy(e.owner, t.owner)) {
+  if (weaponFor(e, t) < 0) {
     if (canMove(g, e)) moveTo(g, e, t.x, t.y, e.r + t.r + 8);
     return;
   }

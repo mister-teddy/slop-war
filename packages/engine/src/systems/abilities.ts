@@ -10,7 +10,7 @@ import type { Entity, StatusInst } from '../entity.ts';
 import type { Game } from '../game.ts';
 import { clearanceFor } from '../grid.ts';
 import { PI, datan2, dcos, dist, dsin, wrapAngle } from '../math.ts';
-import { maxHp, maxShields } from '../stats.ts';
+import { bonusVs, maxHp, maxShields } from '../stats.ts';
 import type { AreaEffect, Cast, Projectile } from '../types.ts';
 import { dealDamage } from './combat.ts';
 import { finishMorph } from './structures.ts';
@@ -222,8 +222,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
   switch (eff.kind) {
     case 'damage': {
       if (!t || t.isResource || t.inside) return;
-      let amt = eff.amount;
-      if (eff.bonus) for (const a of t.def.attrs) amt += (eff.bonus as Partial<Record<Attr, number>>)[a] ?? 0;
+      let amt = eff.amount + bonusVs(eff.bonus, t);
       if (caster) amt *= caster.mDmg;
       dealDamage(g, t, amt, 1, caster, cast.owner, false);
       g.events.push({ k: 'hit', fx: cast.ab.key, x: t.x, y: t.y, tid: t.id, shield: t.shields > 0 });
@@ -235,6 +234,16 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       if (t.hp >= mh) return;
       t.hp = Math.min(mh, t.hp + eff.amount);
       g.events.push({ k: 'heal', id: cast.src, tid: t.id, x: caster?.x ?? t.x, y: caster?.y ?? t.y, tx: t.x, ty: t.y });
+      return;
+    }
+    case 'dispel': {
+      if (!t || !t.isUnit || t.inside) return;
+      const foe = g.isEnemy(cast.owner, t.owner);
+      t.st = t.st.filter((x) => g.isEnemy(x.owner, t.owner) === foe);
+      if (foe) t.bubble = 0;
+      releaseControl(g, t);
+      refreshStatus(t);
+      emit(g, cast, 'dispel', t.x, t.y, t.r, foe, t.id);
       return;
     }
     case 'barrier':
@@ -343,8 +352,8 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       const every = ticks(eff.every ?? 0.5);
       const harm = eff.affects !== 'allies' && isHarmful(eff.effect);
       const sub: Cast = { ...cast, ox: cx, oy: cy };
-      const fx = addArea(g, cast, 'zone', cx, cy, r, dur, harm);
-      fx.zone = { every, next: 1, affects: eff.affects, effect: eff.effect, cast: sub };
+      const fx = addArea(g, cast, 'zone', cx, cy, r, dur, harm, t && !tgt.point ? t.id : 0);
+      fx.zone = { every, next: 1, affects: eff.affects, effect: eff.effect, cast: sub, ...(eff.look ? { look: eff.look } : {}) };
       emit(g, cast, 'zone', cx, cy, r, harm);
       pulseZone(g, fx);
       return;
@@ -679,12 +688,12 @@ export function updateEffects(g: Game): void {
   let w = 0;
   for (const fx of g.effects) {
     fx.t--;
-    if (fx.kind === 'marker' && fx.target) {
+    if (fx.target) {
       const host = g.get(fx.target);
       if (host) {
         fx.x = host.x;
         fx.y = host.y;
-      }
+      } else if (fx.zone) fx.t = 0;
     }
     if (fx.kind === 'zone' && fx.zone && fx.t > 0) {
       if (--fx.zone.next <= 0) {

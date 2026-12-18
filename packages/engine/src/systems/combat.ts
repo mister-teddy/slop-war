@@ -188,7 +188,7 @@ function lineHit(g: Game, e: Entity, w: WeaponDef, ang: number): void {
   const my = (e.y + ey) / 2;
   const victims = [...g.unitsNear(mx, my, len / 2, g.tmp2), ...g.structuresNear(mx, my, len / 2, [])];
   for (const v of victims) {
-    if (!v.alive || v.inside || v.isResource || !g.isEnemy(e.owner, v.owner) || !canTarget(w, v)) continue;
+    if (!v.alive || v.inside || v.isResource || !(g.isEnemy(e.owner, v.owner) || v.id === e.target) || !canTarget(w, v)) continue;
     const along = Math.max(0, Math.min(len, (v.x - e.x) * dx + (v.y - e.y) * dy));
     const off = dist(e.x + dx * along, e.y + dy * along, v.x, v.y) - (v.isBuilding ? Math.min(v.tw, v.th) * TILE * 0.5 : v.r);
     if (off > w.line! * TILE) continue;
@@ -209,7 +209,7 @@ function coneHit(g: Game, e: Entity, w: WeaponDef, ang: number): void {
   for (const v of victims) {
     if (v === e || !v.alive || v.inside || v.isResource || !canTarget(w, v)) continue;
     const enemy = g.isEnemy(e.owner, v.owner);
-    if (!enemy && !(w.cone!.friendly && v.owner >= 0)) continue;
+    if (!enemy && v.id !== e.target && !(w.cone!.friendly && v.owner >= 0)) continue;
     const d = edgeDist(e, v);
     if (d > weaponRangePx(e, w, p) + 4) continue;
     const dCenter = Math.max(8, dist(e.x, e.y, v.x, v.y));

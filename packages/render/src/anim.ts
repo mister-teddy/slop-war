@@ -1,4 +1,4 @@
-import type { Keyframe, Sprite, Track } from '@slopwar/api';
+import type { Drawing, Keyframe, Track } from '@slopwar/api';
 
 /** The animated offset of one named part at one moment. */
 export interface PartTransform {
@@ -86,7 +86,7 @@ export function partTransform(tracks: readonly Track[], part: string, time: numb
 /** Transforms of every animated part of a sprite for one animation at `time` seconds. A sprite
  * with no tracks for `anim` (e.g. a building asked to 'attack') plays its idle tracks instead;
  * 'death' runs one-shot without wrapping. */
-export function animate(sprite: Sprite, anim: 'idle' | 'move' | 'attack' | 'death', time: number): Map<string, PartTransform> {
+export function animate(sprite: Drawing, anim: 'idle' | 'move' | 'attack' | 'death', time: number): Map<string, PartTransform> {
   const once = anim === 'death';
   const tracks = once ? (sprite.anim?.death ?? []) : (sprite.anim?.[anim] ?? sprite.anim?.idle ?? []);
   const out = new Map<string, PartTransform>();

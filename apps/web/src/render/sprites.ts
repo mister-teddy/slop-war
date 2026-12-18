@@ -4,6 +4,7 @@
 // (type, team colour, frame) into an offscreen canvas; live units are drawn directly so
 // their keyframe animations play (see Renderer).
 
+import { spriteReach, type Sprite as Art } from '@slopwar/api';
 import { drawSprite } from '@slopwar/render';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
@@ -35,16 +36,26 @@ export function spriteRadius(def: EntityDef): number {
   return def.radius ?? 10;
 }
 
+/** Px per sprite unit that fits all of `art` in a `px` square. */
+export function fitRadius(art: Art, px: number): number {
+  return px / (2.1 * Math.max(1, spriteReach(art)));
+}
+
+/** A UI icon: the sprite facing east, fit so all of it shows. */
+export function drawIcon(ctx: CanvasRenderingContext2D, art: Art, px: number, team: string): void {
+  drawSprite(ctx, art, { x: px / 2, y: px / 2, radius: fitRadius(art, px), team, anim: 'idle', time: 0, facing: 0 });
+}
+
 /** ArtDef wrapper for data sprites, so data and procedural art share one cache. */
 const dataArt = new Map<string, ArtDef>();
 function artFor(def: EntityDef): ArtDef {
   let a = dataArt.get(def.id);
   if (a) return a;
   const r = spriteRadius(def);
+  const reach = Math.max(1.6, spriteReach(def.sprite!));
   a = {
-    // sprites may reach 1.6 units out from the origin
-    size: Math.ceil(r * 3.4),
-    pad: Math.ceil(r * 0.65),
+    size: Math.ceil(r * reach * 2.125),
+    pad: Math.ceil(r * (reach - 0.95)),
     draw(ctx, c) {
       drawSprite(ctx, def.sprite!, { x: 0, y: 0, radius: r, team: c.main, anim: 'idle', time: 0 });
     },
@@ -105,7 +116,7 @@ export class SpriteCache {
     return s;
   }
 
-  /** Icon for UI buttons/portraits (unrotated, facing right for units). */
+  /** Icon for UI buttons and portraits. */
   icon(def: EntityDef, color: number, px: number): HTMLCanvasElement {
     const key = `icon|${def.id}|${color}|${px}`;
     const hit = this.cache.get(key);
@@ -114,11 +125,8 @@ export class SpriteCache {
     c.width = px;
     c.height = px;
     const ctx = c.getContext('2d')!;
-    if (def.sprite) {
-      // fit the sprite's reach (1.6 units) into the icon
-      ctx.translate(px / 2, px / 2);
-      drawSprite(ctx, def.sprite, { x: 0, y: 0, radius: px / 3.3, team: color < 0 ? '#9aa4ad' : teamHex(color), anim: 'idle', time: 0 });
-    } else {
+    if (def.sprite) drawIcon(ctx, def.sprite, px, color < 0 ? '#9aa4ad' : teamHex(color));
+    else {
       const s = this.get(def, color, 'body', 0)!;
       const span = Math.max(s.w, s.h);
       const k = px / span;

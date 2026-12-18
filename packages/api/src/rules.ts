@@ -1,7 +1,7 @@
 // Engine-fixed rules every race plays by. Content can't change these; the checker enforces
 // them and quotes them in its errors.
 
-import type { BuildingRole, Size, Tier } from './types.ts';
+import type { BuildingRole, Drawing, Shape, Size, Sprite, Tier } from './types.ts';
 
 export interface Cost {
   minerals: number;
@@ -87,11 +87,38 @@ export const BUILDING_HP: Record<'small' | 'medium' | 'large', [number, number]>
 };
 
 export const ART_LIMITS = {
-  parts: 64,
-  coordinate: 1.6,
+  parts: 96,
+  /** How far a unit's art may reach from its centre, in collision radii (after `scale`): big units may be drawn past their collision circle. */
+  reach: { small: 1.6, medium: 2, large: 2.6, massive: 3.4 } satisfies Record<Size, number>,
+  /** A building's art past 1 leaves its footprint (a warning); past this it is an error. */
+  buildingReach: 1.6,
   tracksPerAnim: 8,
   keysPerTrack: 12,
 } as const;
+
+/** How far a shape reaches from the centre along x or y. */
+export function shapeReach(p: Shape): number {
+  const far = (pts: readonly (readonly [number, number])[]) => Math.max(...pts.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
+  switch (p.shape) {
+    case 'circle': return Math.max(Math.abs(p.x), Math.abs(p.y)) + p.r;
+    case 'ellipse': return Math.max(Math.abs(p.x), Math.abs(p.y)) + Math.max(p.rx, p.ry);
+    case 'rect': return Math.max(Math.abs(p.x), Math.abs(p.x + p.w), Math.abs(p.y), Math.abs(p.y + p.h));
+    case 'poly': return far(p.points);
+    case 'line': return far([p.from, p.to]);
+    case 'curve': return far([p.start, ...(p.segments ?? []).flatMap((s) => (s.cp2 ? [s.cp1, s.to, s.cp2] : [s.cp1, s.to]))]);
+  }
+}
+
+const reachOf = new WeakMap<Sprite, number>();
+/** How far a sprite reaches from the centre, after its `scale`. */
+export function spriteReach(art: Sprite): number {
+  let r = reachOf.get(art);
+  if (r === undefined) {
+    const drawings: Drawing[] = art.view === '3/4' ? Object.values(art.facings) : [art];
+    reachOf.set(art, (r = Math.max(0, ...drawings.flatMap((d) => d.parts.map(shapeReach))) * (art.scale ?? 1)));
+  }
+  return r;
+}
 
 export const SOUND_LIMITS = {
   tones: 6,

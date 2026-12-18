@@ -305,7 +305,8 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       if (!all.length) return rej('SW8002', 'attack', `'attack' rejected: no valid owned units in ids.`);
       let issued = 0;
       for (const u of mobile(all)) {
-        if (weaponFor(u, t) >= 0 && g.isEnemy(pi, t.owner)) {
+        // any target, your own included: how a player breaks out of their own wall
+        if (u !== t && !t.isResource && weaponFor(u, t) >= 0) {
           setOrder(u, { t: 'attack', target: t.id }, cmd.q);
           issued++;
         } else {
