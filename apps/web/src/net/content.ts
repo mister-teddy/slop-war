@@ -65,12 +65,16 @@ export const houseBots = (): readonly BotCatalogEntry[] => house.bots;
 export const userCatalog = (owner: string): Promise<Catalog> => (owner === HOUSE_OWNER ? Promise.resolve(house) : readCatalog(source, owner));
 /** The house races, the ones everyone forks from. */
 /** An owner's own published races (registered, so games can seat them) and bots. */
+/** A race the Editor opens as `owner`'s own: theirs and not a house race (those are copied, not edited). */
+export const isOwnRace = (owner: string | undefined, id: string): boolean =>
+  !!owner && !isHouse(owner, 'races', id) && (!RACES[id] || !!RACES[id]!.ref?.startsWith(`${owner}/`));
+
 export async function ownContent(owner: string): Promise<{ races: RaceDef[]; bots: BotCatalogEntry[] }> {
-  const cat = await userCatalog(owner);
+  // the live branch, not the house snapshot from boot: the house owner publishes their own content there too
+  const cat = await readCatalog(source, owner);
   const races: RaceDef[] = [];
   for (const r of cat.races) {
-    if (isHouse(owner, 'races', r.id)) continue;
-    if (RACES[r.id] && !RACES[r.id]!.ref?.startsWith(`${owner}/`)) continue;
+    if (!isOwnRace(owner, r.id)) continue;
     if (!RACES[r.id]) await loadRace(source, parseRef(catalogRef(owner, r))!);
     if (RACES[r.id]) races.push(RACES[r.id]!.data);
   }

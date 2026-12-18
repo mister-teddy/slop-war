@@ -15,6 +15,7 @@ import { GameScreen, type GameResult } from './gamescreen.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { h } from './ui.ts';
 import { icon } from '../components/icon.ts';
+import { openMultiplayer as openLiveLobby } from './lobby.ts';
 import { modalHead } from '../components/modal.ts';
 import { mapPicker } from '../components/map-picker.ts';
 import { select } from '../components/select.ts';
@@ -597,6 +598,7 @@ export class App {
 
     let done: () => void = back;
 
+    const room = h('button', { type: 'button', class: 'mbtn compact', disabled: !s.server, onclick: () => { this.audio.ui('click'); openLiveLobby(this); } }, icon('chat', 14), 'Open Live Room');
     const el = h(
       'div',
       { class: 'screen arena-screen' + (overlay ? ' overlay' : '') },
@@ -618,9 +620,10 @@ export class App {
           ], String(s.maxDpr), (v) => { s.maxDpr = Number(v); save(); }, null)),
         ),
         h('div', { class: 'card' },
-          h('h3', {}, 'Commander'),
-          h('label', { class: 'field' }, 'Player name', h('input', { type: 'text', value: s.name, maxLength: 20, oninput: (e: Event) => { s.name = (e.target as HTMLInputElement).value.slice(0, 20); if (this.skirmish.slots[0]) this.skirmish.slots[0].name = s.name; save(); } })),
-          h('label', { class: 'field' }, 'Live Room server', h('input', { type: 'url', value: s.server, placeholder: defaultServerUrl(), spellcheck: false, onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); s.server = v === defaultServerUrl() ? '' : v; save(); } })),
+          h('h3', {}, 'Multiplayer'),
+          h('label', { class: 'field' }, 'Name', h('input', { type: 'text', value: s.name, maxLength: 20, oninput: (e: Event) => { s.name = (e.target as HTMLInputElement).value.slice(0, 20); if (this.skirmish.slots[0]) this.skirmish.slots[0].name = s.name; save(); } })),
+          h('label', { class: 'field' }, 'Live Room server', h('input', { type: 'url', value: s.server, placeholder: defaultServerUrl(), spellcheck: false, oninput: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); s.server = v === defaultServerUrl() ? '' : v; room.disabled = !s.server; save(); } })),
+          overlay ? null : room,
         ),
       ),
     );

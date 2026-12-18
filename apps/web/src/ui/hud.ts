@@ -7,7 +7,7 @@ import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { armorOf, maxHp, maxShields, weaponRangePx } from '@slopwar/engine/stats.ts';
 import { TILE } from '@slopwar/engine/constants.ts';
-import { teamHex, type SpriteCache } from '../render/sprites.ts';
+import { fitRadius, teamHex, type SpriteCache } from '../render/sprites.ts';
 import { GRID_CODES, buildCard, layout, watchGridLabels, type CmdButton } from './commandcard.ts';
 import type { Controller } from './controller.ts';
 import { iconSvg } from './icons.ts';
@@ -103,13 +103,13 @@ export class Hud {
       if ((e.target as HTMLElement).closest('button')) e.preventDefault();
     });
 
-    // Top-right resource bar + F10 menu button
-    const topWrap = el('div', 'hud-top-wrap', root);
     if (cb.alternateTimeline) {
-      const badge = el('div', 'hud-alt-badge panel rts-bezel', topWrap);
+      const badge = el('div', 'hud-alt-badge panel rts-bezel', root);
       badge.textContent = `⚔ ALTERNATE TIMELINE · ${cb.alternateTimeline.seatName}`;
       badge.title = 'Live takeover: official result unchanged';
     }
+    // Top-right resource bar + F10 menu button
+    const topWrap = el('div', 'hud-top-wrap', root);
     const top = el('div', 'hud-top panel rts-bezel', topWrap);
     const res = (cls: string, label: string) => {
       const w = el('div', 'res ' + cls, top);
@@ -692,8 +692,8 @@ export class Hud {
       drawSprite(ctx, e.def.sprite, {
         x: w * 0.5,
         y: h * 0.52 + bob,
-        radius: w * 0.27,
-        facing: e.isBuilding ? 0 : -0.35 + Math.sin(this.portraitTime * 1.1) * 0.12,
+        radius: fitRadius(e.def.sprite, w * 0.9),
+        facing: e.isBuilding || e.def.sprite.view === '3/4' ? undefined : -0.35 + Math.sin(this.portraitTime * 1.1) * 0.12,
         team: hex,
         anim,
         time: this.portraitTime,

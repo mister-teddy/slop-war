@@ -24,7 +24,14 @@ export function dropdown<K>(
   cur: K,
   pick: (k: K) => void,
   /** `label` is its tooltip, saying what the choice does; null only when a visible label sits beside it. */
-  opts: { label: string | null; disabled?: boolean; footer?: (close: () => void) => Node | null; /** Art alone, picked from a grid. */ grid?: boolean },
+  opts: {
+    label: string | null;
+    disabled?: boolean;
+    /** Under the list; `redraw` paints the faces again and keeps the menu open. */
+    footer?: (close: () => void, redraw: () => void) => Node | null;
+    /** Art alone, picked from a grid. */
+    grid?: boolean;
+  },
 ): HTMLElement {
   const wrap = h('div', { class: 'pick' });
   let menu: HTMLElement | null = null;
@@ -70,7 +77,7 @@ export function dropdown<K>(
           ...it.face(opts.grid ? 36 : 30),
         ),
       ),
-      opts.footer?.(close) ?? null,
+      opts.footer?.(close, redraw) ?? null,
     );
     const r = wrap.getBoundingClientRect();
     const below = window.innerHeight - r.bottom;
@@ -87,6 +94,13 @@ export function dropdown<K>(
     offLayer = app.pushLayer(close);
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('scroll', scrolled, true);
+  };
+  const redraw = (): void => {
+    const top = menu?.scrollTop ?? 0;
+    close();
+    open();
+    paint();
+    if (menu) menu.scrollTop = top;
   };
   const btn = h('button', { type: 'button', class: 'pick-btn' + (opts.grid ? ' art' : ''), disabled: !!opts.disabled, 'aria-haspopup': 'listbox', onclick: () => (menu ? close() : open()) });
   // Shows the pick at once, for callers that don't render again.

@@ -1,4 +1,6 @@
+import { ART_LIMITS, spriteReach } from '@slopwar/api';
 import { CELLS_PER_TILE, TILE } from '@slopwar/engine/constants.ts';
+import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
 import { ABILITY_DEFS, DEFS, RACES, family, mechanicsOf } from '@slopwar/engine/data/index.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
@@ -146,12 +148,15 @@ export class Controller {
     const team = this.view.team;
     let best: Entity | undefined;
     let bestD = Infinity;
-    for (const e of g.unitsNear(wx, wy, slack + 26, [])) {
+    for (const e of g.unitsNear(wx, wy, slack + SIZE_RADIUS.massive * ART_LIMITS.reach.massive, [])) {
       if (e.def.hidden || !this.r.visibility(g, e, team) || this.r.visibility(g, e, team) === 2) continue;
-      const d = Math.hypot(e.x - wx, e.y - wy + (e.air ? 8 : 0)) - e.r;
+      const dist = Math.hypot(e.x - wx, e.y - wy + (e.air ? 8 : 0));
+      // big units are drawn past their collision circle, so a tap anywhere on the drawing counts
+      if (dist > e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1) + slack) continue;
+      const d = dist - e.r;
       // prefer own units when tapping in a crowd
       const bias = e.owner === this.player ? -2 : 0;
-      if (d <= slack && d + bias < bestD) {
+      if (d + bias < bestD) {
         bestD = d + bias;
         best = e;
       }
@@ -204,7 +209,7 @@ export class Controller {
         break;
       case 'amove':
         color = '#ff5040';
-        if (target && this.g.isEnemy(this.player, target.owner)) this.issue({ c: 'attack', ids, t: target.id, q: queue || undefined });
+        if (target && !target.isResource && !own.includes(target)) this.issue({ c: 'attack', ids, t: target.id, q: queue || undefined });
         else this.issue({ c: 'amove', ids, x: wx, y: wy, q: queue || undefined });
         this.fb.ack('attack', own[0]);
         break;

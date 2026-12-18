@@ -3,13 +3,15 @@
 
 import { baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { App } from './app.ts';
+import type { BotColor } from '@slopwar/api';
+import { botColor } from '../components/bot-avatar.ts';
 import { h } from './ui.ts';
 import { openMenu, type MenuItem } from '../components/context-menu.ts';
 import type { DropItem } from '../components/dropdown.ts';
 import { icon } from '../components/icon.ts';
 
 export const edTabs = <T extends string>(app: App, tabs: readonly (readonly [T, string, string])[], cur: T, set: (t: T) => void): HTMLElement =>
-  h('div', { class: 'seg-tabs' }, ...tabs.map(([t, ic, label]) => h('button', { type: 'button', class: cur === t ? 'active' : '', onclick: () => { app.audio.ui('click'); set(t); } }, icon(ic, 14), label)));
+  h('div', { class: 'seg-tabs' }, ...tabs.map(([t, ic, label]) => h('button', { type: 'button', class: cur === t ? 'active' : '', 'data-tab': t, onclick: () => { app.audio.ui('click'); set(t); } }, icon(ic, 14), label)));
 
 /** Tabs, the title, then the open file's bar at the end. */
 export const edHead = (tabs: HTMLElement | null, title: HTMLElement, bar: HTMLElement | null = null): HTMLElement => h('div', { class: 'ed-tabs' }, tabs, title, bar);
@@ -81,8 +83,8 @@ export const fillSide = (side: HTMLElement, body: (Node | null)[], foot: (Node |
 };
 
 /** Every house unit as `race:unit`, the ids a bot's avatar names. */
-export const unitItems = (app: App): DropItem<string>[] =>
-  baseRaceIds().flatMap((r) => unitDefsFor(r).map((d) => ({ key: d.id, tip: d.name, face: (px: number) => [app.iconCanvas(d, 0, px)] })));
+export const unitItems = (app: App, color: BotColor): DropItem<string>[] =>
+  baseRaceIds().flatMap((r) => unitDefsFor(r).map((d) => ({ key: d.id, tip: d.name, face: (px: number) => [app.iconCanvas(d, botColor({ color }), px)] })));
 
 /** `My Thing` as `my-thing`. */
 export const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'new';

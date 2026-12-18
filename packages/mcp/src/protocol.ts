@@ -68,7 +68,7 @@ type NoArgs = Record<string, never>;
 /** A file the Code tab can open: a unit, building or research of a race, the race's own fields, or a bot. */
 export type FileRef =
   | { kind: 'unit' | 'building' | 'research'; race?: string; id: string }
-  | { kind: 'race'; race?: string }
+  | { kind: 'race'; race: string }
   | { kind: 'bot'; id: string };
 export type FileKind = FileRef['kind'];
 
@@ -79,9 +79,11 @@ export interface EditorFile {
   issues: EditorIssue[];
 }
 
-/** A practice match: your race (drafts included) flown by a bot against a house bot. */
+/** A practice match: your race (drafts included) flown by a bot against another bot. */
 export interface MatchReport {
   result: 'win' | 'loss' | 'draw';
+  /** Map id it was played on. */
+  map: string;
   minutes: number;
   summary: string;
   /** Every placement, build, train, research, cast, death (with its killer) and defeat, `m:ss` timed, latest 300. */
@@ -94,10 +96,12 @@ export interface MatchReport {
   logs: string[];
 }
 export interface MatchArgs {
-  /** House bot id flying your race; default: the bot open in the Editor, else commander. */
+  /** Bot flying your race; default: the bot open in the Editor, else commander. */
   bot?: string;
-  /** House bot id to play against; default commander. */
+  /** Bot to play against, a house bot or the player's; default commander. */
   vs?: string;
+  /** 1v1 map id; default a random one. */
+  map?: string;
   minutes?: number;
 }
 
@@ -111,10 +115,11 @@ export interface ReportArgs {
 /** Every operation the MCP server can ask the Editor to do, with its arguments and result. */
 export interface EditorOps {
   state: { args: NoArgs; result: EditorState };
-  select: { args: { race: string; unit: string }; result: EditorState };
+  select: { args: FileRef; result: EditorState };
   set: { args: { changes: FieldChange[] }; result: EditorState };
   reset: { args: NoArgs; result: EditorState };
-  read: { args: FileRef; result: EditorFile };
+  /** `look`: include art, sound and emblem (left out by default). */
+  read: { args: FileRef & { look?: boolean }; result: EditorFile };
   write: { args: { file: FileRef; source: string }; result: EditorFile };
   match: { args: MatchArgs; result: MatchReport };
   report: { args: ReportArgs; result: MatchReport & { player: string; bot: string; opponent: string } };

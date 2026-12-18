@@ -2,7 +2,8 @@
 
 import { DEFS, RACES, baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
-import { HOUSE_OWNER } from '@slopwar/api';
+import { HOUSE_OWNER, type BotColor } from '@slopwar/api';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import type { App } from '../app/app.ts';
 import type { SelectOption } from './select.ts';
 
@@ -10,7 +11,11 @@ export interface AvatarOf {
   race?: string | null;
   /** A unit key of its race, or `race:unit` for a bot that plays any race. */
   avatar?: string;
+  color?: BotColor;
 }
+
+/** The team colour index a bot's avatar wears: its own, else red. */
+export const botColor = (b: AvatarOf): number => Math.max(0, TEAM_COLORS.findIndex((c) => c.name.toLowerCase() === b.color));
 
 /** Its avatar unit, else its race's first fighter. */
 export function avatarDef(b: AvatarOf): EntityDef {
@@ -20,7 +25,8 @@ export function avatarDef(b: AvatarOf): EntityDef {
   return unitDefsFor(race).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[RACES[race].worker]!;
 }
 
-export const botAvatar = (app: App, b: AvatarOf, px: number, color = 0): HTMLCanvasElement => app.iconCanvas(avatarDef(b), color, px);
+/** `color` overrides its own, where a seat's colour says whose it is. */
+export const botAvatar = (app: App, b: AvatarOf, px: number, color = botColor(b)): HTMLCanvasElement => app.iconCanvas(avatarDef(b), color, px);
 
 /** What a bot's name doesn't say: who wrote it (unless it is a house bot) and which races it can play. */
 export const botTip = (b: AvatarOf & { owner?: string }): string =>

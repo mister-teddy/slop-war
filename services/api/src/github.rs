@@ -112,23 +112,43 @@ impl GitHub {
 
     /// Create a new file on `branch` (never overwrites).
     pub async fn create_file(&self, branch: &str, path: &str, content: &[u8], message: &str, author: &str) -> anyhow::Result<Write> {
-        let res = self
-            .req(Method::PUT, &format!("contents/{path}"))?
-            .json(&json!({
-                "message": message,
-                "content": STANDARD.encode(content),
-                "branch": branch,
-                "author": { "name": author, "email": format!("{author}@users.slop-war.com") },
-            }))
-            .send()
-            .await?;
+        self.put_file(branch, path, content, None, message, author).await
+    }
+
+    /// A file on `branch` and its blob sha, or None if it doesn't exist.
+    pub async fn read_file(&self, branch: &str, path: &str) -> anyhow::Result<Option<(Vec<u8>, String)>> {
+        let res = self.req(Method::GET, &format!("contents/{path}"))?.query(&[("ref", branch)]).send().await?;
+        if res.status() == StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+        #[derive(Deserialize)]
+        struct File {
+            content: String,
+            sha: String,
+        }
+        let f: File = res.error_for_status()?.json().await?;
+        Ok(Some((STANDARD.decode(f.content.replace('\n', ""))?, f.sha)))
+    }
+
+    /// Write `path` on `branch`: a new file without `sha`, or replace the version `sha` names.
+    pub async fn put_file(&self, branch: &str, path: &str, content: &[u8], sha: Option<&str>, message: &str, author: &str) -> anyhow::Result<Write> {
+        let mut body = json!({
+            "message": message,
+            "content": STANDARD.encode(content),
+            "branch": branch,
+            "author": { "name": author, "email": format!("{author}@users.slop-war.com") },
+        });
+        if let Some(sha) = sha {
+            body["sha"] = json!(sha);
+        }
+        let res = self.req(Method::PUT, &format!("contents/{path}"))?.json(&body).send().await?;
         let status = res.status();
         match status {
             StatusCode::CREATED | StatusCode::OK => Ok(Write::Created),
             StatusCode::CONFLICT => Ok(Write::Conflict),
             StatusCode::UNPROCESSABLE_ENTITY => {
                 let body = res.text().await.unwrap_or_default();
-                // without a `sha`, an existing path is rejected with a message about `sha`
+                // a stale or missing `sha` is rejected with a message about `sha`
                 if body.contains("sha") { Ok(Write::Exists) } else { bail!("GitHub write {path}: {status} {body}") }
             }
             _ => bail!("GitHub write {path}: {status} {}", res.text().await.unwrap_or_default()),

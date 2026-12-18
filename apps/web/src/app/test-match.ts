@@ -10,6 +10,7 @@ import { EventLog, TranscriptRecorder, makeReplay, simulateReplay, type ReplayFi
 import { registerCheckedRace } from '@slopwar/sandbox/loader';
 import type { MatchReport } from '@slopwar/mcp/protocol.ts';
 import { prepareSeatsFor, startGame } from '../net/content.ts';
+import { BUILD } from '../net/builds.ts';
 
 
 const seated = new Map<string, string>();
@@ -30,6 +31,10 @@ export interface Contender {
   race: RaceDef;
 }
 
+/** Maps a practice match can be played on: the 1v1 ones. */
+export const DUEL_MAPS = MAPS.filter((m) => m.players === 2);
+
+/** `map` left out: a random 1v1 map, so a bot isn't tuned to one map. */
 export async function testMatch(o: {
   you: Contender;
   vs: Contender;
@@ -37,7 +42,7 @@ export async function testMatch(o: {
   minutes?: number;
   onProgress?: (f: number) => void;
 }): Promise<{ report: MatchReport; replay: ReplayFile }> {
-  const map = o.map ?? MAPS[0]!.id;
+  const map = o.map ?? DUEL_MAPS[Math.floor(Math.random() * DUEL_MAPS.length)]!.id;
   const seed = ((Math.random() * 0x7fffffff) | 0) || 7;
   const g = await startGame({
     map: loadMap(map),
@@ -61,7 +66,7 @@ export async function testMatch(o: {
     await new Promise<void>((r) => setTimeout(r, 0));
   }
   const report = reportOf(g, 0, rec.summary(g), log.lines);
-  const replay = makeReplay(g, g.setups, [], 'editor', { milestones: rec.milestones });
+  const replay = makeReplay(g, g.setups, [], BUILD, { milestones: rec.milestones });
   for (const b of g.bots) b.driver.dispose();
   return { report, replay };
 }
@@ -80,6 +85,7 @@ function reportOf(g: Game, pi: number, summary: string, story: readonly string[]
   }
   return {
     result: winner < 0 ? 'draw' : winner === pi ? 'win' : 'loss',
+    map: g.map.id,
     minutes: Math.round((g.time / 60) * 10) / 10,
     summary,
     story: story.slice(-STORY_MAX),

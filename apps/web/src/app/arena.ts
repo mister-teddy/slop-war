@@ -8,8 +8,7 @@ import { MAPS } from '@slopwar/engine/map/maps.ts';
 import { parseReplay } from '@slopwar/engine/replay.ts';
 import { isHouse, type RaceCatalogEntry } from '@slopwar/api';
 import { START_ELO, simulateInstantMatch, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
-import { botSourceText, userCatalog } from '../net/content.ts';
-import { openCodeView } from '../components/code-view.ts';
+import { userCatalog } from '../net/content.ts';
 import { botAvatar, botTip } from '../components/bot-avatar.ts';
 import type { App } from './app.ts';
 import { BUILD } from '../net/builds.ts';
@@ -286,10 +285,6 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
         h(
           'div',
           { class: 'split-actions' },
-          b.race
-            ? h('button', { type: 'button', class: 'mbtn compact', onclick: () => { app.audio.ui('click'); app.manualScreen(true, () => {}, b.race!); } }, icon('tree', 14), 'Tech tree')
-            : null,
-          h('button', { type: 'button', class: 'mbtn compact', onclick: () => openCodeView(app, b.name, () => botSourceText(b.ref)) }, icon('code', 14), 'Code'),
           h('button', { type: 'button', class: 'mbtn primary', onclick: () => { app.audio.ui('click'); openChallengeModal(b); } }, icon('attack', 14), 'Send your bot'),
         ),
       );
@@ -303,7 +298,20 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
         (b) => [
           h('span', { class: 'bot-rank' }, `#${bots.indexOf(b) + 1}`),
           h('span', { class: 'match-side' }, h('span', { class: 'bot-avatar' }, avatar(b, 1, 30)), h('span', { class: 'match-side-name' }, h('b', {}, b.name), h('small', {}, `@${b.owner}`))),
-          emblemCanvas(b.race, 20),
+          h(
+            'span',
+            {
+              class: 'bot-tree',
+              role: 'button',
+              'data-tip': 'Tech tree',
+              onclick: (e: Event) => {
+                e.stopPropagation();
+                app.audio.ui('click');
+                app.manualScreen(true, () => {}, b.race ?? undefined);
+              },
+            },
+            emblemCanvas(b.race, 20),
+          ),
           h('b', { class: 'bot-elo' }, String(b.elo)),
         ],
         show,

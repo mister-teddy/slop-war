@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { execFile } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -122,15 +123,12 @@ function devContent(): Plugin {
     configureServer(server) {
       server.middlewares.use('/__content/', (req, res) => {
         const [owner = '', ...rest] = (req.url ?? '').replace(/^\//, '').split('?')[0]!.split('/');
-        void import('@slopwar/sandbox')
-          .then(({ localSource }) => localSource(path.join(REPO, 'users')).read(owner, rest.join('/')))
-          .then(
-            (text) => res.end(text),
-            (e: Error) => {
-              res.statusCode = 404;
-              res.end(e.message);
-            },
-          );
+        // Node keeps every module it imported, so each read runs in a fresh process to see the latest edits.
+        const read = `const [users, owner, file] = process.argv.slice(1); const { localSource } = await import(${JSON.stringify(pathToFileURL(path.join(REPO, 'packages/sandbox/src/node.ts')).href)}); process.stdout.write(await localSource(users).read(owner, file));`;
+        execFile(process.execPath, ['--input-type=module', '-e', read, path.join(REPO, 'users'), owner, rest.join('/')], { maxBuffer: 64 << 20 }, (err, out, log) => {
+          if (err) res.statusCode = 404;
+          res.end(err ? log || err.message : out);
+        });
       });
     },
   };

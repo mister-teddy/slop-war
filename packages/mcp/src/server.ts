@@ -16,33 +16,37 @@ const codex = (only?: string) => describeApi((docs ??= parseDocs(apiTypesSource(
 
 const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor open in their browser.
 1. Ask the player for the 4-character code the Editor shows after they click Connect agent, then call pair_editor.
-2. Call describe_api once to learn every field, its range and meaning. Use get_editor_state / select_unit to look at a race's units. Units are priced automatically from their stats:
+2. Call describe_api once to learn every field, its range and meaning. Use get_editor_state, and select to show the player what you open. Units are priced automatically from their stats:
    never write costs. A unit fails SW3007 when price.budget > 1 (worth more than 115 value per supply).
 3. Change units with set_unit_fields. Every change shows live in the Editor and returns the new price and issues
    (SWxxxx codes with a fix). Keep issues at zero errors. Make a few focused changes at a time so the player can follow.
-4. Buildings, research, race fields and bots: read_file, then write_file with the whole new source.
+4. Unit art and sound, buildings, research, race fields and bots: read_file (look: true for art and sound), then write_file with the whole new source.
+   A new id makes a new one. Unit art comes in 2 looks: view 'top' (quick, 1 drawing) or view '3/4' (high quality, 5 facings). Keep one look across a race.
 5. Call test_match to see how the race plays; read its story, faults and refused commands before the next change.
 6. To learn from a ranked match, call match_report with its id.`;
 
 const FILE_KINDS: Record<FileKind, string> = {
-  unit: 'a unit of a race (id: unit id)',
-  building: 'a building of a race (id: building id)',
-  research: 'a research of a race (id: research id)',
-  race: "the race's own fields: name, mechanics, economy (no id)",
-  bot: 'a bot, TypeScript against @slopwar/api (id: bot id; a new id makes a new bot)',
+  unit: 'a unit',
+  building: 'a building',
+  research: 'a research',
+  race: "a race's own fields: name, mechanics, economy (id: race id)",
+  bot: 'a bot, TypeScript against @slopwar/api',
 };
+const RACE_PROP = { type: 'string', description: 'Race id. Default: the race open in the Editor.' };
+const UNIT_PROPS = { race: RACE_PROP, unit: { type: 'string', description: 'Unit id, e.g. crawler. Default: the unit open in the Editor.' } };
 const FILE_PROPS = {
   kind: { type: 'string', enum: Object.keys(FILE_KINDS), description: Object.entries(FILE_KINDS).map(([k, v]) => `${k}: ${v}`).join('; ') },
-  race: { type: 'string', description: 'Race id. Default: the race open in the Editor.' },
-  id: { type: 'string' },
+  race: { ...RACE_PROP, description: 'Race of a unit, building or research. Default: the race open in the Editor.' },
+  id: { type: 'string', description: 'Its id. write_file with a new id makes a new one.' },
 };
+const optStr = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
 
 function fileRef(a: ToolArgs): FileRef {
   const kind = a.kind as FileKind;
-  const race = typeof a.race === 'string' && a.race ? { race: a.race } : {};
+  const race = optStr(a.race) ? { race: a.race as string } : {};
   switch (kind) {
     case 'race':
-      return { kind, ...race };
+      return { kind, race: str(a.id ?? a.race, 'id') };
     case 'bot':
       return { kind, id: str(a.id, 'id') };
     case 'unit':
@@ -77,28 +81,24 @@ const TOOLS: ToolDef[] = [
   },
   {
     name: 'get_editor_state',
-    description: 'The race and unit open in the Editor: the unit definition (no art), its computed price and budget, check issues, and the race\'s other units.',
+    description: 'The race and unit open in the Editor: the unit definition (no art or sound), its computed price and budget, check issues, and the race\'s units, buildings, research and the player\'s bots.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
-    name: 'select_unit',
-    description: 'Open a unit of a race in the Editor.',
-    inputSchema: {
-      type: 'object',
-      properties: { race: { type: 'string', description: 'Race id, e.g. bears' }, unit: { type: 'string', description: 'Unit id, e.g. crawler' } },
-      required: ['race', 'unit'],
-      additionalProperties: false,
-    },
+    name: 'select',
+    description: 'Point at a unit, building, research, race or bot in the Editor\'s sidebar and open it, so the player sees what you work on. Returns the Editor state.',
+    inputSchema: { type: 'object', properties: FILE_PROPS, required: ['kind', 'id'], additionalProperties: false },
   },
   {
     name: 'set_unit_fields',
     description:
-      'Change fields of the open unit. Paths are dot paths into the unit definition: hp, armor, speed, sight, supply, tier, size, shields, ' +
+      'Change fields of a unit (default: the open one). Paths are dot paths into the unit definition: hp, armor, speed, sight, supply, tier, size, shields, ' +
       'weapons.0.damage, weapons.0.cooldown, weapons.0.range, weapons.0.bonus.armored, abilities.<id>.cooldown, ... A null value removes an optional field. ' +
-      'Returns the new price, budget and issues.',
+      'Art and sound: write_file the unit. Returns the new price, budget and issues.',
     inputSchema: {
       type: 'object',
       properties: {
+        ...UNIT_PROPS,
         changes: {
           type: 'array',
           minItems: 1,
@@ -122,8 +122,9 @@ const TOOLS: ToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        bot: { type: 'string', description: 'Bot flying your race: a house bot id (cadet, captain, commander) or the bot open in the Editor\'s bot tab. Default: commander.' },
+        bot: { type: 'string', description: 'Bot flying your race: a house bot (cadet, captain, commander) or one of the player\'s. Default: the bot open in the Editor\'s bot tab, else commander.' },
         vs: { type: 'string', description: 'Bot to play against: a house bot or one of the player\'s. Default: commander.' },
+        map: { type: 'string', description: '1v1 map id, e.g. twin-craters, mistwood or red-canyon. Default: a random 1v1 map; the report names the map played.' },
         minutes: { type: 'number', minimum: 1, maximum: 20, description: 'Game minutes before it is decided on score. Default 20, the ranked length.' },
       },
       additionalProperties: false,
@@ -147,23 +148,29 @@ const TOOLS: ToolDef[] = [
   },
   {
     name: 'reset_unit',
-    description: 'Drop every change to the open unit and go back to the built-in definition.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    description: 'Drop every change to a unit (default: the open one) and go back to its saved definition.',
+    inputSchema: { type: 'object', properties: UNIT_PROPS, additionalProperties: false },
   },
   {
     name: 'read_file',
-    description: 'Open a unit, building, research, race or bot in the Editor\'s Code tab and return its TypeScript source. House races (bears, fish, bugs) and other loaded races are read-only: their source comes back without opening.',
-    inputSchema: { type: 'object', properties: FILE_PROPS, required: ['kind'], additionalProperties: false },
+    description: 'Open a unit, building, research, race or bot in the Editor\'s Code tab and return its TypeScript source. House races (bears, fish, bugs) and other loaded races are read-only: their source comes back without opening. ' +
+      'Art, sound and emblem are left out unless look is true.',
+    inputSchema: {
+      type: 'object',
+      properties: { ...FILE_PROPS, look: { type: 'boolean', description: 'Include art, sound and emblem. Default false.' } },
+      required: ['kind', 'id'],
+      additionalProperties: false,
+    },
   },
   {
     name: 'write_file',
     description:
       'Replace the whole source of a unit, building, research, race or bot, as if the player typed it in the Code tab. ' +
-      'Returns the check issues (SWxxxx with a fix). Read the file first and keep its shape. Bots are checked by test_match.',
+      'Leave out art, sound or emblem to keep the current ones. Returns the check issues (SWxxxx with a fix). Read a file first (for a new id, one of the same kind) and keep its shape. Bots return no issues: test_match runs them.',
     inputSchema: {
       type: 'object',
       properties: { ...FILE_PROPS, source: { type: 'string', description: 'The whole file.' } },
-      required: ['kind', 'source'],
+      required: ['kind', 'id', 'source'],
       additionalProperties: false,
     },
   },
@@ -222,6 +229,12 @@ export class SlopMcp {
     return this.getBridge().then((b) => b.request(op, args));
   }
 
+  /** Open the unit `args` names, if any. */
+  private async selectUnit(args: ToolArgs): Promise<void> {
+    const unit = optStr(args.unit);
+    if (unit) await this.ask('select', { kind: 'unit', id: unit, ...(optStr(args.race) ? { race: args.race as string } : {}) });
+  }
+
   async callTool(name: string, args: ToolArgs): Promise<unknown> {
     switch (name) {
       case 'describe_api':
@@ -233,8 +246,8 @@ export class SlopMcp {
       }
       case 'get_editor_state':
         return this.ask('state', {});
-      case 'select_unit':
-        return this.ask('select', { race: str(args.race, 'race'), unit: str(args.unit, 'unit') });
+      case 'select':
+        return this.ask('select', fileRef(args));
       case 'set_unit_fields': {
         const raw = args.changes;
         if (!Array.isArray(raw) || !raw.length) throw new BridgeError("'changes' must be a non-empty array of { path, value }.");
@@ -242,20 +255,23 @@ export class SlopMcp {
           const o = (c ?? {}) as { path?: unknown; value?: unknown };
           return { path: str(o.path, `changes[${i}].path`), value: (o.value === undefined ? null : o.value) as Json };
         });
+        await this.selectUnit(args);
         return this.ask('set', { changes });
       }
       case 'reset_unit':
+        await this.selectUnit(args);
         return this.ask('reset', {});
       case 'test_match':
         return this.ask('match', {
           ...(typeof args.bot === 'string' ? { bot: args.bot } : {}),
           ...(typeof args.vs === 'string' ? { vs: args.vs } : {}),
+          ...(typeof args.map === 'string' ? { map: args.map } : {}),
           ...(typeof args.minutes === 'number' ? { minutes: Math.min(20, Math.max(1, args.minutes)) } : {}),
         });
       case 'match_report':
         return this.ask('report', { match: str(args.match, 'match'), ...(typeof args.player === 'string' && args.player ? { player: args.player } : {}) });
       case 'read_file':
-        return this.ask('read', fileRef(args));
+        return this.ask('read', { ...fileRef(args), ...(args.look === true ? { look: true } : {}) });
       case 'write_file':
         return this.ask('write', { file: fileRef(args), source: str(args.source, 'source') });
       default:

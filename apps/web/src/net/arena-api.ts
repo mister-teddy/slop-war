@@ -6,7 +6,7 @@ import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { HOUSE_OWNER, catalogRef, formatRef } from '@slopwar/api';
+import { BOT_COLORS, HOUSE_OWNER, catalogRef, formatRef, type BotCatalogEntry, type BotColor } from '@slopwar/api';
 import { houseBots, setPublishedBots, startGame } from './content.ts';
 import {
   TranscriptRecorder,
@@ -51,6 +51,7 @@ export interface ArenaBot {
   desc: string;
   /** unit drawn as its face: a unit key of its race, or `race:unit` for a bot that plays any race */
   avatar?: string;
+  color?: BotColor;
   elo: number;
   wins: number;
   losses: number;
@@ -61,6 +62,7 @@ export interface ArenaBot {
 
 /** Rating every bot starts from. */
 export const START_ELO = 1200;
+const isBotColor = (c: unknown): c is BotColor => BOT_COLORS.includes(c as BotColor);
 
 export interface ArenaMatch {
   id: string;
@@ -102,6 +104,7 @@ export function builtinArenaBots(): ArenaBot[] {
       race: b.race && RACES[b.race] ? (b.race as RaceId) : null,
       desc: b.desc ?? '',
       ...(b.avatar ? { avatar: b.avatar } : {}),
+      ...(b.color ? { color: b.color } : {}),
       elo: START_ELO,
       wins: 0,
       losses: 0,
@@ -396,12 +399,14 @@ export class ArenaClient {
     id: string;
     content: string;
     format?: 'ts' | 'json';
+    /** A bot's catalog strings; a race's name comes from its content. */
+    entry?: Omit<BotCatalogEntry, 'id' | 'version'>;
   }): Promise<{ kind: string; id: string; version: number; branch: string; path: string; url: string }> {
     const data = await this.gql<{
       publishCreation: { kind: string; id: string; version: number; branch: string; path: string; url: string };
     }>(
-      `mutation PublishCreation($kind: CreationKind!, $id: String!, $content: String!, $format: ContentFormat!) {
-        publishCreation(kind: $kind, id: $id, content: $content, format: $format) {
+      `mutation PublishCreation($kind: CreationKind!, $id: String!, $content: String!, $format: ContentFormat!, $entry: JSON) {
+        publishCreation(kind: $kind, id: $id, content: $content, format: $format, entry: $entry) {
           kind id version branch path url
         }
       }`,
@@ -410,6 +415,7 @@ export class ArenaClient {
         id: req.id,
         content: req.content,
         format: (req.format ?? 'ts').toUpperCase(),
+        entry: req.entry ?? null,
       },
       true,
     );
@@ -489,7 +495,7 @@ export class ArenaClient {
     });
     for (const bb of builtinArenaBots()) if (!bots.some((b) => b.builtin && b.id === bb.id)) bots.push(bb);
     bots.sort((a, b) => b.elo - a.elo || a.name.localeCompare(b.name));
-    setPublishedBots(bots.map((b) => ({ id: b.id, version: b.version ?? 1, name: b.name, desc: b.desc, ref: b.ref, owner: b.owner, ...(b.race ? { race: b.race } : {}), ...(b.avatar ? { avatar: b.avatar } : {}) })));
+    setPublishedBots(bots.map((b) => ({ id: b.id, version: b.version ?? 1, name: b.name, desc: b.desc, ref: b.ref, owner: b.owner, ...(b.race ? { race: b.race } : {}), ...(b.avatar ? { avatar: b.avatar } : {}), ...(b.color ? { color: b.color } : {}) })));
 
     // Merge official remote matches + locally simulated instant matches
     const local = loadLocalMatches();
@@ -546,6 +552,7 @@ function normalizeRemoteBot(raw: unknown): ArenaBot | null {
     race,
     desc: String(r.desc ?? ''),
     ...(typeof r.avatar === 'string' ? { avatar: r.avatar } : {}),
+    ...(isBotColor(r.color) ? { color: r.color } : {}),
     elo: Number(r.elo ?? START_ELO),
     wins: Number(r.wins ?? 0),
     losses: Number(r.losses ?? 0),

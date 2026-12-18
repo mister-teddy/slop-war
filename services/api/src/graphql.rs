@@ -20,6 +20,8 @@ use crate::routes::{ensure_user_branch, now_iso, user_branch};
 use crate::validate;
 
 const ATTEMPTS: u32 = 4;
+/// Catalog of an owner's published bots and races, at the root of their branch (`CATALOG_FILE` in @slopwar/api).
+const CATALOG_FILE: &str = "index.json";
 const LEDGER: &str = "ledger";
 
 pub type ApiSchema = Schema<QueryRoot, MutationRoot, EmptySubscription>;
@@ -76,6 +78,63 @@ fn require_github(s: &Shared) -> GqlResult<()> {
     } else {
         Err(to_gql_error(ApiError::unavailable("GitHub storage is not configured")))
     }
+}
+
+/// The catalog strings of a new bot or race version, or None for kinds the catalog doesn't list.
+fn catalog_entry(dir: &str, bytes: &[u8], entry: Option<Value>) -> Result<Option<serde_json::Map<String, Value>>, String> {
+    let short = |v: &Value| v.as_str().is_some_and(|s| !s.trim().is_empty() && s.len() <= 200);
+    match dir {
+        "races" => {
+            let race: Value = serde_json::from_slice(bytes).map_err(|_| "a race is JSON".to_string())?;
+            let name = race.get("name").filter(|v| short(v)).ok_or("a race needs a name")?;
+            Ok(Some(serde_json::Map::from_iter([("name".to_string(), name.clone())])))
+        }
+        "bots" => {
+            let Some(Value::Object(e)) = entry else { return Err("reload the page to publish: this page is from an older version of the game".into()) };
+            if !e.get("name").is_some_and(short) {
+                return Err("a bot needs a name".into());
+            }
+            let mut out = serde_json::Map::new();
+            for (k, v) in e {
+                if !["name", "desc", "race", "avatar", "color"].contains(&k.as_str()) || !(v.as_str().is_some_and(|s| s.len() <= 200)) {
+                    return Err(format!("entry field '{k}' is not one of name, desc, race, avatar, color, or is too long"));
+                }
+                out.insert(k, v);
+            }
+            out.entry("desc").or_insert(json!(""));
+            Ok(Some(out))
+        }
+        _ => Ok(None),
+    }
+}
+
+/// Add or replace `entry` (by id) in the owner's index.json, the catalog the game lists content from.
+async fn list_in_catalog(s: &Shared, branch: &str, dir: &str, entry: serde_json::Map<String, Value>, handle: &str) -> anyhow::Result<()> {
+    let id = entry["id"].clone();
+    for attempt in 0..ATTEMPTS {
+        let file = s.github.read_file(branch, CATALOG_FILE).await?;
+        let mut catalog: Value = match &file {
+            Some((bytes, _)) => serde_json::from_slice(bytes)?,
+            None => json!({ "bots": [], "races": [] }),
+        };
+        for k in ["bots", "races"] {
+            if !catalog[k].is_array() {
+                catalog[k] = json!([]);
+            }
+        }
+        let list = catalog[dir].as_array_mut().expect("set above");
+        match list.iter_mut().find(|e| e["id"] == id) {
+            Some(e) => *e = Value::Object(entry.clone()),
+            None => list.push(Value::Object(entry.clone())),
+        }
+        let bytes = [serde_json::to_vec_pretty(&catalog)?, b"\n".to_vec()].concat();
+        let sha = file.as_ref().map(|(_, sha)| sha.as_str());
+        match s.github.put_file(branch, CATALOG_FILE, &bytes, sha, "chore(catalog): update index", handle).await? {
+            Write::Created => return Ok(()),
+            Write::Exists | Write::Conflict => backoff(attempt).await,
+        }
+    }
+    anyhow::bail!("the catalog kept changing, publish again")
 }
 
 async fn backoff(attempt: u32) {
@@ -332,7 +391,8 @@ impl MutationRoot {
         Ok(user.into())
     }
 
-    /// Publish an immutable version (`v<n>.ts` or `v<n>.json`) to the caller's `users/<handle>` GitHub branch.
+    /// Publish an immutable version (`v<n>.ts` or `v<n>.json`) to the caller's `users/<handle>` GitHub branch
+    /// and list it in their index.json: a bot's `entry` holds its catalog strings, a race's name comes from its content.
     async fn publish_creation(
         &self,
         ctx: &Context<'_>,
@@ -340,6 +400,7 @@ impl MutationRoot {
         id: String,
         content: String,
         format: ContentFormat,
+        entry: Option<async_graphql::Json<Value>>,
     ) -> GqlResult<PublishedCreation> {
         let s = shared(ctx)?;
         let handle = require_user(ctx)?;
@@ -362,6 +423,7 @@ impl MutationRoot {
         if bytes.iter().all(u8::is_ascii_whitespace) {
             return Err(to_gql_error(ApiError::bad_request("empty creation")));
         }
+        let listed = catalog_entry(dir, &bytes, entry.map(|e| e.0)).map_err(|e| to_gql_error(ApiError::bad_request(e)))?;
 
         let branch = user_branch(&handle);
         ensure_user_branch(s, &handle).await.map_err(|e| to_gql_error(ApiError::from(e)))?;
@@ -377,6 +439,11 @@ impl MutationRoot {
                 .map_err(|e| to_gql_error(ApiError::from(e)))?
             {
                 Write::Created => {
+                    if let Some(mut e) = listed {
+                        e.insert("id".into(), json!(id));
+                        e.insert("version".into(), json!(version));
+                        list_in_catalog(s, &branch, dir, e, &handle).await.map_err(|e| to_gql_error(ApiError::from(e)))?;
+                    }
                     let url = format!("https://raw.githubusercontent.com/{}/refs/heads/{branch}/{path}", s.github.repo());
                     return Ok(PublishedCreation { kind: dir.to_string(), id, version, branch, path, url });
                 }

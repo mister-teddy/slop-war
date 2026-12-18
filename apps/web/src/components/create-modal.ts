@@ -1,6 +1,9 @@
 // "New race / unit / building / research / bot": a name, a look, and a start, either a copy of
 // something that exists or an empty one built on it. Nothing is made until Create.
+// Without `from` it edits the name and look of one that exists.
 
+import { BOT_COLORS, type BotColor } from '@slopwar/api';
+import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import type { App } from '../app/app.ts';
 import { h } from '../app/ui.ts';
 import { dropdown, type DropItem } from './dropdown.ts';
@@ -13,15 +16,17 @@ export interface Made<K> {
   from: K;
   empty: boolean;
   art: string;
+  color: BotColor;
 }
 
 export interface CreateSpec<K extends string> {
   title: string;
   icon: string;
   name: string;
-  /** A look to pick apart from the start (a race's emblem, a bot's avatar). */
-  art?: { items: DropItem<string>[]; cur: string };
-  from: { items: DropItem<K>[]; cur: K };
+  /** A look to pick apart from the start (a race's emblem, a bot's avatar); with `color`, a colour row sits under its grid. */
+  art?: { items: (color: BotColor) => DropItem<string>[]; cur: string; color?: BotColor };
+  /** Where a new one starts; left out to edit an existing one. */
+  from?: { items: DropItem<K>[]; cur: K };
   /** Empty still starts from `from` (its look and size). */
   emptyFrom?: boolean;
   /** Shown when a first try failed. */
@@ -31,8 +36,9 @@ export interface CreateSpec<K extends string> {
 }
 
 export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): void {
-  const noun = spec.title.replace(/^New /, '').toLowerCase();
-  const st: Made<K> = { name: spec.name, from: spec.from.cur, empty: true, art: spec.art?.cur ?? '' };
+  const noun = spec.title.replace(/^(New|Edit) /, '').toLowerCase();
+  const from = spec.from;
+  const st: Made<K> = { name: spec.name, from: from?.cur as K, empty: true, art: spec.art?.cur ?? '', color: spec.art?.color ?? 'red' };
   const body = h('div', { class: 'create' });
   const err = h('div', { class: 'create-err' }, ...(spec.error ? [icon('warn', 14), spec.error] : []));
   const input = h('input', { type: 'text', value: st.name, maxLength: 40, 'aria-label': 'Name', oninput: () => (st.name = input.value) }) as HTMLInputElement;
@@ -41,13 +47,26 @@ export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): voi
     if (!name) return err.replaceChildren(icon('warn', 14), 'Name it first');
     close();
     const why = spec.create({ ...st, name });
-    if (why) openCreate(app, { ...spec, name, from: { ...spec.from, cur: st.from }, ...(spec.art ? { art: { ...spec.art, cur: st.art } } : {}), error: why });
+    if (why) openCreate(app, { ...spec, name, ...(from ? { from: { ...from, cur: st.from } } : {}), ...(spec.art ? { art: { ...spec.art, cur: st.art, color: st.color } } : {}), error: why });
   };
   input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
-  const render = () =>
+  const render = () => {
     body.replaceChildren(
-      h('div', { class: 'create-row' }, spec.art ? dropdown(app, spec.art.items, st.art, (k) => { st.art = k; render(); }, { label: `Icon of the new ${noun}`, grid: true }) : null, input),
       h(
+        'div',
+        { class: 'create-row' },
+        spec.art
+          ? iconPicker(app, { ...spec.art, cur: st.art, color: spec.art.color && st.color }, `Icon of ${from ? 'the new' : 'your'} ${noun}`, (art, color) => {
+              const moved = art !== st.art;
+              st.art = art;
+              st.color = color;
+              if (moved) render();
+            })
+          : null,
+        input,
+      ),
+      from
+        ? h(
         'div',
         { class: 'create-row' },
         h(
@@ -60,17 +79,50 @@ export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): voi
             h('button', { type: 'button', class: st.empty === empty ? 'active' : '', onclick: () => { app.audio.ui('click'); st.empty = empty; render(); } }, icon(ic, 14), label),
           ),
         ),
-        st.empty && !spec.emptyFrom ? null : dropdown(app, spec.from.items, st.from, (k) => { st.from = k; render(); }, { label: `What the new ${noun} starts from` }),
-      ),
+        st.empty && !spec.emptyFrom ? null : dropdown(app, from.items, st.from, (k) => { st.from = k; render(); }, { label: `What the new ${noun} starts from` }),
+      )
+        : null,
       err,
       h(
         'div',
         { class: 'create-foot' },
-        h('span', { class: 'create-agent' }, agentStack(18), `Coding agent can create a ${noun} for you`),
-        h('button', { type: 'button', class: 'mbtn primary compact', onclick: go }, icon('plus', 14), 'Create'),
+        h('span', { class: 'create-agent' }, agentStack(18), `Coding agent can ${from ? 'create' : 'edit'} a ${noun} for you`),
+        h('button', { type: 'button', class: 'mbtn primary compact', onclick: go }, ...(from ? [icon('plus', 14), 'Create'] : [icon('save', 14), 'Save'])),
       ),
     );
+  };
   render();
   const close = openModal(app, 'create-box', [icon(spec.icon), ' ', spec.title], [body]);
   requestAnimationFrame(() => input.select());
+}
+
+/** An icon picked from a grid; with `color`, a colour row under the grid recolours it. */
+function iconPicker(
+  app: App,
+  art: { items: (color: BotColor) => DropItem<string>[]; cur: string; color?: BotColor | undefined },
+  label: string,
+  pick: (art: string, color: BotColor) => void,
+): HTMLElement {
+  let color = art.color ?? 'red';
+  const items = art.items(color);
+  const colorRow = (_close: () => void, redraw: () => void) =>
+    h(
+      'div',
+      { class: 'pick-colors' },
+      ...BOT_COLORS.map((c, i) =>
+        h('button', {
+          type: 'button',
+          class: 'pick-color' + (c === color ? ' on' : ''),
+          'aria-label': TEAM_COLORS[i]!.name,
+          style: { background: TEAM_COLORS[i]!.main },
+          onclick: () => {
+            color = c;
+            items.splice(0, items.length, ...art.items(c));
+            redraw();
+            pick(art.cur, c);
+          },
+        }),
+      ),
+    );
+  return dropdown(app, items, art.cur, (k) => pick(k, color), { label, grid: true, footer: art.color ? colorRow : undefined });
 }

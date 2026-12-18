@@ -2,14 +2,14 @@
 // "any race" badge for race-agnostic bots. Canvases are cloned so one emblem can appear
 // in many places at once.
 
-import type { PaintColor, Sprite } from '@slopwar/api';
+import type { PaintColor, Picture } from '@slopwar/api';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { drawSprite } from '@slopwar/render';
 
 const cache = new Map<string, HTMLCanvasElement>();
 
-function fallback(color: PaintColor): Sprite {
+function fallback(color: PaintColor): Picture {
   return {
     parts: [
       { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#101820', stroke: color, width: 0.12 },
@@ -18,12 +18,12 @@ function fallback(color: PaintColor): Sprite {
   };
 }
 
-export function emblemSprite(race: RaceId): Sprite {
+export function emblemSprite(race: RaceId): Picture {
   const r = RACES[race];
   return r?.data.emblem ?? fallback((r?.color ?? '#9aa4ad') as PaintColor);
 }
 
-function draw(ctx: CanvasRenderingContext2D, sprite: Sprite, x: number, y: number, radius: number): void {
+function draw(ctx: CanvasRenderingContext2D, sprite: Picture, x: number, y: number, radius: number): void {
   drawSprite(ctx, sprite, { x, y, radius, team: '#9aa4ad', anim: 'idle', time: 0 });
 }
 
@@ -39,7 +39,7 @@ function clone(src: HTMLCanvasElement, cls: string, px: number): HTMLCanvasEleme
 }
 
 /** A race's emblem at `px` CSS pixels: a registered race, a race's own emblem sprite, or `null` for the "any race" badge. */
-export function emblemCanvas(race: RaceId | Sprite | null, px: number): HTMLCanvasElement {
+export function emblemCanvas(race: RaceId | Picture | null, px: number): HTMLCanvasElement {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const size = Math.round(px * dpr);
   if (race && typeof race === 'object') {

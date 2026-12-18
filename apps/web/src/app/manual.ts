@@ -6,7 +6,8 @@ import { DEFS, RACES, RACE_IDS, baseRaceIds, unitDefsFor } from '@slopwar/engine
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { computeUnitCounters, type CounterMatrix, type DuelResult, type DuelUnitRef } from '@slopwar/engine/duel.ts';
 import { drawSprite } from '@slopwar/render';
-import { parseRef, type RaceDef, type UnitDef } from '@slopwar/api';
+import { type RaceDef, type UnitDef } from '@slopwar/api';
+import { isOwnRace } from '../net/content.ts';
 import type { App } from './app.ts';
 import { createDuelViewer } from './duelview.ts';
 import { renderTechTree } from './techtree.ts';
@@ -90,7 +91,7 @@ export function createManualScreen(
     ctx.restore();
 
     if (s.def.sprite) {
-      const facing = !s.isBuilding && spin ? (time * 0.55) % (Math.PI * 2) : s.isBuilding ? 0 : -0.35;
+      const facing = s.isBuilding ? undefined : spin ? (time * 0.55) % (Math.PI * 2) : s.def.sprite.view === '3/4' ? undefined : -0.35;
       drawSprite(ctx, s.def.sprite, {
         x: cx,
         y: cy,
@@ -220,7 +221,7 @@ export function createManualScreen(
           h(
             'div',
             { class: 'row' },
-            !isB && !opts.overlay && parseRef(RACES[d.race]?.ref ?? '')?.owner === app.arena.session?.handle
+            !isB && !opts.overlay && isOwnRace(app.arena.session?.handle, d.race)
               ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }, () => app.manualScreen(false, undefined, d.race)); } }, icon('edit', 14))
               : null,
             h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => { inspected = null; render(); } }, icon('cancel', 14)),

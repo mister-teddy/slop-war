@@ -102,10 +102,11 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
   ];
 
   // Collect real Slop War fighter sprites for the live Skirmish holo-grid!
+  const featured: Record<string, string> = { bears: 'bears:bruin' };
   const fleetDefs: EntityDef[] = [];
   for (const rid of RACE_IDS) {
     const fighters = unitDefsFor(rid).filter((d) => d.trainable && !d.worker && d.sprite && d.weapons);
-    const pick = fighters[Math.min(1, fighters.length - 1)] ?? fighters[0] ?? DEFS[RACES[rid].worker];
+    const pick = fighters.find((d) => d.id === featured[rid]) ?? fighters[Math.min(1, fighters.length - 1)] ?? DEFS[RACES[rid].worker];
     if (pick?.sprite) fleetDefs.push(pick);
   }
 

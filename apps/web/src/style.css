@@ -1764,7 +1764,7 @@ a {
 
 @media (max-width: 760px) {
   .lobby {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px 10px calc(env(safe-area-inset-bottom) + 20px);
   }
   /* swatch, name, remove on top; race and team below */
@@ -1802,6 +1802,16 @@ a {
   gap: 8px;
   max-height: 290px;
   overflow-y: auto;
+}
+
+@media (max-width: 720px), (max-height: 560px) {
+  .map-picker {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 128px;
+    max-height: none;
+    overflow: auto hidden;
+  }
 }
 
 .map-tile {
@@ -2173,6 +2183,9 @@ a {
 .man-screen {
   display: flex;
   flex-direction: column;
+}
+
+.man-screen {
   overflow: hidden;
 }
 
@@ -2890,6 +2903,7 @@ a {
 .split-detail {
   position: sticky;
   top: 76px;
+  min-height: calc(100dvh - 76px - 36px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2898,13 +2912,25 @@ a {
 .split-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 8px;
+  margin-top: auto;
 }
 
 .split-actions > .mbtn.primary {
-  width: auto;
-  min-width: 180px;
+  flex: 1;
+}
+
+.bot-tree {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.bot-tree:hover {
+  background: rgba(78, 203, 255, 0.16);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
 @media (max-width: 860px) {
@@ -2914,6 +2940,7 @@ a {
   .split-detail {
     position: static;
     order: -1;
+    min-height: 0;
   }
 }
 
@@ -3087,6 +3114,9 @@ a {
 /* ---------------------------------------------------------------- Replay Scrubber & Take Control HUD */
 
 .hud-alt-badge {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 6px);
+  left: calc(env(safe-area-inset-left) + 8px);
   height: 31px;
   padding: 0 10px;
   display: inline-flex;
@@ -3585,9 +3615,6 @@ a {
   box-shadow: 0 0 8px #ff5d5d;
 }
 
-.duel-pick-wrap {
-  position: relative;
-}
 
 .duel-pick {
   display: inline-flex;
@@ -3615,6 +3642,9 @@ a {
   z-index: 20;
   top: calc(100% + 4px);
   left: 0;
+  right: 0;
+  max-height: 60vh;
+  overflow-y: auto;
   flex-direction: column;
   gap: 4px;
   padding: 6px;
@@ -3630,6 +3660,7 @@ a {
 
 .duel-grid-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 3px;
 }
@@ -4621,6 +4652,12 @@ button.ed-file:hover b {
   background: rgba(4, 8, 15, 0.8);
 }
 
+.ed-railstep .ico {
+  width: 16px;
+  height: 16px;
+  color: #c792ea;
+}
+
 .ed-railstep.live {
   border-color: #c792ea;
   box-shadow: 0 0 10px rgba(199, 146, 234, 0.3);
@@ -4907,19 +4944,26 @@ button.ed-file:hover b {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 560px) {
   .ed-screen {
-    height: auto;
-    overflow: visible;
+    overflow-y: auto;
   }
   .ed-body,
   .ed-body:has(> .ed-right.wide),
   .ed-body:has(> .ed-right:empty) {
+    flex: none;
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-main {
+    height: 60vh;
+  }
+  .ed-right {
+    height: 75vh;
   }
   .ed-units {
     flex-direction: row;
     overflow-x: auto;
+    overflow-y: hidden;
   }
   .ed-unit {
     width: auto;
@@ -5193,6 +5237,38 @@ button.ed-file:hover b {
   width: 46px;
   height: 46px;
   padding: 0;
+}
+
+/* Docked under a grid like an emoji picker's bar: stays put while the grid scrolls. */
+.pick-colors {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: -4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 4px -4px -4px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-solid);
+}
+
+.pick-color {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.pick-color:hover {
+  transform: scale(1.12);
+}
+
+.pick-color.on {
+  border-color: #fff;
 }
 
 .ed-reset.armed {

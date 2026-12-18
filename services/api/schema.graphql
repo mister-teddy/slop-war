@@ -70,10 +70,12 @@ type MutationRoot {
   register(handle: String!, email: String!, password: String!): AuthSession!
   login(login: String!, password: String!): AuthSession!
   updateMe(digestPref: DigestPref!): AccountProfile!
-  publishCreation(kind: CreationKind!, id: String!, content: String!, format: ContentFormat!): PublishedCreation!
+  publishCreation(kind: CreationKind!, id: String!, content: String!, format: ContentFormat!, entry: JSON): PublishedCreation!
   createChallenge(defender: String!, entry: String!, defenderEntry: String!, map: String): QueuedChallenge!
   triggerDaily: Boolean!
 }
+
+scalar JSON
 
 schema {
   query: QueryRoot
