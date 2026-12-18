@@ -38,12 +38,12 @@
       "version": 5
     },
     {
-      "avatar": "tumblepea",
+      "avatar": "plants:tumblepea",
+      "color": "green",
       "desc": "Shellnuts taunt, sprouts shoot",
       "id": "vine-raid",
       "name": "Vine Raid",
-      "race": "plants",
-      "version": 4
+      "version": 5
     },
     {
       "avatar": "bears:shaman",
