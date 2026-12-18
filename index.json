@@ -1,48 +1,48 @@
 {
   "bots": [
     {
-      "avatar": "bears:slinger",
-      "desc": "Slow build, one big wave",
       "id": "cadet",
       "name": "Cadet",
+      "desc": "Slow build, one big wave",
+      "avatar": "bears:slinger",
       "version": 6
     },
     {
-      "avatar": "bears:bruin",
-      "desc": "Steady macro and timed pushes",
       "id": "captain",
       "name": "Captain",
+      "desc": "Steady macro and timed pushes",
+      "avatar": "bears:bruin",
       "version": 6
     },
     {
-      "avatar": "bears:ursa-major",
-      "desc": "Macro, tech, counter, push",
       "id": "commander",
       "name": "Commander",
+      "desc": "Macro, tech, counter, push",
+      "avatar": "bears:ursa-major",
       "version": 6
     },
     {
-      "avatar": "cinderpod",
-      "desc": "Shellnuts taunt, fire peas burn",
       "id": "ember-raid",
       "name": "Ember Raid",
+      "desc": "Shellnuts taunt, fire peas burn",
       "race": "plants",
+      "avatar": "cinderpod",
       "version": 4
     },
     {
-      "avatar": "oyster",
-      "desc": "Pearl blasts behind flyingfish and waterspouts",
       "id": "mass-disruptor",
       "name": "Mass Disruptor",
+      "desc": "Pearl blasts behind flyingfish and waterspouts",
       "race": "fish",
+      "avatar": "oyster",
       "version": 5
     },
     {
-      "avatar": "tumblepea",
-      "desc": "Shellnuts taunt, sprouts shoot",
       "id": "vine-raid",
       "name": "Vine Raid",
+      "desc": "Shellnuts taunt, sprouts shoot",
       "race": "plants",
+      "avatar": "tumblepea",
       "version": 7
     },
     {
@@ -57,28 +57,28 @@
   "races": [
     {
       "id": "bears",
-      "name": "Bears",
-      "version": 6
+      "version": 6,
+      "name": "Bears"
     },
     {
       "id": "birds",
-      "name": "Birds",
-      "version": 2
+      "version": 2,
+      "name": "Birds"
     },
     {
       "id": "bugs",
-      "name": "Bugs",
-      "version": 3
+      "version": 3,
+      "name": "Bugs"
     },
     {
       "id": "fish",
-      "name": "Fish",
-      "version": 3
+      "version": 3,
+      "name": "Fish"
     },
     {
       "id": "plants",
-      "name": "Plants",
-      "version": 4
+      "version": 4,
+      "name": "Plants"
     }
   ]
 }
