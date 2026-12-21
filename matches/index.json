@@ -7,14 +7,12 @@
       "durationSec": 965,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v3",
         "bot": "amber-wren/sky-talon@3",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -266,14 +264,12 @@
       "durationSec": 1041,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
@@ -570,14 +566,12 @@
       "durationSec": 713,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v3",
         "bot": "amber-wren/sky-talon@3",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
@@ -811,14 +805,12 @@
       "durationSec": 436,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v2",
         "bot": "cobalt-lynx/reef-surge@2",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v2",
         "bot": "amber-wren/sky-talon@2",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -953,14 +945,12 @@
       "durationSec": 641,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/prism-reef/v1",
         "bot": "pixel-fox/prism-reef@1",
         "name": "Prism Reef (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -1122,14 +1112,12 @@
       "durationSec": 527,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -1246,14 +1234,12 @@
       "durationSec": 490,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v2",
         "bot": "amber-wren/sky-talon@2",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -1397,14 +1383,12 @@
       "durationSec": 803,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/prism-reef/v1",
         "bot": "pixel-fox/prism-reef@1",
         "name": "Prism Reef (Fish)",
         "race": "fish"
@@ -1575,14 +1559,12 @@
       "durationSec": 798,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -1771,14 +1753,12 @@
       "durationSec": 674,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "fern-viper",
-        "entry": "bots/viper-brood/v1",
         "bot": "fern-viper/viper-brood@1",
         "name": "Viper Brood (Bugs)",
         "race": "bugs"
@@ -1868,14 +1848,12 @@
       "durationSec": 380,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/viper-brood/v1",
         "bot": "fern-viper/viper-brood@1",
         "name": "Viper Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v2",
         "bot": "amber-wren/sky-talon@2",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -1992,14 +1970,12 @@
       "durationSec": 591,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/viper-brood/v1",
         "bot": "fern-viper/viper-brood@1",
         "name": "Viper Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -2143,14 +2119,12 @@
       "durationSec": 488,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
@@ -2303,14 +2277,12 @@
       "durationSec": 456,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
@@ -2427,14 +2399,12 @@
       "durationSec": 404,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -2515,14 +2485,12 @@
       "durationSec": 697,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/prism-reef/v1",
         "bot": "pixel-fox/prism-reef@1",
         "name": "Prism Reef (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v2",
         "bot": "amber-wren/sky-talon@2",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -2738,14 +2706,12 @@
       "durationSec": 609,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -2907,14 +2873,12 @@
       "durationSec": 531,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -3058,14 +3022,12 @@
       "durationSec": 411,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v2",
         "bot": "amber-wren/sky-talon@2",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -3182,14 +3144,12 @@
       "durationSec": 568,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -3306,14 +3266,12 @@
       "durationSec": 1200,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -3423,14 +3381,12 @@
       "durationSec": 435,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -3583,14 +3539,12 @@
       "durationSec": 402,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -3707,14 +3661,12 @@
       "durationSec": 505,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -3858,14 +3810,12 @@
       "durationSec": 679,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -4009,14 +3959,12 @@
       "durationSec": 556,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -4160,14 +4108,12 @@
       "durationSec": 429,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -4302,14 +4248,12 @@
       "durationSec": 656,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
@@ -4471,14 +4415,12 @@
       "durationSec": 665,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
@@ -4640,14 +4582,12 @@
       "durationSec": 761,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -4809,14 +4749,12 @@
       "durationSec": 633,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -4933,14 +4871,12 @@
       "durationSec": 644,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -5075,14 +5011,12 @@
       "durationSec": 493,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -5217,14 +5151,12 @@
       "durationSec": 600,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -5332,14 +5264,12 @@
       "durationSec": 622,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
@@ -5537,14 +5467,12 @@
       "durationSec": 476,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
@@ -5670,14 +5598,12 @@
       "durationSec": 662,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -5812,14 +5738,12 @@
       "durationSec": 1075,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -6134,14 +6058,12 @@
       "durationSec": 589,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/moth-brood/v1",
         "bot": "copper-moth/moth-brood@1",
         "name": "Moth Brood (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -6330,14 +6252,12 @@
       "durationSec": 604,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -6508,14 +6428,12 @@
       "durationSec": 700,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -6659,14 +6577,12 @@
       "durationSec": 430,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -6810,14 +6726,12 @@
       "durationSec": 479,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -6916,14 +6830,12 @@
       "durationSec": 453,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -7013,14 +6925,12 @@
       "durationSec": 715,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -7245,14 +7155,12 @@
       "durationSec": 1200,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/mass-disruptor/v2",
         "bot": "mister-teddy/mass-disruptor@2",
         "name": "mass-disruptor (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -7271,14 +7179,12 @@
       "durationSec": 829,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -7431,14 +7337,12 @@
       "durationSec": 570,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -7519,14 +7423,12 @@
       "durationSec": 453,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -7643,14 +7545,12 @@
       "durationSec": 430,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -7785,14 +7685,12 @@
       "durationSec": 605,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
@@ -7927,14 +7825,12 @@
       "durationSec": 956,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
@@ -8240,14 +8136,12 @@
       "durationSec": 493,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -8382,14 +8276,12 @@
       "durationSec": 662,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/crimson-tide/v1",
         "bot": "velvet-crab/crimson-tide@1",
         "name": "Crimson Tide (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -8551,14 +8443,12 @@
       "durationSec": 715,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -8729,14 +8619,12 @@
       "durationSec": 387,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -8835,14 +8723,12 @@
       "durationSec": 436,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -8959,14 +8845,12 @@
       "durationSec": 810,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -9182,14 +9066,12 @@
       "durationSec": 911,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -9414,14 +9296,12 @@
       "durationSec": 729,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -9619,14 +9499,12 @@
       "durationSec": 1200,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -9988,14 +9866,12 @@
       "durationSec": 956,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -10283,14 +10159,12 @@
       "durationSec": 564,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -10380,14 +10254,12 @@
       "durationSec": 743,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -10585,14 +10457,12 @@
       "durationSec": 1001,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v2",
         "bot": "copper-moth/timber-blitz@2",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -10907,14 +10777,12 @@
       "durationSec": 787,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
@@ -11148,14 +11016,12 @@
       "durationSec": 427,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v2",
         "bot": "moss-badger/moss-vanguard@2",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -11281,14 +11147,12 @@
       "durationSec": 739,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -11441,14 +11305,12 @@
       "durationSec": 647,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -11574,14 +11436,12 @@
       "durationSec": 707,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -11779,14 +11639,12 @@
       "durationSec": 643,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -11939,14 +11797,12 @@
       "durationSec": 611,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -12171,14 +12027,12 @@
       "durationSec": 656,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -12358,14 +12212,12 @@
       "durationSec": 1140,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -12644,14 +12496,12 @@
       "durationSec": 1200,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -12914,14 +12764,12 @@
       "durationSec": 722,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -13128,14 +12976,12 @@
       "durationSec": 565,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -13243,14 +13089,12 @@
       "durationSec": 707,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -13457,14 +13301,12 @@
       "durationSec": 427,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -13590,14 +13432,12 @@
       "durationSec": 752,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -13750,14 +13590,12 @@
       "durationSec": 515,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -13955,14 +13793,12 @@
       "durationSec": 564,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -14043,14 +13879,12 @@
       "durationSec": 631,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
@@ -14167,14 +14001,12 @@
       "durationSec": 528,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/forge-pack/v1",
         "bot": "iron-beagle/forge-pack@1",
         "name": "Forge Pack (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -14282,14 +14114,12 @@
       "durationSec": 1200,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -14543,14 +14373,12 @@
       "durationSec": 450,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -14694,14 +14522,12 @@
       "durationSec": 523,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -14872,14 +14698,12 @@
       "durationSec": 594,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -15050,14 +14874,12 @@
       "durationSec": 772,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
@@ -15336,14 +15158,12 @@
       "durationSec": 872,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
@@ -15550,14 +15370,12 @@
       "durationSec": 1169,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/moss-vanguard/v1",
         "bot": "moss-badger/moss-vanguard@1",
         "name": "Moss Vanguard (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
@@ -15836,14 +15654,12 @@
       "durationSec": 575,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -15978,14 +15794,12 @@
       "durationSec": 622,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
@@ -16120,14 +15934,12 @@
       "durationSec": 372,
       "challenger": {
         "handle": "pixel-fox",
-        "entry": "bots/ember-swarm/v1",
         "bot": "pixel-fox/ember-swarm@1",
         "name": "Ember Swarm (Bugs)",
         "race": "bugs"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -16217,14 +16029,12 @@
       "durationSec": 739,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -16431,14 +16241,12 @@
       "durationSec": 599,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -16654,14 +16462,12 @@
       "durationSec": 699,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -16886,14 +16692,12 @@
       "durationSec": 627,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -17091,14 +16895,12 @@
       "durationSec": 703,
       "challenger": {
         "handle": "velvet-crab",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -17332,14 +17134,12 @@
       "durationSec": 470,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/captain/v3",
         "bot": "mister-teddy/captain@3",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -17510,14 +17310,12 @@
       "durationSec": 764,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
@@ -17706,14 +17504,12 @@
       "durationSec": 435,
       "challenger": {
         "handle": "scarlet-vole",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -17884,14 +17680,12 @@
       "durationSec": 553,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/reef-surge/v1",
         "bot": "cobalt-lynx/reef-surge@1",
         "name": "Reef Surge (Fish)",
         "race": "fish"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -18062,14 +17856,12 @@
       "durationSec": 1123,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
@@ -18312,14 +18104,12 @@
       "durationSec": 453,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -18436,14 +18226,12 @@
       "durationSec": 661,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -18650,14 +18438,12 @@
       "durationSec": 587,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -18864,14 +18650,12 @@
       "durationSec": 705,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/commander/v3",
         "bot": "mister-teddy/commander@3",
         "name": "Commander (Bears)",
         "race": "bears"
@@ -19096,14 +18880,12 @@
       "durationSec": 685,
       "challenger": {
         "handle": "fern-viper",
-        "entry": "bots/captain/v2",
         "bot": "mister-teddy/captain@2",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -19319,14 +19101,12 @@
       "durationSec": 452,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -19461,14 +19241,12 @@
       "durationSec": 535,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/captain/v2",
         "bot": "mister-teddy/captain@2",
         "name": "Captain (Bears)",
         "race": "bears"
@@ -19657,14 +19435,12 @@
       "durationSec": 430,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/commander/v2",
         "bot": "mister-teddy/commander@2",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -19808,14 +19584,12 @@
       "durationSec": 422,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/commander/v2",
         "bot": "mister-teddy/commander@2",
         "name": "Commander (Bears)",
         "race": "bears"
@@ -19950,14 +19724,12 @@
       "durationSec": 684,
       "challenger": {
         "handle": "cobalt-lynx",
-        "entry": "bots/captain/v2",
         "bot": "mister-teddy/captain@2",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -20182,14 +19954,12 @@
       "durationSec": 659,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/commander/v2",
         "bot": "mister-teddy/commander@2",
         "name": "Commander (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -20423,14 +20193,12 @@
       "durationSec": 474,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/captain/v2",
         "bot": "mister-teddy/captain@2",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
@@ -20592,14 +20360,12 @@
       "durationSec": 781,
       "challenger": {
         "handle": "moss-badger",
-        "entry": "bots/cadet/v2",
         "bot": "mister-teddy/cadet@2",
         "name": "Cadet (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
@@ -20779,14 +20545,12 @@
       "durationSec": 568,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
@@ -20939,14 +20703,12 @@
       "durationSec": 900,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
@@ -21110,14 +20872,12 @@
       "durationSec": 447,
       "challenger": {
         "handle": "amber-wren",
-        "entry": "bots/sky-talon/v1",
         "bot": "amber-wren/sky-talon@1",
         "name": "Sky Talon (Birds)",
         "race": "birds"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/cadet/v2",
         "bot": "mister-teddy/cadet@2",
         "name": "Cadet (Bears)",
         "race": "bears"
@@ -21270,14 +21030,12 @@
       "durationSec": 712,
       "challenger": {
         "handle": "copper-moth",
-        "entry": "bots/timber-blitz/v1",
         "bot": "copper-moth/timber-blitz@1",
         "name": "Timber Blitz (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/captain/v2",
         "bot": "mister-teddy/captain@2",
         "name": "Captain (Bears)",
         "race": "bears"
@@ -21502,14 +21260,12 @@
       "durationSec": 900,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/captain/v2",
         "bot": "mister-teddy/captain@2",
         "name": "Captain (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/vine-raid/v1",
         "bot": "mister-teddy/vine-raid@1",
         "name": "Vine Raid (Plants)",
         "race": "plants"
@@ -21736,14 +21492,12 @@
       "durationSec": 806,
       "challenger": {
         "handle": "iron-beagle",
-        "entry": "bots/cadet/v2",
         "bot": "mister-teddy/cadet@2",
         "name": "Cadet (Bears)",
         "race": "bears"
       },
       "defender": {
         "handle": "mister-teddy",
-        "entry": "bots/cadet/v2",
         "bot": "mister-teddy/cadet@2",
         "name": "Cadet (Bears)",
         "race": "bears"
