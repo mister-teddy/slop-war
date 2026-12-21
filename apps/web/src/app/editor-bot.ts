@@ -1,7 +1,7 @@
 // The Editor's bot mode: your bots (published and drafts), each a copy of a house bot or another of yours, or an empty one.
 // Code is the whole file, Test plays it against a house bot, History is its ranked games.
 
-import { BOT_COLORS, HOUSE_OWNER, catalogRef, type BotCatalogEntry, type BotColor, type RaceDef } from '@slopwar/api';
+import { BOT_COLORS, HOUSE_OWNER, catalogRef, parseRef, type BotCatalogEntry, type BotColor, type RaceDef } from '@slopwar/api';
 import type { MatchArgs, MatchReport } from '@slopwar/mcp/protocol.ts';
 import type { ArenaMatch } from '../net/arena-api.ts';
 import type { ReplayFile } from '@slopwar/engine/replay.ts';
@@ -381,7 +381,7 @@ export function createBotMode(d: BotModeDeps) {
   /** Ranked games of the open bot, every version. */
   const historyPane = (): HTMLElement => {
     const p = pub(open);
-    const mine = (m: ArenaMatch) => [m.challenger, m.defender].find((x) => x.handle === p?.owner && x.entry.startsWith(`bots/${p.e.id}/`));
+    const mine = (m: ArenaMatch) => [m.challenger, m.defender].find((x) => p && parseRef(x.bot)?.owner === p.owner && parseRef(x.bot)?.id === p.e.id);
     const versions = p
       ? h(
           'div',
@@ -395,7 +395,7 @@ export function createBotMode(d: BotModeDeps) {
       top: [versions],
       filter: false,
       empty: () => h('div', { class: 'ed-empty' }, icon('replay', 28), p ? 'No ranked games yet' : 'Publish to play ranked'),
-      group: (m) => mine(m)?.entry.split('/').pop() ?? '',
+      group: (m) => `v${parseRef(mine(m)?.bot ?? '')?.version ?? ''}`,
     });
     if (!p) history.set([]);
     else

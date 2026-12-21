@@ -761,6 +761,9 @@ export type BotColor = (typeof BOT_COLORS)[number];
 /** Longest bot `desc` (characters): it must fit on one line of an Arena card. */
 export const BOT_DESC_MAX = 48;
 
+/** Arena rating every bot starts from. */
+export const START_ELO = 1200;
+
 /** A race-typed bot (`defineBot<typeof plants>`) must name that race; a race-agnostic one may omit it. */
 type BotRace<R> = IsGenericRace<R> extends true
   ? {

@@ -43,16 +43,6 @@ type PublishedCreation {
   url: String!
 }
 
-type QueuedChallenge {
-  id: String!
-  challenger: String!
-  defender: String!
-  challengerEntry: String!
-  defenderEntry: String!
-  map: String
-  createdAt: String!
-}
-
 type DigestRecipient {
   handle: String!
   email: String!
@@ -71,7 +61,7 @@ type MutationRoot {
   login(login: String!, password: String!): AuthSession!
   updateMe(digestPref: DigestPref!): AccountProfile!
   publishCreation(kind: CreationKind!, id: String!, content: String!, format: ContentFormat!, entry: JSON): PublishedCreation!
-  createChallenge(defender: String!, entry: String!, defenderEntry: String!, map: String): QueuedChallenge!
+  createChallenge(bot: String!, against: String!, map: String!): String!
   triggerDaily: Boolean!
 }
 

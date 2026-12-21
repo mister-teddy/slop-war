@@ -23,6 +23,8 @@ const ATTEMPTS: u32 = 4;
 /// Catalog of an owner's published bots and races, at the root of their branch (`CATALOG_FILE` in @slopwar/api).
 const CATALOG_FILE: &str = "index.json";
 const LEDGER: &str = "ledger";
+/// `HOUSE_OWNER` in @slopwar/api: anyone may field their bots.
+const HOUSE_OWNER: &str = "mister-teddy";
 
 pub type ApiSchema = Schema<QueryRoot, MutationRoot, EmptySubscription>;
 
@@ -229,17 +231,6 @@ pub struct PublishedCreation {
     pub branch: String,
     pub path: String,
     pub url: String,
-}
-
-#[derive(SimpleObject)]
-pub struct QueuedChallenge {
-    pub id: String,
-    pub challenger: String,
-    pub defender: String,
-    pub challenger_entry: String,
-    pub defender_entry: String,
-    pub map: Option<String>,
-    pub created_at: String,
 }
 
 #[derive(SimpleObject)]
@@ -453,27 +444,23 @@ impl MutationRoot {
         Err(to_gql_error(ApiError::conflict("too many concurrent writes, try again")))
     }
 
-    /// Queue an async arena challenge onto `ledger:queue/challenges/<ulid>.json`.
-    async fn create_challenge(
-        &self,
-        ctx: &Context<'_>,
-        defender: String,
-        entry: String,
-        defender_entry: String,
-        map: Option<String>,
-    ) -> GqlResult<QueuedChallenge> {
+    /// Queue `bot` (yours or a house bot) against another player's `against`, both pinned `owner/id@version`,
+    /// onto `ledger:queue/challenges/<ulid>.json`. Returns the challenge id.
+    async fn create_challenge(&self, ctx: &Context<'_>, bot: String, against: String, map: String) -> GqlResult<String> {
         let s = shared(ctx)?;
         let handle = require_user(ctx)?;
         require_github(s)?;
-        let defender = defender.trim().to_lowercase();
-        if !validate::entry_ref(&entry) || !validate::entry_ref(&defender_entry) {
-            return Err(to_gql_error(ApiError::bad_request("entries look like bots/<id> or bots/<id>/v<n> (also races/, units/)")));
+        let (Some(mine), Some(theirs)) = (validate::bot_ref(&bot), validate::bot_ref(&against)) else {
+            return Err(to_gql_error(ApiError::bad_request("bots look like owner/id@version")));
+        };
+        if mine.0 != handle && mine.0 != HOUSE_OWNER {
+            return Err(to_gql_error(ApiError::forbidden("field your own bot or a house bot")));
         }
-        if map.as_deref().is_some_and(|m| !validate::creation_id(m)) {
-            return Err(to_gql_error(ApiError::bad_request("invalid map id")));
-        }
-        if defender == handle {
+        if theirs.0 == handle {
             return Err(to_gql_error(ApiError::bad_request("you can't challenge yourself")));
+        }
+        if !validate::creation_id(&map) {
+            return Err(to_gql_error(ApiError::bad_request("invalid map id")));
         }
         let me = s
             .db
@@ -484,22 +471,16 @@ impl MutationRoot {
         if !me.email_verified {
             return Err(to_gql_error(ApiError::forbidden("verify your email before challenging other players")));
         }
-        if !validate::handle(&defender) || s.db.user(&defender).await.map_err(|e| to_gql_error(ApiError::from(e)))?.is_none() {
-            return Err(to_gql_error(ApiError::not_found("no such player")));
+        for (owner, id, version) in [mine, theirs] {
+            let file = format!("bots/{id}/v{version}.ts");
+            if s.github.read_file(&user_branch(owner), &file).await.map_err(|e| to_gql_error(ApiError::from(e)))?.is_none() {
+                return Err(to_gql_error(ApiError::not_found(format!("no bot {owner}/{id}@{version}"))));
+            }
         }
 
         let id = ulid::Ulid::generate().to_string();
-        let created_at = now_iso();
-        let challenge = json!({
-            "id": id,
-            "challenger": handle,
-            "defender": defender,
-            "challenger_entry": entry,
-            "defender_entry": defender_entry,
-            "map": map,
-            "created_at": created_at,
-        });
-        let content = serde_json::to_vec_pretty(&challenge).map_err(|e| to_gql_error(ApiError::from(e)))?;
+        let content = serde_json::to_vec_pretty(&json!({ "challenger": handle, "bots": [bot, against], "map": map }))
+            .map_err(|e| to_gql_error(ApiError::from(e)))?;
         let path = format!("queue/challenges/{id}.json");
         s.github
             .ensure_branch(
@@ -511,21 +492,11 @@ impl MutationRoot {
         for attempt in 0..ATTEMPTS {
             match s
                 .github
-                .create_file(LEDGER, &path, &content, &format!("challenge: {handle} vs {defender}"), &handle)
+                .create_file(LEDGER, &path, &content, &format!("challenge: {bot} vs {against}"), &handle)
                 .await
                 .map_err(|e| to_gql_error(ApiError::from(e)))?
             {
-                Write::Created => {
-                    return Ok(QueuedChallenge {
-                        id,
-                        challenger: handle,
-                        defender,
-                        challenger_entry: entry,
-                        defender_entry,
-                        map,
-                        created_at,
-                    });
-                }
+                Write::Created => return Ok(id),
                 Write::Exists => return Err(to_gql_error(ApiError::conflict("duplicate challenge id"))),
                 Write::Conflict => backoff(attempt).await,
             }

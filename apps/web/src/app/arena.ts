@@ -6,8 +6,8 @@ import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
 import { parseReplay } from '@slopwar/engine/replay.ts';
-import { isHouse, type RaceCatalogEntry } from '@slopwar/api';
-import { START_ELO, simulateInstantMatch, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
+import { START_ELO, isHouse, type RaceCatalogEntry } from '@slopwar/api';
+import { simulateInstantMatch, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
 import { userCatalog } from '../net/content.ts';
 import { botAvatar, botTip } from '../components/bot-avatar.ts';
 import type { App } from './app.ts';
@@ -128,12 +128,12 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
         err = '';
         renderModal();
         try {
-          const res = await app.arena.sendChallenge({ defender: target.owner, entry: myBot.entry, defender_entry: target.entry, map: mapId });
+          const id = await app.arena.sendChallenge(myBot.ref, target.ref, mapId);
           app.audio.ui('complete');
           busy = false;
           close(true);
           tab = 'history';
-          showToast(`Challenge #${res.id.slice(-6)} sent to @${target.owner}`, 'ok');
+          showToast(`Challenge #${id.slice(-6)} sent to @${target.owner}`, 'ok');
           void refresh(true);
         } catch (e) {
           busy = false;
@@ -151,8 +151,8 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
         try {
           const handle = myHandle ?? (app.settings.name || 'commander').toLowerCase().replace(/[^a-z0-9-]/g, '-');
           const match = await simulateInstantMatch({
-            challenger: { handle, name: myBot.name, entry: myBot.entry, race: myRace, bot: myBot.ref },
-            defender: { handle: target.owner, name: target.name, entry: target.entry, race: theirRace, bot: target.ref },
+            challenger: { handle, name: myBot.name, race: myRace, bot: myBot.ref },
+            defender: { handle: target.owner, name: target.name, race: theirRace, bot: target.ref },
             mapId,
             gameVersion: BUILD,
             onProgress: (f) => {
@@ -265,11 +265,11 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
     let preview: { el: HTMLElement; dispose: () => void } | null = null;
 
     const show = (b: ArenaBot) => {
-      if (shownBot === b.entry + b.owner && detail.childElementCount) return;
-      shownBot = b.entry + b.owner;
+      if (shownBot === b.ref && detail.childElementCount) return;
+      shownBot = b.ref;
       preview?.dispose();
       const portrait = h('div', { class: 'bot-portrait' }, avatar(b, 1, 120));
-      const last = matches.find((m) => [m.challenger, m.defender].some((x) => x.handle === b.owner && x.entry === b.entry));
+      const last = matches.find((m) => [m.challenger, m.defender].some((x) => x.bot === b.ref));
       preview = last ? replayPreview(() => matchReplay(app, last), () => preview?.el.replaceWith(portrait)) : null;
       detail.replaceChildren(
         preview?.el ?? portrait,
@@ -322,7 +322,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
         list.replaceChildren(h('div', { class: 'card empty-box' }, icon('search', 28)));
         return;
       }
-      const i = shown.findIndex((b) => b.entry + b.owner === shownBot);
+      const i = shown.findIndex((b) => b.ref === shownBot);
       (rows[i] ?? rows[0])!.click();
     };
     renderList();

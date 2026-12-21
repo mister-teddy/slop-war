@@ -1,12 +1,13 @@
 // Arena API client (talks to services/api Lambda), public ledger reader (GitHub ledger
 // branch), the house bots, and a local instant-match simulator for any published bots.
 
+import { matchWinner } from '@slopwar/engine/bot-bridge.ts';
 import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { BOT_COLORS, HOUSE_OWNER, catalogRef, formatRef, type BotCatalogEntry, type BotColor } from '@slopwar/api';
+import { BOT_COLORS, HOUSE_OWNER, START_ELO, catalogRef, formatRef, type BotCatalogEntry, type BotColor } from '@slopwar/api';
 import { houseBots, setPublishedBots, startGame } from './content.ts';
 import {
   TranscriptRecorder,
@@ -17,7 +18,7 @@ import {
 } from '@slopwar/engine/replay.ts';
 
 const AUTH_KEY = 'slop-war:auth';
-const LOCAL_MATCHES_KEY = 'slop-war:arena-matches';
+const LOCAL_MATCHES_KEY = 'slop-war:arena-matches:2';
 const PENDING_KEY = 'slop-war:pending-takeover';
 
 const DEFAULT_LEDGER = 'https://raw.githubusercontent.com/mister-teddy/slop-war/ledger';
@@ -38,8 +39,6 @@ export interface AccountProfile {
 }
 
 export interface ArenaBot {
-  /** e.g. "bots/rush/v1" */
-  entry: string;
   /** pinned `owner/id@version`, how a game loads it */
   ref: string;
   id: string;
@@ -60,17 +59,23 @@ export interface ArenaBot {
   version?: number;
 }
 
-/** Rating every bot starts from. */
-export const START_ELO = 1200;
 const isBotColor = (c: unknown): c is BotColor => BOT_COLORS.includes(c as BotColor);
+
+export interface ArenaSide {
+  handle: string;
+  /** pinned `owner/id@version` */
+  bot: string;
+  name: string;
+  race: RaceId;
+}
 
 export interface ArenaMatch {
   id: string;
   date: string;
   map: string;
   durationSec: number;
-  challenger: { handle: string; entry: string; name: string; race: RaceId };
-  defender: { handle: string; entry: string; name: string; race: RaceId };
+  challenger: ArenaSide;
+  defender: ArenaSide;
   /** 0 = challenger won, 1 = defender won, -1 = draw */
   winner: number;
   eloDelta?: number;
@@ -96,7 +101,6 @@ export function builtinArenaBots(): ArenaBot[] {
   return houseBots().map((b) => {
     return {
       id: b.id,
-      entry: `bots/${b.id}/v${b.version}`,
       ref: catalogRef(HOUSE_OWNER, b),
       name: b.name,
       owner: HOUSE_OWNER,
@@ -422,27 +426,14 @@ export class ArenaClient {
     return data.publishCreation;
   }
 
-  async sendChallenge(req: {
-    defender: string;
-    entry: string;
-    defender_entry: string;
-    map?: string;
-  }): Promise<{ id: string; created_at: string }> {
-    const data = await this.gql<{ createChallenge: { id: string; createdAt: string } }>(
-      `mutation CreateChallenge($defender: String!, $entry: String!, $defenderEntry: String!, $map: String) {
-        createChallenge(defender: $defender, entry: $entry, defenderEntry: $defenderEntry, map: $map) {
-          id createdAt
-        }
-      }`,
-      {
-        defender: req.defender,
-        entry: req.entry,
-        defenderEntry: req.defender_entry,
-        map: req.map ?? null,
-      },
+  /** Queues `bot` against `against` (both `owner/id@version`) for the next daily run; returns the challenge id. */
+  async sendChallenge(bot: string, against: string, map: string): Promise<string> {
+    const data = await this.gql<{ createChallenge: string }>(
+      `mutation CreateChallenge($bot: String!, $against: String!, $map: String!) { createChallenge(bot: $bot, against: $against, map: $map) }`,
+      { bot, against, map },
       true,
     );
-    return { id: data.createChallenge.id, created_at: data.createChallenge.createdAt };
+    return data.createChallenge;
   }
 
   /** Fetch public registry + match history from GitHub ledger, merged with built-in bots & local sims. */
@@ -542,10 +533,8 @@ function normalizeRemoteBot(raw: unknown): ArenaBot | null {
   const race = r.race ? (String(r.race) as RaceId) : null;
   if (!owner || !id || (race && !RACES[race])) return null;
   const version = typeof r.version === 'number' ? r.version : 1;
-  const entry = String(r.entry ?? `bots/${id}/v${version}`);
   return {
     id,
-    entry,
     ref: formatRef({ owner, id, version }),
     name: String(r.name ?? id),
     owner,
@@ -568,33 +557,23 @@ function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
   const r = raw as Record<string, unknown>;
   const id = String(r.id ?? '').trim();
   if (!id) return null;
-  const c = (r.challenger ?? {}) as Record<string, unknown>;
-  const d = (r.defender ?? {}) as Record<string, unknown>;
-  const cRace = (RACES[String(c.race)] ? String(c.race) : RACE_IDS[0]) as RaceId;
-  const dRace = (RACES[String(d.race)] ? String(d.race) : RACE_IDS[1] ?? RACE_IDS[0]) as RaceId;
+  const side = (v: unknown, fallback: RaceId): ArenaSide => {
+    const x = (v ?? {}) as Record<string, unknown>;
+    return { handle: String(x.handle), bot: String(x.bot), name: seatName(x.name, String(x.handle)), race: (RACES[String(x.race)] ? String(x.race) : fallback) as RaceId };
+  };
   return {
     id,
-    date: String(r.date ?? r.created_at ?? new Date().toISOString()),
+    date: String(r.date),
     map: String(r.map ?? MAPS[0].id),
-    durationSec: Number(r.duration_sec ?? r.durationSec ?? 0),
-    challenger: {
-      handle: String(c.handle ?? r.challenger_handle ?? 'challenger'),
-      entry: String(c.entry ?? r.challenger_entry ?? 'bots/default'),
-      name: seatName(c.name ?? c.handle, 'Challenger'),
-      race: cRace,
-    },
-    defender: {
-      handle: String(d.handle ?? r.defender_handle ?? 'defender'),
-      entry: String(d.entry ?? r.defender_entry ?? 'bots/default'),
-      name: seatName(d.name ?? d.handle, 'Defender'),
-      race: dRace,
-    },
+    durationSec: Number(r.durationSec ?? 0),
+    challenger: side(r.challenger, RACE_IDS[0]!),
+    defender: side(r.defender, RACE_IDS[1] ?? RACE_IDS[0]!),
     winner: typeof r.winner === 'number' ? r.winner : -1,
-    eloDelta: typeof r.elo_delta === 'number' ? r.elo_delta : typeof r.eloDelta === 'number' ? r.eloDelta : undefined,
-    summary: String(r.summary ?? 'Arena match completed.'),
+    eloDelta: typeof r.eloDelta === 'number' ? r.eloDelta : undefined,
+    summary: String(r.summary ?? ''),
     milestones: Array.isArray(r.milestones) ? (r.milestones as ReplayMilestone[]) : [],
-    turningPointTick: typeof r.turning_point_tick === 'number' ? r.turning_point_tick : typeof r.turningPointTick === 'number' ? r.turningPointTick : undefined,
-    replayUrl: typeof r.replay_url === 'string' ? r.replay_url : typeof r.replayUrl === 'string' ? r.replayUrl : undefined,
+    turningPointTick: typeof r.turningPointTick === 'number' ? r.turningPointTick : undefined,
+    replayUrl: typeof r.replayUrl === 'string' ? r.replayUrl : undefined,
     source: 'official',
   };
 }
@@ -602,8 +581,8 @@ function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
 // ------------------------------------------------------------------ instant browser match sim
 
 export interface InstantMatchOptions {
-  challenger: { handle: string; name: string; entry: string; race: RaceId; bot: string };
-  defender: { handle: string; name: string; entry: string; race: RaceId; bot: string };
+  challenger: ArenaSide;
+  defender: ArenaSide;
   mapId: string;
   gameVersion: string;
   maxMinutes?: number;
@@ -637,16 +616,7 @@ export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<A
   }
 
   // If max time reached without knockout, decide winner by score (army kills + resources)
-  let winner = g.winners.length === 1 ? g.winners[0]! : -1;
-  if (winner < 0 && g.players.length === 2) {
-    const score = (idx: number) => {
-      const p = g.players[idx]!;
-      return p.stats.unitsKilled * 60 + p.stats.buildingsKilled * 150 + p.stats.mineralsGathered + p.stats.gasGathered * 1.5;
-    };
-    const s0 = score(0);
-    const s1 = score(1);
-    if (s0 !== s1) winner = s0 > s1 ? 0 : 1;
-  }
+  const winner = matchWinner(g);
 
   const id = `sim-${Date.now().toString(36)}-${(seed & 0xffff).toString(36)}`;
   const tp = rec.turningPointTick(g.tick);
@@ -657,8 +627,6 @@ export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<A
       matchId: id,
       challengerHandle: opts.challenger.handle,
       defenderHandle: opts.defender.handle,
-      challengerEntry: opts.challenger.entry,
-      defenderEntry: opts.defender.entry,
       turningPointTick: tp,
       summary,
     },
@@ -670,18 +638,8 @@ export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<A
     date: replay.date,
     map: opts.mapId,
     durationSec: Math.floor(g.time),
-    challenger: {
-      handle: opts.challenger.handle,
-      entry: opts.challenger.entry,
-      name: opts.challenger.name,
-      race: opts.challenger.race,
-    },
-    defender: {
-      handle: opts.defender.handle,
-      entry: opts.defender.entry,
-      name: opts.defender.name,
-      race: opts.defender.race,
-    },
+    challenger: opts.challenger,
+    defender: opts.defender,
     winner,
     summary,
     milestones: rec.milestones,

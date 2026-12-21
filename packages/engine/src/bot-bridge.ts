@@ -1179,6 +1179,13 @@ export interface BotMatchSeat {
   driver: BotDriver;
 }
 
+/** The last player standing, else at the time limit the bigger army and economy; -1 is a draw. */
+export function matchWinner(g: Game): number {
+  if (g.winners.length === 1) return g.winners[0]!;
+  const [a, b] = g.players.map((p) => p.stats.unitsKilled * 60 + p.stats.buildingsKilled * 150 + p.stats.mineralsGathered + p.stats.gasGathered * 1.5) as [number, number];
+  return a === b ? -1 : a > b ? 0 : 1;
+}
+
 export interface BotMatchResult {
   game: Game;
   replay: ReplayFile;

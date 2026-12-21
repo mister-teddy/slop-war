@@ -44,14 +44,12 @@ pub fn kind_dir(kind: &str) -> Option<&'static str> {
     }
 }
 
-/// A reference to published content: `<races|units|bots>/<id>` or `.../<id>/v<n>`.
-pub fn entry_ref(s: &str) -> bool {
-    let parts: Vec<&str> = s.split('/').collect();
-    match parts.as_slice() {
-        [kind, id] => kind_dir(kind) == Some(*kind) && creation_id(id),
-        [kind, id, v] => kind_dir(kind) == Some(*kind) && creation_id(id) && version_of(&format!("{v}.json")).is_some(),
-        _ => false,
-    }
+/// A pinned bot, `owner/id@version` (`formatRef` in @slopwar/api).
+pub fn bot_ref(s: &str) -> Option<(&str, &str, u32)> {
+    let (owner, rest) = s.split_once('/')?;
+    let (id, v) = rest.split_once('@')?;
+    let version = version_of(&format!("v{v}.ts"))?;
+    (handle(owner) && creation_id(id)).then_some((owner, id, version))
 }
 
 /// `v3.json` / `v3.ts` -> 3.
@@ -116,11 +114,10 @@ mod tests {
         assert_eq!(version_of("v0.json"), None);
         assert_eq!(version_of("v01.json"), None);
         assert_eq!(version_of("README.md"), None);
-        assert!(entry_ref("bots/rush"));
-        assert!(entry_ref("races/birds/v3"));
-        assert!(!entry_ref("bot/rush"));
-        assert!(!entry_ref("bots/../x"));
-        assert!(!entry_ref("bots/rush/latest"));
+        assert_eq!(bot_ref("amber-wren/sky-talon@3"), Some(("amber-wren", "sky-talon", 3)));
+        assert_eq!(bot_ref("bots/rush/v1"), None);
+        assert_eq!(bot_ref("a/../x@1"), None);
+        assert_eq!(bot_ref("amber-wren/rush@0"), None);
     }
 
     #[test]

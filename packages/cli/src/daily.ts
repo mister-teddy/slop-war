@@ -3,22 +3,18 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOUSE_OWNER } from '@slopwar/api';
-import { TICK_RATE, runBotMatch, type BotMatchSeat, type PlayerStats, type ReplayMilestone } from '@slopwar/engine';
+import { START_ELO, parseRef } from '@slopwar/api';
+import { TICK_RATE, matchWinner, runBotMatch, type BotMatchSeat, type ReplayMilestone } from '@slopwar/engine';
 
+/** `queue/challenges/<id>.json`, written by the API's createChallenge: two pinned bot refs. */
 interface Challenge {
-  id: string;
   challenger: string;
-  defender: string;
-  challenger_entry: string;
-  defender_entry: string;
-  map: string | null;
-  created_at: string;
+  bots: [string, string];
+  map: string;
 }
 
 interface Side {
   handle: string;
-  entry: string;
   bot: string;
   name: string;
   race: string;
@@ -32,7 +28,7 @@ export interface LedgerMatch {
   challenger: Side;
   defender: Side;
   /** 0 = challenger won, 1 = defender won, -1 = draw */
-  winner: 0 | 1 | -1;
+  winner: number;
   eloDelta: number;
   summary: string;
   milestones: ReplayMilestone[];
@@ -40,11 +36,10 @@ export interface LedgerMatch {
   replayUrl: string;
 }
 
-interface RegistryBot {
+interface Rating {
   owner: string;
   id: string;
   version: number;
-  entry: string;
   name: string;
   race: string;
   elo: number;
@@ -52,10 +47,8 @@ interface RegistryBot {
   losses: number;
 }
 
-const START_ELO = 1200;
 const K = 32;
 const MAX_INDEX = 500;
-const DEFAULT_MAP = 'twin-craters';
 
 const readJson = <T>(file: string, fallback: T): T => (existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as T) : fallback);
 const writeJson = (file: string, v: unknown) => {
@@ -63,113 +56,75 @@ const writeJson = (file: string, v: unknown) => {
   writeFileSync(file, `${JSON.stringify(v, null, 2)}\n`);
 };
 
-/** `bots/<id>` or `bots/<id>/v<n>` of `owner` as a seat spec: `owner/id[@n]`. */
-function botSpec(owner: string, entry: string): string | null {
-  const m = /^bots\/([a-z0-9-]+)(?:\/v(\d+))?$/.exec(entry);
-  return m ? `${owner}/${m[1]}${m[2] ? `@${m[2]}` : ''}` : null;
-}
-
 function seedOf(id: string): number {
   let h = 2166136261;
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return (h >>> 0) % 0x7fffffff || 7;
 }
 
-/** A timeout goes to the bigger army and economy, as in the browser's Instant match. */
-function onScore(stats: PlayerStats[]): 0 | 1 | -1 {
-  const [a, b] = stats.map((s) => s.unitsKilled * 60 + s.buildingsKilled * 150 + s.mineralsGathered + s.gasGathered * 1.5) as [number, number];
-  return a === b ? -1 : a > b ? 0 : 1;
-}
-
-/** A house bot is entered as `bots/<id>/v<n>` under the player's own handle. */
-async function seatOrHouse(seat: (spec: string, idx: number) => Promise<BotMatchSeat>, spec: string, idx: number): Promise<BotMatchSeat> {
-  try {
-    return await seat(spec, idx);
-  } catch (e) {
-    const house = spec.replace(/^[^/]+\//, `${HOUSE_OWNER}/`);
-    if (house === spec) throw e;
-    return seat(house, idx);
-  }
-}
-
-export async function playQueue(
-  ledger: string,
-  rawBase: string,
-  seat: (spec: string, idx: number) => Promise<BotMatchSeat>,
-): Promise<LedgerMatch[]> {
-  const qdir = join(ledger, 'queue/challenges');
-  const files = existsSync(qdir) ? readdirSync(qdir).filter((f) => f.endsWith('.json')).sort() : [];
+/** Plays and removes every queued challenge: one that can't be played is dropped with its reason. */
+export async function playQueue(ledger: string, rawBase: string, seat: (ref: string, idx: number) => Promise<BotMatchSeat>): Promise<LedgerMatch[]> {
+  const queue = join(ledger, 'queue/challenges');
   const indexFile = join(ledger, 'matches/index.json');
-  const regFile = join(ledger, 'registry.json');
+  const ratingsFile = join(ledger, 'registry.json');
   const index = readJson<{ matches: LedgerMatch[] }>(indexFile, { matches: [] });
-  const registry = readJson<{ bots: RegistryBot[] }>(regFile, { bots: [] });
-  const played: LedgerMatch[] = [];
+  const ratings = readJson<{ bots: Rating[] }>(ratingsFile, { bots: [] });
 
-  for (const f of files) {
-    const c = readJson<Challenge>(join(qdir, f), null as unknown as Challenge);
-    const specs = [botSpec(c.challenger, c.challenger_entry), botSpec(c.defender, c.defender_entry)];
-    // TODO: unit and race entries need a house bot flying the composed race, and replays that can rebuild it.
-    if (!specs[0] || !specs[1]) {
-      console.log(`waiting ${c.id}: ${c.challenger_entry} vs ${c.defender_entry}`);
-      continue;
+  const rating = (s: Side): Rating => {
+    const { owner, id, version } = parseRef(s.bot)!;
+    let r = ratings.bots.find((b) => b.owner === owner && b.id === id);
+    if (!r) ratings.bots.push((r = { owner, id, version, name: s.name, race: s.race, elo: START_ELO, wins: 0, losses: 0 }));
+    return Object.assign(r, { version, name: s.name, race: s.race });
+  };
+
+  const play = async (id: string, c: Challenge): Promise<LedgerMatch> => {
+    const seats = [await seat(c.bots[0], 0), await seat(c.bots[1], 1)];
+    const r = runBotMatch({ mapId: c.map, seed: seedOf(id), seats, matchId: id });
+    const winner = matchWinner(r.game);
+    const [challenger, defender] = seats.map((s, i): Side => ({ handle: i === 0 ? c.challenger : parseRef(s.bot)!.owner, bot: s.bot, name: s.name, race: s.race })) as [Side, Side];
+    const rated = [rating(challenger), rating(defender)] as const;
+    const expected = 1 / (1 + 10 ** ((rated[1].elo - rated[0].elo) / 400));
+    const eloDelta = Math.round(K * ((winner === 0 ? 1 : winner === 1 ? 0 : 0.5) - expected));
+    rated[0].elo += eloDelta;
+    rated[1].elo -= eloDelta;
+    if (winner >= 0) {
+      rated[winner]!.wins++;
+      rated[1 - winner]!.losses++;
     }
+    writeJson(join(ledger, `replays/${id}.replay.json`), r.replay);
+    return {
+      id,
+      date: new Date().toISOString(),
+      map: c.map,
+      durationSec: Math.floor(r.ticks / TICK_RATE),
+      challenger,
+      defender,
+      winner,
+      eloDelta,
+      summary: r.replay.meta?.summary ?? '',
+      milestones: r.replay.milestones ?? [],
+      turningPointTick: r.replay.meta?.turningPointTick ?? 0,
+      replayUrl: `${rawBase}/replays/${id}.replay.json`,
+    };
+  };
+
+  const played: LedgerMatch[] = [];
+  for (const f of existsSync(queue) ? readdirSync(queue).sort() : []) {
+    const id = f.replace(/\.json$/, '');
     try {
-      const seats = [await seatOrHouse(seat, specs[0], 0), await seatOrHouse(seat, specs[1], 1)];
-      const map = c.map ?? DEFAULT_MAP;
-      const r = runBotMatch({ mapId: map, seed: seedOf(c.id), seats, matchId: c.id });
-      const winner = r.winners.length === 1 ? (r.winners[0] as 0 | 1) : onScore(r.game.players.map((p) => p.stats));
-      const side = (i: 0 | 1): Side => ({
-        handle: i === 0 ? c.challenger : c.defender,
-        entry: i === 0 ? c.challenger_entry : c.defender_entry,
-        bot: seats[i]!.bot,
-        name: seats[i]!.name,
-        race: seats[i]!.race,
-      });
-      const sides = [side(0), side(1)] as const;
-      const rated = sides.map((s) => {
-        const [owner, rest] = s.bot.split('/') as [string, string];
-        const [id, v] = rest.split('@') as [string, string];
-        let b = registry.bots.find((x) => x.owner === owner && x.id === id);
-        if (!b) registry.bots.push((b = { owner, id, version: 1, entry: '', name: '', race: s.race, elo: START_ELO, wins: 0, losses: 0 }));
-        Object.assign(b, { version: Number(v), entry: `bots/${id}/v${v}`, name: s.name.replace(/ \(.*\)$/, ''), race: s.race });
-        return b;
-      });
-      const expected = 1 / (1 + 10 ** ((rated[1]!.elo - rated[0]!.elo) / 400));
-      const delta = Math.round(K * ((winner === 0 ? 1 : winner === 1 ? 0 : 0.5) - expected));
-      rated[0]!.elo += delta;
-      rated[1]!.elo -= delta;
-      if (winner >= 0) {
-        rated[winner]!.wins++;
-        rated[1 - winner]!.losses++;
-      }
-      writeJson(join(ledger, `replays/${c.id}.replay.json`), r.replay);
-      const m: LedgerMatch = {
-        id: c.id,
-        date: new Date().toISOString(),
-        map,
-        durationSec: Math.floor(r.ticks / TICK_RATE),
-        challenger: sides[0],
-        defender: sides[1],
-        winner,
-        eloDelta: delta,
-        summary: r.replay.meta?.summary ?? '',
-        milestones: r.replay.milestones ?? [],
-        turningPointTick: r.replay.meta?.turningPointTick ?? 0,
-        replayUrl: `${rawBase}/replays/${c.id}.replay.json`,
-      };
+      const m = await play(id, readJson<Challenge>(join(queue, f), null!));
       played.push(m);
-      index.matches.unshift(m);
-      console.log(`played ${c.id}: ${sides[0].bot} vs ${sides[1].bot} -> ${winner}`);
+      console.log(`played ${id}: ${m.challenger.bot} vs ${m.defender.bot} -> ${m.winner}`);
     } catch (e) {
-      console.error(`skipped ${c.id}: ${(e as Error).message}`);
+      console.error(`dropped ${id}: ${(e as Error).message}`);
     }
-    rmSync(join(qdir, f));
+    rmSync(join(queue, f));
   }
 
-  index.matches = index.matches.slice(0, MAX_INDEX);
-  registry.bots.sort((a, b) => b.elo - a.elo);
+  index.matches = [...played].reverse().concat(index.matches).slice(0, MAX_INDEX);
+  ratings.bots.sort((a, b) => b.elo - a.elo);
   writeJson(indexFile, index);
-  writeJson(regFile, registry);
+  writeJson(ratingsFile, ratings);
   return played;
 }
 
@@ -232,12 +187,11 @@ export function digest(handle: string, matches: LedgerMatch[], site: string, uns
   const [w, l, d] = [count('win'), count('loss'), count('draw')];
   const net = rows.reduce((a, r) => a + r.elo, 0);
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
-  const bot = (s: Side) => s.name.replace(/ \(.*\)$/, '');
   const subject = `⚔️ ${w}W ${l}L${d ? ` ${d}D` : ''} · ${sign(net)} Elo`;
   const text = [
     `${w} wins, ${l} losses, ${d} draws (${sign(net)} Elo)`,
     '',
-    ...rows.map((r) => `${r.res === 'win' ? '🏆' : r.res === 'loss' ? '💀' : '🤝'} ${bot(r.mine)} vs ${bot(r.theirs)} @${r.theirs.handle} ${clock(r.m.durationSec)} ${sign(r.elo)}\n  ▶ ${r.watch}`),
+    ...rows.map((r) => `${r.res === 'win' ? '🏆' : r.res === 'loss' ? '💀' : '🤝'} ${r.mine.name} vs ${r.theirs.name} @${r.theirs.handle} ${clock(r.m.durationSec)} ${sign(r.elo)}\n  ▶ ${r.watch}`),
     '',
     `Unsubscribe: ${unsub}`,
   ].join('\n');
@@ -253,7 +207,7 @@ export function digest(handle: string, matches: LedgerMatch[], site: string, uns
 <td style="font-size:11px;font-weight:700;letter-spacing:3px;color:${color}">${icon} ${label}</td>
 <td align="right" style="${MONO};font-size:12px;color:${C.muted}">⏱️ ${clock(r.m.durationSec)} &nbsp; <span style="color:${r.elo >= 0 ? C.win : C.loss};font-weight:700">${sign(r.elo)}</span></td>
 </tr></table>
-<div style="margin-top:8px;font-size:16px;color:${C.text}"><span style="font-size:20px">${RACE_ICON[r.mine.race] ?? '⚔️'}</span> <b>${esc(bot(r.mine))}</b> <span style="color:${C.muted};font-size:12px">&nbsp;vs&nbsp;</span> <span style="font-size:20px">${RACE_ICON[r.theirs.race] ?? '⚔️'}</span> <b>${esc(bot(r.theirs))}</b> <span style="color:${C.muted};font-size:12px">@${esc(r.theirs.handle)}</span></div>
+<div style="margin-top:8px;font-size:16px;color:${C.text}"><span style="font-size:20px">${RACE_ICON[r.mine.race] ?? '⚔️'}</span> <b>${esc(r.mine.name)}</b> <span style="color:${C.muted};font-size:12px">&nbsp;vs&nbsp;</span> <span style="font-size:20px">${RACE_ICON[r.theirs.race] ?? '⚔️'}</span> <b>${esc(r.theirs.name)}</b> <span style="color:${C.muted};font-size:12px">@${esc(r.theirs.handle)}</span></div>
 ${timeline(r.m, r.me)}
 <a href="${r.watch}" style="display:inline-block;margin-top:8px;padding:7px 16px;background:${C.gold};color:#1a1204;font-weight:700;font-size:12px;letter-spacing:2px;text-decoration:none;border-radius:3px">▶ WATCH</a>
 </td></tr></table>

@@ -63,8 +63,6 @@ export interface ReplayMeta {
   stateHash?: number;
   challengerHandle?: string;
   defenderHandle?: string;
-  challengerEntry?: string;
-  defenderEntry?: string;
   /** tick right before the decisive clash (ideal for "Take Control") */
   turningPointTick?: number;
   summary?: string;
