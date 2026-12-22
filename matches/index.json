@@ -2,21 +2,24 @@
   "matches": [
     {
       "id": "01M9EQXD9Z17E360RH9JGYA3JC",
+      "kind": "ranked",
       "date": "2026-12-10T07:43:33.207Z",
       "map": "twin-craters",
       "durationSec": 965,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@3",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -26,
       "summary": "Moss Vanguard (Plants) won in 16m05s — decisive moment at 14:16: Sky Talon (Birds) lost a Nest!.",
@@ -259,21 +262,24 @@
     },
     {
       "id": "01M9EQXCAQPSGNXE3ZAF9G2R89",
+      "kind": "ranked",
       "date": "2026-12-10T07:42:51.582Z",
       "map": "frostline",
       "durationSec": 1041,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -13,
       "summary": "Captain (Bears) won in 17m21s — decisive moment at 11:28: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -561,21 +567,24 @@
     },
     {
       "id": "01M9EQXBBFEEBDE3NM2CR2SZ73",
+      "kind": "ranked",
       "date": "2026-12-10T07:42:06.828Z",
       "map": "frostline",
       "durationSec": 713,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@3",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 10,
       "summary": "Sky Talon (Birds) won in 11m53s — decisive moment at 10:57: Captain (Bears) lost a Grand Lodge!.",
@@ -800,21 +809,24 @@
     },
     {
       "id": "01M99Y9HYC5638E7ZBC5W5P0MX",
+      "kind": "ranked",
       "date": "2026-12-08T06:21:39.672Z",
       "map": "frostline",
       "durationSec": 436,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@2",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@2",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@2",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -5,
       "summary": "Sky Talon (Birds) won in 7m16s — decisive moment at 6:35: Reef Surge (Fish) lost a Coral Throne!.",
@@ -940,21 +952,24 @@
     },
     {
       "id": "01M99XHDJDXNX6GKVCDSBT9QH7",
+      "kind": "ranked",
       "date": "2026-12-08T06:21:28.288Z",
       "map": "frostline",
       "durationSec": 641,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/prism-reef@1",
-        "name": "Prism Reef (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 21,
       "summary": "Prism Reef (Fish) won in 10m41s — decisive moment at 9:53: Crimson Tide (Fish) lost a Coral Throne!.",
@@ -1107,21 +1122,24 @@
     },
     {
       "id": "01M99XH2TNMKPPV6TDTDHD1F4M",
+      "kind": "ranked",
       "date": "2026-12-08T06:21:09.983Z",
       "map": "twin-craters",
       "durationSec": 527,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -10,
       "summary": "Forge Pack (Bears) won in 8m47s — decisive moment at 8:24: Ember Swarm (Bugs) lost a Brood Lair!.",
@@ -1229,21 +1247,24 @@
     },
     {
       "id": "01M99WKA2TDG7PWETM4XRQP68C",
+      "kind": "ranked",
       "date": "2026-12-08T06:20:58.597Z",
       "map": "twin-craters",
       "durationSec": 490,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@2",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@2",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -5,
       "summary": "Sky Talon (Birds) won in 8m10s — decisive moment at 6:34: Reef Surge (Fish) lost a Coral Throne!.",
@@ -1378,21 +1399,24 @@
     },
     {
       "id": "01M99VZ5T6Q5HEPM4KSQGZGAGQ",
+      "kind": "ranked",
       "date": "2026-12-08T06:20:43.931Z",
       "map": "twin-craters",
       "durationSec": 803,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/prism-reef@1",
-        "name": "Prism Reef (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Vine Raid (Plants) won in 13m23s — decisive moment at 8:56: Vine Raid (Plants) lost a Sunbloom Heart!.",
@@ -1554,21 +1578,24 @@
     },
     {
       "id": "01M99V98G2VPNSJF908QCSYGN8",
+      "kind": "ranked",
       "date": "2026-12-08T06:20:17.778Z",
       "map": "twin-craters",
       "durationSec": 798,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 20,
       "summary": "Moss Vanguard (Plants) won in 13m18s — decisive moment at 11:52: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -1748,21 +1775,24 @@
     },
     {
       "id": "01M99V8VST1PMW4MN5M1PAG69P",
+      "kind": "ranked",
       "date": "2026-12-08T06:19:45.504Z",
       "map": "frostline",
       "durationSec": 674,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "fern-viper",
-        "bot": "fern-viper/viper-brood@1",
-        "name": "Viper Brood (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Moss Vanguard (Plants) won in 11m14s — decisive moment at 10:40: Viper Brood (Bugs) lost a Hive Heart!.",
@@ -1843,21 +1873,24 @@
     },
     {
       "id": "01M99TF7VKRZNV8T8FCYZ0MTGE",
+      "kind": "ranked",
       "date": "2026-12-08T06:19:26.743Z",
       "map": "frostline",
       "durationSec": 380,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "fern-viper/viper-brood@1",
-        "name": "Viper Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@2",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@2",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -7,
       "summary": "Sky Talon (Birds) won in 6m20s — decisive moment at 5:41: Viper Brood (Bugs) lost a Hive Heart!.",
@@ -1965,21 +1998,24 @@
     },
     {
       "id": "01M99TF203CRG7CV4CMFQ3PHH9",
+      "kind": "ranked",
       "date": "2026-12-08T06:19:18.643Z",
       "map": "twin-craters",
       "durationSec": 591,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "fern-viper/viper-brood@1",
-        "name": "Viper Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -18,
       "summary": "Moss Vanguard (Plants) won in 9m51s — decisive moment at 8:06: Viper Brood (Bugs) lost a Hive Heart!.",
@@ -2114,21 +2150,24 @@
     },
     {
       "id": "01M99SKD7J50XAWFNG3YT63M0Z",
+      "kind": "ranked",
       "date": "2026-12-08T06:19:00.766Z",
       "map": "twin-craters",
       "durationSec": 488,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 22,
       "summary": "Forge Pack (Bears) won in 8m08s — decisive moment at 5:33: Commander (Bears) lost a Grand Lodge!.",
@@ -2272,21 +2311,24 @@
     },
     {
       "id": "01M99SJZJ2P9WC0QK9DNB7F6MD",
+      "kind": "ranked",
       "date": "2026-12-08T06:18:48.205Z",
       "map": "frostline",
       "durationSec": 456,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Forge Pack (Bears) won in 7m36s — decisive moment at 6:32: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -2394,21 +2436,24 @@
     },
     {
       "id": "01M99NX2XYED2527D0DM0TPVWV",
+      "kind": "ranked",
       "date": "2026-12-08T06:18:39.258Z",
       "map": "frostline",
       "durationSec": 404,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -6,
       "summary": "Crimson Tide (Fish) won in 6m44s — decisive moment at 6:19: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -2480,21 +2525,24 @@
     },
     {
       "id": "01M99NWW360ZKY0R4ES59RYY5M",
+      "kind": "ranked",
       "date": "2026-12-08T06:18:30.345Z",
       "map": "twin-craters",
       "durationSec": 697,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/prism-reef@1",
-        "name": "Prism Reef (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@2",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@2",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -7,
       "summary": "Sky Talon (Birds) won in 11m37s — decisive moment at 11:06: Prism Reef (Fish) lost a Coral Throne!.",
@@ -2701,21 +2749,24 @@
     },
     {
       "id": "01M99N9VTEPMFWB1B2MAKCWA4M",
+      "kind": "ranked",
       "date": "2026-12-08T06:18:06.921Z",
       "map": "frostline",
       "durationSec": 609,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 10,
       "summary": "Timber Blitz (Bears) won in 10m09s — decisive moment at 7:24: Reef Surge (Fish) lost a Coral Throne!.",
@@ -2868,21 +2919,24 @@
     },
     {
       "id": "01M99N9NYYVJSZDXKKRR1XCTGC",
+      "kind": "ranked",
       "date": "2026-12-08T06:17:45.909Z",
       "map": "twin-craters",
       "durationSec": 531,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -17,
       "summary": "Forge Pack (Bears) won in 8m51s — decisive moment at 5:34: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -3017,21 +3071,24 @@
     },
     {
       "id": "01M99MSXXQXT3F1R1GNM36HZE4",
+      "kind": "ranked",
       "date": "2026-12-08T06:17:22.268Z",
       "map": "frostline",
       "durationSec": 411,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@2",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@2",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 7,
       "summary": "Sky Talon (Birds) won in 6m51s — decisive moment at 6:33: Moss Vanguard (Plants) lost a Elder Sunbloom!.",
@@ -3139,21 +3196,24 @@
     },
     {
       "id": "01M99M3FWWDR528DZKCS9ZPAZX",
+      "kind": "ranked",
       "date": "2026-12-08T06:17:12.044Z",
       "map": "twin-craters",
       "durationSec": 568,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 12,
       "summary": "Reef Surge (Fish) won in 9m28s — decisive moment at 9:13: Ember Swarm (Bugs) lost a Brood Lair!.",
@@ -3261,21 +3321,24 @@
     },
     {
       "id": "01M99JQ93W59W0WZCJ034E9CRK",
+      "kind": "ranked",
       "date": "2026-12-08T06:16:57.153Z",
       "map": "twin-craters",
       "durationSec": 1200,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -9,
       "summary": "Match ended in a draw after 20m00s.",
@@ -3376,21 +3439,24 @@
     },
     {
       "id": "01M99F9W7JRCX0EHEPFNAZY4D0",
+      "kind": "ranked",
       "date": "2026-12-08T06:14:45.595Z",
       "map": "frostline",
       "durationSec": 435,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -5,
       "summary": "Sky Talon (Birds) won in 7m15s — decisive moment at 6:03: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -3534,21 +3600,24 @@
     },
     {
       "id": "01M99BDQ9KER7NW93B82QCSQDD",
+      "kind": "ranked",
       "date": "2026-12-08T06:14:32.730Z",
       "map": "frostline",
       "durationSec": 402,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -5,
       "summary": "Sky Talon (Birds) won in 6m42s — decisive moment at 5:44: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -3656,21 +3725,24 @@
     },
     {
       "id": "01M99BDGEVJ8D64MGH1GRKY6AJ",
+      "kind": "ranked",
       "date": "2026-12-08T06:14:22.996Z",
       "map": "frostline",
       "durationSec": 505,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 17,
       "summary": "Timber Blitz (Bears) won in 8m25s — decisive moment at 7:55: Crimson Tide (Fish) lost a Coral Throne!.",
@@ -3805,21 +3877,24 @@
     },
     {
       "id": "01M99BDBJK1PVVJ0946NJQTS0R",
+      "kind": "ranked",
       "date": "2026-12-08T06:14:08.648Z",
       "map": "twin-craters",
       "durationSec": 679,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -15,
       "summary": "Moss Vanguard (Plants) won in 11m19s — decisive moment at 9:01: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -3954,21 +4029,24 @@
     },
     {
       "id": "01M99AQN4CFKFN97G0CH8N3S83",
+      "kind": "ranked",
       "date": "2026-12-08T06:13:44.890Z",
       "map": "frostline",
       "durationSec": 556,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -19,
       "summary": "Forge Pack (Bears) won in 9m16s — decisive moment at 6:27: Reef Surge (Fish) lost a Coral Throne!.",
@@ -4103,21 +4181,24 @@
     },
     {
       "id": "01M99AQF8WKKAPT70B6JV8XGY3",
+      "kind": "ranked",
       "date": "2026-12-08T06:13:20.220Z",
       "map": "twin-craters",
       "durationSec": 429,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -7,
       "summary": "Sky Talon (Birds) won in 7m09s — decisive moment at 6:39: Reef Surge (Fish) lost a Coral Throne!.",
@@ -4243,21 +4324,24 @@
     },
     {
       "id": "01M99A2FWFAW5RF44XGDCP4WQV",
+      "kind": "ranked",
       "date": "2026-12-08T06:13:08.789Z",
       "map": "twin-craters",
       "durationSec": 656,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -7,
       "summary": "Commander (Bears) won in 10m56s — decisive moment at 9:02: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -4410,21 +4494,24 @@
     },
     {
       "id": "01M997VHAM4JJX4SSEPQ8R37BM",
+      "kind": "ranked",
       "date": "2026-12-08T06:12:43.528Z",
       "map": "twin-craters",
       "durationSec": 665,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -11,
       "summary": "Commander (Bears) won in 11m05s — decisive moment at 10:05: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -4577,21 +4664,24 @@
     },
     {
       "id": "01M997VCECVRTEPV4GCXTADQG6",
+      "kind": "ranked",
       "date": "2026-12-08T06:12:17.860Z",
       "map": "twin-craters",
       "durationSec": 761,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 8,
       "summary": "Timber Blitz (Bears) won in 12m41s — decisive moment at 8:21: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -4744,21 +4834,24 @@
     },
     {
       "id": "01M997V7J4PFZ5FV6097PA647V",
+      "kind": "ranked",
       "date": "2026-12-08T06:11:42.541Z",
       "map": "frostline",
       "durationSec": 633,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -17,
       "summary": "Reef Surge (Fish) won in 10m33s — decisive moment at 10:11: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -4866,21 +4959,24 @@
     },
     {
       "id": "01M996Z76PBGCJV10EHAR4816K",
+      "kind": "ranked",
       "date": "2026-12-08T06:11:26.692Z",
       "map": "twin-craters",
       "durationSec": 644,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 9,
       "summary": "Crimson Tide (Fish) won in 10m44s — decisive moment at 10:26: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -5006,21 +5102,24 @@
     },
     {
       "id": "01M996Z1B6AFX9YM4RXPXVW49B",
+      "kind": "ranked",
       "date": "2026-12-08T06:10:43.962Z",
       "map": "frostline",
       "durationSec": 493,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 11,
       "summary": "Crimson Tide (Fish) won in 8m13s — decisive moment at 6:26: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -5146,21 +5245,24 @@
     },
     {
       "id": "01M9961E6TDN3PM6G5HX2B6XYC",
+      "kind": "ranked",
       "date": "2026-12-08T06:10:30.603Z",
       "map": "frostline",
       "durationSec": 600,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Reef Surge (Fish) won in 10m00s — decisive moment at 9:41: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -5259,21 +5361,24 @@
     },
     {
       "id": "01M99617C2J4HMT25GG4KAX09P",
+      "kind": "ranked",
       "date": "2026-12-08T06:10:15.231Z",
       "map": "twin-craters",
       "durationSec": 622,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 19,
       "summary": "Reef Surge (Fish) won in 10m22s — decisive moment at 7:52: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -5462,21 +5567,24 @@
     },
     {
       "id": "01M99515Z4YNJE2R2DFMB7ZBVQ",
+      "kind": "ranked",
       "date": "2026-12-08T06:09:55.048Z",
       "map": "frostline",
       "durationSec": 476,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 9,
       "summary": "Sky Talon (Birds) won in 7m56s — decisive moment at 7:03: Vine Raid (Plants) lost a Sunbloom Heart!.",
@@ -5593,21 +5701,24 @@
     },
     {
       "id": "01M994M49ZAEJH9XSSHTBK3ZYS",
+      "kind": "ranked",
       "date": "2026-12-08T06:09:40.842Z",
       "map": "twin-craters",
       "durationSec": 662,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -13,
       "summary": "Crimson Tide (Fish) won in 11m02s — decisive moment at 5:51: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -5733,21 +5844,24 @@
     },
     {
       "id": "01M994KYEF75ETWS4VS8BFFSW6",
+      "kind": "ranked",
       "date": "2026-12-08T06:09:20.805Z",
       "map": "frostline",
       "durationSec": 1075,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Timber Blitz (Bears) won in 17m55s — decisive moment at 7:19: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -6053,21 +6167,24 @@
     },
     {
       "id": "01M994KSJ7DS7Q91VWJ10VSY5V",
+      "kind": "ranked",
       "date": "2026-12-08T06:08:35.126Z",
       "map": "twin-craters",
       "durationSec": 589,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/moth-brood@1",
-        "name": "Moth Brood (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -9,
       "summary": "Sky Talon (Birds) won in 9m49s — decisive moment at 6:12: Moth Brood (Bugs) lost a Hive Heart!.",
@@ -6247,21 +6364,24 @@
     },
     {
       "id": "01M991MN5NRQGYP9MEQ0J521FT",
+      "kind": "ranked",
       "date": "2026-12-07T21:01:37.733Z",
       "map": "frostline",
       "durationSec": 604,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 9,
       "summary": "Captain (Bears) won in 10m04s — decisive moment at 9:51: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -6423,21 +6543,24 @@
     },
     {
       "id": "01M991MADXC88DJ65617SC50A8",
+      "kind": "ranked",
       "date": "2026-12-07T21:01:26.116Z",
       "map": "twin-craters",
       "durationSec": 700,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -16,
       "summary": "Crimson Tide (Fish) won in 11m40s — decisive moment at 5:58: Vine Raid (Plants) lost a Sunbloom Heart!.",
@@ -6572,21 +6695,24 @@
     },
     {
       "id": "01M991M4JDG7HEP0K8EWGTVN57",
+      "kind": "ranked",
       "date": "2026-12-07T21:01:12.457Z",
       "map": "frostline",
       "durationSec": 430,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Sky Talon (Birds) won in 7m10s — decisive moment at 6:45: Commander (Bears) lost a Grand Lodge!.",
@@ -6721,21 +6847,24 @@
     },
     {
       "id": "01M9911E1N12NQ1B40JH0BN6SB",
+      "kind": "ranked",
       "date": "2026-12-07T21:01:05.082Z",
       "map": "frostline",
       "durationSec": 479,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -15,
       "summary": "Forge Pack (Bears) won in 7m59s — decisive moment at 7:44: Ember Swarm (Bugs) lost a Brood Lair!.",
@@ -6825,21 +6954,24 @@
     },
     {
       "id": "01M99119Z8P1P028HR7XV9JP6Y",
+      "kind": "ranked",
       "date": "2026-12-07T21:00:56.057Z",
       "map": "twin-craters",
       "durationSec": 453,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -10,
       "summary": "Crimson Tide (Fish) won in 7m33s — decisive moment at 7:17: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -6920,21 +7052,24 @@
     },
     {
       "id": "01M9903499769JS7W6N99NSYC3",
+      "kind": "ranked",
       "date": "2026-12-07T21:00:50.324Z",
       "map": "twin-craters",
       "durationSec": 715,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Commander (Bears) won in 11m55s — decisive moment at 11:04: Moss Vanguard (Plants) lost a Solstice Crown!.",
@@ -7150,21 +7285,24 @@
     },
     {
       "id": "01M99030800D207M8TPX59R8T0",
+      "kind": "ranked",
       "date": "2026-12-07T21:00:31.862Z",
       "map": "frostline",
       "durationSec": 1200,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/mass-disruptor@2",
-        "name": "mass-disruptor (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/mass-disruptor@2",
+          "name": "mass-disruptor (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 1,
       "eloDelta": -22,
       "summary": "Match ended in a draw after 20m00s.",
@@ -7174,21 +7312,24 @@
     },
     {
       "id": "01M98Y7S17FA5A75H2S2RZJ2JF",
+      "kind": "ranked",
       "date": "2026-12-07T21:00:18.991Z",
       "map": "twin-craters",
       "durationSec": 829,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 18,
       "summary": "Vine Raid (Plants) won in 13m49s — decisive moment at 13:40: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -7332,21 +7473,24 @@
     },
     {
       "id": "01M98Q7XVTDJV2RN68DBM68P8Z",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:56.965Z",
       "map": "twin-craters",
       "durationSec": 570,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Moss Vanguard (Plants) won in 9m30s — decisive moment at 9:12: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -7418,21 +7562,24 @@
     },
     {
       "id": "01M98KTSFYHAZZMKY1F524TYCH",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:48.562Z",
       "map": "twin-craters",
       "durationSec": 453,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 6,
       "summary": "Sky Talon (Birds) won in 7m33s — decisive moment at 7:26: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -7540,21 +7687,24 @@
     },
     {
       "id": "01M98KTPH4ESHW3DK9CEAKJ0ZX",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:41.975Z",
       "map": "frostline",
       "durationSec": 430,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 7,
       "summary": "Sky Talon (Birds) won in 7m10s — decisive moment at 6:27: Reef Surge (Fish) lost a Coral Throne!.",
@@ -7680,21 +7830,24 @@
     },
     {
       "id": "01M98FPFRCFMH2THZ0TX8ZPGCY",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:36.200Z",
       "map": "frostline",
       "durationSec": 605,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Crimson Tide (Fish) won in 10m05s — decisive moment at 9:56: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -7820,21 +7973,24 @@
     },
     {
       "id": "01M98F5T7858W0J4X4ZMWC0CTT",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:26.812Z",
       "map": "twin-craters",
       "durationSec": 956,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -14,
       "summary": "Captain (Bears) won in 15m56s — decisive moment at 6:27: Captain (Bears) lost a Grand Lodge!.",
@@ -8131,21 +8287,24 @@
     },
     {
       "id": "01M98F5PA8HVR2H7NCV8RYZ2KV",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:10.605Z",
       "map": "frostline",
       "durationSec": 493,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Crimson Tide (Fish) won in 8m13s — decisive moment at 6:26: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -8271,21 +8430,24 @@
     },
     {
       "id": "01M98F5JD8YJCCVDHX14GYEJ9Q",
+      "kind": "ranked",
       "date": "2026-12-07T20:59:03.151Z",
       "map": "twin-craters",
       "durationSec": 662,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "velvet-crab/crimson-tide@1",
-        "name": "Crimson Tide (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Crimson Tide (Fish) won in 11m02s — decisive moment at 6:16: Reef Surge (Fish) lost a Coral Throne!.",
@@ -8438,21 +8600,24 @@
     },
     {
       "id": "01M98DKXTKKDCP6F0FV2N9M5H1",
+      "kind": "ranked",
       "date": "2026-12-07T20:58:51.672Z",
       "map": "frostline",
       "durationSec": 715,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -11,
       "summary": "Sky Talon (Birds) won in 11m55s — decisive moment at 10:13: Vine Raid (Plants) lost a Sunbloom Heart!.",
@@ -8614,21 +8779,24 @@
     },
     {
       "id": "01M98C8TK94Y9GN12HMXMJCRPN",
+      "kind": "ranked",
       "date": "2026-12-07T20:58:38.289Z",
       "map": "twin-craters",
       "durationSec": 387,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 7,
       "summary": "Sky Talon (Birds) won in 6m27s — decisive moment at 6:15: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -8718,21 +8886,24 @@
     },
     {
       "id": "01M98C8QMQA5W4JGX4RZN6K98E",
+      "kind": "ranked",
       "date": "2026-12-07T20:58:33.988Z",
       "map": "frostline",
       "durationSec": 436,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 11,
       "summary": "Sky Talon (Birds) won in 7m16s — decisive moment at 6:45: Moss Vanguard (Plants) lost a Elder Sunbloom!.",
@@ -8840,21 +9011,24 @@
     },
     {
       "id": "01M98C8MNHRB6NNXM97FY5GA57",
+      "kind": "ranked",
       "date": "2026-12-07T20:58:28.169Z",
       "map": "twin-craters",
       "durationSec": 810,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -20,
       "summary": "Timber Blitz (Bears) won in 13m30s — decisive moment at 10:22: Sky Talon (Birds) lost a Nest!.",
@@ -9061,21 +9235,24 @@
     },
     {
       "id": "01M989K965CCYZH1R4JVYGQXW9",
+      "kind": "ranked",
       "date": "2026-12-07T20:58:11.911Z",
       "map": "frostline",
       "durationSec": 911,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -16,
       "summary": "Timber Blitz (Bears) won in 15m11s — decisive moment at 6:47: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -9291,21 +9468,24 @@
     },
     {
       "id": "01M9863RAWHXK95GK5N2SFGCWH",
+      "kind": "ranked",
       "date": "2026-12-07T20:57:54.160Z",
       "map": "frostline",
       "durationSec": 729,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 11,
       "summary": "Commander (Bears) won in 12m09s — decisive moment at 10:55: Commander (Bears) lost a Grand Lodge!.",
@@ -9494,21 +9674,24 @@
     },
     {
       "id": "01M982P855X1JN8C98JF5F34AA",
+      "kind": "ranked",
       "date": "2026-12-07T20:57:42.785Z",
       "map": "frostline",
       "durationSec": 1200,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Match ended in a draw after 20m00s.",
@@ -9861,21 +10044,24 @@
     },
     {
       "id": "01M982P55T5S7REQ4EHVFGGKPW",
+      "kind": "ranked",
       "date": "2026-12-07T20:57:19.083Z",
       "map": "twin-craters",
       "durationSec": 956,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 17,
       "summary": "Commander (Bears) won in 15m56s — decisive moment at 15:34: Moss Vanguard (Plants) lost a Solstice Crown!.",
@@ -10154,21 +10340,24 @@
     },
     {
       "id": "01M980RAFS6BVMEMFHBAQ42Q8G",
+      "kind": "ranked",
       "date": "2026-12-07T20:56:48.642Z",
       "map": "frostline",
       "durationSec": 564,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Reef Surge (Fish) won in 9m24s — decisive moment at 9:23: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -10249,21 +10438,24 @@
     },
     {
       "id": "01M97ZGH4WBWZ1704BDSRG981V",
+      "kind": "ranked",
       "date": "2026-12-07T20:56:39.534Z",
       "map": "twin-craters",
       "durationSec": 743,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 18,
       "summary": "Timber Blitz (Bears) won in 12m23s — decisive moment at 7:31: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -10452,21 +10644,24 @@
     },
     {
       "id": "01M97ZG4DB1FAF1DEYD150P4E1",
+      "kind": "ranked",
       "date": "2026-12-07T20:56:24.124Z",
       "map": "frostline",
       "durationSec": 1001,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@2",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 0,
       "eloDelta": 23,
       "summary": "Timber Blitz (Bears) won in 16m41s — decisive moment at 9:59: Sky Talon (Birds) lost a Nest!.",
@@ -10772,21 +10967,24 @@
     },
     {
       "id": "01M97YKQCXEWC2S74TM1HDBZDN",
+      "kind": "ranked",
       "date": "2026-12-07T20:56:01.619Z",
       "map": "frostline",
       "durationSec": 787,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Moss Vanguard (Plants) won in 13m07s — decisive moment at 9:10: Commander (Bears) lost a Grand Lodge!.",
@@ -11011,21 +11209,24 @@
     },
     {
       "id": "01M97YKHH4JAANEN1420H1NV0B",
+      "kind": "ranked",
       "date": "2026-12-07T20:55:43.677Z",
       "map": "twin-craters",
       "durationSec": 427,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@2",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Sky Talon (Birds) won in 7m07s — decisive moment at 6:32: Moss Vanguard (Plants) lost a Elder Sunbloom!.",
@@ -11142,21 +11343,24 @@
     },
     {
       "id": "01M97VCMJ8JQHCK5M65PNKDZ6D",
+      "kind": "ranked",
       "date": "2026-12-07T20:55:37.650Z",
       "map": "twin-craters",
       "durationSec": 739,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Vine Raid (Plants) won in 12m19s — decisive moment at 12:03: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -11300,21 +11504,24 @@
     },
     {
       "id": "01M97SAFHGBK4311Z4Y3QRY752",
+      "kind": "ranked",
       "date": "2026-12-07T20:55:22.717Z",
       "map": "frostline",
       "durationSec": 647,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 12,
       "summary": "Moss Vanguard (Plants) won in 10m47s — decisive moment at 10:14: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -11431,21 +11638,24 @@
     },
     {
       "id": "01M97SADK0GAGEZNTFATQKM0WJ",
+      "kind": "ranked",
       "date": "2026-12-07T20:55:11.667Z",
       "map": "twin-craters",
       "durationSec": 707,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 12,
       "summary": "Moss Vanguard (Plants) won in 11m47s — decisive moment at 9:13: Reef Surge (Fish) lost a Coral Throne!.",
@@ -11634,21 +11844,24 @@
     },
     {
       "id": "01M97RCHGB24DDWWY3NKDASPW2",
+      "kind": "ranked",
       "date": "2026-12-07T08:19:50.398Z",
       "map": "twin-craters",
       "durationSec": 643,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 11,
       "summary": "Commander (Bears) won in 10m43s — decisive moment at 10:31: Ember Swarm (Bugs) lost a Brood Lair!.",
@@ -11792,21 +12005,24 @@
     },
     {
       "id": "01M97RCGH3ZYE5DJ51MRRNBSHE",
+      "kind": "ranked",
       "date": "2026-12-07T08:19:28.515Z",
       "map": "frostline",
       "durationSec": 611,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -13,
       "summary": "Sky Talon (Birds) won in 10m11s — decisive moment at 7:09: Captain (Bears) lost a Grand Lodge!.",
@@ -12022,21 +12238,24 @@
     },
     {
       "id": "01M97QJPM1XX7E49KH3DJG2YN9",
+      "kind": "ranked",
       "date": "2026-12-07T08:19:08.287Z",
       "map": "twin-craters",
       "durationSec": 656,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Commander (Bears) won in 10m56s — decisive moment at 5:43: Commander (Bears) lost a Grand Lodge!.",
@@ -12207,21 +12426,24 @@
     },
     {
       "id": "01M97MZ184RJJ9R71VYCM98JTN",
+      "kind": "ranked",
       "date": "2026-12-07T08:18:49.222Z",
       "map": "frostline",
       "durationSec": 1140,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -18,
       "summary": "Timber Blitz (Bears) won in 19m00s — decisive moment at 9:08: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -12491,21 +12713,24 @@
     },
     {
       "id": "01M97JWN3H79ZNYT8RS902042R",
+      "kind": "ranked",
       "date": "2026-12-07T08:18:06.589Z",
       "map": "twin-craters",
       "durationSec": 1200,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -18,
       "summary": "Match ended in a draw after 20m00s.",
@@ -12759,21 +12984,24 @@
     },
     {
       "id": "01M97JVYMSETTKJJ9MS970Y2JE",
+      "kind": "ranked",
       "date": "2026-12-07T08:17:10.426Z",
       "map": "frostline",
       "durationSec": 722,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Commander (Bears) won in 12m02s — decisive moment at 10:55: Commander (Bears) lost a Grand Lodge!.",
@@ -12971,21 +13199,24 @@
     },
     {
       "id": "01M97HKRAZ4DXDW2F986908E8Z",
+      "kind": "ranked",
       "date": "2026-12-07T08:16:48.444Z",
       "map": "frostline",
       "durationSec": 565,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 17,
       "summary": "Reef Surge (Fish) won in 9m25s — decisive moment at 9:09: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -13084,21 +13315,24 @@
     },
     {
       "id": "01M97HK5S713S5KHCBJ3T8F9EV",
+      "kind": "ranked",
       "date": "2026-12-07T08:16:31.209Z",
       "map": "twin-craters",
       "durationSec": 707,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -11,
       "summary": "Moss Vanguard (Plants) won in 11m47s — decisive moment at 10:09: Reef Surge (Fish) lost a Coral Throne!.",
@@ -13296,21 +13530,24 @@
     },
     {
       "id": "01M97E96KG19ECJAZJYTW481JG",
+      "kind": "ranked",
       "date": "2026-12-07T08:16:01.882Z",
       "map": "twin-craters",
       "durationSec": 427,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -10,
       "summary": "Sky Talon (Birds) won in 7m07s — decisive moment at 6:55: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -13427,21 +13664,24 @@
     },
     {
       "id": "01M97E8AV4F7X765ZFSAP0DR13",
+      "kind": "ranked",
       "date": "2026-12-07T08:15:51.097Z",
       "map": "frostline",
       "durationSec": 752,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 1,
       "eloDelta": -20,
       "summary": "Reef Surge (Fish) won in 12m32s — decisive moment at 12:18: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -13585,21 +13825,24 @@
     },
     {
       "id": "01M97AW7Q3Q63ER43FP9SZTDZE",
+      "kind": "ranked",
       "date": "2026-12-07T08:14:52.028Z",
       "map": "frostline",
       "durationSec": 515,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -11,
       "summary": "Sky Talon (Birds) won in 8m35s — decisive moment at 6:48: Commander (Bears) lost a Grand Lodge!.",
@@ -13788,21 +14031,24 @@
     },
     {
       "id": "01M97AS6XM0Q647PF667BZGTM4",
+      "kind": "ranked",
       "date": "2026-12-07T08:14:35.310Z",
       "map": "twin-craters",
       "durationSec": 564,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Moss Vanguard (Plants) won in 9m24s — decisive moment at 9:06: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -13874,21 +14120,24 @@
     },
     {
       "id": "01M97ARNB4365M6Z103XD5XMKX",
+      "kind": "ranked",
       "date": "2026-12-07T08:14:18.110Z",
       "map": "frostline",
       "durationSec": 631,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 17,
       "summary": "Moss Vanguard (Plants) won in 10m31s — decisive moment at 9:57: Forge Pack (Bears) lost a Grand Lodge!.",
@@ -13996,21 +14245,24 @@
     },
     {
       "id": "01M977E9GXN75530DYHTKQSNDM",
+      "kind": "ranked",
       "date": "2026-12-07T08:13:57.590Z",
       "map": "twin-craters",
       "durationSec": 528,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "iron-beagle/forge-pack@1",
-        "name": "Forge Pack (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 14,
       "summary": "Forge Pack (Bears) won in 8m48s — decisive moment at 8:23: Ember Swarm (Bugs) lost a Brood Lair!.",
@@ -14109,21 +14361,24 @@
     },
     {
       "id": "01M974R775T1DCA5BXZN8BGSRE",
+      "kind": "ranked",
       "date": "2026-12-07T08:13:45.616Z",
       "map": "twin-craters",
       "durationSec": 1200,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -16,
       "summary": "Match ended in a draw after 20m00s.",
@@ -14368,21 +14623,24 @@
     },
     {
       "id": "01M974QCVDT8H1MMYYX2Z2VCS1",
+      "kind": "ranked",
       "date": "2026-12-07T08:12:43.791Z",
       "map": "frostline",
       "durationSec": 450,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Timber Blitz (Bears) won in 7m30s — decisive moment at 6:32: Reef Surge (Fish) lost a Coral Throne!.",
@@ -14517,21 +14775,24 @@
     },
     {
       "id": "01M973WTFQWNBTZYEP7PT6TRV3",
+      "kind": "ranked",
       "date": "2026-12-07T08:12:30.891Z",
       "map": "twin-craters",
       "durationSec": 523,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Sky Talon (Birds) won in 8m43s — decisive moment at 7:05: Commander (Bears) lost a Grand Lodge!.",
@@ -14693,21 +14954,24 @@
     },
     {
       "id": "01M973W8X78KN094HEAXF7ZMQ9",
+      "kind": "ranked",
       "date": "2026-12-07T08:12:14.152Z",
       "map": "frostline",
       "durationSec": 594,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 14,
       "summary": "Captain (Bears) won in 9m54s — decisive moment at 9:02: Moss Vanguard (Plants) lost a Sunbloom Heart!.",
@@ -14869,21 +15133,24 @@
     },
     {
       "id": "01M972PCH504QXW4GQVTW9VC40",
+      "kind": "ranked",
       "date": "2026-12-07T08:11:50.740Z",
       "map": "twin-craters",
       "durationSec": 772,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -11,
       "summary": "Captain (Bears) won in 12m52s — decisive moment at 11:13: Captain (Bears) lost a Grand Lodge!.",
@@ -15153,21 +15420,24 @@
     },
     {
       "id": "01M972MQNB72EKF8AR9CXVJ5DZ",
+      "kind": "ranked",
       "date": "2026-12-07T08:11:20.280Z",
       "map": "frostline",
       "durationSec": 872,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -14,
       "summary": "Moss Vanguard (Plants) won in 14m32s — decisive moment at 10:32: Reef Surge (Fish) lost a Coral Throne!.",
@@ -15365,21 +15635,24 @@
     },
     {
       "id": "01M971TC9JEHZADAZTYYXPF1KJ",
+      "kind": "ranked",
       "date": "2026-12-07T08:10:38.846Z",
       "map": "twin-craters",
       "durationSec": 1169,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "moss-badger/moss-vanguard@1",
-        "name": "Moss Vanguard (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@1",
+          "name": "Moss Vanguard (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -15,
       "summary": "Vine Raid (Plants) won in 19m29s — decisive moment at 9:20: Vine Raid (Plants) lost a Sunbloom Heart!.",
@@ -15649,21 +15922,24 @@
     },
     {
       "id": "01M971CX1K8WHGJ2Q5YXXMXTWR",
+      "kind": "ranked",
       "date": "2026-12-07T08:09:40.816Z",
       "map": "twin-craters",
       "durationSec": 575,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -17,
       "summary": "Timber Blitz (Bears) won in 9m35s — decisive moment at 7:34: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -15789,21 +16065,24 @@
     },
     {
       "id": "01M970TBG2XQGTGNR6K8F1Y3GQ",
+      "kind": "ranked",
       "date": "2026-12-07T08:09:24.866Z",
       "map": "frostline",
       "durationSec": 622,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Commander (Bears) won in 10m22s — decisive moment at 9:56: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -15929,21 +16208,24 @@
     },
     {
       "id": "01M96YDC3S15EJ2SK1EDAE2HNF",
+      "kind": "ranked",
       "date": "2026-12-07T08:09:02.096Z",
       "map": "twin-craters",
       "durationSec": 372,
-      "challenger": {
-        "handle": "pixel-fox",
-        "bot": "pixel-fox/ember-swarm@1",
-        "name": "Ember Swarm (Bugs)",
-        "race": "bugs"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm (Bugs)",
+          "race": "bugs"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Sky Talon (Birds) won in 6m12s — decisive moment at 6:03: Ember Swarm (Bugs) lost a Hive Heart!.",
@@ -16024,21 +16306,24 @@
     },
     {
       "id": "01M96XXSSV756E49AJ1HHCAK1R",
+      "kind": "ranked",
       "date": "2026-12-07T08:08:53.721Z",
       "map": "twin-craters",
       "durationSec": 739,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -23,
       "summary": "Timber Blitz (Bears) won in 12m19s — decisive moment at 10:07: Sky Talon (Birds) lost a Nest!.",
@@ -16236,21 +16521,24 @@
     },
     {
       "id": "01M96X8DJRFX39GZGD3Z02D8G8",
+      "kind": "ranked",
       "date": "2026-12-07T08:08:26.641Z",
       "map": "frostline",
       "durationSec": 599,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Captain (Bears) won in 9m59s — decisive moment at 8:13: Reef Surge (Fish) lost a Coral Throne!.",
@@ -16457,21 +16745,24 @@
     },
     {
       "id": "01M96SWEVKBANCHDKCY750CA76",
+      "kind": "ranked",
       "date": "2026-12-07T08:08:04.070Z",
       "map": "twin-craters",
       "durationSec": 699,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -12,
       "summary": "Sky Talon (Birds) won in 11m39s — decisive moment at 7:09: Commander (Bears) lost a Grand Lodge!.",
@@ -16687,21 +16978,24 @@
     },
     {
       "id": "01M96SS4903THCBRTS6AN9KQRA",
+      "kind": "ranked",
       "date": "2026-12-07T08:07:39.664Z",
       "map": "frostline",
       "durationSec": 627,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Captain (Bears) won in 10m27s — decisive moment at 9:08: Captain (Bears) lost a Grand Lodge!.",
@@ -16890,21 +17184,24 @@
     },
     {
       "id": "01M96PGJ83YQASJFDB244RF41G",
+      "kind": "ranked",
       "date": "2026-12-07T08:07:17.846Z",
       "map": "frostline",
       "durationSec": 703,
-      "challenger": {
-        "handle": "velvet-crab",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 14,
       "summary": "Commander (Bears) won in 11m43s — decisive moment at 9:29: Reef Surge (Fish) lost a Coral Throne!.",
@@ -17129,21 +17426,24 @@
     },
     {
       "id": "01M96PGG9K53YEX96GPQQZVTTK",
+      "kind": "ranked",
       "date": "2026-12-07T08:06:44.949Z",
       "map": "frostline",
       "durationSec": 470,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/captain@3",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/captain@3",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -20,
       "summary": "Timber Blitz (Bears) won in 7m50s — decisive moment at 6:09: Captain (Bears) lost a Grand Lodge!.",
@@ -17305,21 +17605,24 @@
     },
     {
       "id": "01M96PGFABVVZ0EZC12X744G6Y",
+      "kind": "ranked",
       "date": "2026-12-07T08:06:31.152Z",
       "map": "twin-craters",
       "durationSec": 764,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Vine Raid (Plants) won in 12m44s — decisive moment at 10:33: Reef Surge (Fish) lost a Coral Throne!.",
@@ -17499,21 +17802,24 @@
     },
     {
       "id": "01M96PGEB3P5G2S6APW511Z6M3",
+      "kind": "ranked",
       "date": "2026-12-07T08:05:56.588Z",
       "map": "twin-craters",
       "durationSec": 435,
-      "challenger": {
-        "handle": "scarlet-vole",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "scarlet-vole",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -13,
       "summary": "Sky Talon (Birds) won in 7m15s — decisive moment at 5:49: Commander (Bears) lost a Grand Lodge!.",
@@ -17675,21 +17981,24 @@
     },
     {
       "id": "01M96PG8FKMRG30P5S1SD37E7B",
+      "kind": "ranked",
       "date": "2026-12-07T08:05:43.521Z",
       "map": "twin-craters",
       "durationSec": 553,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "cobalt-lynx/reef-surge@1",
-        "name": "Reef Surge (Fish)",
-        "race": "fish"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@1",
+          "name": "Reef Surge (Fish)",
+          "race": "fish"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -20,
       "summary": "Timber Blitz (Bears) won in 9m13s — decisive moment at 8:13: Reef Surge (Fish) lost a Coral Throne!.",
@@ -17851,21 +18160,24 @@
     },
     {
       "id": "01M96F77TEXMRS9HXA86T89ZAC",
+      "kind": "ranked",
       "date": "2026-12-07T08:05:26.211Z",
       "map": "frostline",
       "durationSec": 1123,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -22,
       "summary": "Vine Raid (Plants) won in 18m43s — decisive moment at 15:15: Sky Talon (Birds) lost a Nest!.",
@@ -18099,21 +18411,24 @@
     },
     {
       "id": "01M96F76V6M6ZZ8NAXMZWZEEGJ",
+      "kind": "ranked",
       "date": "2026-12-07T08:04:33.411Z",
       "map": "twin-craters",
       "durationSec": 453,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -11,
       "summary": "Sky Talon (Birds) won in 7m33s — decisive moment at 6:14: Vine Raid (Plants) lost a Sunbloom Heart!.",
@@ -18221,21 +18536,24 @@
     },
     {
       "id": "01M96F75VYF7B72B90BHCAK2KM",
+      "kind": "ranked",
       "date": "2026-12-07T08:04:19.561Z",
       "map": "frostline",
       "durationSec": 661,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 13,
       "summary": "Commander (Bears) won in 11m01s — decisive moment at 7:26: Commander (Bears) lost a Grand Lodge!.",
@@ -18433,21 +18751,24 @@
     },
     {
       "id": "01M96F74WPQA1NNH68NY9PM6P9",
+      "kind": "ranked",
       "date": "2026-12-07T08:03:55.751Z",
       "map": "frostline",
       "durationSec": 587,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -9,
       "summary": "Sky Talon (Birds) won in 9m47s — decisive moment at 9:16: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -18645,21 +18966,24 @@
     },
     {
       "id": "01M96F73XEX3FNH0XVBC833RTT",
+      "kind": "ranked",
       "date": "2026-12-07T08:03:35.361Z",
       "map": "twin-craters",
       "durationSec": 705,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/commander@3",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@3",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -14,
       "summary": "Commander (Bears) won in 11m45s — decisive moment at 11:12: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -18875,21 +19199,24 @@
     },
     {
       "id": "01M96BTK30T34MEGDF3FWEH2RD",
+      "kind": "ranked",
       "date": "2026-12-06T19:30:28.741Z",
       "map": "twin-craters",
       "durationSec": 685,
-      "challenger": {
-        "handle": "fern-viper",
-        "bot": "mister-teddy/captain@2",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "mister-teddy/captain@2",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 14,
       "summary": "Captain (Bears) won in 11m25s — decisive moment at 10:50: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -19096,21 +19423,24 @@
     },
     {
       "id": "01M968B4X99HCH2M0AAATBD7FA",
+      "kind": "ranked",
       "date": "2026-12-06T19:30:13.532Z",
       "map": "frostline",
       "durationSec": 452,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 11,
       "summary": "Sky Talon (Birds) won in 7m32s — decisive moment at 7:27: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -19236,21 +19566,24 @@
     },
     {
       "id": "01M968B3Y112QFXK4FHHNFJ23X",
+      "kind": "ranked",
       "date": "2026-12-06T19:30:05.873Z",
       "map": "twin-craters",
       "durationSec": 535,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/captain@2",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@2",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Sky Talon (Birds) won in 8m55s — decisive moment at 6:41: Captain (Bears) lost a Grand Lodge!.",
@@ -19430,21 +19763,24 @@
     },
     {
       "id": "01M964YQ4MECJN71M7F4DH4HNN",
+      "kind": "ranked",
       "date": "2026-12-06T19:29:55.771Z",
       "map": "frostline",
       "durationSec": 430,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "mister-teddy/commander@2",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "mister-teddy/commander@2",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -14,
       "summary": "Sky Talon (Birds) won in 7m10s — decisive moment at 6:45: Commander (Bears) lost a Grand Lodge!.",
@@ -19579,21 +19915,24 @@
     },
     {
       "id": "01M964YN64JQH123Q1ZWBHNTQD",
+      "kind": "ranked",
       "date": "2026-12-06T19:29:48.351Z",
       "map": "frostline",
       "durationSec": 422,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/commander@2",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@2",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Sky Talon (Birds) won in 7m02s — decisive moment at 6:35: Commander (Bears) lost a Grand Lodge!.",
@@ -19719,21 +20058,24 @@
     },
     {
       "id": "01M961J99B5SYACXKDT9B38X2B",
+      "kind": "ranked",
       "date": "2026-12-06T19:29:41.128Z",
       "map": "twin-craters",
       "durationSec": 684,
-      "challenger": {
-        "handle": "cobalt-lynx",
-        "bot": "mister-teddy/captain@2",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "mister-teddy/captain@2",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Captain (Bears) won in 11m24s — decisive moment at 10:46: Timber Blitz (Bears) lost a Grand Lodge!.",
@@ -19949,21 +20291,24 @@
     },
     {
       "id": "01M95YFK2R02PXQXB9HH180FGZ",
+      "kind": "ranked",
       "date": "2026-12-06T19:29:26.288Z",
       "map": "frostline",
       "durationSec": 659,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "mister-teddy/commander@2",
-        "name": "Commander (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "mister-teddy/commander@2",
+          "name": "Commander (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Commander (Bears) won in 10m59s — decisive moment at 7:15: Commander (Bears) lost a Grand Lodge!.",
@@ -20188,21 +20533,24 @@
     },
     {
       "id": "01M95YFJTYA9R6ANPY66XNANHW",
+      "kind": "ranked",
       "date": "2026-12-06T19:29:11.339Z",
       "map": "twin-craters",
       "durationSec": 474,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "mister-teddy/captain@2",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "mister-teddy/captain@2",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        }
+      ],
       "winner": 1,
       "eloDelta": -17,
       "summary": "Sky Talon (Birds) won in 7m54s — decisive moment at 5:55: Captain (Bears) lost a Grand Lodge!.",
@@ -20355,21 +20703,24 @@
     },
     {
       "id": "01M95YFJK4AFYYNXVNVWR1XHTM",
+      "kind": "ranked",
       "date": "2026-12-06T19:29:02.378Z",
       "map": "frostline",
       "durationSec": 781,
-      "challenger": {
-        "handle": "moss-badger",
-        "bot": "mister-teddy/cadet@2",
-        "name": "Cadet (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "mister-teddy/cadet@2",
+          "name": "Cadet (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 1,
       "eloDelta": -17,
       "summary": "Vine Raid (Plants) won in 13m01s — decisive moment at 10:56: Cadet (Bears) lost a Grand Lodge!.",
@@ -20540,21 +20891,24 @@
     },
     {
       "id": "01M95YFJBAJT666YB8F96Y0D5R",
+      "kind": "ranked",
       "date": "2026-12-06T19:28:43.426Z",
       "map": "twin-craters",
       "durationSec": 568,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -18,
       "summary": "Timber Blitz (Bears) won in 9m28s — decisive moment at 8:52: Sky Talon (Birds) lost a Great Nest!.",
@@ -20698,21 +21052,24 @@
     },
     {
       "id": "01M95YFJ3GMW1Q4H9EGNB3MTB0",
+      "kind": "ranked",
       "date": "2026-12-06T19:28:32.671Z",
       "map": "frostline",
       "durationSec": 900,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 15,
       "summary": "Match ended in a draw after 15m00s.",
@@ -20867,21 +21224,24 @@
     },
     {
       "id": "01M95YFHVPX5KFR73MR6HZNS1D",
+      "kind": "ranked",
       "date": "2026-12-06T19:28:09.962Z",
       "map": "twin-craters",
       "durationSec": 447,
-      "challenger": {
-        "handle": "amber-wren",
-        "bot": "amber-wren/sky-talon@1",
-        "name": "Sky Talon (Birds)",
-        "race": "birds"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/cadet@2",
-        "name": "Cadet (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@1",
+          "name": "Sky Talon (Birds)",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@2",
+          "name": "Cadet (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Sky Talon (Birds) won in 7m27s — decisive moment at 7:03: Cadet (Bears) lost a Grand Lodge!.",
@@ -21025,21 +21385,24 @@
     },
     {
       "id": "01M95YFH488K1DAH5XJD6Z37B4",
+      "kind": "ranked",
       "date": "2026-12-06T19:28:01.951Z",
       "map": "frostline",
       "durationSec": 712,
-      "challenger": {
-        "handle": "copper-moth",
-        "bot": "copper-moth/timber-blitz@1",
-        "name": "Timber Blitz (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/captain@2",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@1",
+          "name": "Timber Blitz (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@2",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -15,
       "summary": "Captain (Bears) won in 11m52s — decisive moment at 7:50: Captain (Bears) lost a Grand Lodge!.",
@@ -21255,21 +21618,24 @@
     },
     {
       "id": "01M95TSKXDT4NX93QJ214KNAGN",
+      "kind": "ranked",
       "date": "2026-12-06T19:27:46.662Z",
       "map": "frostline",
       "durationSec": 900,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "mister-teddy/captain@2",
-        "name": "Captain (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/vine-raid@1",
-        "name": "Vine Raid (Plants)",
-        "race": "plants"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "mister-teddy/captain@2",
+          "name": "Captain (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid (Plants)",
+          "race": "plants"
+        }
+      ],
       "winner": 0,
       "eloDelta": 16,
       "summary": "Match ended in a draw after 15m00s.",
@@ -21487,21 +21853,24 @@
     },
     {
       "id": "01M95TSKS4JFXBEJG4NMKF2JP2",
+      "kind": "ranked",
       "date": "2026-12-06T19:27:17.449Z",
       "map": "twin-craters",
       "durationSec": 806,
-      "challenger": {
-        "handle": "iron-beagle",
-        "bot": "mister-teddy/cadet@2",
-        "name": "Cadet (Bears)",
-        "race": "bears"
-      },
-      "defender": {
-        "handle": "mister-teddy",
-        "bot": "mister-teddy/cadet@2",
-        "name": "Cadet (Bears)",
-        "race": "bears"
-      },
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "mister-teddy/cadet@2",
+          "name": "Cadet (Bears)",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@2",
+          "name": "Cadet (Bears)",
+          "race": "bears"
+        }
+      ],
       "winner": 1,
       "eloDelta": -16,
       "summary": "Cadet (Bears) won in 13m26s — decisive moment at 12:01: Cadet (Bears) lost a Grand Lodge!.",
