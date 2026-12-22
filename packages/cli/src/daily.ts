@@ -100,7 +100,8 @@ export async function playQueue(ledger: string, rawBase: string, prepare: (playe
       durationSec: Math.floor(r.ticks / TICK_RATE),
       players,
       winner,
-      ...(q.kind === 'ranked' ? { eloDelta: rate(players, winner) } : {}),
+      // your bots would only hand each other Elo
+      ...(q.kind === 'ranked' && players[0]!.handle !== players[1]!.handle ? { eloDelta: rate(players, winner) } : {}),
       summary: r.replay.meta?.summary ?? '',
       milestones: r.replay.milestones ?? [],
       turningPointTick: r.replay.meta?.turningPointTick ?? 0,
