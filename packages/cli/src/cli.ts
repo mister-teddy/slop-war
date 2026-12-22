@@ -407,7 +407,7 @@ switch (cmd) {
     }
     const { playQueue } = await import('./daily.ts');
     const repo = process.env.GITHUB_REPOSITORY ?? 'mister-teddy/slop-war';
-    writeFileSync(out, JSON.stringify(await playQueue(ledger, `https://raw.githubusercontent.com/${repo}/ledger`, resolveSeatSpec)));
+    writeFileSync(out, JSON.stringify(await playQueue(ledger, `https://raw.githubusercontent.com/${repo}/ledger`, (players) => prepareNodeSeats(contentSource(), players))));
     process.exit(0);
   }
   case 'digest': {

@@ -61,13 +61,29 @@ export interface ReplayMeta {
   seats?: SeatIdentity[];
   /** Deterministic final state hash of the match. */
   stateHash?: number;
-  challengerHandle?: string;
-  defenderHandle?: string;
   /** tick right before the decisive clash (ideal for "Take Control") */
   turningPointTick?: number;
   summary?: string;
   forkedFrom?: string;
   forkedAtTick?: number;
+}
+
+/** Ranked: two players' bots on the ladder. Skirmish: a player against bots, recorded from the browser. */
+export type MatchKind = 'ranked' | 'skirmish';
+
+/**
+ * A match waiting in `ledger:queue/matches/<id>.json` for the daily job to play it, written by the API's
+ * submitMatch. A ranked match is seeded from its id so the browser can show it before the job plays it.
+ */
+export type QueuedMatch = { by: string; map: string; players: PlayerSetup[] } & (
+  | { kind: 'ranked' }
+  | { kind: 'skirmish'; seed: number; log: [number, number, Command][]; ticks: number }
+);
+
+export function matchSeed(id: string): number {
+  let h = 2166136261;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return (h >>> 0) % 0x7fffffff || 7;
 }
 
 export interface ReplayFile {

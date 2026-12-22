@@ -8,18 +8,20 @@ import { filterBar, newFilter, passes, type Filter } from './filter-bar.ts';
 import { icon } from './icon.ts';
 import { detailPanel, listDetail, pickRows } from './list-detail.ts';
 import { loader } from './loader.ts';
-import { matchMeta, matchSide, replayButton } from './match.ts';
+import { matchKind, matchMeta, matchSide, replayButton } from './match.ts';
 import { replayPreview } from './replay-preview.ts';
 import { versus } from './versus.ts';
 
-const refOf = (m: ArenaMatch): string => m.replayUrl ?? m.id;
 const replays = new Map<string, Promise<ReplayFile>>();
 
 export function matchReplay(app: App, m: ArenaMatch): Promise<ReplayFile> {
-  let p = replays.get(refOf(m));
-  if (!p) replays.set(refOf(m), (p = m.localReplay ? Promise.resolve(m.localReplay) : app.arena.fetchReplay(refOf(m))));
+  let p = replays.get(m.id);
+  if (!p) replays.set(m.id, (p = app.arena.fetchReplay(m.replayUrl)));
   return p;
 }
+
+/** Every side of a match, `vs` between them, the winner crowned. */
+const sides = (m: ArenaMatch, px?: number): Node[] => m.players.flatMap((p, i) => [...(i ? [versus()] : []), matchSide(p, m.winner === i, px)]);
 
 export interface ReplayBrowser {
   el: HTMLElement;
@@ -42,7 +44,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
   const watch = async (m: ArenaMatch) => {
     app.audio.ui('click');
     try {
-      await app.launchReplay(await matchReplay(app, m), refOf(m));
+      await app.launchReplay(await matchReplay(app, m), m.id);
     } catch (e) {
       fail((e as Error).message);
     }
@@ -54,7 +56,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
         type: 'button',
         class: 'mbtn compact',
         onclick: () => {
-          void navigator.clipboard?.writeText(`${location.origin}${location.pathname}?replay=${encodeURIComponent(refOf(m))}`);
+          void navigator.clipboard?.writeText(`${location.origin}${location.pathname}?replay=${encodeURIComponent(m.id)}`);
           btn.replaceChildren(icon('check', 14), 'Copied');
         },
       },
@@ -76,20 +78,20 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
     });
     detail.replaceChildren(
       preview.el,
-      h('div', { class: 'match-pair' }, matchSide(m.challenger, m.winner === 0, 30), versus(), matchSide(m.defender, m.winner === 1, 30)),
+      h('div', { class: 'match-pair' }, ...sides(m, 30)),
       h('div', { class: 'muted small' }, matchMeta(m)),
       h(
         'div',
         { class: 'split-actions' },
         replayButton(`slop-war-${m.id}.json`, () => matchReplay(app, m), true),
-        m.source === 'official' ? share(m) : null,
+        share(m),
         h('button', { type: 'button', class: 'mbtn primary', onclick: () => void watch(m) }, icon('play', 14), 'Watch'),
       ),
     );
   };
 
   const render = () => {
-    const shown = matches.filter((m) => passes(filter, [m.challenger.race, m.defender.race], `${m.challenger.name} @${m.challenger.handle} ${m.defender.name} @${m.defender.handle}`));
+    const shown = matches.filter((m) => passes(filter, m.players.map((p) => p.race), m.players.map((p) => `${p.name} @${p.handle}`).join(' ')));
     const group = opts.group;
     const lead = (m: ArenaMatch): Node[] => {
       if (!group) return [];
@@ -97,7 +99,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
       const prev = shown[shown.indexOf(m) - 1];
       return [h('span', { class: 'split-group' }, prev && group(prev) === g ? '' : g)];
     };
-    const rows = pickRows(shown, (m) => [...lead(m), matchSide(m.challenger), versus(), matchSide(m.defender)], show, (m) => void watch(m));
+    const rows = pickRows(shown, (m) => [...lead(m), matchKind(m.kind), ...sides(m)], show, (m) => void watch(m));
     list.replaceChildren(...rows);
     if (!shown.length) {
       preview?.dispose();

@@ -1,7 +1,6 @@
 // Arena API client (talks to services/api Lambda), public ledger reader (GitHub ledger
-// branch), the house bots, and a local instant-match simulator for any published bots.
+// branch), the house bots, and the browser run of a ranked match the daily job will play.
 
-import { matchWinner } from '@slopwar/engine/bot-bridge.ts';
 import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
@@ -9,16 +8,9 @@ import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import { BOT_COLORS, HOUSE_OWNER, START_ELO, catalogRef, formatRef, type BotCatalogEntry, type BotColor } from '@slopwar/api';
 import { houseBots, setPublishedBots, startGame } from './content.ts';
-import {
-  TranscriptRecorder,
-  makeReplay,
-  parseReplay,
-  type ReplayFile,
-  type ReplayMilestone,
-} from '@slopwar/engine/replay.ts';
+import { TranscriptRecorder, makeReplay, matchSeed, parseReplay, type MatchKind, type QueuedMatch, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
 
 const AUTH_KEY = 'slop-war:auth';
-const LOCAL_MATCHES_KEY = 'slop-war:arena-matches:2';
 const PENDING_KEY = 'slop-war:pending-takeover';
 
 const DEFAULT_LEDGER = 'https://raw.githubusercontent.com/mister-teddy/slop-war/ledger';
@@ -63,31 +55,27 @@ const isBotColor = (c: unknown): c is BotColor => BOT_COLORS.includes(c as BotCo
 
 export interface ArenaSide {
   handle: string;
-  /** pinned `owner/id@version` */
-  bot: string;
+  /** pinned `owner/id@version`, null for a player */
+  bot: string | null;
   name: string;
   race: RaceId;
 }
 
+/** A played match from the ledger's History (`LedgerMatch` of the daily job). */
 export interface ArenaMatch {
   id: string;
+  kind: MatchKind;
   date: string;
   map: string;
   durationSec: number;
-  challenger: ArenaSide;
-  defender: ArenaSide;
-  /** 0 = challenger won, 1 = defender won, -1 = draw */
+  players: ArenaSide[];
+  /** index into players, -1 = draw */
   winner: number;
   eloDelta?: number;
   summary: string;
   milestones: ReplayMilestone[];
   turningPointTick?: number;
-  /** Public URL to replay JSON (GitHub Release asset) */
-  replayUrl?: string;
-  /** Inline replay for locally simulated instant matches */
-  localReplay?: ReplayFile;
-  /** 'official' (from ledger) or 'instant' (simulated locally) or 'queued' */
-  source: 'official' | 'instant' | 'queued';
+  replayUrl: string;
 }
 
 export interface PendingTakeover {
@@ -191,36 +179,6 @@ export function consumeUrlAuthCallbacks(): {
     history.replaceState(null, '', location.pathname + (next ? `?${next}` : ''));
   }
   return out;
-}
-
-// ------------------------------------------------------------------ local match store
-
-export function loadLocalMatches(): ArenaMatch[] {
-  try {
-    const raw = localStorage.getItem(LOCAL_MATCHES_KEY);
-    if (!raw) return [];
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? (arr as ArenaMatch[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveLocalMatch(m: ArenaMatch): void {
-  const list = loadLocalMatches().filter((x) => x.id !== m.id);
-  list.unshift(m);
-  // keep local storage compact (at most 10 full replays)
-  const trimmed = list.slice(0, 10);
-  try {
-    localStorage.setItem(LOCAL_MATCHES_KEY, JSON.stringify(trimmed));
-  } catch {
-    // if storage quota is tight, keep only the latest 3
-    try {
-      localStorage.setItem(LOCAL_MATCHES_KEY, JSON.stringify(trimmed.slice(0, 3)));
-    } catch {
-      // ignore
-    }
-  }
 }
 
 // ------------------------------------------------------------------ API client
@@ -426,17 +384,19 @@ export class ArenaClient {
     return data.publishCreation;
   }
 
-  /** Queues `bot` against `against` (both `owner/id@version`) for the next daily run; returns the challenge id. */
-  async sendChallenge(bot: string, against: string, map: string): Promise<string> {
-    const data = await this.gql<{ createChallenge: string }>(
-      `mutation CreateChallenge($bot: String!, $against: String!, $map: String!) { createChallenge(bot: $bot, against: $against, map: $map) }`,
-      { bot, against, map },
+  /** Queues a match for the daily job, which plays it into History; returns its id. */
+  async submitMatch(game: QueuedMatch): Promise<string> {
+    const { kind, by: _, ...rest } = game;
+    const data = await this.gql<{ submitMatch: string }>(
+      `mutation SubmitMatch($kind: MatchKind!, $game: JSON!) { submitMatch(kind: $kind, game: $game) }`,
+      { kind: kind.toUpperCase(), game: rest },
       true,
     );
-    return data.createChallenge;
+    return data.submitMatch;
   }
 
-  /** Fetch public registry + match history from GitHub ledger, merged with built-in bots & local sims. */
+
+  /** Fetch public registry + match history from GitHub ledger, merged with built-in bots. */
   async fetchArena(force = false): Promise<{ bots: ArenaBot[]; matches: ArenaMatch[]; ledgerOnline: boolean }> {
     let remoteBots: ArenaBot[] = [];
     let remoteMatches: ArenaMatch[] = [];
@@ -488,41 +448,17 @@ export class ArenaClient {
     bots.sort((a, b) => b.elo - a.elo || a.name.localeCompare(b.name));
     setPublishedBots(bots.map((b) => ({ id: b.id, version: b.version ?? 1, name: b.name, desc: b.desc, ref: b.ref, owner: b.owner, ...(b.race ? { race: b.race } : {}), ...(b.avatar ? { avatar: b.avatar } : {}), ...(b.color ? { color: b.color } : {}) })));
 
-    // Merge official remote matches + locally simulated instant matches
-    const local = loadLocalMatches();
-    const matchMap = new Map<string, ArenaMatch>();
-    for (const m of remoteMatches) matchMap.set(m.id, m);
-    for (const m of local) if (!matchMap.has(m.id)) matchMap.set(m.id, m);
-    const matches = [...matchMap.values()].sort((a, b) => b.date.localeCompare(a.date));
-
-    return { bots, matches, ledgerOnline };
+    return { bots, matches: remoteMatches, ledgerOnline };
   }
 
-  /** Load a replay by direct URL, ledger match ID, or local match ID — works without login. */
+  /** Load a replay by direct URL or ledger match ID; works without login. */
   async fetchReplay(ref: string): Promise<ReplayFile> {
-    const trimmed = ref.trim();
-    // 1. Direct URL (e.g. GitHub Release asset link from daily Resend email)
-    if (/^https?:\/\//i.test(trimmed)) {
-      const res = await fetch(trimmed);
-      if (!res.ok) throw new Error(`Could not fetch replay (${res.status})`);
-      return parseReplay(await res.text());
-    }
-    // 2. Check local saved matches first
-    const local = loadLocalMatches().find((m) => m.id === trimmed);
-    if (local?.localReplay) return local.localReplay;
-    if (local?.replayUrl) return this.fetchReplay(local.replayUrl);
-
-    // 3. Look up in public ledger match index
-    const { matches } = await this.fetchArena(true);
-    const hit = matches.find((m) => m.id === trimmed);
-    if (hit?.replayUrl) return this.fetchReplay(hit.replayUrl);
-
-    // 4. Fallback: try ledger path directly
-    const base = resolveLedgerUrl();
-    const res = await fetch(`${base}/replays/${encodeURIComponent(trimmed)}.replay.json`);
-    if (res.ok) return parseReplay(await res.text());
-    throw new Error(`Replay "${trimmed}" was not found.`);
+    const url = /^https?:\/\//i.test(ref.trim()) ? ref.trim() : `${resolveLedgerUrl()}/replays/${encodeURIComponent(ref.trim())}.replay.json`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Replay "${ref}" was not found (${res.status})`);
+    return parseReplay(await res.text());
   }
+
 }
 
 function normalizeRemoteBot(raw: unknown): ArenaBot | null {
@@ -555,98 +491,42 @@ const seatName = (v: unknown, fallback: string): string => String(v ?? fallback)
 function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
-  const id = String(r.id ?? '').trim();
-  if (!id) return null;
-  const side = (v: unknown, fallback: RaceId): ArenaSide => {
+  const kind = r.kind === 'ranked' || r.kind === 'skirmish' ? r.kind : null;
+  if (!kind || !Array.isArray(r.players) || typeof r.id !== 'string' || typeof r.replayUrl !== 'string') return null;
+  const side = (v: unknown, i: number): ArenaSide => {
     const x = (v ?? {}) as Record<string, unknown>;
-    return { handle: String(x.handle), bot: String(x.bot), name: seatName(x.name, String(x.handle)), race: (RACES[String(x.race)] ? String(x.race) : fallback) as RaceId };
+    return { handle: String(x.handle), bot: typeof x.bot === 'string' ? x.bot : null, name: seatName(x.name, String(x.handle)), race: (RACES[String(x.race)] ? String(x.race) : RACE_IDS[i % RACE_IDS.length]) as RaceId };
   };
   return {
-    id,
+    id: r.id,
+    kind,
     date: String(r.date),
     map: String(r.map ?? MAPS[0].id),
     durationSec: Number(r.durationSec ?? 0),
-    challenger: side(r.challenger, RACE_IDS[0]!),
-    defender: side(r.defender, RACE_IDS[1] ?? RACE_IDS[0]!),
+    players: r.players.map(side),
     winner: typeof r.winner === 'number' ? r.winner : -1,
     eloDelta: typeof r.eloDelta === 'number' ? r.eloDelta : undefined,
     summary: String(r.summary ?? ''),
     milestones: Array.isArray(r.milestones) ? (r.milestones as ReplayMilestone[]) : [],
     turningPointTick: typeof r.turningPointTick === 'number' ? r.turningPointTick : undefined,
-    replayUrl: typeof r.replayUrl === 'string' ? r.replayUrl : undefined,
-    source: 'official',
+    replayUrl: r.replayUrl,
   };
 }
 
-// ------------------------------------------------------------------ instant browser match sim
-
-export interface InstantMatchOptions {
-  challenger: ArenaSide;
-  defender: ArenaSide;
-  mapId: string;
-  gameVersion: string;
-  maxMinutes?: number;
-  onProgress?: (fraction: number, elapsedSec: number) => void;
-}
-
-/**
- * Runs a real deterministic match between two published bots (loaded from their owners' branches)
- * in chunks so the UI remains responsive, returning an ArenaMatch complete with ReplayFile,
- * turning points, and transcript.
- */
-export async function simulateInstantMatch(opts: InstantMatchOptions): Promise<ArenaMatch> {
-  const seed = ((Math.random() * 0x7fffffff) | 0) || 42;
-  const maxTicks = Math.floor((opts.maxMinutes ?? MATCH_MINUTES) * 60 * TICK_RATE);
-  const setups: PlayerSetup[] = [
-    { name: opts.challenger.name, race: opts.challenger.race, color: 1, team: 0, bot: opts.challenger.bot },
-    { name: opts.defender.name, race: opts.defender.race, color: 0, team: 1, bot: opts.defender.bot },
-  ];
-  const g = await startGame({ map: loadMap(opts.mapId), players: setups, seed });
+/** Plays a ranked match here as the daily job will: seeded from its id, so this is the result History gets. */
+export async function playRanked(id: string, map: string, players: PlayerSetup[], gameVersion: string, onProgress: (fraction: number) => void): Promise<ReplayFile> {
+  const maxTicks = MATCH_MINUTES * 60 * TICK_RATE;
+  const g = await startGame({ map: loadMap(map), players, seed: matchSeed(id) });
   const rec = new TranscriptRecorder();
-  const chunk = 240;
-
   while (g.tick < maxTicks && !g.over) {
-    const end = Math.min(maxTicks, g.tick + chunk);
+    const end = Math.min(maxTicks, g.tick + 240);
     while (g.tick < end && !g.over) {
       g.step([]);
       rec.observe(g);
     }
-    opts.onProgress?.(g.over ? 1 : g.tick / maxTicks, Math.floor(g.time));
+    onProgress(g.over ? 1 : g.tick / maxTicks);
     await new Promise<void>((r) => setTimeout(r, 0));
   }
-
-  // If max time reached without knockout, decide winner by score (army kills + resources)
-  const winner = matchWinner(g);
-
-  const id = `sim-${Date.now().toString(36)}-${(seed & 0xffff).toString(36)}`;
-  const tp = rec.turningPointTick(g.tick);
-  const summary = rec.summary(g);
   for (const b of g.bots) b.driver.dispose();
-  const replay = makeReplay(g, g.setups, [], opts.gameVersion, {
-    meta: {
-      matchId: id,
-      challengerHandle: opts.challenger.handle,
-      defenderHandle: opts.defender.handle,
-      turningPointTick: tp,
-      summary,
-    },
-    milestones: rec.milestones,
-  });
-
-  const match: ArenaMatch = {
-    id,
-    date: replay.date,
-    map: opts.mapId,
-    durationSec: Math.floor(g.time),
-    challenger: opts.challenger,
-    defender: opts.defender,
-    winner,
-    summary,
-    milestones: rec.milestones,
-    turningPointTick: tp,
-    localReplay: replay,
-    source: 'instant',
-  };
-  saveLocalMatch(match);
-  return match;
+  return makeReplay(g, g.setups, [], gameVersion, { meta: { matchId: id, turningPointTick: rec.turningPointTick(g.tick), summary: rec.summary(g) }, milestones: rec.milestones });
 }

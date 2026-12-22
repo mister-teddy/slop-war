@@ -93,15 +93,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build web app and gallery
+      - name: Build web app
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
           pnpm build
           node packages/mcp/scripts/pack.ts apps/web/dist https://slop-war.com
-          pnpm --filter @slopwar/gallery build
-          mkdir -p apps/web/dist/gallery
-          cp -R apps/gallery/dist/. apps/web/dist/gallery/
           touch apps/web/dist/.nojekyll
 
       # A replay only reproduces on the simulation that recorded it, so every simulation build
@@ -124,7 +121,7 @@ jobs:
           cd ../builds
           rm -rf "v/$SIM"
           mkdir -p "v/$SIM"
-          rsync -a --exclude gallery "$GITHUB_WORKSPACE/apps/web/dist/" "v/$SIM/"
+          rsync -a "$GITHUB_WORKSPACE/apps/web/dist/" "v/$SIM/"
           { grep -vx "$SIM" order.txt 2>/dev/null || true; echo "$SIM"; } > order.next
           mv order.next order.txt
           while [ "$(wc -l < order.txt)" -gt 60 ]; do

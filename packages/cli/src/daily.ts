@@ -1,35 +1,30 @@
-// The daily job (GitHub Actions): play every queued challenge into the ledger branch checkout,
-// then email each verified player a digest of today's matches.
+// The daily job (GitHub Actions): play every queued match into the ledger branch checkout,
+// then email each verified player a digest of their ranked matches.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { START_ELO, parseRef } from '@slopwar/api';
-import { TICK_RATE, matchWinner, runBotMatch, type BotMatchSeat, type ReplayMilestone } from '@slopwar/engine';
-
-/** `queue/challenges/<id>.json`, written by the API's createChallenge: two pinned bot refs. */
-interface Challenge {
-  challenger: string;
-  bots: [string, string];
-  map: string;
-}
+import { TICK_RATE, matchSeed, matchWinner, playMatch, type MatchKind, type PlayerSetup, type QueuedMatch, type ReplayMilestone, type SeatDrivers } from '@slopwar/engine';
 
 interface Side {
   handle: string;
-  bot: string;
+  /** null for a player */
+  bot: string | null;
   name: string;
   race: string;
 }
 
 export interface LedgerMatch {
   id: string;
+  kind: MatchKind;
   date: string;
   map: string;
   durationSec: number;
-  challenger: Side;
-  defender: Side;
-  /** 0 = challenger won, 1 = defender won, -1 = draw */
+  players: Side[];
+  /** index into players, -1 = draw */
   winner: number;
-  eloDelta: number;
+  /** ranked only: what players[0] gained and players[1] lost */
+  eloDelta?: number;
   summary: string;
   milestones: ReplayMilestone[];
   turningPointTick: number;
@@ -56,51 +51,56 @@ const writeJson = (file: string, v: unknown) => {
   writeFileSync(file, `${JSON.stringify(v, null, 2)}\n`);
 };
 
-function seedOf(id: string): number {
-  let h = 2166136261;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return (h >>> 0) % 0x7fffffff || 7;
-}
-
-/** Plays and removes every queued challenge: one that can't be played is dropped with its reason. */
-export async function playQueue(ledger: string, rawBase: string, seat: (ref: string, idx: number) => Promise<BotMatchSeat>): Promise<LedgerMatch[]> {
-  const queue = join(ledger, 'queue/challenges');
+/** Plays and removes every queued match: one that can't be played is dropped with its reason. */
+export async function playQueue(ledger: string, rawBase: string, prepare: (players: PlayerSetup[]) => Promise<SeatDrivers>): Promise<LedgerMatch[]> {
+  const queue = join(ledger, 'queue/matches');
   const indexFile = join(ledger, 'matches/index.json');
   const ratingsFile = join(ledger, 'registry.json');
   const index = readJson<{ matches: LedgerMatch[] }>(indexFile, { matches: [] });
   const ratings = readJson<{ bots: Rating[] }>(ratingsFile, { bots: [] });
 
   const rating = (s: Side): Rating => {
-    const { owner, id, version } = parseRef(s.bot)!;
+    const { owner, id, version } = parseRef(s.bot!)!;
     let r = ratings.bots.find((b) => b.owner === owner && b.id === id);
     if (!r) ratings.bots.push((r = { owner, id, version, name: s.name, race: s.race, elo: START_ELO, wins: 0, losses: 0 }));
     return Object.assign(r, { version, name: s.name, race: s.race });
   };
 
-  const play = async (id: string, c: Challenge): Promise<LedgerMatch> => {
-    const seats = [await seat(c.bots[0], 0), await seat(c.bots[1], 1)];
-    const r = runBotMatch({ mapId: c.map, seed: seedOf(id), seats, matchId: id });
-    const winner = matchWinner(r.game);
-    const [challenger, defender] = seats.map((s, i): Side => ({ handle: i === 0 ? c.challenger : parseRef(s.bot)!.owner, bot: s.bot, name: s.name, race: s.race })) as [Side, Side];
-    const rated = [rating(challenger), rating(defender)] as const;
+  /** The Elo players[0] gains and players[1] loses. */
+  const rate = (players: Side[], winner: number): number => {
+    const rated = players.map(rating) as [Rating, Rating];
     const expected = 1 / (1 + 10 ** ((rated[1].elo - rated[0].elo) / 400));
-    const eloDelta = Math.round(K * ((winner === 0 ? 1 : winner === 1 ? 0 : 0.5) - expected));
-    rated[0].elo += eloDelta;
-    rated[1].elo -= eloDelta;
+    const delta = Math.round(K * ((winner === 0 ? 1 : winner === 1 ? 0 : 0.5) - expected));
+    rated[0].elo += delta;
+    rated[1].elo -= delta;
     if (winner >= 0) {
       rated[winner]!.wins++;
       rated[1 - winner]!.losses++;
     }
+    return delta;
+  };
+
+  const play = async (id: string, q: QueuedMatch): Promise<LedgerMatch> => {
+    const r = playMatch({
+      map: q.map,
+      seed: q.kind === 'ranked' ? matchSeed(id) : q.seed,
+      players: q.players,
+      drivers: await prepare(q.players),
+      matchId: id,
+      ...(q.kind === 'skirmish' ? { log: q.log, maxTicks: q.ticks } : {}),
+    });
+    const winner = matchWinner(r.game);
+    const players = q.players.map((p): Side => ({ handle: p.bot ? parseRef(p.bot)!.owner : q.by, bot: p.bot ?? null, name: p.name, race: p.race }));
     writeJson(join(ledger, `replays/${id}.replay.json`), r.replay);
     return {
       id,
+      kind: q.kind,
       date: new Date().toISOString(),
-      map: c.map,
+      map: q.map,
       durationSec: Math.floor(r.ticks / TICK_RATE),
-      challenger,
-      defender,
+      players,
       winner,
-      eloDelta,
+      ...(q.kind === 'ranked' ? { eloDelta: rate(players, winner) } : {}),
       summary: r.replay.meta?.summary ?? '',
       milestones: r.replay.milestones ?? [],
       turningPointTick: r.replay.meta?.turningPointTick ?? 0,
@@ -112,9 +112,9 @@ export async function playQueue(ledger: string, rawBase: string, seat: (ref: str
   for (const f of existsSync(queue) ? readdirSync(queue).sort() : []) {
     const id = f.replace(/\.json$/, '');
     try {
-      const m = await play(id, readJson<Challenge>(join(queue, f), null!));
+      const m = await play(id, readJson<QueuedMatch>(join(queue, f), null!));
       played.push(m);
-      console.log(`played ${id}: ${m.challenger.bot} vs ${m.defender.bot} -> ${m.winner}`);
+      console.log(`played ${m.kind} ${id}: ${m.players.map((p) => p.bot ?? `@${p.handle}`).join(' vs ')} -> ${m.winner}`);
     } catch (e) {
       console.error(`dropped ${id}: ${(e as Error).message}`);
     }
@@ -177,10 +177,10 @@ function timeline(m: LedgerMatch, me: 0 | 1): string {
 
 export function digest(handle: string, matches: LedgerMatch[], site: string, unsub: string): { subject: string; text: string; html: string } {
   const rows = matches.map((m) => {
-    const me = (m.challenger.handle === handle ? 0 : 1) as 0 | 1;
-    const [mine, theirs] = me === 0 ? [m.challenger, m.defender] : [m.defender, m.challenger];
+    const me = (m.players[0]!.handle === handle ? 0 : 1) as 0 | 1;
+    const [mine, theirs] = [m.players[me]!, m.players[1 - me]!];
     const res = m.winner === -1 ? 'draw' : m.winner === me ? 'win' : 'loss';
-    const elo = (me === 0 ? m.eloDelta : -m.eloDelta) || 0;
+    const elo = (me === 0 ? 1 : -1) * (m.eloDelta ?? 0);
     return { m, me, mine, theirs, res, elo, watch: `${site}/?replay=${encodeURIComponent(m.id)}` } as const;
   });
   const count = (r: string) => rows.filter((x) => x.res === r).length;
@@ -230,7 +230,7 @@ ${rows.map(card).join('\n')}
 
 export async function sendDigests(matches: LedgerMatch[], env: { api: string; secret: string; resendKey: string; from: string; site: string }): Promise<void> {
   const by = new Map<string, LedgerMatch[]>();
-  for (const m of matches) for (const h of new Set([m.challenger.handle, m.defender.handle])) by.set(h, [...(by.get(h) ?? []), m]);
+  for (const m of matches.filter((x) => x.kind === 'ranked')) for (const h of new Set(m.players.map((p) => p.handle))) by.set(h, [...(by.get(h) ?? []), m]);
   if (!by.size) return;
   for (const r of await recipients(env.api, env.secret, [...by.keys()])) {
     const d = digest(r.handle, by.get(r.handle)!, env.site, r.unsubUrl);

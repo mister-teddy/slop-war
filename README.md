@@ -125,6 +125,5 @@ packages/cli      slop check | match | replay | duel | publish | mcp
 packages/mcp      MCP server + 127.0.0.1 bridge to the Editor
 packages/render   sprites and sounds
 apps/web          the game
-apps/gallery      unit gallery
 users/mister-teddy/   house bots cadet, captain, commander + races bears, fish, bugs; personal vine-raid, birds, plants
 ```

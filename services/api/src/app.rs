@@ -177,7 +177,7 @@ mod tests {
         let sdl = client.get(format!("{base}/graphql")).send().await.unwrap().text().await.unwrap();
         assert!(sdl.contains("type QueryRoot"));
         assert!(sdl.contains("publishCreation("));
-        assert!(sdl.contains("createChallenge("));
+        assert!(sdl.contains("submitMatch("));
 
         // GraphQL health query
         let body = gql(&client, &base, "{ health }", None, None).await;

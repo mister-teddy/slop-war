@@ -42,7 +42,7 @@ function serviceWorker(): Plugin {
     name: 'slop-war-sw',
     apply: 'build',
     generateBundle(_opts, bundle) {
-      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !f.startsWith('gallery'));
+      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js');
       const extra = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
       const urls = [...new Set([...extra, ...files])];
       const version = createHash('sha256').update(urls.join('|') + Date.now()).digest('hex').slice(0, 12);

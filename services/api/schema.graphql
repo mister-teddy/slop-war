@@ -14,6 +14,11 @@ enum CreationKind {
   BOT
 }
 
+enum MatchKind {
+  RANKED
+  SKIRMISH
+}
+
 enum DigestPref {
   DAILY
   OFF
@@ -61,7 +66,7 @@ type MutationRoot {
   login(login: String!, password: String!): AuthSession!
   updateMe(digestPref: DigestPref!): AccountProfile!
   publishCreation(kind: CreationKind!, id: String!, content: String!, format: ContentFormat!, entry: JSON): PublishedCreation!
-  createChallenge(bot: String!, against: String!, map: String!): String!
+  submitMatch(kind: MatchKind!, game: JSON!): String!
   triggerDaily: Boolean!
 }
 

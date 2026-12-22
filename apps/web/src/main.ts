@@ -71,7 +71,7 @@ async function startRoute(): Promise<void> {
     openLiveLobby(app);
   } else if (q.has('arena') || q.has('multiplayer')) {
     app.multiplayerMenu();
-  } else if (q.has('manual') || q.has('gallery')) {
+  } else if (q.has('manual')) {
     app.manualScreen();
   } else if (q.has('quick')) {
     const race = (q.get('race') ?? RACE_IDS[0]) as RaceId;

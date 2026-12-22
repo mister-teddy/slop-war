@@ -10,6 +10,7 @@ import { dropdown, type DropItem } from './dropdown.ts';
 import { icon } from './icon.ts';
 import { agentStack } from './agent-logos.ts';
 import { openModal } from './modal.ts';
+import { openAuthModal } from '../app/auth.ts';
 
 export interface Made<K> {
   name: string;
@@ -31,6 +32,8 @@ export interface CreateSpec<K extends string> {
   emptyFrom?: boolean;
   /** Shown when a first try failed. */
   error?: string;
+  /** Made only once signed in: signed out, Create reads "Login to Create". */
+  login?: boolean;
   /** Makes it; returns why not (the modal opens again with it), or null. */
   create: (m: Made<K>) => string | null;
 }
@@ -38,6 +41,7 @@ export interface CreateSpec<K extends string> {
 export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): void {
   const noun = spec.title.replace(/^(New|Edit) /, '').toLowerCase();
   const from = spec.from;
+  const signIn = !!spec.login && !app.arena.session;
   const st: Made<K> = { name: spec.name, from: from?.cur as K, empty: true, art: spec.art?.cur ?? '', color: spec.art?.color ?? 'red' };
   const body = h('div', { class: 'create' });
   const err = h('div', { class: 'create-err' }, ...(spec.error ? [icon('warn', 14), spec.error] : []));
@@ -46,8 +50,12 @@ export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): voi
     const name = st.name.trim();
     if (!name) return err.replaceChildren(icon('warn', 14), 'Name it first');
     close();
-    const why = spec.create({ ...st, name });
-    if (why) openCreate(app, { ...spec, name, ...(from ? { from: { ...from, cur: st.from } } : {}), ...(spec.art ? { art: { ...spec.art, cur: st.art, color: st.color } } : {}), error: why });
+    const make = () => {
+      const why = spec.create({ ...st, name });
+      if (why) openCreate(app, { ...spec, name, ...(from ? { from: { ...from, cur: st.from } } : {}), ...(spec.art ? { art: { ...spec.art, cur: st.art, color: st.color } } : {}), error: why });
+    };
+    if (signIn) openAuthModal(app, { onSuccess: make });
+    else make();
   };
   input.addEventListener('keydown', (e) => e.key === 'Enter' && go());
   const render = () => {
@@ -87,7 +95,7 @@ export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): voi
         'div',
         { class: 'create-foot' },
         h('span', { class: 'create-agent' }, agentStack(18), `Coding agent can ${from ? 'create' : 'edit'} a ${noun} for you`),
-        h('button', { type: 'button', class: 'mbtn primary compact', onclick: go }, ...(from ? [icon('plus', 14), 'Create'] : [icon('save', 14), 'Save'])),
+        h('button', { type: 'button', class: 'mbtn primary compact', onclick: go }, ...(signIn ? ['Login to Create'] : from ? [icon('plus', 14), 'Create'] : [icon('save', 14), 'Save'])),
       ),
     );
   };

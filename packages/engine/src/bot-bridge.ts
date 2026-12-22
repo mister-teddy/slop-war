@@ -40,14 +40,14 @@ import { MATCH_MINUTES, TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
 import type { EntityDef, WeaponDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
-import { Game } from './game.ts';
+import { Game, type SeatDrivers } from './game.ts';
 import { F_RAMP, F_WALK, type GameMap } from './map/gamemap.ts';
 import { loadMap } from './map/maps.ts';
 import { dist } from './math.ts';
 import type { PlayerSetup } from './player.ts';
 import { ENGINE_VERSION, TranscriptRecorder, makeReplay, type ReplayFile, type SeatIdentity } from './replay.ts';
 import { isCloaked, maxHp, maxShields } from './stats.ts';
-import type { Command } from './types.ts';
+import type { Command, TickCommand } from './types.ts';
 
 export interface BotStaticInit {
   seat: number;
@@ -1201,50 +1201,63 @@ export interface BotMatchResult {
  * Run a deterministic headless match between sandboxed bots, recording their refs, content
  * hashes, milestones, SW7xxx faults and SW8xxx command rejections.
  */
-export function runBotMatch(opts: {
-  mapId: string;
+export function runBotMatch(opts: { mapId: string; seed: number; seats: BotMatchSeat[]; maxTicks?: number; matchId?: string }): BotMatchResult {
+  return playMatch({
+    map: opts.mapId,
+    seed: opts.seed,
+    players: opts.seats.map((s) => ({ name: s.name, race: s.race, color: s.color, team: s.team, bot: s.bot, ...(s.raceRef ? { raceRef: s.raceRef } : {}) })),
+    drivers: opts.seats.map((s) => s.driver),
+    raceHashes: opts.seats.map((s) => s.raceHash),
+    ...(opts.maxTicks ? { maxTicks: opts.maxTicks } : {}),
+    ...(opts.matchId ? { matchId: opts.matchId } : {}),
+  });
+}
+
+/** Play a match from its inputs: seats, seed and the human seats' commands. Bots re-run from their pinned refs. */
+export function playMatch(opts: {
+  map: string;
   seed: number;
-  seats: BotMatchSeat[];
+  players: PlayerSetup[];
+  drivers: SeatDrivers;
+  log?: [number, number, Command][];
   maxTicks?: number;
   matchId?: string;
+  raceHashes?: (string | undefined)[];
 }): BotMatchResult {
   const maxTicks = opts.maxTicks ?? MATCH_MINUTES * 60 * TICK_RATE;
-  const players: PlayerSetup[] = opts.seats.map((s) => ({
-    name: s.name,
-    race: s.race,
-    color: s.color,
-    team: s.team,
-    bot: s.bot,
-    ...(s.raceRef ? { raceRef: s.raceRef } : {}),
-  }));
-
+  const log = opts.log ?? [];
   const recorder = new TranscriptRecorder();
   let g: Game;
   try {
-    g = new Game({ map: loadMap(opts.mapId), seed: opts.seed, players, bots: opts.seats.map((s) => s.driver) });
-    while (g.tick < maxTicks && !g.over) {
-      g.step([]);
+    g = new Game({ map: loadMap(opts.map), seed: opts.seed, players: opts.players, bots: opts.drivers });
+    for (let i = 0; g.tick < maxTicks && !g.over; ) {
+      const cmds: TickCommand[] = [];
+      while (i < log.length && log[i]![0] === g.tick) {
+        const [, p, c] = log[i++]!;
+        cmds.push({ p, c });
+      }
+      g.step(cmds);
       recorder.observe(g);
     }
   } finally {
-    for (const s of opts.seats) s.driver.dispose();
+    for (const d of Object.values(opts.drivers)) d.dispose();
   }
 
   const seatOf = (i: number) => g.bots.find((b) => b.pi === i);
   const stateHash = g.hash();
-  const seats: SeatIdentity[] = opts.seats.map((s, i) => ({
+  const seats: SeatIdentity[] = opts.players.map((p, i) => ({
     seat: i,
-    name: s.name,
-    race: s.race,
-    ...(s.raceHash ? { raceHash: s.raceHash } : {}),
-    botId: s.bot,
-    ...(s.driver.hash ? { botHash: s.driver.hash } : {}),
+    name: p.name,
+    race: p.race,
+    ...(opts.raceHashes?.[i] ? { raceHash: opts.raceHashes[i] } : {}),
+    ...(p.bot ? { botId: p.bot } : {}),
+    ...(opts.drivers[i]?.hash ? { botHash: opts.drivers[i]!.hash } : {}),
     faults: seatOf(i)?.faults.length ?? 0,
     rejectedCommands: seatOf(i)?.errors.length ?? 0,
     forfeited: seatOf(i)?.forfeited ?? false,
   }));
 
-  const replay = makeReplay(g, players, [], ENGINE_VERSION, {
+  const replay = makeReplay(g, opts.players, log, ENGINE_VERSION, {
     meta: {
       ...(opts.matchId ? { matchId: opts.matchId } : {}),
       engineVersion: ENGINE_VERSION,
@@ -1263,7 +1276,7 @@ export function runBotMatch(opts: {
     winners: g.winners,
     ticks: g.tick,
     seats,
-    faultsBySeat: opts.seats.map((_, i) => seatOf(i)?.faults ?? []),
-    errorsBySeat: opts.seats.map((_, i) => seatOf(i)?.errors ?? []),
+    faultsBySeat: opts.players.map((_, i) => seatOf(i)?.faults ?? []),
+    errorsBySeat: opts.players.map((_, i) => seatOf(i)?.errors ?? []),
   };
 }

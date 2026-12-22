@@ -24,11 +24,9 @@ let tsModule: Promise<TypeScriptModule> | null = null;
 const typescript = (): Promise<TypeScriptModule> => (tsModule ??= import('typescript').then((m) => (m.default ?? m) as TypeScriptModule));
 
 const source = DEV ? devSource : github;
-// TODO: remove once old browsers have dropped the content copies that lived in localStorage before the service worker cached them.
-for (const k of Object.keys(localStorage)) if (k.startsWith('slopwar.content.')) localStorage.removeItem(k);
 
 /** Bots that only exist in the Editor, seated as `draft/<id>@<n>` and read like any published file. */
-const DRAFT_OWNER = 'draft';
+export const DRAFT_OWNER = 'draft';
 const draftFiles = new Map<string, string>();
 let draftCount = 0;
 export function draftBotRef(id: string, text: string): string {

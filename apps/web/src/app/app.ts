@@ -4,7 +4,7 @@ import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { botInfo, botName, defaultBotRef, houseBotRef, playableBots, startGame } from '../net/content.ts';
+import { DRAFT_OWNER, botInfo, botName, defaultBotRef, houseBotRef, playableBots, startGame } from '../net/content.ts';
 import { HOUSE_OWNER, parseRef } from '@slopwar/api';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
@@ -15,6 +15,7 @@ import { GameScreen, type GameResult } from './gamescreen.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { h } from './ui.ts';
 import { icon } from '../components/icon.ts';
+import { loader } from '../components/loader.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
 import { modalHead } from '../components/modal.ts';
 import { mapPicker } from '../components/map-picker.ts';
@@ -374,9 +375,7 @@ export class App {
       const poster = unitDefsFor(p.race).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[race.worker]!;
       const isMe =
         !!meHandle &&
-        (p.name.toLowerCase() === meHandle ||
-          (p.index === 0 && rs.replay.meta?.challengerHandle?.toLowerCase() === meHandle) ||
-          (p.index === 1 && rs.replay.meta?.defenderHandle?.toLowerCase() === meHandle));
+        (p.name.toLowerCase() === meHandle || parseRef(p.bot ?? '')?.owner === meHandle);
       return h(
         'button',
         {
@@ -478,6 +477,20 @@ export class App {
 
   // ------------------------------------------------------------------ end screen
 
+  /** Sends a finished Skirmish to History, where it shows once the daily job has re-run it. Drafts can't be re-run. */
+  private recordSkirmish(s: LocalSession): HTMLElement | null {
+    const handle = this.arena.session?.handle;
+    const g = s.game;
+    const published = (ref: string | null | undefined) => !!ref && parseRef(ref)?.owner !== DRAFT_OWNER;
+    if (!handle || !g.setups.every((p) => published(p.raceRef) && (!p.bot || published(p.bot)))) return null;
+    const el = h('div', { class: 'end-saved' }, loader());
+    this.arena.submitMatch({ kind: 'skirmish', by: handle, map: g.map.id, players: g.setups, seed: g.seed, log: s.log, ticks: g.tick }).then(
+      () => el.replaceChildren(h('span', { 'data-tip': 'In History after the next daily run' }, icon('upload', 18))),
+      (e: Error) => el.replaceChildren(h('span', { class: 'err', 'data-tip': e.message }, icon('warn', 18))),
+    );
+    return el;
+  }
+
   endScreen(r: GameResult): void {
     const g = r.session.game;
     const isReplay = r.session instanceof ReplaySession;
@@ -511,6 +524,7 @@ export class App {
         { class: 'menu' },
         alt ? h('div', { class: 'kicker', style: { textAlign: 'center' } }, `⑂ ${alt.seatName}`) : null,
         h('div', { class: 'banner ' + (spectator ? 'win' : r.won ? 'win' : 'lose') }, bannerLabel),
+        r.session instanceof LocalSession && !alt ? this.recordSkirmish(r.session) : null,
         h('p', { class: 'muted', style: { textAlign: 'center', margin: '0' } }, `⏱ ${mins}:${secs}${replayRef?.replay.meta?.summary ? ` · ${replayRef.replay.meta.summary}` : ''}`),
         h(
           'div',

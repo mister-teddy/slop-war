@@ -224,6 +224,7 @@ export function createBotMode(d: BotModeDeps) {
       name: `My Bot ${slots().length + 1}`,
       art: { items: (c) => unitItems(app, c), cur: 'bears:bruin', color: 'red' },
       from: { items: sources.map((s) => ({ key: s, face: (px: number) => pickFace(face(s, px), botName(s), isHouseBot(s) ? '@house' : undefined) })), cur: 'captain' },
+      login: true,
       create: made,
     });
   };
@@ -381,7 +382,7 @@ export function createBotMode(d: BotModeDeps) {
   /** Ranked games of the open bot, every version. */
   const historyPane = (): HTMLElement => {
     const p = pub(open);
-    const mine = (m: ArenaMatch) => [m.challenger, m.defender].find((x) => p && parseRef(x.bot)?.owner === p.owner && parseRef(x.bot)?.id === p.e.id);
+    const mine = (m: ArenaMatch) => m.players.find((x) => p && parseRef(x.bot ?? '')?.owner === p.owner && parseRef(x.bot ?? '')?.id === p.e.id);
     const versions = p
       ? h(
           'div',

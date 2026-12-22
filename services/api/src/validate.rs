@@ -44,12 +44,27 @@ pub fn kind_dir(kind: &str) -> Option<&'static str> {
     }
 }
 
-/// A pinned bot, `owner/id@version` (`formatRef` in @slopwar/api).
-pub fn bot_ref(s: &str) -> Option<(&str, &str, u32)> {
+/// Pinned content, `owner/id@version` (`formatRef` in @slopwar/api).
+pub fn content_ref(s: &str) -> Option<(&str, &str, u32)> {
     let (owner, rest) = s.split_once('/')?;
     let (id, v) = rest.split_once('@')?;
     let version = version_of(&format!("v{v}.ts"))?;
     (handle(owner) && creation_id(id)).then_some((owner, id, version))
+}
+
+/// The seats of a match (`PlayerSetup[]`): 2 to 8, each on a pinned race, with a pinned bot or `None` for a player.
+pub fn match_seats(players: &serde_json::Value) -> Option<Vec<Option<&str>>> {
+    let players = players.as_array().filter(|p| (2..=8).contains(&p.len()))?;
+    players
+        .iter()
+        .map(|p| {
+            p["raceRef"].as_str().and_then(content_ref)?;
+            match &p["bot"] {
+                serde_json::Value::Null => Some(None),
+                b => b.as_str().filter(|b| content_ref(b).is_some()).map(Some),
+            }
+        })
+        .collect()
 }
 
 /// `v3.json` / `v3.ts` -> 3.
@@ -114,10 +129,10 @@ mod tests {
         assert_eq!(version_of("v0.json"), None);
         assert_eq!(version_of("v01.json"), None);
         assert_eq!(version_of("README.md"), None);
-        assert_eq!(bot_ref("amber-wren/sky-talon@3"), Some(("amber-wren", "sky-talon", 3)));
-        assert_eq!(bot_ref("bots/rush/v1"), None);
-        assert_eq!(bot_ref("a/../x@1"), None);
-        assert_eq!(bot_ref("amber-wren/rush@0"), None);
+        assert_eq!(content_ref("amber-wren/sky-talon@3"), Some(("amber-wren", "sky-talon", 3)));
+        assert_eq!(content_ref("bots/rush/v1"), None);
+        assert_eq!(content_ref("a/../x@1"), None);
+        assert_eq!(content_ref("amber-wren/rush@0"), None);
     }
 
     #[test]

@@ -23,8 +23,6 @@ const ATTEMPTS: u32 = 4;
 /// Catalog of an owner's published bots and races, at the root of their branch (`CATALOG_FILE` in @slopwar/api).
 const CATALOG_FILE: &str = "index.json";
 const LEDGER: &str = "ledger";
-/// `HOUSE_OWNER` in @slopwar/api: anyone may field their bots.
-const HOUSE_OWNER: &str = "mister-teddy";
 
 pub type ApiSchema = Schema<QueryRoot, MutationRoot, EmptySubscription>;
 
@@ -161,6 +159,24 @@ impl DigestPref {
 
     fn from_db(s: &str) -> Self {
         if s == "off" { Self::Off } else { Self::Daily }
+    }
+}
+
+/// `MatchKind` in @slopwar/engine.
+#[derive(Enum, Copy, Clone, Eq, PartialEq)]
+pub enum MatchKind {
+    #[graphql(name = "RANKED")]
+    Ranked,
+    #[graphql(name = "SKIRMISH")]
+    Skirmish,
+}
+
+impl MatchKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Ranked => "ranked",
+            Self::Skirmish => "skirmish",
+        }
     }
 }
 
@@ -444,23 +460,42 @@ impl MutationRoot {
         Err(to_gql_error(ApiError::conflict("too many concurrent writes, try again")))
     }
 
-    /// Queue `bot` (yours or a house bot) against another player's `against`, both pinned `owner/id@version`,
-    /// onto `ledger:queue/challenges/<ulid>.json`. Returns the challenge id.
-    async fn create_challenge(&self, ctx: &Context<'_>, bot: String, against: String, map: String) -> GqlResult<String> {
+    /// Queue a match for the daily job, which plays it into History: a ranked one, your bot against another player's,
+    /// or a Skirmish you played (the job re-runs your commands). `game` is a `QueuedMatch` of @slopwar/engine
+    /// without `kind` and `by`. Returns its id; a ranked match is seeded from it.
+    async fn submit_match(&self, ctx: &Context<'_>, kind: MatchKind, game: async_graphql::Json<Value>) -> GqlResult<String> {
         let s = shared(ctx)?;
         let handle = require_user(ctx)?;
         require_github(s)?;
-        let (Some(mine), Some(theirs)) = (validate::bot_ref(&bot), validate::bot_ref(&against)) else {
-            return Err(to_gql_error(ApiError::bad_request("bots look like owner/id@version")));
-        };
-        if mine.0 != handle && mine.0 != HOUSE_OWNER {
-            return Err(to_gql_error(ApiError::forbidden("field your own bot or a house bot")));
-        }
-        if theirs.0 == handle {
-            return Err(to_gql_error(ApiError::bad_request("you can't challenge yourself")));
-        }
-        if !validate::creation_id(&map) {
-            return Err(to_gql_error(ApiError::bad_request("invalid map id")));
+        let bad = |why: &str| to_gql_error(ApiError::bad_request(why.to_string()));
+        let game = game.0;
+        let seats = validate::match_seats(&game["players"]).ok_or_else(|| bad("players need pinned races, and bots look like owner/id@version"))?;
+        let map = game["map"].as_str().filter(|m| validate::creation_id(m)).ok_or_else(|| bad("invalid map id"))?;
+        let owner = |b: &str| b.split_once('/').map_or("", |(o, _)| o).to_string();
+        let mut file = json!({ "kind": kind.as_str(), "by": handle, "map": map, "players": game["players"] });
+        match kind {
+            MatchKind::Ranked => {
+                let [Some(mine), Some(theirs)] = seats.as_slice() else {
+                    return Err(bad("a ranked match is two bots"));
+                };
+                if owner(mine) != handle {
+                    return Err(to_gql_error(ApiError::forbidden("field your own bot")));
+                }
+                if owner(theirs) == handle {
+                    return Err(bad("you can't challenge yourself"));
+                }
+            }
+            MatchKind::Skirmish => {
+                if seats.iter().filter(|b| b.is_none()).count() != 1 {
+                    return Err(bad("a Skirmish is you against bots"));
+                }
+                let (Some(seed), Some(log), Some(ticks)) = (game["seed"].as_u64(), game["log"].as_array(), game["ticks"].as_u64()) else {
+                    return Err(bad("a Skirmish needs its seed, log and ticks"));
+                };
+                file["seed"] = json!(seed);
+                file["log"] = json!(log);
+                file["ticks"] = json!(ticks);
+            }
         }
         let me = s
             .db
@@ -469,19 +504,12 @@ impl MutationRoot {
             .map_err(|e| to_gql_error(ApiError::from(e)))?
             .ok_or_else(|| to_gql_error(ApiError::not_found("account not found")))?;
         if !me.email_verified {
-            return Err(to_gql_error(ApiError::forbidden("verify your email before challenging other players")));
-        }
-        for (owner, id, version) in [mine, theirs] {
-            let file = format!("bots/{id}/v{version}.ts");
-            if s.github.read_file(&user_branch(owner), &file).await.map_err(|e| to_gql_error(ApiError::from(e)))?.is_none() {
-                return Err(to_gql_error(ApiError::not_found(format!("no bot {owner}/{id}@{version}"))));
-            }
+            return Err(to_gql_error(ApiError::forbidden("verify your email first")));
         }
 
         let id = ulid::Ulid::generate().to_string();
-        let content = serde_json::to_vec_pretty(&json!({ "challenger": handle, "bots": [bot, against], "map": map }))
-            .map_err(|e| to_gql_error(ApiError::from(e)))?;
-        let path = format!("queue/challenges/{id}.json");
+        let content = serde_json::to_vec(&file).map_err(|e| to_gql_error(ApiError::from(e)))?;
+        let path = format!("queue/matches/{id}.json");
         s.github
             .ensure_branch(
                 LEDGER,
@@ -492,12 +520,12 @@ impl MutationRoot {
         for attempt in 0..ATTEMPTS {
             match s
                 .github
-                .create_file(LEDGER, &path, &content, &format!("challenge: {bot} vs {against}"), &handle)
+                .create_file(LEDGER, &path, &content, &format!("{}: {handle}", kind.as_str()), &handle)
                 .await
                 .map_err(|e| to_gql_error(ApiError::from(e)))?
             {
                 Write::Created => return Ok(id),
-                Write::Exists => return Err(to_gql_error(ApiError::conflict("duplicate challenge id"))),
+                Write::Exists => return Err(to_gql_error(ApiError::conflict("duplicate match id"))),
                 Write::Conflict => backoff(attempt).await,
             }
         }

@@ -5271,6 +5271,16 @@ button.ed-file:hover b {
   border-color: #fff;
 }
 
+.team-picker {
+  display: flex;
+  gap: 4px;
+}
+
+.team-picker .pick-color {
+  width: 18px;
+  height: 18px;
+}
+
 .ed-reset.armed {
   color: var(--warn);
   border-color: var(--warn);
@@ -5327,11 +5337,32 @@ button.ed-file:hover b {
   gap: 6px;
 }
 
-.split-row:has(> .split-group) {
-  grid-template-columns: 2.4em minmax(0, 1fr) auto minmax(0, 1fr);
+/* A match row: its kind, then every side with vs between */
+.split-row:has(> .match-kind) {
+  display: flex;
+}
+
+.split-row:has(> .match-kind) > .match-side {
+  flex: 1 1 0;
+}
+
+.end-saved {
+  display: flex;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.end-saved .err {
+  color: var(--bad);
+}
+
+.match-kind {
+  display: inline-flex;
+  color: var(--muted);
 }
 
 .split-group {
+  flex: 0 0 2.4em;
   color: var(--gold);
   font-family: var(--mono);
   font-size: 12px;

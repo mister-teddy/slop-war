@@ -3,12 +3,13 @@
 // rings, bars and pips drawn to scale from the same numbers the game uses. Whatever was just edited glows.
 
 import type { BuildingDef, Footprint, Sound, UnitDef } from '@slopwar/api';
-import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
+import { TILE } from '@slopwar/engine/constants.ts';
 import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
 import { drawSprite } from '@slopwar/render';
 import type { App } from '../app/app.ts';
 import { h } from '../app/ui.ts';
 import { icon } from './icon.ts';
+import { stageTeam } from './team-picker.ts';
 
 export type StageDef = UnitDef | BuildingDef;
 
@@ -237,7 +238,6 @@ function shield(ctx: CanvasRenderingContext2D, x: number, y: number, armor: numb
 /** A self-animating stage with the def's sounds under it; `def` is read every frame so edits show live, and it stops once it leaves the page. */
 export function entityStage(app: App, def: () => StageDef | undefined, glow: (k: StageKey) => number = () => 0): HTMLElement {
   const canvas = h('canvas', { class: 'stage-canvas' }) as HTMLCanvasElement;
-  const team = TEAM_COLORS[1]?.main ?? '#4ecbff';
   let shown = false;
   const frame = (now: number) => {
     if (!canvas.isConnected) {
@@ -258,7 +258,7 @@ export function entityStage(app: App, def: () => StageDef | undefined, glow: (k:
     const d = def();
     if (!d) return;
     try {
-      drawStage(ctx, w, ht, d, now / 1000, team, glow);
+      drawStage(ctx, w, ht, d, now / 1000, stageTeam(), glow);
     } catch {
       /* def mid-edit */
     }

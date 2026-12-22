@@ -1,7 +1,6 @@
 // Field Manual: each race's tech tree with a side-by-side inspector (live sprites, stats,
 // sounds, simulated matchups), the Battle Lab and the controls.
 
-import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { DEFS, RACES, RACE_IDS, baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { computeUnitCounters, type CounterMatrix, type DuelResult, type DuelUnitRef } from '@slopwar/engine/duel.ts';
@@ -14,6 +13,7 @@ import { renderTechTree } from './techtree.ts';
 import { h } from './ui.ts';
 import { pageHead } from '../components/shell.ts';
 import { entityStage } from '../components/entity-stage.ts';
+import { stageTeam, teamPicker } from '../components/team-picker.ts';
 import { entityInfo, registered } from '../components/entity-panel.ts';
 import { racePicker } from '../components/race-picker.ts';
 import { loader } from '../components/loader.ts';
@@ -36,7 +36,7 @@ export function createManualScreen(
 ): { el: HTMLElement; dispose: () => void } {
   let tab: ManualTab = opts.initialTab ?? 'tech';
   let curRace: RaceId = opts.initialRace && RACES[opts.initialRace] ? opts.initialRace : RACE_IDS[0]!;
-  const teamColorIdx = 1;
+  const team = teamPicker();
   const spin = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let inspected: EntityDef | null = null;
   /** Browser Back closes the side panel first. */
@@ -75,7 +75,7 @@ export function createManualScreen(
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, hgt);
-    const hex = TEAM_COLORS[teamColorIdx]?.main ?? '#4ecbff';
+    const hex = stageTeam();
     const radius = Math.min(w, hgt) / 2 / 1.75;
     const cx = w / 2;
     const cy = hgt / 2;
@@ -431,6 +431,7 @@ export function createManualScreen(
       app,
       'Wiki',
       opts.onClose,
+      team,
       h(
         'div',
         { class: 'seg-tabs' },

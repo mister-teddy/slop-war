@@ -7,7 +7,7 @@ Lean Rust AWS Lambda (ARM64 `provided.al2023`, Function URL) providing a **Graph
 - **Public reads bypass Lambda (\$0):** Races, units, bots, leaderboard, match history, and replays are read directly from GitHub (`raw.githubusercontent.com/<repo>/users/<handle>/...` and `/ledger/...`).
 - **Authenticated writes & private state (`POST /graphql`):**
   - `QueryRoot`: `health`, `me` (JWT), `workerRecipients(handles)` (`X-Worker-Secret`)
-  - `MutationRoot`: `register`, `login`, `updateMe(digestPref)`, `publishCreation(kind, id, content, format)`, `createChallenge(bot, against, map)`, `triggerDaily` (`X-Worker-Secret`, invoked by AWS EventBridge Scheduler `slop-war-daily` at 07:23 & 18:23 UTC to dispatch `.github/workflows/daily.yml`)
+  - `MutationRoot`: `register`, `login`, `updateMe(digestPref)`, `publishCreation(kind, id, content, format)`, `submitMatch(kind, game)`, `triggerDaily` (`X-Worker-Secret`, invoked by AWS EventBridge Scheduler `slop-war-daily` at 07:23 & 18:23 UTC to dispatch `.github/workflows/daily.yml`)
   - SDL schema is served at `GET /graphql` and committed at [`schema.graphql`](./schema.graphql) (ready for `genql` or future MCP wrappers).
 - **Browser / Email Redirect Callbacks (HTTP standards only):**
   - `GET /health` → `ok`

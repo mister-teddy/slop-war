@@ -8,7 +8,6 @@ import { Issues } from '@slopwar/check/issues.ts';
 import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
 import { BUILDING, RACE, RESEARCH, UNIT, validate, type Obj, type RefTo, type Spec } from '@slopwar/check/schema.ts';
-import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import { ABILITY_DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import { adaptRace, type AdaptedRace } from '@slopwar/engine/data/adapter.ts';
 import { entityInfo } from '../components/entity-panel.ts';
@@ -25,6 +24,7 @@ import { agentLogo, agentStack } from '../components/agent-logos.ts';
 import { emblemCanvas, emblemSprite } from '../components/emblem.ts';
 import { codeBar as codeBarOf, edHead, edRow, edSection, edTabs, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
 import { openCreate } from '../components/create-modal.ts';
+import { stageTeam, teamPicker } from '../components/team-picker.ts';
 import { renderTechTree } from './techtree.ts';
 import { openMenu } from '../components/context-menu.ts';
 import { copyable } from '../components/copyable.ts';
@@ -77,7 +77,6 @@ const MCP_CLIENTS = [
 ] as const;
 type McpClientId = (typeof MCP_CLIENTS)[number]['id'];
 const STORE_KEY = 'slopwar.editor.drafts.v2';
-const LEGACY_STORE_KEY = 'slopwar.editor.drafts.v1';
 const MCP_CLIENT_KEY = 'slopwar.editor.mcpClient';
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => structuredClone(v);
@@ -347,7 +346,7 @@ function emptyRace(base: RaceDef): RaceDef {
   };
 }
 
-export type EditorStart = { race?: string; unit?: string; newRace?: boolean };
+export type EditorStart = { race?: string; unit?: string; newRace?: boolean; newBot?: boolean };
 
 export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLElement; dispose: () => void } {
   // Your races only: forks kept in this browser, then your published races once they load.
@@ -382,8 +381,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const raceUnit = (r: string, id: string | undefined): Def | undefined => (id ? (races.get(r)?.units[id] as Def | undefined) : undefined);
   let saved: Record<string, Draft> = {};
   try {
-    const v2 = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as Record<string, Draft> | null;
-    saved = v2 ?? Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(LEGACY_STORE_KEY) ?? '{}') as Record<string, Def>).map(([k, unit]) => [k, { replaces: k.split(':')[1], unit }]));
+    saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') as Record<string, Draft>;
   } catch {
     /* ignore a corrupt store */
   }
@@ -696,7 +694,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     try {
-      if (art) drawIcon(ctx, art, px, TEAM_COLORS[1]?.main ?? '#4ecbff');
+      if (art) drawIcon(ctx, art, px, stageTeam());
     } catch {
       /* art mid-edit */
     }
@@ -713,6 +711,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   const agentName = () => link?.agent || 'Agent';
 
+  const team = teamPicker(() => renderAll());
   const renderHead = () => {
     const status = link?.status;
     const chip =
@@ -728,7 +727,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
           ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), link.code, status === 'unreachable' ? uiIcon('warn', 14) : loader())
           : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, 'Connect', agentStack(18));
     const spec = h('button', { type: 'button', class: 'mbtn compact', onclick: openSpec }, uiIcon('book', 14), 'Spec');
-    const next = pageHead(app, 'Editor', () => app.back(), wiki, spec, chip);
+    const next = pageHead(app, 'Editor', () => app.back(), team, wiki, spec, chip);
     head.replaceWith(next);
     head = next;
   };
@@ -939,15 +938,14 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       pushStep({ icon: 'replay', text: `report ${match}`, live: false });
       const m = (await app.arena.fetchArena(true)).matches.find((x) => x.id === match);
       if (!m) throw new Error(`No match '${match}'. Ids are in the digest email links (replay=...) and the Arena.`);
-      const sides = [m.challenger, m.defender] as const;
       const me = player ?? app.arena.session?.handle;
-      let pi = sides.findIndex((s) => s.handle === me);
-      if (player && pi < 0) throw new Error(`@${player} did not play ${match}: @${sides[0].handle} vs @${sides[1].handle}.`);
+      let pi = m.players.findIndex((s) => s.handle === me);
+      if (player && pi < 0) throw new Error(`@${player} did not play ${match}: ${m.players.map((s) => `@${s.handle}`).join(' vs ')}.`);
       if (pi < 0) pi = m.winner === 0 ? 1 : 0;
       const replay = await app.arena.fetchReplay(match);
       const report = await replayReport(replay, pi, m.winner);
-      const them = sides[1 - pi]!;
-      return { ...report, player: sides[pi]!.handle, bot: replay.players[pi]?.bot ?? '', opponent: `${them.name} (@${them.handle})` };
+      const them = m.players.filter((_, i) => i !== pi);
+      return { ...report, player: m.players[pi]!.handle, bot: replay.players[pi]?.bot ?? '', opponent: them.map((t) => `${t.name} (@${t.handle})`).join(', ') };
     },
     read: async ({ look = false, ...f }: FileRef & { look?: boolean }): Promise<EditorFile> => {
       if (f.kind !== 'bot') {
@@ -1610,7 +1608,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   renderHead();
   renderAll();
-  if (start?.newRace) newRace();
+  if (start?.newBot) {
+    botMode = true;
+    renderAll();
+    bots.create();
+  } else if (start?.newRace) newRace();
   else if (start?.race && !races.has(start.race)) newUnit(start.unit && `${start.race}:${start.unit}`);
 
   return {

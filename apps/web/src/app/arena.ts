@@ -1,14 +1,13 @@
-// Multiplayer: the bot ladder, challenges (simulated locally right away, or sent ranked
-// challenges), match history with no-login replays and Take Control, the account, and the
-// replay archive.
+// Multiplayer: the bot ladder, ranked matches (queued for the daily job and played here right
+// away), match history with no-login replays and Take Control, the account, and the replay archive.
 
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
 import { parseReplay } from '@slopwar/engine/replay.ts';
 import { START_ELO, isHouse, type RaceCatalogEntry } from '@slopwar/api';
-import { simulateInstantMatch, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
-import { userCatalog } from '../net/content.ts';
+import { playRanked, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
+import { pinRaces, userCatalog } from '../net/content.ts';
 import { botAvatar, botTip } from '../components/bot-avatar.ts';
 import type { App } from './app.ts';
 import { BUILD } from '../net/builds.ts';
@@ -30,7 +29,7 @@ import { versus } from '../components/versus.ts';
 import { loader } from '../components/loader.ts';
 
 export type ArenaTab = 'bots' | 'history' | 'account';
-type HistoryFilter = 'all' | 'sent' | 'received' | 'instant';
+type HistoryFilter = 'all' | 'sent' | 'received';
 
 /** Race emblem with its name (or "Any race"). */
 function raceTag(race: RaceId | null, px = 16): HTMLElement {
@@ -86,12 +85,19 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
 
   // ------------------------------------------------------------------ challenge modal
 
+  /** Your own published bots: the ones you can field. */
+  const myBots = (): ArenaBot[] => bots.filter((b) => b.owner === app.arena.session?.handle);
+
+  /** Fight `target` with a bot of yours; with none yet, make your first one. Your own bots are not targets. */
+  const sendButton = (target: ArenaBot): HTMLElement | null =>
+    target.owner === app.arena.session?.handle
+      ? null
+      : myBots().length
+        ? h('button', { type: 'button', class: 'mbtn primary', onclick: () => { app.audio.ui('click'); openChallengeModal(target); } }, icon('attack', 14), 'Send your bot')
+        : h('button', { type: 'button', class: 'mbtn primary', onclick: () => { app.audio.ui('click'); app.editorScreen({ newBot: true }); } }, icon('bot', 14), 'Create your bot');
+
   const openChallengeModal = (target: ArenaBot) => {
-    const myHandle = app.arena.session?.handle;
-    // you field one of your published bots (ranked) or a house bot (simulated right away)
-    const mine = bots.filter((b) => myHandle && b.owner === myHandle && !b.builtin);
-    const builtins = bots.filter((b) => b.builtin);
-    const options = [...mine, ...builtins];
+    const options = myBots();
     let myBot = options[0]!;
     const pickRace = (b: ArenaBot, fallback: RaceId): RaceId => b.race ?? fallback;
     const lastRace = app.skirmish.slots[0]?.race;
@@ -110,78 +116,34 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
 
     const renderModal = () => {
       overlay.innerHTML = '';
-      const loggedIn = !!app.arena.session;
-      const canSend = target.owner !== myHandle;
 
-      const sendRanked = async () => {
-        if (!loggedIn) {
-          close(true);
-          openAuthModal(app, {
-            onSuccess: () => {
-              void refresh(true);
-              openChallengeModal(target);
-            },
-          });
-          return;
-        }
+      /** Queues the ranked match and plays it here meanwhile: the daily job gets the same result. */
+      const fight = async () => {
         busy = true;
         err = '';
+        simProgress = 0.02;
         renderModal();
         try {
-          const id = await app.arena.sendChallenge(myBot.ref, target.ref, mapId);
+          const players = pinRaces([
+            { name: myBot.name, race: myRace, color: 1, team: 0, bot: myBot.ref },
+            { name: target.name, race: theirRace, color: 0, team: 1, bot: target.ref },
+          ]);
+          const id = await app.arena.submitMatch({ kind: 'ranked', by: myBot.owner, map: mapId, players });
+          const replay = await playRanked(id, mapId, players, BUILD, (f) => {
+            simProgress = f;
+            const bar = overlay.querySelector<HTMLElement>('.sim-bar-fill');
+            if (bar) bar.style.width = `${Math.round(f * 100)}%`;
+          });
           app.audio.ui('complete');
           busy = false;
           close(true);
-          tab = 'history';
-          showToast(`Challenge #${id.slice(-6)} sent to @${target.owner}`, 'ok');
-          void refresh(true);
+          await app.launchReplay(replay);
         } catch (e) {
           busy = false;
           err = (e as Error).message;
           app.audio.ui('error');
           renderModal();
         }
-      };
-
-      const simulate = async () => {
-        busy = true;
-        err = '';
-        simProgress = 0.02;
-        renderModal();
-        try {
-          const handle = myHandle ?? (app.settings.name || 'commander').toLowerCase().replace(/[^a-z0-9-]/g, '-');
-          const match = await simulateInstantMatch({
-            challenger: { handle, name: myBot.name, race: myRace, bot: myBot.ref },
-            defender: { handle: target.owner, name: target.name, race: theirRace, bot: target.ref },
-            mapId,
-            gameVersion: BUILD,
-            onProgress: (f) => {
-              simProgress = f;
-              const bar = overlay.querySelector<HTMLElement>('.sim-bar-fill');
-              if (bar) bar.style.width = `${Math.round(f * 100)}%`;
-            },
-          });
-          app.audio.ui('complete');
-          busy = false;
-          close(true);
-          matches = [match, ...matches];
-          tab = 'history';
-          if (match.localReplay) await app.launchReplay(match.localReplay, match.id);
-        } catch (e) {
-          busy = false;
-          err = (e as Error).message;
-          renderModal();
-        }
-      };
-
-      // ranked challenges are fought by your own published bot
-      const rankedButton = () => {
-        if (!canSend) return null;
-        const cls = 'mbtn';
-        if (!loggedIn) return h('button', { type: 'button', class: cls, disabled: busy, onclick: () => void sendRanked() }, 'Login for ranked');
-        const ready = !myBot.builtin && !!app.arena.profile?.email_verified;
-        const why = myBot.builtin ? 'Pick one of your published bots' : ready ? 'Ranked: runs in the next Arena batch' : 'Verify your email first';
-        return h('button', { type: 'button', class: cls, disabled: busy || !ready, title: why, onclick: () => void sendRanked() }, icon('attack', 14), 'Send ranked');
       };
 
       const raceRow = (cur: RaceId, fixed: boolean, set: (r: RaceId) => void) =>
@@ -245,8 +207,11 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
           h(
             'div',
             { class: 'row' },
-            h('button', { type: 'button', class: 'mbtn primary', disabled: busy, title: 'Simulate now and watch the replay', onclick: () => void simulate() }, busy ? loader() : 'Fight now'),
-            rankedButton(),
+            h(
+              'button',
+              { type: 'button', class: 'mbtn primary', disabled: busy || !app.arena.profile?.email_verified, 'data-tip': app.arena.profile?.email_verified ? 'Ranked' : 'Verify your email first', onclick: () => void fight() },
+              ...(busy ? [loader()] : [icon('attack', 14), 'Fight']),
+            ),
           ),
         ),
       );
@@ -269,7 +234,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
       shownBot = b.ref;
       preview?.dispose();
       const portrait = h('div', { class: 'bot-portrait' }, avatar(b, 1, 120));
-      const last = matches.find((m) => [m.challenger, m.defender].some((x) => x.bot === b.ref));
+      const last = matches.find((m) => m.players.some((x) => x.bot === b.ref));
       preview = last ? replayPreview(() => matchReplay(app, last), () => preview?.el.replaceWith(portrait)) : null;
       detail.replaceChildren(
         preview?.el ?? portrait,
@@ -285,7 +250,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
         h(
           'div',
           { class: 'split-actions' },
-          h('button', { type: 'button', class: 'mbtn primary', onclick: () => { app.audio.ui('click'); openChallengeModal(b); } }, icon('attack', 14), 'Send your bot'),
+          sendButton(b),
         ),
       );
     };
@@ -315,7 +280,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
           h('b', { class: 'bot-elo' }, String(b.elo)),
         ],
         show,
-        (b) => openChallengeModal(b),
+        (b) => b.owner !== app.arena.session?.handle && (myBots().length ? openChallengeModal(b) : app.editorScreen({ newBot: true })),
       );
       list.replaceChildren(...rows);
       if (!rows.length) {
@@ -345,9 +310,8 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
     const me = app.arena.session?.handle;
     const groups: [HistoryFilter, (Node | string)[], ArenaMatch[]][] = [
       ['all', ['All'], matches],
-      ['sent', [icon('attack', 13), 'Sent'], me ? matches.filter((m) => m.challenger.handle === me) : []],
-      ['received', [icon('hold', 13), 'Received'], me ? matches.filter((m) => m.defender.handle === me) : []],
-      ['instant', [icon('play', 13), 'Instant'], matches.filter((m) => m.source === 'instant')],
+      ['sent', [icon('attack', 13), 'Sent'], me ? matches.filter((m) => m.players[0]!.handle === me) : []],
+      ['received', [icon('hold', 13), 'Received'], me ? matches.filter((m) => m.players.slice(1).some((p) => p.handle === me)) : []],
     ];
     const shown = groups.filter(([k, , ms]) => k === 'all' || ms.length);
     if (!shown.some(([k]) => k === historyFilter)) historyFilter = 'all';
