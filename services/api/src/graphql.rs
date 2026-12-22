@@ -460,7 +460,7 @@ impl MutationRoot {
         Err(to_gql_error(ApiError::conflict("too many concurrent writes, try again")))
     }
 
-    /// Queue a match for the daily job, which plays it into History: a ranked one, your bot against another player's,
+    /// Queue a match for the daily job, which plays it into History: a ranked one, your bot against any bot,
     /// or a Skirmish you played (the job re-runs your commands). `game` is a `QueuedMatch` of @slopwar/engine
     /// without `kind` and `by`. Returns its id; a ranked match is seeded from it.
     async fn submit_match(&self, ctx: &Context<'_>, kind: MatchKind, game: async_graphql::Json<Value>) -> GqlResult<String> {
@@ -475,14 +475,11 @@ impl MutationRoot {
         let mut file = json!({ "kind": kind.as_str(), "by": handle, "map": map, "players": game["players"] });
         match kind {
             MatchKind::Ranked => {
-                let [Some(mine), Some(theirs)] = seats.as_slice() else {
+                let [Some(mine), Some(_)] = seats.as_slice() else {
                     return Err(bad("a ranked match is two bots"));
                 };
                 if owner(mine) != handle {
                     return Err(to_gql_error(ApiError::forbidden("field your own bot")));
-                }
-                if owner(theirs) == handle {
-                    return Err(bad("you can't challenge yourself"));
                 }
             }
             MatchKind::Skirmish => {
