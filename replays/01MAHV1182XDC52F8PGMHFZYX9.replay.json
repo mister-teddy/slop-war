@@ -1,0 +1,96 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T18:26:49.660Z",
+  "map": "mistwood",
+  "seed": 1544653963,
+  "players": [
+    {
+      "bot": "shang-chi/mass-storm@1",
+      "color": 1,
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@1",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/vine-raid@1",
+      "color": 0,
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 12211,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAHV1182XDC52F8PGMHFZYX9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 1,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 146013957,
+    "turningPointTick": 11962,
+    "summary": "Vine Raid won in 10:10. Turning point at 10:10: Mass Storm lost a Coral Throne."
+  },
+  "milestones": [
+    {
+      "tick": 4866,
+      "time": 243,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 9166,
+      "time": 458,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 12202,
+      "time": 610,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Coral Throne",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12211,
+      "time": 610,
+      "kind": "gg",
+      "player": 0,
+      "text": "Mass Storm was defeated"
+    }
+  ]
+}

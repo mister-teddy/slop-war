@@ -1,6 +1,275 @@
 {
   "matches": [
     {
+      "id": "01MAHV1182XDC52F8PGMHFZYX9",
+      "kind": "ranked",
+      "date": "2026-12-23T18:26:49.660Z",
+      "map": "mistwood",
+      "durationSec": 610,
+      "players": [
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid",
+          "race": "plants"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -15,
+      "summary": "Vine Raid won in 10:10. Turning point at 10:10: Mass Storm lost a Coral Throne.",
+      "milestones": [
+        {
+          "tick": 4866,
+          "time": 243,
+          "kind": "expand",
+          "player": 1,
+          "text": "Vine Raid expanded (Great Tulip)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 9166,
+          "time": 458,
+          "kind": "expand",
+          "player": 1,
+          "text": "Vine Raid expanded (Great Tulip)",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 12202,
+          "time": 610,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Coral Throne",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 12211,
+          "time": 610,
+          "kind": "gg",
+          "player": 0,
+          "text": "Mass Storm was defeated"
+        }
+      ],
+      "turningPointTick": 11962,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAHV1182XDC52F8PGMHFZYX9.replay.json"
+    },
+    {
+      "id": "01MAHTT8HXJYYZBPWAWVGJ5W2E",
+      "kind": "ranked",
+      "date": "2026-12-23T18:26:37.303Z",
+      "map": "skyreef-drift",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@1",
+          "name": "Vine Raid",
+          "race": "plants"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -16,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 4330,
+          "time": 216,
+          "kind": "expand",
+          "player": 1,
+          "text": "Vine Raid expanded (Great Tulip)",
+          "x": 848,
+          "y": 2800
+        },
+        {
+          "tick": 8554,
+          "time": 427,
+          "kind": "expand",
+          "player": 1,
+          "text": "Vine Raid expanded (Great Tulip)",
+          "x": 1616,
+          "y": 1840
+        }
+      ],
+      "turningPointTick": 13200,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAHTT8HXJYYZBPWAWVGJ5W2E.replay.json"
+    },
+    {
+      "id": "01MAHMSV77PGHDE9DRDFWQFA5Q",
+      "kind": "ranked",
+      "date": "2026-12-23T18:24:23.565Z",
+      "map": "tallwood",
+      "durationSec": 579,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "plants"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 11,
+      "summary": "Cadet won in 9:39. Turning point at 9:16: Crimson Tide lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2034,
+          "time": 101,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 3408,
+          "y": 656
+        },
+        {
+          "tick": 2064,
+          "time": 103,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 3152,
+          "y": 912
+        },
+        {
+          "tick": 3342,
+          "time": 167,
+          "kind": "expand",
+          "player": 0,
+          "text": "Cadet expanded (Great Tulip)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 5140,
+          "time": 257,
+          "kind": "expand",
+          "player": 0,
+          "text": "Cadet expanded (Open Tulip)",
+          "x": 528,
+          "y": 880
+        },
+        {
+          "tick": 5951,
+          "time": 297,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 3120,
+          "y": 1072
+        },
+        {
+          "tick": 6940,
+          "time": 347,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Cadet lost ~505 value",
+          "x": 592.0190993816657,
+          "y": 1134.1816380602957
+        },
+        {
+          "tick": 6950,
+          "time": 347,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 3680,
+          "y": 1248
+        },
+        {
+          "tick": 7796,
+          "time": 389,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~558 value",
+          "x": 611.4615335060511,
+          "y": 1463.0751965693703
+        },
+        {
+          "tick": 9102,
+          "time": 455,
+          "kind": "expand",
+          "player": 0,
+          "text": "Cadet expanded (Great Tulip)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 9127,
+          "time": 456,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~430 value",
+          "x": 1911.1269796848233,
+          "y": 1661.6071913821618
+        },
+        {
+          "tick": 10305,
+          "time": 515,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~558 value",
+          "x": 3532.7326940309763,
+          "y": 1451.0182122680517
+        },
+        {
+          "tick": 10860,
+          "time": 543,
+          "kind": "expand",
+          "player": 0,
+          "text": "Cadet expanded (Royal Tulip)",
+          "x": 528,
+          "y": 880
+        },
+        {
+          "tick": 11005,
+          "time": 550,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~990 value",
+          "x": 3408.2322392192013,
+          "y": 745.2610162201642
+        },
+        {
+          "tick": 11127,
+          "time": 556,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Crimson Tide lost a Star Reef",
+          "x": 3568,
+          "y": 880
+        },
+        {
+          "tick": 11591,
+          "time": 579,
+          "kind": "gg",
+          "player": 1,
+          "text": "Crimson Tide was defeated"
+        }
+      ],
+      "turningPointTick": 10765,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAHMSV77PGHDE9DRDFWQFA5Q.replay.json"
+    },
+    {
       "id": "01MAGNCSPMT8Q5693BFRA8MMQ7",
       "kind": "ranked",
       "date": "2026-12-23T05:33:43.295Z",

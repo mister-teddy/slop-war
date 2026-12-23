@@ -5,9 +5,9 @@
       "id": "cadet",
       "version": 7,
       "name": "Cadet",
-      "race": "glitches",
-      "elo": 1270,
-      "wins": 6,
+      "race": "plants",
+      "elo": 1281,
+      "wins": 7,
       "losses": 1
     },
     {
@@ -19,6 +19,16 @@
       "elo": 1255,
       "wins": 7,
       "losses": 3
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "vine-raid",
+      "version": 1,
+      "name": "Vine Raid",
+      "race": "plants",
+      "elo": 1231,
+      "wins": 2,
+      "losses": 0
     },
     {
       "owner": "amber-wren",
@@ -39,16 +49,6 @@
       "elo": 1202,
       "wins": 1,
       "losses": 1
-    },
-    {
-      "owner": "mister-teddy",
-      "id": "vine-raid",
-      "version": 1,
-      "name": "Vine Raid",
-      "race": "plants",
-      "elo": 1200,
-      "wins": 0,
-      "losses": 0
     },
     {
       "owner": "copper-moth",
@@ -131,14 +131,24 @@
       "losses": 2
     },
     {
+      "owner": "shang-chi",
+      "id": "mass-storm",
+      "version": 1,
+      "name": "Mass Storm",
+      "race": "fish",
+      "elo": 1169,
+      "wins": 0,
+      "losses": 2
+    },
+    {
       "owner": "velvet-crab",
       "id": "crimson-tide",
       "version": 1,
       "name": "Crimson Tide",
       "race": "fish",
-      "elo": 1169,
+      "elo": 1158,
       "wins": 0,
-      "losses": 2
+      "losses": 3
     },
     {
       "owner": "cobalt-lynx",

@@ -1,0 +1,78 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T18:26:37.303Z",
+  "map": "skyreef-drift",
+  "seed": 1325629858,
+  "players": [
+    {
+      "bot": "shang-chi/mass-storm@1",
+      "color": 1,
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@1",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/vine-raid@1",
+      "color": 0,
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "01MAHTT8HXJYYZBPWAWVGJ5W2E",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 1,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@1",
+        "botHash": "305fac1aaf295732",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2442367397,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 4330,
+      "time": 216,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 8554,
+      "time": 427,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1616,
+      "y": 1840
+    }
+  ]
+}

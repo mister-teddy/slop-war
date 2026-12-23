@@ -1,0 +1,195 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T18:24:23.565Z",
+  "map": "tallwood",
+  "seed": 261875992,
+  "players": [
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 1,
+      "name": "Cadet",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "team": 0
+    },
+    {
+      "bot": "velvet-crab/crimson-tide@1",
+      "color": 0,
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 11591,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAHMSV77PGHDE9DRDFWQFA5Q",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Cadet",
+        "race": "plants",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4191799415,
+    "turningPointTick": 10765,
+    "summary": "Cadet won in 9:39. Turning point at 9:16: Crimson Tide lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2034,
+      "time": 101,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 3408,
+      "y": 656
+    },
+    {
+      "tick": 2064,
+      "time": 103,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 3152,
+      "y": 912
+    },
+    {
+      "tick": 3342,
+      "time": 167,
+      "kind": "expand",
+      "player": 0,
+      "text": "Cadet expanded (Great Tulip)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 5140,
+      "time": 257,
+      "kind": "expand",
+      "player": 0,
+      "text": "Cadet expanded (Open Tulip)",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 5951,
+      "time": 297,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 3120,
+      "y": 1072
+    },
+    {
+      "tick": 6940,
+      "time": 347,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Cadet lost ~505 value",
+      "x": 592.0190993816657,
+      "y": 1134.1816380602957
+    },
+    {
+      "tick": 6950,
+      "time": 347,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 3680,
+      "y": 1248
+    },
+    {
+      "tick": 7796,
+      "time": 389,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Crimson Tide lost ~558 value",
+      "x": 611.4615335060511,
+      "y": 1463.0751965693703
+    },
+    {
+      "tick": 9102,
+      "time": 455,
+      "kind": "expand",
+      "player": 0,
+      "text": "Cadet expanded (Great Tulip)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 9127,
+      "time": 456,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Crimson Tide lost ~430 value",
+      "x": 1911.1269796848233,
+      "y": 1661.6071913821618
+    },
+    {
+      "tick": 10305,
+      "time": 515,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Crimson Tide lost ~558 value",
+      "x": 3532.7326940309763,
+      "y": 1451.0182122680517
+    },
+    {
+      "tick": 10860,
+      "time": 543,
+      "kind": "expand",
+      "player": 0,
+      "text": "Cadet expanded (Royal Tulip)",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 11005,
+      "time": 550,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Crimson Tide lost ~990 value",
+      "x": 3408.2322392192013,
+      "y": 745.2610162201642
+    },
+    {
+      "tick": 11127,
+      "time": 556,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 11591,
+      "time": 579,
+      "kind": "gg",
+      "player": 1,
+      "text": "Crimson Tide was defeated"
+    }
+  ]
+}
