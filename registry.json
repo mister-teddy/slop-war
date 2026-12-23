@@ -1,14 +1,14 @@
 {
   "bots": [
     {
-      "owner": "amber-wren",
-      "id": "sky-talon",
-      "version": 3,
-      "name": "Sky Talon",
-      "race": "birds",
-      "elo": 1405,
-      "wins": 37,
-      "losses": 8
+      "owner": "mister-teddy",
+      "id": "cadet",
+      "version": 7,
+      "name": "Cadet",
+      "race": "glitches",
+      "elo": 1270,
+      "wins": 6,
+      "losses": 1
     },
     {
       "owner": "mister-teddy",
@@ -16,9 +16,19 @@
       "version": 7,
       "name": "Captain",
       "race": "glitches",
-      "elo": 1337,
-      "wins": 19,
-      "losses": 8
+      "elo": 1255,
+      "wins": 7,
+      "losses": 3
+    },
+    {
+      "owner": "amber-wren",
+      "id": "sky-talon",
+      "version": 3,
+      "name": "Sky Talon",
+      "race": "birds",
+      "elo": 1220,
+      "wins": 3,
+      "losses": 2
     },
     {
       "owner": "copper-moth",
@@ -26,39 +36,9 @@
       "version": 2,
       "name": "Timber Blitz",
       "race": "bears",
-      "elo": 1268,
-      "wins": 17,
-      "losses": 15
-    },
-    {
-      "owner": "mister-teddy",
-      "id": "cadet",
-      "version": 7,
-      "name": "Cadet",
-      "race": "glitches",
-      "elo": 1254,
-      "wins": 7,
-      "losses": 4
-    },
-    {
-      "owner": "mister-teddy",
-      "id": "commander",
-      "version": 7,
-      "name": "Commander",
-      "race": "druids",
-      "elo": 1244,
-      "wins": 14,
-      "losses": 10
-    },
-    {
-      "owner": "velvet-crab",
-      "id": "crimson-tide",
-      "version": 1,
-      "name": "Crimson Tide",
-      "race": "fish",
-      "elo": 1226,
-      "wins": 10,
-      "losses": 5
+      "elo": 1202,
+      "wins": 1,
+      "losses": 1
     },
     {
       "owner": "mister-teddy",
@@ -66,69 +46,9 @@
       "version": 1,
       "name": "Vine Raid",
       "race": "plants",
-      "elo": 1222,
-      "wins": 7,
-      "losses": 7
-    },
-    {
-      "owner": "moss-badger",
-      "id": "moss-vanguard",
-      "version": 2,
-      "name": "Moss Vanguard",
-      "race": "plants",
-      "elo": 1207,
-      "wins": 14,
-      "losses": 15
-    },
-    {
-      "owner": "pixel-fox",
-      "id": "prism-reef",
-      "version": 1,
-      "name": "Prism Reef",
-      "race": "fish",
-      "elo": 1190,
-      "wins": 2,
-      "losses": 4
-    },
-    {
-      "owner": "fern-viper",
-      "id": "viper-brood",
-      "version": 1,
-      "name": "Viper Brood",
-      "race": "bugs",
-      "elo": 1165,
-      "wins": 1,
-      "losses": 4
-    },
-    {
-      "owner": "mister-teddy",
-      "id": "mass-disruptor",
-      "version": 5,
-      "name": "Mass Disruptor",
-      "race": "fish",
-      "elo": 1161,
+      "elo": 1200,
       "wins": 0,
-      "losses": 2
-    },
-    {
-      "owner": "iron-beagle",
-      "id": "forge-pack",
-      "version": 1,
-      "name": "Forge Pack",
-      "race": "bears",
-      "elo": 1141,
-      "wins": 7,
-      "losses": 15
-    },
-    {
-      "owner": "cobalt-lynx",
-      "id": "reef-surge",
-      "version": 2,
-      "name": "Reef Surge",
-      "race": "fish",
-      "elo": 1093,
-      "wins": 7,
-      "losses": 19
+      "losses": 0
     },
     {
       "owner": "copper-moth",
@@ -136,9 +56,9 @@
       "version": 1,
       "name": "Moth Brood",
       "race": "bugs",
-      "elo": 1079,
+      "elo": 1200,
       "wins": 0,
-      "losses": 9
+      "losses": 0
     },
     {
       "owner": "pixel-fox",
@@ -146,9 +66,89 @@
       "version": 1,
       "name": "Ember Swarm",
       "race": "bugs",
-      "elo": 1008,
+      "elo": 1200,
+      "wins": 0,
+      "losses": 0
+    },
+    {
+      "owner": "fern-viper",
+      "id": "viper-brood",
+      "version": 1,
+      "name": "Viper Brood",
+      "race": "bugs",
+      "elo": 1199,
       "wins": 1,
-      "losses": 18
+      "losses": 1
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "commander",
+      "version": 7,
+      "name": "Commander",
+      "race": "druids",
+      "elo": 1199,
+      "wins": 1,
+      "losses": 1
+    },
+    {
+      "owner": "pixel-fox",
+      "id": "prism-reef",
+      "version": 1,
+      "name": "Prism Reef",
+      "race": "fish",
+      "elo": 1189,
+      "wins": 1,
+      "losses": 2
+    },
+    {
+      "owner": "moss-badger",
+      "id": "moss-vanguard",
+      "version": 2,
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "elo": 1185,
+      "wins": 0,
+      "losses": 1
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "mass-disruptor",
+      "version": 5,
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "elo": 1184,
+      "wins": 0,
+      "losses": 1
+    },
+    {
+      "owner": "iron-beagle",
+      "id": "forge-pack",
+      "version": 1,
+      "name": "Forge Pack",
+      "race": "bears",
+      "elo": 1172,
+      "wins": 0,
+      "losses": 2
+    },
+    {
+      "owner": "velvet-crab",
+      "id": "crimson-tide",
+      "version": 1,
+      "name": "Crimson Tide",
+      "race": "fish",
+      "elo": 1169,
+      "wins": 0,
+      "losses": 2
+    },
+    {
+      "owner": "cobalt-lynx",
+      "id": "reef-surge",
+      "version": 2,
+      "name": "Reef Surge",
+      "race": "fish",
+      "elo": 1156,
+      "wins": 0,
+      "losses": 3
     }
   ]
 }
