@@ -5,29 +5,29 @@
       "name": "Cadet",
       "desc": "Slow build, one big wave",
       "avatar": "bears:slinger",
-      "version": 6
+      "version": 7
     },
     {
       "id": "captain",
       "name": "Captain",
       "desc": "Steady macro and timed pushes",
       "avatar": "bears:bruin",
-      "version": 6
+      "version": 7
     },
     {
       "id": "commander",
       "name": "Commander",
       "desc": "Macro, tech, counter, push",
       "avatar": "bears:ursa-major",
-      "version": 6
+      "version": 7
     },
     {
       "id": "ember-raid",
       "name": "Ember Raid",
-      "desc": "Shellnuts taunt, fire peas burn",
+      "desc": "Chestnuts taunt, Firepips burn",
       "race": "plants",
       "avatar": "cinderpod",
-      "version": 4
+      "version": 5
     },
     {
       "id": "mass-disruptor",
@@ -40,10 +40,10 @@
     {
       "id": "vine-raid",
       "name": "Vine Raid",
-      "desc": "Shellnuts taunt, sprouts shoot",
+      "desc": "Chestnuts taunt, Pipsqueaks shoot",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 7
+      "version": 8
     },
     {
       "avatar": "kodiak",
@@ -57,28 +57,58 @@
   "races": [
     {
       "id": "bears",
-      "version": 6,
+      "version": 7,
       "name": "Bears"
     },
     {
       "id": "birds",
-      "version": 2,
+      "version": 3,
       "name": "Birds"
     },
     {
       "id": "bugs",
-      "version": 3,
+      "version": 4,
       "name": "Bugs"
     },
     {
+      "id": "druids",
+      "version": 1,
+      "name": "Druids"
+    },
+    {
       "id": "fish",
-      "version": 3,
+      "version": 4,
       "name": "Fish"
     },
     {
+      "id": "glitches",
+      "version": 1,
+      "name": "Glitches"
+    },
+    {
+      "id": "mecha",
+      "version": 1,
+      "name": "Mecha"
+    },
+    {
+      "id": "monsters",
+      "version": 1,
+      "name": "Monsters"
+    },
+    {
+      "id": "nocturnals",
+      "version": 1,
+      "name": "Nocturnals"
+    },
+    {
       "id": "plants",
-      "version": 4,
+      "version": 5,
       "name": "Plants"
+    },
+    {
+      "id": "polar",
+      "version": 1,
+      "name": "Polar"
     }
   ]
 }
