@@ -1,9 +1,9 @@
 // The old ones: a willow with a grudge and a treehouse that went for a walk.
 import { area, barrier, channel, damage, delay, heal, sequence, status, zone, type Clips, type Track } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { groove, mid, sub, TAU, type V3, type View } from '@slopwar/api/kit';
+import { TAU, gaze, groove, mid, sub, type V3, type View } from '@slopwar/api/kit';
 import { C, FX, S, T } from '../art.ts';
-import { face, gaze, leaves, model } from '../model.ts';
+import { face, leaves, model } from '../model.ts';
 
 // --- Old Willow --------------------------------------------------------------------
 

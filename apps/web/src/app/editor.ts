@@ -9,7 +9,7 @@ import { K, priceRace } from '@slopwar/check/pricing.ts';
 import { checkRace } from '@slopwar/check/rules.ts';
 import { BUILDING, RACE, RESEARCH, UNIT, validate, type Obj, type RefTo, type Spec } from '@slopwar/check/schema.ts';
 import { ABILITY_DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data/index.ts';
-import { adaptRace, type AdaptedRace } from '@slopwar/engine/data/adapter.ts';
+import { adaptRace, raceFx, type AdaptedRace } from '@slopwar/engine/data/adapter.ts';
 import { entityInfo } from '../components/entity-panel.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
@@ -21,11 +21,13 @@ import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { createBotMode } from './editor-bot.ts';
 import { agentLogo, agentStack } from '../components/agent-logos.ts';
+import { emptyField } from '../components/battlefield.ts';
 import { emblemCanvas, emblemSprite } from '../components/emblem.ts';
-import { codeBar as codeBarOf, edHead, edRow, edSection, edTabs, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
+import { codeBar as codeBarOf, edHead, edRow, edSection, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
 import { openCreate } from '../components/create-modal.ts';
 import { stageTeam, teamPicker } from '../components/team-picker.ts';
 import { renderTechTree } from './techtree.ts';
+import { tabs } from '../components/tabs.ts';
 import { openMenu } from '../components/context-menu.ts';
 import { copyable } from '../components/copyable.ts';
 import { entityStage, stageKeyOf, type StageDef, type StageKey } from '../components/entity-stage.ts';
@@ -40,7 +42,8 @@ import { pageHead } from '../components/shell.ts';
 import { renderSpec } from './spec.ts';
 import { renderBotSpec } from './bot-spec.ts';
 import { openModal } from '../components/modal.ts';
-import { icon as uiIcon } from '../components/icon.ts';
+import { icon } from '../components/icon.ts';
+import type { IconId } from '../ui/icons.ts';
 import { loader } from '../components/loader.ts';
 
 type Def = UnitDef & Record<string, unknown>;
@@ -81,40 +84,6 @@ const STORE_KEY = 'slopwar.editor.drafts.v2';
 const MCP_CLIENT_KEY = 'slopwar.editor.mcpClient';
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => structuredClone(v);
-
-// ------------------------------------------------------------------ icons
-
-const svg = (body: string, vb = '0 0 24 24') => `<svg class="ed-ic" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
-const ICONS = {
-  hp: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#ff6b5e"/>'),
-  armor: svg('<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" fill="#9fb4c8"/>'),
-  shields: svg('<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" fill="none" stroke="#66e6ff" stroke-width="2.2"/>'),
-  speed: svg('<path d="M4 16h4l3-6 3 8 2-4h4" fill="none" stroke="#4ecbff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
-  sight: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="#c7dcf0" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#c7dcf0"/>'),
-  damage: svg('<path d="M14 3l7 7-9 9-3 1 1-3zM5 19l3-3" fill="none" stroke="#ffbe4a" stroke-width="2" stroke-linejoin="round"/>'),
-  cooldown: svg('<circle cx="12" cy="12" r="8" fill="none" stroke="#ffbe4a" stroke-width="2"/><path d="M12 8v5l3 2" stroke="#ffbe4a" stroke-width="2" fill="none" stroke-linecap="round"/>'),
-  range: svg('<circle cx="12" cy="12" r="8" fill="none" stroke="#c792ea" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#c792ea"/>'),
-  supply: svg('<rect x="4" y="6" width="16" height="13" rx="2" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M8 6V4h8v2" stroke="#e6f0fa" stroke-width="2" fill="none"/>'),
-  tier: svg('<path d="M4 18h16M6 14h12M8 10h8M10 6h4" stroke="#e6f0fa" stroke-width="2" stroke-linecap="round"/>'),
-  size: svg('<rect x="3" y="11" width="6" height="6" fill="none" stroke="#e6f0fa" stroke-width="1.8"/><rect x="11" y="5" width="10" height="12" fill="none" stroke="#e6f0fa" stroke-width="1.8"/>'),
-  minerals: svg('<path d="M12 2l6 8-6 12-6-12z" fill="#4ecbff"/>'),
-  gas: svg('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#4be86b"/>'),
-  time: svg('<circle cx="12" cy="12" r="8" fill="none" stroke="#9fb4c8" stroke-width="2"/><path d="M12 8v5l3 2" stroke="#9fb4c8" stroke-width="2" fill="none" stroke-linecap="round"/>'),
-  check: svg('<path d="M5 12l5 5 9-10" fill="none" stroke="#74ff82" stroke-width="2.6" stroke-linecap="round"/>'),
-  x: svg('<circle cx="12" cy="12" r="9" fill="#ff5447"/><path d="M9 9l6 6M15 9l-6 6" stroke="#2a1014" stroke-width="2.4"/>'),
-  warn: svg('<path d="M12 3l10 18H2z" fill="#f5c84c"/><path d="M12 10v5M12 17.5v.5" stroke="#2a2008" stroke-width="2.2" stroke-linecap="round"/>'),
-  agent: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#c792ea"/><circle cx="18" cy="18" r="2" fill="#c792ea"/>'),
-  undo: svg('<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2" fill="none" stroke="#9fb4c8" stroke-width="2" stroke-linecap="round"/>'),
-  select: svg('<path d="M5 4l13 7-6 1.5L9 19z" fill="#c792ea"/>'),
-  code: svg('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linecap="round"/>'),
-  reset: svg('<path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="#e6f0fa" stroke-width="2"/><path d="M5 4v4h4" fill="none" stroke="#e6f0fa" stroke-width="2"/>'),
-  browser: svg('<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="6.5" r=".9" fill="currentColor"/><circle cx="9.5" cy="6.5" r=".9" fill="currentColor"/>'),
-  trash: svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
-  plus: svg('<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
-  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="#e6f0fa" stroke-width="2" stroke-linejoin="round"/>'),
-} as const;
-type IconId = keyof typeof ICONS;
-const icon = (id: IconId): HTMLElement => h('span', { class: 'ed-icon', html: ICONS[id] });
 
 /** A race's own entries besides units. `race` is its top-level fields (name, mechanics, ...). */
 type PartKind = 'race' | 'building' | 'research';
@@ -304,11 +273,7 @@ function unitSource(race: string, id: string, replaces: string | undefined, def:
 const LOOK = ['art', 'sound', 'emblem'];
 const withoutLook = <T extends object>(d: T): T => Object.fromEntries(Object.entries(d).filter(([k]) => !LOOK.includes(k))) as T;
 /** `next`, with the look fields it leaves out taken from `now`. */
-const keepLook = <T extends object>(next: T, now: object): T => {
-  const out: Record<string, unknown> = { ...next };
-  for (const [k, v] of Object.entries(now)) if (LOOK.includes(k) && !(k in out)) out[k] = v;
-  return out as T;
-};
+const keepLook = <T extends object>(next: T, now: object): T => ({ ...next, ...Object.fromEntries(Object.entries(now).filter(([k]) => LOOK.includes(k) && !(k in next))) });
 
 /** Leaf paths where `after` differs from `before`; the look shows on the stage instead. */
 function changedLeaves(before: unknown, after: unknown, path = ''): { path: string; from: unknown; to: unknown }[] {
@@ -324,10 +289,8 @@ const fmt = (v: unknown): string => (typeof v === 'number' ? String(Math.round(v
 
 // ------------------------------------------------------------------ screen
 
-/** Rail steps use the shared icon set so they share one colour. */
-type StepIcon = 'folder' | 'eye' | 'edit' | 'reset' | 'play' | 'replay';
 interface Step {
-  icon: StepIcon;
+  icon: IconId;
   text: string;
   live: boolean;
   undo?: () => void;
@@ -526,7 +489,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       title: 'New race',
       icon: 'race',
       name: 'My Race',
-      art: { items: () => [...baseRaceIds().map((r) => ({ key: r, tip: raceName(r), face: (px: number) => [emblem(r, px)] })), { key: '', tip: 'Draw it later in Code or with an agent', face: (px: number) => [uiIcon('code', px * 0.6)] }], cur: baseRaceIds()[0]! },
+      art: { items: () => [...baseRaceIds().map((r) => ({ key: r, tip: raceName(r), face: (px: number) => [emblem(r, px)] })), { key: '', tip: 'Draw it later in Code or with an agent', face: (px: number) => [icon('code', px * 0.6)] }], cur: baseRaceIds()[0]! },
       from: { items: raceItems(forkable().map((r) => r.id)), cur: baseRaceIds()[0]! },
       create: (m) => {
         addRace(slugOf(m.name), m.name, m.empty ? m.art || baseRaceIds()[0]! : m.from, m.empty, m.art);
@@ -598,7 +561,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       icon: kind,
       name: kind === 'building' ? 'New Building' : 'New Research',
       from: {
-        items: all.map((x) => ({ key: x.key, face: (px: number) => pickFace(x.art ? thumb(x.art, px) : uiIcon('research', px * 0.7), String(x.def.name), x.race) })),
+        items: all.map((x) => ({ key: x.key, face: (px: number) => pickFace(x.art ? thumb(x.art, px) : icon('research', px * 0.7), String(x.def.name), x.race) })),
         cur: all.find((x) => x.key.startsWith(`${raceId}:`))?.key ?? all[0]!.key,
       },
       emptyFrom: kind === 'building',
@@ -648,13 +611,13 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   // ------------------------------------------------------------ DOM skeleton
 
-  const root = h('div', { class: 'screen ed-screen' });
+  const root = h('div', { class: 'screen wide' });
   let head = h('header', {});
-  const left = h('nav', { class: 'ed-left rts-bezel', 'aria-label': 'Units' });
-  const main = h('section', { class: 'ed-main rts-bezel' });
-  const right = h('aside', { class: 'ed-right rts-bezel' });
-  const cursor = h('div', { class: 'ed-cursor', html: `${ICONS.select}<span class="ed-cursor-tag"></span>` });
-  root.append(head, h('div', { class: 'ed-body' }, left, main, right), cursor);
+  const left = h('nav', { class: 'ed-left panel', 'aria-label': 'Units' });
+  const main = h('section', { class: 'ed-main panel' });
+  const right = h('aside', { class: 'ed-right panel' });
+  const cursor = h('div', { class: 'ed-cursor', html: '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.500 1.500L9 20z"/></svg><span class="ed-cursor-tag"></span>' });
+  root.append(head, h('main', { class: 'page-body ed-body' }, left, main, right), cursor);
 
   /** When each stage element last changed, so it glows. */
   const pulses = new Map<StageKey, number>();
@@ -666,7 +629,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const v = partCur(o) as Record<string, unknown>;
     return o.kind === 'research' ? composed().units[String(v.unit)] : o.kind === 'building' ? (v as unknown as BuildingDef) : undefined;
   };
-  const stage = () => entityStage(app, stageDef, glow);
+  const stage = () => entityStage(app, stageDef, () => raceFx(composed().fx), glow);
 
   let adaptedCache: { r: string; version: number; a: AdaptedRace | null } | null = null;
   /** The engine's view of the open race, drafts applied; null while it doesn't adapt mid-edit. */
@@ -728,9 +691,9 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
             h('b', {}, agentName()),
           )
         : link
-          ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), link.code, status === 'unreachable' ? uiIcon('warn', 14) : loader())
+          ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), link.code, status === 'unreachable' ? icon('warn', 14) : loader())
           : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, 'Connect', agentStack(18));
-    const spec = h('button', { type: 'button', class: 'mbtn compact', onclick: openSpec }, uiIcon('book', 14), 'Spec');
+    const spec = h('button', { type: 'button', class: 'mbtn compact', onclick: openSpec }, icon('book', 14), 'Spec');
     const next = pageHead(app, 'Editor', () => app.leave(), team, wiki, spec, chip);
     head.replaceWith(next);
     head = next;
@@ -743,7 +706,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const s = link.status;
     connectBody.innerHTML = '';
     const client = MCP_CLIENTS.find((c) => c.id === mcpClient) ?? MCP_CLIENTS[0];
-    const copy = h('button', { type: 'button', class: 'chip-btn ed-cmd-copy', 'data-tip': 'Copy', onclick: () => void navigator.clipboard?.writeText(client.text).then(() => copy.replaceChildren(uiIcon('check', 14))) }, uiIcon('copy', 14));
+    const copy = h('button', { type: 'button', class: 'chip-btn ed-cmd-copy', 'data-tip': 'Copy', onclick: () => void navigator.clipboard?.writeText(client.text).then(() => copy.replaceChildren(icon('check', 14))) }, icon('copy', 14));
     const cmd = h(
       'div',
       { class: 'ed-cmd' + (client.file ? ' file' : '') },
@@ -751,26 +714,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       h('code', {}, client.text),
       copy,
     );
-    const clients = h(
-      'div',
-      { class: 'seg-tabs ed-clients' },
-      ...MCP_CLIENTS.map((c) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: c.id === client.id ? 'active' : '',
-            onclick: () => {
-              mcpClient = c.id;
-              localStorage.setItem(MCP_CLIENT_KEY, c.id);
-              renderConnect();
-            },
-          },
-          agentLogo(c.logo, 14),
-          c.label,
-        ),
-      ),
-    );
+    const clients = tabs(app, MCP_CLIENTS.map((c) => [c.id, agentLogo(c.logo, 14), c.label] as const), client.id, (id) => {
+      mcpClient = id;
+      localStorage.setItem(MCP_CLIENT_KEY, id);
+      renderConnect();
+    });
     connectBody.append(
       h('div', { class: 'ed-step top' }, h('span', { class: 'ed-step-n' }, '1'), h('div', { class: 'ed-step-body' }, clients, cmd)),
       h(
@@ -786,7 +734,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
           ? [icon('check'), h('b', {}, agentName())]
           : s === 'unreachable'
             ? [
-                icon('browser'),
+                icon('fullscreen'),
                 h('span', {}, 'Allow in browser'),
                 h(
                   'span',
@@ -815,7 +763,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   function openSpec(): void {
     app.audio.ui('click');
     const spec = botMode ? renderBotSpec(app) : renderSpec(app);
-    openModal(app, 'modal-wide ed-spec-box', [uiIcon('book'), ' Spec'], [spec.el], { head: [spec.nav] });
+    openModal(app, 'modal-wide', [icon('book'), ' Spec'], [spec.el], { head: [spec.nav] });
   }
 
   function openConnect(): void {
@@ -1003,7 +951,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   /** `write` also makes a file that doesn't exist yet. */
   const openFile = async (f: FileRef, verb: 'open' | 'read' | 'write') => {
     const create = verb === 'write';
-    const ic = ({ open: 'folder', read: 'eye', write: 'edit' } as const satisfies Record<typeof verb, StepIcon>)[verb];
+    const ic = ({ open: 'folder', read: 'eye', write: 'edit' } as const satisfies Record<typeof verb, IconId>)[verb];
     await waitIfPaused();
     const at = (sel: string) => left.querySelector(sel);
     if (f.kind === 'bot') {
@@ -1056,13 +1004,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   // ------------------------------------------------------------ left: races + units
 
-  /** Races a bot can play in Test: yours, then the house ones. */
   /** Your races, then every race Skirmish offers. */
   const testRaces = () => [...new Set([...raceIds(), ...baseRaceIds()])];
 
   const renderLeft = () => {
-    const modes = edTabs(app, [['races', 'race', 'Races'], ['bots', 'bot', 'Bots']] as const, botMode ? 'bots' : 'races', (m) => { botMode = m === 'bots'; renderAll(); });
-    modes.classList.add('fill');
+    const modes = tabs(app, [['races', icon('race', 14), 'Races'], ['bots', icon('bot', 14), 'Bots']], botMode ? 'bots' : 'races', (m) => { botMode = m === 'bots'; renderAll(); });
     if (botMode) return left.replaceChildren(modes, bots.left());
     if (!races.has(raceId)) return left.replaceChildren(modes, newButton(app, 'New race', newRace));
     const ev = evaluate();
@@ -1109,7 +1055,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
         newButton(app, 'New unit', newUnit),
       ),
       edSection('Buildings', 'building', Object.entries(race.buildings).map(([id, b]) => partRow('building', id, String(b.name ?? id), thumb(b.art, 24))), newButton(app, 'New building', () => newPart('building'))),
-      edSection('Research', 'research', Object.entries(race.research).map(([id, r]) => partRow('research', id, String(r.name ?? id), uiIcon('research', 18))), newButton(app, 'New research', () => newPart('research'))),
+      edSection('Research', 'research', Object.entries(race.research).map(([id, r]) => partRow('research', id, String(r.name ?? id), icon('research', 18))), newButton(app, 'New research', () => newPart('research'))),
     );
   };
 
@@ -1312,7 +1258,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       return;
     }
     const pane = h('div', { class: 'ed-pane code' }, renderPartCode(p));
-    main.replaceChildren(edHead(null, title, codeBar), pane);
+    main.replaceChildren(edHead(title, codeBar), pane);
   };
 
   const raceOwnId = () => String(partCur(raceFile(raceId)).id ?? raceId);
@@ -1354,29 +1300,17 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   /** The race file previews as its tech tree; a click opens that unit or building. */
   const techTree = (): HTMLElement | null => {
-    let tree: ReturnType<typeof renderTechTree>;
     try {
-      tree = renderTechTree(
-        composed(),
-        {
-          registerStage: (def, _building, cls) => Object.assign(thumb(def.sprite, 28), { className: cls }),
-          onInspect: (def) => {
-            app.audio.ui('click');
-            open = { kind: def.kind === 'building' ? 'building' : 'unit', id: def.key };
-            renderAll();
-          },
-        },
-        h('b', {}, raceName(raceId)),
-      );
+      return renderTechTree(composed(), h('b', {}, raceName(raceId)), (def) => {
+        app.audio.ui('click');
+        open = { kind: def.kind === 'building' ? 'building' : 'unit', id: def.key };
+        renderAll();
+      });
     } catch {
       // the race mid-edit may not adapt yet; its issues say why
       return null;
     }
-    disposeTree?.();
-    disposeTree = tree.dispose;
-    return tree.el;
   };
-  let disposeTree: (() => void) | null = null;
 
   /** The paired agent's steps, with Follow and Pause; on every side panel while it works. */
   const agentPanel = (): HTMLElement | null => {
@@ -1403,7 +1337,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
               renderRight();
             },
           },
-          uiIcon('eye', 14),
+          icon('eye', 14),
         ),
         h(
           'button',
@@ -1417,7 +1351,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
               renderRight();
             },
           },
-          uiIcon(paused ? 'play' : 'pause', 14),
+          icon(paused ? 'play' : 'pause', 14),
         ),
       ),
       rail,
@@ -1434,10 +1368,10 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     );
   };
 
-  const PART_ICON: Record<PartKind, string> = { race: 'race', building: 'building', research: 'research' };
+  const PART_ICON: Record<PartKind, IconId> = { race: 'race', building: 'building', research: 'research' };
   const renderTitle = () => {
     const o = open;
-    if (o.kind !== 'unit') return setTitle(title, String(partCur(o).name ?? o.id), uiIcon(PART_ICON[o.kind], 16));
+    if (o.kind !== 'unit') return setTitle(title, String(partCur(o).name ?? o.id), icon(PART_ICON[o.kind], 16));
     const def = cur(o.id);
     setTitle(title, String(def.name ?? o.id), tierBadge(def.tier));
   };
@@ -1455,12 +1389,9 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       code = null;
       title.replaceChildren();
       main.replaceChildren(
-        h(
-          'div',
-          { class: 'ed-empty' },
-          emblemCanvas(null, 64),
+        emptyField(
           newButton(app, 'New race', newRace),
-          owner() ? null : h('button', { type: 'button', class: 'mbtn compact', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, 'Login for your races'),
+          ...(owner() ? [] : [h('button', { type: 'button', class: 'mbtn compact', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, 'Login for your races')]),
         ),
       );
       return;
@@ -1473,7 +1404,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       return;
     }
     const pane = h('div', { class: 'ed-pane code' }, renderCode(o.id));
-    main.replaceChildren(edHead(null, title, codeBar), pane);
+    main.replaceChildren(edHead(title, codeBar), pane);
   };
 
   // ------------------------------------------------------------ right: stage, budget, checks, price, actions, agent
@@ -1486,10 +1417,10 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
         h(
           'div',
           { class: 'ed-railstep' + (s.live ? ' live' : '') + (s.undone ? ' undone' : '') },
-          uiIcon(s.icon, 16),
+          icon(s.icon, 16),
           h('span', { class: 'ed-railtext' }, s.text),
           s.undo && !s.undone
-            ? h('button', { type: 'button', class: 'ed-undo', title: 'Undo', 'aria-label': 'Undo', html: ICONS.undo, onclick: () => s.undo?.() })
+            ? h('button', { type: 'button', class: 'ed-undo', 'data-tip': 'Undo', 'aria-label': 'Undo', onclick: () => s.undo?.() }, icon('reset', 14))
             : h('span'),
         ),
       );
@@ -1506,7 +1437,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
             h(
               'span',
               { class: 'ed-issue ' + i.severity, tabindex: 0, 'data-tip': `${i.message}${i.fix ? `\n→ ${i.fix}` : ''}` },
-              icon(i.severity === 'error' ? 'x' : 'warn'),
+              icon(i.severity === 'error' ? 'cancel' : 'warn'),
               h('code', {}, i.code),
             ),
           )
@@ -1532,7 +1463,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     return h(
       'div',
       { class: 'ed-changes' },
-      ...list.map((c) => h('div', { class: 'ed-change' + (prev.get(c.path) === fmt(c.to) ? '' : ' ed-flash') }, h('code', {}, c.path), h('span', { class: 'muted' }, fmt(c.from)), uiIcon('move', 12), h('b', {}, fmt(c.to)))),
+      ...list.map((c) => h('div', { class: 'ed-change' + (prev.get(c.path) === fmt(c.to) ? '' : ' ed-flash') }, h('code', {}, c.path), h('span', { class: 'muted' }, fmt(c.from)), icon('move', 12), h('b', {}, fmt(c.to)))),
     );
   };
 

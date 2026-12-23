@@ -1,6 +1,7 @@
 {
   "name": "slop-war",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "description": "An RTS where players vibe code bots, units and races against a strongly typed API.",
   "engines": {

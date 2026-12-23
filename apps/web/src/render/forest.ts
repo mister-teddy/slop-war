@@ -141,10 +141,12 @@ const GIANTS = 0.4;
 /** How much of a giant is seen to fall, px. */
 const LOG = 420;
 const VARIANTS = 6;
-const FOOT = 0.86;
+export const FOOT = 0.86;
 const FALL = 0.75;
 const LIE = 0.7;
 const PX = 128;
+/** One of the ways a kind of tree grows, in a -1..1 square with its foot at (0, FOOT). */
+export const treeStamp = (kind: TreeKind, tileset: Tileset, v: number): Stamp => stamp(`tree-${kind}-${tileset}-${v}`, (c) => TREES[kind](c, mulberry(v * 911 + 17), TILESETS[tileset]), PX);
 
 interface Giant {
   x: number;
@@ -251,8 +253,7 @@ export class Forest {
     const patch = hash2(tx >> 2, ty >> 2, 11) * 0.75 + hash2(tx, ty, 12) * 0.25;
     const kind = kinds[Math.floor(patch * kinds.length)]!;
     const v = Math.floor(hash2(tx, ty, 13) * VARIANTS);
-    const img = stamp(`tree-${kind}-${this.tileset}-${v}`, (c) => TREES[kind](c, mulberry(v * 911 + 17), this.pal), PX);
-    return [img, 22 + hash2(tx, ty, 14) * 14];
+    return [treeStamp(kind, this.tileset, v), 22 + hash2(tx, ty, 14) * 14];
   }
 
   drawStumps(ctx: Ctx, cam: Camera): void {

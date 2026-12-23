@@ -124,6 +124,9 @@ interface Throw {
   air?: boolean;
 }
 
+/** All that effects ask of a game, so that a preview can play them without one. */
+export type Scene = Pick<Game, 'get' | 'byId' | 'players'>;
+
 const MAX_PARTICLES = 1600;
 const TAU = Math.PI * 2;
 const EMBERS: Fx = { matter: 'embers', color: '#ff9a3c', glow: '#ff5a1e' };
@@ -287,11 +290,11 @@ export class Effects {
 
   // ------------------------------------------------------------------ events
 
-  onEvents(events: GameEvent[], g: Game): void {
+  onEvents(events: GameEvent[], g: Scene): void {
     for (const ev of events) this.onEvent(ev, g);
   }
 
-  private onEvent(ev: GameEvent, g: Game): void {
+  private onEvent(ev: GameEvent, g: Scene): void {
     switch (ev.k) {
       case 'fire': {
         const { w } = ev;
@@ -477,7 +480,7 @@ export class Effects {
     }
   }
 
-  private onEffect(ev: Extract<GameEvent, { k: 'effect' }>, g: Game): void {
+  private onEffect(ev: Extract<GameEvent, { k: 'effect' }>, g: Scene): void {
     const { fx } = ev;
     const light = fx.glow ?? fx.color;
     const t = g.get(ev.tid);
@@ -530,7 +533,7 @@ export class Effects {
     }
   }
 
-  private onDeath(ev: Extract<GameEvent, { k: 'death' }>, g: Game): void {
+  private onDeath(ev: Extract<GameEvent, { k: 'death' }>, g: Scene): void {
     const def = DEFS[ev.def];
     if (!def) return;
     const ent = g.byId.get(ev.id);
@@ -547,7 +550,11 @@ export class Effects {
       this.spray({ matter: 'stars', color: '#9fe6ff', glow: '#4fb4e0' }, ev.x, ev.y, 10, { from: 12 });
       return;
     }
-    const mech = def.attrs.includes('mech');
+    this.fall(fx, def.attrs.includes('mech'), ev, chest(ent));
+  }
+
+  /** What flies off a unit or building as it goes down. */
+  fall(fx: Fx, mech: boolean, ev: Pick<Extract<GameEvent, { k: 'death' }>, 'x' | 'y' | 'r' | 'air' | 'building'>, height: number): void {
     const s = Math.min(2.2, Math.max(0.8, ev.r / 12));
     if (ev.building) {
       const n = Math.max(3, Math.round(ev.r / 11));
@@ -575,7 +582,7 @@ export class Effects {
       });
       return;
     }
-    if (mech) this.boom(EMBERS, ev.x, ev.y - chest(ent), ev.r * 1.5, ev.air, true);
+    if (mech) this.boom(EMBERS, ev.x, ev.y - height, ev.r * 1.5, ev.air, true);
     this.spray(fx, ev.x, ev.y, 6 + ev.r * 0.6, { from: ev.r * 0.5, size: s, speed: s, up: 1.1, z: ev.air ? 0 : ev.r * 0.4, air: ev.air });
     const m = STUFF[fx.matter].mark;
     if (m && !ev.air) this.decal(m, fx, ev.x, ev.y, 6 + ev.r * 0.8, 18);
@@ -689,18 +696,19 @@ export class Effects {
       drawSprite(ctx, d.sprite, { x: d.x, y: d.y, radius: d.r, facing: d.facing, team: d.team, anim: 'death', time: d.age, alpha: Math.min(1, (1 - d.age / d.max) * 2.5) });
     }
     const m = ctx.getTransform();
-    const place = (x: number, y: number, rot: number, sx: number, sy = sx): void => {
+    // height stays upright on ground seen at an angle, where m.d is less than m.a
+    const place = (x: number, y: number, z: number, rot: number, sx: number, sy = sx): void => {
       const c = Math.cos(rot) * m.a;
       const s = Math.sin(rot) * m.a;
-      ctx.setTransform(c * sx, s * sx, -s * sy, c * sy, m.e + x * m.a, m.f + y * m.a);
+      ctx.setTransform(c * sx, s * sx, -s * sy, c * sy, m.e + x * m.a, m.f + y * m.d - z * m.a);
     };
     const stampAll = (lit: boolean): void => {
       for (const p of this.parts) {
         if (p.air !== air || p.lit !== lit) continue;
         const t = p.life / p.max;
         ctx.globalAlpha = p.a * Math.min(1, t * 2.4);
-        if (p.aim) place(p.x, p.y - p.z, Math.atan2(p.vy - p.vz, p.vx), p.size, p.size * 0.8);
-        else place(p.x, p.y - p.z, p.rot, p.size);
+        if (p.aim) place(p.x, p.y, p.z, Math.atan2(p.vy - p.vz, p.vx), p.size, p.size * 0.8);
+        else place(p.x, p.y, p.z, p.rot, p.size);
         ctx.drawImage(p.img, -1, -1, 2, 2);
       }
     };
@@ -711,7 +719,7 @@ export class Effects {
       if (s.air !== air) continue;
       const t = s.life / s.max;
       ctx.globalAlpha = Math.min(0.8, t * 1.3);
-      place(s.x, s.y, s.ang - 0.5 + (1 - t) * 0.9, s.size * (1.15 - t * 0.25));
+      place(s.x, s.y, 0, s.ang - 0.5 + (1 - t) * 0.9, s.size * (1.15 - t * 0.25));
       ctx.drawImage(s.img, -1, -1, 2, 2);
     }
     stampAll(true);

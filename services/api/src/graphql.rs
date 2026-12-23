@@ -346,7 +346,7 @@ impl MutationRoot {
             tracing::warn!("could not create branch for {handle}: {e:#}");
         }
         let link = format!("{}/auth/verify?handle={handle}&token={verify_token}", s.cfg.api_url);
-        if let Err(e) = s.mail.send_verification(&email, &handle, &link).await {
+        if let Err(e) = s.mail.send_verification(&email, &s.cfg.frontend_url, &handle, &link).await {
             tracing::warn!("could not send verification email to {handle}: {e:#}");
         }
 

@@ -8,7 +8,8 @@ import { parseReplay } from '@slopwar/engine/replay.ts';
 import { START_ELO, isHouse, type RaceCatalogEntry } from '@slopwar/api';
 import { rankedReplay, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
 import { pinRaces, userCatalog } from '../net/content.ts';
-import { botAvatar, botTip } from '../components/bot-avatar.ts';
+import { battlefield, emptyField, matchField } from '../components/battlefield.ts';
+import { botAvatar, botColor, botTip } from '../components/bot-avatar.ts';
 import type { App } from './app.ts';
 import type { EditorStart } from './editor.ts';
 import { openAuthModal } from './auth.ts';
@@ -16,16 +17,17 @@ import { dropdown, pickFace } from '../components/dropdown.ts';
 import { emblemCanvas } from '../components/emblem.ts';
 import { mpScreen } from './mp-shell.ts';
 import { h } from './ui.ts';
+import { tabs } from '../components/tabs.ts';
 import { icon } from '../components/icon.ts';
-import { modalHead } from '../components/modal.ts';
+import { openModal } from '../components/modal.ts';
 import { mapPicker } from '../components/map-picker.ts';
-import { screenShell } from '../components/shell.ts';
+import { duel } from '../components/match-lobby.ts';
+import { holdScroll, screenShell } from '../components/shell.ts';
 import { matchReplay, replayBrowser } from '../components/replay-browser.ts';
 import { replayPreview } from '../components/replay-preview.ts';
 import { detailPanel, listDetail, pickRows } from '../components/list-detail.ts';
 import { racePicker } from '../components/race-picker.ts';
 import { filterBar, newFilter, passes } from '../components/filter-bar.ts';
-import { versus } from '../components/versus.ts';
 import { loader } from '../components/loader.ts';
 
 export const ARENA_TABS = ['bots', 'history', 'account'] as const;
@@ -56,7 +58,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
   let shownBot = '';
   let view: { dispose: () => void } | null = null;
 
-  const root = h('div', { class: 'screen arena-screen' });
+  const root = h('div', { class: 'screen' });
 
   const avatar = (b: ArenaBot, color: number, px: number): HTMLElement => botAvatar(app, b, px, color);
 
@@ -112,11 +114,9 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
     let busy = false;
     let err = '';
 
-    const overlay = h('div', { class: 'screen overlay modal-backdrop' });
-    const close = app.modal(overlay, { canClose: () => !busy });
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) close();
-    });
+    const field = battlefield(() => ({ map: mapId, forces: [{ race: myRace, color: 1, team: 0 }, { race: theirRace, color: 0, team: 1 }] }));
+    const body = h('div', { class: 'modal-body' });
+    const close = openModal(app, 'modal-mid', [icon('attack'), ` Challenge ${target.name}`], [body], { canClose: () => !busy });
 
     const renderModal = () => {
       /** Queues the ranked match and shows it here: the daily job gets the same result. */
@@ -152,42 +152,22 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
           { label: botTip(cur), disabled: list.length < 2 || busy },
         );
 
-      const side = (picker: HTMLElement, b: ArenaBot, race: RaceId, color: number, setRace: (r: RaceId) => void) =>
+      body.replaceChildren(
+        field,
+        duel(
+          [botPicker(options, myBot, 1, (b) => { myBot = b; myRace = pickRace(b, myRace); }), raceRow(myRace, !!myBot.race, (r) => (myRace = r))],
+          [botPicker([target], target, 0, () => {}), raceRow(theirRace, !!target.race, (r) => (theirRace = r))],
+        ),
+        mapPicker(mapId, (id) => {
+          app.audio.ui('click');
+          mapId = id;
+          renderModal();
+        }, { disabled: busy }),
+        ...(err ? [h('div', { class: 'notice err' }, err)] : []),
         h(
-          'div',
-          { class: 'duel-side' },
-          avatar(b, color, 64),
-          picker,
-          raceRow(race, !!b.race, setRace),
-        );
-
-      overlay.replaceChildren(
-        h(
-          'div',
-          { class: 'modal-box rts-bezel challenge-box' },
-          modalHead([icon('attack'), ` Challenge ${target.name}`], () => !busy && close()),
-          h(
-            'div',
-            { class: 'vs-banner duel' },
-            side(botPicker(options, myBot, 1, (b) => { myBot = b; myRace = pickRace(b, myRace); }), myBot, myRace, 1, (r) => (myRace = r)),
-            versus(),
-            side(botPicker([target], target, 0, () => {}), target, theirRace, 0, (r) => (theirRace = r)),
-          ),
-          mapPicker(mapId, (id) => {
-            app.audio.ui('click');
-            mapId = id;
-            renderModal();
-          }, { disabled: busy }),
-          err ? h('div', { class: 'notice err' }, err) : null,
-          h(
-            'div',
-            { class: 'row' },
-            h(
-              'button',
-              { type: 'button', class: 'mbtn primary', disabled: busy || !app.arena.profile?.email_verified, 'data-tip': app.arena.profile?.email_verified ? (target.owner === myBot.owner ? 'No Elo at stake' : 'Ranked') : 'Verify your email first', onclick: () => void fight() },
-              ...(busy ? [loader()] : [icon('attack', 14), 'Fight']),
-            ),
-          ),
+          'button',
+          { type: 'button', class: 'mbtn primary', disabled: busy || !app.arena.profile?.email_verified, 'data-tip': app.arena.profile?.email_verified ? (target.owner === myBot.owner ? 'No Elo at stake' : 'Ranked') : 'Verify your email first', onclick: () => void fight() },
+          ...(busy ? [loader()] : [icon('attack', 14), 'Fight']),
         ),
       );
     };
@@ -208,15 +188,15 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
       if (shownBot === b.ref && detail.childElementCount) return;
       shownBot = b.ref;
       preview?.dispose();
-      const portrait = h('div', { class: 'bot-portrait' }, avatar(b, 1, 120));
+      const portrait = battlefield(() => ({ map: MAPS[0]!.id, forces: [{ race: b.race ?? 'random', color: botColor(b), team: 0 }] }));
       const last = matches.find((m) => m.players.some((x) => x.bot === b.ref));
-      preview = last ? replayPreview(() => matchReplay(app, last), () => preview?.el.replaceWith(portrait)) : null;
+      preview = last ? replayPreview(matchField(last), () => matchReplay(app, last), () => preview?.el.replaceWith(portrait)) : null;
       detail.replaceChildren(
         preview?.el ?? portrait,
         h(
           'div',
           { class: 'bot-head' },
-          h('div', { class: 'bot-avatar' }, avatar(b, 1, 48)),
+          avatar(b, 1, 48),
           h('span', { class: 'match-side-name' }, h('b', {}, b.name), h('small', {}, `@${b.owner}`)),
           raceTag(b.race),
           eloBadge(b),
@@ -237,8 +217,8 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
       const rows = pickRows(
         shown,
         (b) => [
-          h('span', { class: 'bot-rank' }, `#${bots.indexOf(b) + 1}`),
-          h('span', { class: 'match-side' }, h('span', { class: 'bot-avatar' }, avatar(b, 1, 30)), h('span', { class: 'match-side-name' }, h('b', {}, b.name), h('small', {}, `@${b.owner}`))),
+          h('span', { class: 'bot-rank', 'data-rank': bots.indexOf(b) + 1 }, String(bots.indexOf(b) + 1)),
+          h('span', { class: 'match-side' }, avatar(b, 1, 36), h('span', { class: 'match-side-name' }, h('b', {}, b.name), h('small', {}, `@${b.owner}`))),
           h(
             'span',
             {
@@ -260,7 +240,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
       );
       list.replaceChildren(...rows);
       if (!rows.length) {
-        list.replaceChildren(h('div', { class: 'card empty-box' }, icon('search', 28)));
+        list.replaceChildren(emptyField(icon('search', 28)));
         return;
       }
       const i = shown.findIndex((b) => b.ref === shownBot);
@@ -293,15 +273,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
     if (!shown.some(([k]) => k === historyFilter)) historyFilter = 'all';
     const browser = replayBrowser(app, {
       top: [
-        shown.length > 1
-          ? h(
-              'div',
-              { class: 'seg-tabs' },
-              ...shown.map(([k, label, ms]) =>
-                h('button', { type: 'button', class: historyFilter === k ? 'active' : '', onclick: () => { app.audio.ui('click'); historyFilter = k; render(); } }, ...label, h('small', {}, String(ms.length))),
-              ),
-            )
-          : null,
+        shown.length > 1 ? tabs(app, shown.map(([k, label, ms]) => [k, ...label, h('small', {}, String(ms.length))] as const), historyFilter, (k) => { historyFilter = k; render(); }) : null,
       ],
       empty: () => h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => go('bots') }, 'Ladder'),
       filter,
@@ -351,7 +323,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
       ),
       h(
         'label',
-        { class: 'card setting-row', 'data-tip': 'One email a day when your bots were challenged' },
+        { class: 'card setting-row', 'data-tip': 'An email with the results after your bots were challenged' },
         h('h3', {}, icon('mail', 14), ' Daily battle digest'),
         h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: digestOn, disabled: !app.arena.configured, onchange: () => void toggleDigest() }),
       ),
@@ -424,7 +396,9 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots'): { el
     const body: View = tab === 'bots' ? renderBotsTab() : tab === 'history' ? renderHistoryTab() : { el: s ? renderAccountTab(s) : h('div', {}), dispose: () => {} };
     view = body;
     const next = mpScreen(app, tab, go, toastMsg ? h('div', { class: `notice ${toastMsg.kind === 'ok' ? 'ok' : 'err'}` }, toastMsg.text) : null, body.el);
+    const scroll = holdScroll(root);
     root.replaceChildren(...next.childNodes);
+    scroll(root);
   };
 
   render();
@@ -441,13 +415,13 @@ export function createReplayArchiveScreen(app: App): { el: HTMLElement; dispose:
     if (!ref) return;
     app.audio.ui('click');
     try {
-      await app.launchReplay(await app.arena.fetchReplay(ref), ref);
+      await app.launchReplay(app.arena.fetchReplay(ref), ref);
     } catch (e) {
       browser.fail((e as Error).message);
     }
   };
   const browser = replayBrowser(app, {
-    top: [h('div', { class: 'row replay-link' }, urlIn, h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void watchRef() }, icon('play', 14), 'Watch'))],
+    top: [h('div', { class: 'row' }, urlIn, h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void watchRef() }, icon('play', 14), 'Watch'))],
     empty: () => h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => app.multiplayerMenu('bots') }, 'Bot Arena'),
   });
 
@@ -469,7 +443,7 @@ export function createReplayArchiveScreen(app: App): { el: HTMLElement; dispose:
 
   void app.arena.fetchArena(false).then((d) => browser.set(d.matches), (e) => browser.fail((e as Error).message));
   return {
-    el: screenShell(app, 'Replays', [h('button', { type: 'button', class: 'mbtn compact', onclick: openLocalFile }, icon('folder', 14), 'Open file')], h('div', { class: 'arena-wrap' }, browser.el)),
+    el: screenShell(app, 'Replays', [h('button', { type: 'button', class: 'mbtn compact', onclick: openLocalFile }, icon('folder', 14), 'Open file')], browser.el),
     dispose: browser.dispose,
   };
 }

@@ -1,24 +1,19 @@
 // The Editor's frame for every file it opens (unit, building, research, race, bot): the same
 // tab bar and title, list rows and sections, and the same reset beside publish.
 
-import { baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
 import type { App } from './app.ts';
-import type { BotColor } from '@slopwar/api';
-import { botColor } from '../components/bot-avatar.ts';
 import { h } from './ui.ts';
 import { openMenu, type MenuItem } from '../components/context-menu.ts';
-import type { DropItem } from '../components/dropdown.ts';
+import { externalLink } from '../components/external-link.ts';
 import { icon } from '../components/icon.ts';
+import type { IconId } from '../ui/icons.ts';
 
-export const edTabs = <T extends string>(app: App, tabs: readonly (readonly [T, string, string])[], cur: T, set: (t: T) => void): HTMLElement =>
-  h('div', { class: 'seg-tabs' }, ...tabs.map(([t, ic, label]) => h('button', { type: 'button', class: cur === t ? 'active' : '', 'data-tab': t, onclick: () => { app.audio.ui('click'); set(t); } }, icon(ic, 14), label)));
-
-/** Tabs, the title, then the open file's bar at the end. */
-export const edHead = (tabs: HTMLElement | null, title: HTMLElement, bar: HTMLElement | null = null): HTMLElement => h('div', { class: 'ed-tabs' }, tabs, title, bar);
+/** The title, then the open file's bar at the end. */
+export const edHead = (title: HTMLElement, bar: HTMLElement): HTMLElement => h('div', { class: 'ed-tabs' }, title, bar);
 
 export const setTitle = (title: HTMLElement, name: string, badge: Node | null): void => title.replaceChildren(h('b', {}, name), badge ?? '');
 
-export const edSection = (label: string, ic: string, rows: Node[], add: Node | null): HTMLElement =>
+export const edSection = (label: string, ic: IconId, rows: Node[], add: Node | null): HTMLElement =>
   h('div', { class: 'ed-units' }, h('div', { class: 'ed-sec' }, icon(ic, 14), label), ...rows, add);
 
 export interface RowOpts {
@@ -82,10 +77,6 @@ export const fillSide = (side: HTMLElement, body: (Node | null)[], foot: (Node |
   side.replaceChildren(h('div', { class: 'ed-side-body' }, ...body), h('div', { class: 'ed-side-foot' }, ...foot));
 };
 
-/** Every house unit as `race:unit`, the ids a bot's avatar names. */
-export const unitItems = (app: App, color: BotColor): DropItem<string>[] =>
-  baseRaceIds().flatMap((r) => unitDefsFor(r).map((d) => ({ key: d.id, tip: d.name, face: (px: number) => [app.iconCanvas(d, botColor({ color }), px)] })));
-
 /** `My Thing` as `my-thing`. */
 export const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'new';
 
@@ -144,6 +135,6 @@ export const codeBar = (f: FileSpec, renamed: () => void): HTMLElement => {
     : h('span', { class: 'chip-btn ed-file' }, icon('code', 14), path(f.name));
   const copy = h('button', { type: 'button', class: 'chip-btn', 'data-tip': 'Copy', onclick: () => void navigator.clipboard?.writeText(f.text()).then(() => copy.replaceChildren(icon('check', 14))) }, icon('copy', 14));
   bar.append(file, copy);
-  void f.url?.then((url) => url && bar.isConnected && copy.before(h('a', { class: 'chip-btn', href: url, target: '_blank', rel: 'noopener', 'data-tip': 'Open on GitHub' }, icon('link', 14))));
+  void f.url?.then((url) => url && bar.isConnected && copy.before(externalLink(url, { class: 'chip-btn', 'data-tip': 'Open on GitHub' }, icon('link', 14))));
   return bar;
 };

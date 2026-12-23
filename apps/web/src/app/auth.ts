@@ -4,8 +4,10 @@
 import type { App } from './app.ts';
 import { saveSettings } from './settings.ts';
 import { h } from './ui.ts';
+import { tabs } from '../components/tabs.ts';
+import { icon } from '../components/icon.ts';
 import { loader } from '../components/loader.ts';
-import { modalHead } from '../components/modal.ts';
+import { openModal } from '../components/modal.ts';
 import { savePendingTakeover, type PendingTakeover } from '../net/arena-api.ts';
 
 export interface AuthModalOptions {
@@ -21,17 +23,10 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
   let error = '';
   let busy: 'form' | 'github' | null = null;
 
-  const overlay = h('div', { class: 'screen overlay modal-backdrop' });
-  const dismiss = app.modal(overlay, { canClose: () => !busy, onClose: () => opts.onCancel?.() });
-  const close = (cancelled = true) => dismiss(!cancelled);
-
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) close(true);
-  });
+  const body = h('div', { class: 'modal-body' });
+  const close = openModal(app, '', [icon('user'), ' Sign In'], [body], { canClose: () => !busy, onClose: () => opts.onCancel?.() });
 
   const render = () => {
-    overlay.innerHTML = '';
-
     const handleIn = h('input', {
       type: 'text',
       placeholder: 'e.g. star-commander',
@@ -79,7 +74,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
           saveSettings(app.settings);
         }
         app.audio.ui('complete');
-        close(false);
+        close(true);
         opts.onSuccess?.();
       } catch (e) {
         busy = null;
@@ -119,28 +114,18 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       ),
     );
 
-    const dialog = h(
-      'div',
-      { class: 'modal-box rts-bezel' },
-      modalHead([tab === 'login' ? 'Sign In' : 'Create Account'], () => close(true)),
-      opts.reason ? h('div', { class: 'notice info' }, opts.reason) : null,
-      h(
-        'div',
-        { class: 'seg-tabs fill' },
-        h('button', { type: 'button', class: tab === 'login' ? 'active' : '', onclick: () => { tab = 'login'; error = ''; render(); } }, 'Sign In'),
-        h('button', { type: 'button', class: tab === 'register' ? 'active' : '', onclick: () => { tab = 'register'; error = ''; render(); } }, 'Create Account'),
-      ),
+    body.replaceChildren(
+      ...(opts.reason ? [h('div', { class: 'notice info' }, opts.reason)] : []),
+      tabs(app, [['login', 'Sign In'], ['register', 'Create Account']], tab, (t) => { tab = t; error = ''; render(); }),
       h(
         'button',
-        { class: 'mbtn gh-btn', type: 'button', disabled: !!busy, onclick: startGithub },
+        { class: 'mbtn', type: 'button', disabled: !!busy, onclick: startGithub },
         busy === 'github' ? loader() : 'Continue with GitHub',
       ),
       h('div', { class: 'divider-or' }, h('span', {}, 'or')),
-      error ? h('div', { class: 'notice err' }, error) : null,
+      ...(error ? [h('div', { class: 'notice err' }, error)] : []),
       form,
     );
-
-    overlay.appendChild(dialog);
   };
 
   render();

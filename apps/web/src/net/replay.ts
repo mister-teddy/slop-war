@@ -28,7 +28,6 @@ export class ReplaySession implements Session {
   readonly online = false;
   speed = 1;
   paused = false;
-  status = '';
   log: [number, number, Command][];
   replay: ReplayFile;
   /** Optional source URL or match id (for share links & preserving across OAuth redirect). */
@@ -107,8 +106,13 @@ export class ReplaySession implements Session {
     return arrival;
   }
 
-  get seeking(): boolean {
-    return !!this.goal;
+  /** The tick a running seek is heading for. */
+  get heading(): number | null {
+    return this.goal?.tick ?? null;
+  }
+
+  get status(): string {
+    return !this.goal && this.game.tick >= this.replay.ticks ? 'Replay finished' : '';
   }
 
   private step(): void {
@@ -156,7 +160,6 @@ export class ReplaySession implements Session {
     const until = performance.now() + BUDGET_MS;
     const goal = this.goal;
     if (goal) {
-      this.status = '⏩';
       // still ahead of the goal: the game that starts over is on its way
       if (this.game.tick > goal.tick) return 0;
       while (this.game.tick < goal.tick && !this.game.over && performance.now() < until) this.step();
@@ -164,7 +167,6 @@ export class ReplaySession implements Session {
       this.goal = null;
       goal.done(true);
     }
-    this.status = this.game.tick >= this.replay.ticks ? 'Replay finished' : '';
     if (goal || this.paused || this.status) return 0;
     this.acc += dtMs * this.speed;
     while (this.acc >= TICK_MS && this.game.tick < this.replay.ticks) {

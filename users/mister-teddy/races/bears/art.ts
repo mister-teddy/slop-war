@@ -1,13 +1,10 @@
 // Bears palette and sounds.
-import type { Fx, Sound } from '@slopwar/api';
+import type { Fx, PaintColor, Sound } from '@slopwar/api';
 import type { Tones } from '@slopwar/api/kit';
 
 export const C = {
   nose: '#1a1110',
   ink: '#24170f',
-  muzzle: '#f0d3a8',
-  muzzleDark: '#c9a174',
-  pink: '#e89a9a',
   steel: '#c3ccd6',
   darkSteel: '#5b636e',
   iron: '#363c45',
@@ -26,31 +23,42 @@ export const C = {
   fire: '#ff7a1a',
   flame: '#ffe66d',
   glass: '#a8e4f5',
-  spirit: '#8ff5e0',
   bolt: '#bfe8ff',
-  moss: '#6a9a3a',
   leaf: '#4f9a3a',
   dirt: '#8a5a32',
   white: '#ffffff',
 } as const;
 
-export type Fur = Tones;
-export const FUR = {
-  brown: ['#c88a56', '#76462a'],
-  black: ['#6e6058', '#2a2320'],
-  sun: ['#a8703f', '#4e2f1a'],
-  grizzly: ['#e2ab6c', '#8a5830'],
-  kodiak: ['#b4733f', '#5c361b'],
-  elder: ['#c2ae94', '#5e5044'],
-  steel: ['#d6dde6', '#58606b'],
+export const T = {
   team: ['team-light', 'team-dark'],
   wood: ['#dcae74', '#7a4e2a'],
-  copper: ['#f0a070', '#8a4a22'],
-  brass: ['#f6d878', '#a67c1e'],
-  iron: ['#79818c', '#2c3138'],
+  bark: ['#a87650', '#54331f'],
+  leather: ['#b06f42', '#5d3420'],
   canvas: ['#fbf3dc', '#b9a97f'],
-  night: ['#525a7a', '#1c1f30'],
-} as const satisfies Record<string, Fur>;
+  steel: ['#d6dde6', '#58606b'],
+  iron: ['#79818c', '#2c3138'],
+  brass: ['#f6d878', '#a67c1e'],
+  copper: ['#f0a070', '#8a4a22'],
+  honey: ['#ffd968', '#d98a16'],
+} as const satisfies Record<string, Tones>;
+
+/** A species: its coat, and what marks its face and limbs. */
+export interface Kind { fur: Tones; muzzle: Tones; ears?: Tones; limbs?: Tones; /** Round the eyes. */ mask?: PaintColor; shaggy?: boolean }
+const TAN: Tones = ['#ffe9c6', '#d3a678'];
+const SOOT: Tones = ['#5d5868', '#211e2a'];
+export const KIND = {
+  grizzly: { fur: ['#d08c5a', '#7b4428'], muzzle: TAN },
+  kodiak: { fur: ['#c06e40', '#5c2c1c'], muzzle: TAN, shaggy: true },
+  golden: { fur: ['#fbdc9f', '#c08a4a'], muzzle: TAN },
+  black: { fur: ['#6f6779', '#27232f'], muzzle: TAN },
+  polar: { fur: ['#ffffff', '#aebfd6'], muzzle: ['#ffffff', '#d3deea'] },
+  panda: { fur: ['#ffffff', '#c4c2d0'], muzzle: ['#ffffff', '#dcd8e2'], ears: SOOT, limbs: SOOT, mask: '#2f2b3a' },
+  sun: { fur: ['#6b4a3e', '#281815'], muzzle: ['#ffd08a', '#cf8a44'] },
+  moon: { fur: ['#5c5874', '#1c1a2c'], muzzle: ['#efe6da', '#aca095'], shaggy: true },
+  spectacled: { fur: ['#85604e', '#35211b'], muzzle: ['#fff0cf', '#d6b083'], mask: '#ffe6b8' },
+  sloth: { fur: ['#625b62', '#211d23'], muzzle: ['#ece5d8', '#a79c8e'], shaggy: true },
+  spirit: { fur: ['#fff1d8', '#b99f82'], muzzle: ['#fffaf0', '#dfcdb2'] },
+} as const satisfies Record<string, Kind>;
 
 /** Effects: steel sparks on iron, honey, hearth fire and storm magic. */
 export const FX = {
@@ -116,10 +124,6 @@ export const S = {
     { wave: 'saw', freq: [1800, 200], duration: 0.18, gain: 0.25, filter: { type: 'highpass', freq: 600 } },
     { wave: 'noise', duration: 0.15, gain: 0.3, filter: { type: 'highpass', freq: 3000 } },
   ],
-  thunder: [
-    { wave: 'noise', duration: 0.9, attack: 0.02, gain: 0.8, filter: { type: 'lowpass', freq: 500 } },
-    { wave: 'saw', freq: [2000, 100], duration: 0.2, gain: 0.25 },
-  ],
   punch: [
     { wave: 'sine', freq: [140, 50], duration: 0.3, gain: 0.7 },
     { wave: 'noise', duration: 0.2, gain: 0.5, filter: { type: 'lowpass', freq: 700 } },
@@ -154,10 +158,6 @@ export const S = {
     { wave: 'saw', freq: [110, 180], duration: 0.4, attack: 0.05, gain: 0.5, filter: { type: 'lowpass', freq: 700 } },
     { wave: 'saw', freq: [180, 60], duration: 0.7, delay: 0.35, gain: 0.5, filter: { type: 'lowpass', freq: 600 } },
     { wave: 'noise', duration: 0.9, gain: 0.25, filter: { type: 'lowpass', freq: 400 } },
-  ],
-  snore: [
-    { wave: 'saw', freq: [70, 90], duration: 0.8, attack: 0.3, gain: 0.3, filter: { type: 'lowpass', freq: 300 } },
-    { wave: 'noise', duration: 0.6, delay: 0.9, attack: 0.2, gain: 0.2, filter: { type: 'lowpass', freq: 600 } },
   ],
   crash: [
     { wave: 'noise', duration: 0.9, gain: 0.7, filter: { type: 'lowpass', freq: 1500 } },

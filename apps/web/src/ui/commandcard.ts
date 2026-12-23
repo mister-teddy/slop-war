@@ -6,7 +6,7 @@ import type { Command } from '@slopwar/engine/types.ts';
 import { canCarry } from '@slopwar/engine/systems/cargo.ts';
 import { limitError } from '@slopwar/engine/systems/structures.ts';
 import { priceFor } from '@slopwar/engine/stats.ts';
-import { abilityIcon } from './icons.ts';
+import { abilityIcon, researchIcon, type IconId } from './icons.ts';
 
 export type TargetMode =
   | { t: 'move' }
@@ -32,7 +32,7 @@ export interface CmdButton {
   /** Filled in by layout() from the button's grid slot. */
   hotkey?: string;
   label: string;
-  svg?: string;
+  svg?: IconId;
   def?: EntityDef;
   enabled: boolean;
   why?: string;
@@ -190,7 +190,7 @@ export function buildCard(g: Game, player: number, all: Entity[], active: Entity
     const busy = (p.researching[r] ?? 0) > 0;
     const label = rd.costs.length > 1 ? `${rd.name} ${lvl + 1}` : rd.name;
     out.push({
-      key: 'research:' + r, label, svg: rd.stats?.range ? 'range' : rd.stats?.speed ? 'speed' : rd.stats?.armor || rd.stats?.shields ? 'up_armor' : rd.stats?.hp ? 'thickfur' : 'up_weapon', enabled: !missing && !busy, why: busy ? 'Researching…' : missing ? `Requires ${missing}` : undefined,
+      key: 'research:' + r, label, svg: researchIcon(rd), enabled: !missing && !busy, why: busy ? 'Researching…' : missing ? `Requires ${missing}` : undefined,
       cost: rd.costs[lvl], time: rd.times[lvl], desc: rd.desc, action: { kind: 'cmd', cmd: { c: 'research', ids: actIds, r } }, slot: slot++,
     });
   }

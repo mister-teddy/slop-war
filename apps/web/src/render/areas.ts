@@ -1,7 +1,7 @@
 // What stays on the field for a while: zones, walls, warnings, auras and the signs of a
 // unit's statuses. Every one is drawn from the matter of whatever cast it.
 
-import type { Fx } from '@slopwar/api';
+import type { Fx, ZoneLook } from '@slopwar/api';
 import { TILE } from '@slopwar/engine/constants.ts';
 import type { Entity, StatusInst } from '@slopwar/engine/entity.ts';
 import type { AreaEffect } from '@slopwar/engine/types.ts';
@@ -9,6 +9,8 @@ import { SIGNS, STUFF, bit, flame, flare, glow, hedge, mark, shard, sign, type S
 import { hash2, shade } from './noise.ts';
 
 type Ctx = CanvasRenderingContext2D;
+/** What an area looks like; `t` and `total` are in ticks. */
+export type Area = Pick<AreaEffect, 'id' | 'kind' | 'x' | 'y' | 'r' | 't' | 'total' | 'fx' | 'harm'> & { zone?: { look?: ZoneLook } };
 const TAU = Math.PI * 2;
 
 const put = (c: Ctx, img: Stamp, x: number, y: number, r: number, ry = r): void => c.drawImage(img, x - r, y - ry, r * 2, ry * 2);
@@ -42,10 +44,10 @@ const spots = (id: number, n: number): Spot[] => {
   return s;
 };
 
-const fade = (a: AreaEffect): number => Math.min(1, (a.t / a.total) * 5, (a.total - a.t + 2) / 6);
+const fade = (a: Area): number => Math.min(1, (a.t / a.total) * 5, (a.total - a.t + 2) / 6);
 
 /** Who it is for: its edge is warm when it hurts and green when it helps. */
-function edge(c: Ctx, a: AreaEffect, f: number, px: number): void {
+function edge(c: Ctx, a: Area, f: number, px: number): void {
   c.globalAlpha = f * 0.5;
   c.strokeStyle = a.harm ? '#ff8a5c' : '#7dffa0';
   c.lineWidth = 1.4 * px;
@@ -55,7 +57,7 @@ function edge(c: Ctx, a: AreaEffect, f: number, px: number): void {
 }
 
 /** The part of an area that lies on the ground. `px` is one screen pixel in world units. */
-export function drawAreaGround(c: Ctx, a: AreaEffect, time: number, px: number): void {
+export function drawAreaGround(c: Ctx, a: Area, time: number, px: number): void {
   const fx = a.fx;
   const light = fx.glow ?? fx.color;
   const f = fade(a);
@@ -111,7 +113,7 @@ export function drawAreaGround(c: Ctx, a: AreaEffect, time: number, px: number):
   c.restore();
 }
 
-function zoneFloor(c: Ctx, a: AreaEffect, fx: Fx, light: string, time: number, f: number): void {
+function zoneFloor(c: Ctx, a: Area, fx: Fx, light: string, time: number, f: number): void {
   const { x, y, r, id } = a;
   switch (STUFF[fx.matter].family) {
     case 'hot':
@@ -159,7 +161,7 @@ function zoneFloor(c: Ctx, a: AreaEffect, fx: Fx, light: string, time: number, f
 }
 
 /** The part of an area that stands or flies above the units. */
-export function drawAreaAbove(c: Ctx, a: AreaEffect, time: number, host: Entity | undefined): void {
+export function drawAreaAbove(c: Ctx, a: Area, time: number, host: Entity | undefined): void {
   const fx = a.fx;
   const f = fade(a);
   if (a.kind === 'wall') {
@@ -187,7 +189,7 @@ export function drawAreaAbove(c: Ctx, a: AreaEffect, time: number, host: Entity 
   c.restore();
 }
 
-function zoneAir(c: Ctx, a: AreaEffect, fx: Fx, time: number, f: number): void {
+function zoneAir(c: Ctx, a: Area, fx: Fx, time: number, f: number): void {
   const { x, y, r, id } = a;
   const light = fx.glow ?? fx.color;
   const s = STUFF[fx.matter];
@@ -269,7 +271,7 @@ function zoneAir(c: Ctx, a: AreaEffect, fx: Fx, time: number, f: number): void {
 }
 
 /** Balls circling the zone's host, or its middle, tied together by crackling light. */
-function orbiters(c: Ctx, a: AreaEffect, fx: Fx, time: number, f: number, host: Entity | undefined): void {
+function orbiters(c: Ctx, a: Area, fx: Fx, time: number, f: number, host: Entity | undefined): void {
   const orbit = host ? host.r * 1.3 + 6 : a.r * 0.45;
   const size = Math.max(9, (host?.r ?? 14) * 0.55);
   const light = fx.glow ?? fx.color;

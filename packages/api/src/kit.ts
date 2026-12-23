@@ -45,7 +45,7 @@ const DEG = Math.PI / 180;
 export const TAU = Math.PI * 2;
 
 /** `v` tipped `pitch` degrees front up, then turned `yaw` degrees to the right. */
-function orient(v: V3, pitch = 0, yaw = 0): V3 {
+export function orient(v: V3, pitch = 0, yaw = 0): V3 {
   const [p, q] = [pitch * DEG, yaw * DEG];
   const x = v[0] * Math.cos(p) - v[2] * Math.sin(p);
   const z = v[0] * Math.sin(p) + v[2] * Math.cos(p);
@@ -417,9 +417,12 @@ export class View {
     return this.curve(pts, stroke, width, { ...o, near: o.near ?? this.near(at) });
   }
 
-  /** A tapering tube through `pts`, `radii` wide along the way (a neck, a tail, a tentacle, a scarf). One shape. */
+  /** A tapering tube through `pts`, `radii` wide along the way (a neck, a tail, a tentacle, a scarf), with round ends. One shape. */
   tube(pts: readonly V3[], radii: readonly number[], fill: Fill | Paint, o: Opt & { stroke?: Paint | false; width?: number } = {}): number {
-    const N = 11;
+    // 24 points at most: a stout limb needs them for its round ends, a long one for its bends
+    const stout = Math.max(...radii) * 3.4 > Math.hypot(...sub(pts[pts.length - 1]!, pts[0]!));
+    const N = stout ? 6 : 10;
+    const cap = stout ? [[0.94, 0.26], [0.72, 0.5], [0.34, 0.64]] as const : [[0.56, 0.58]] as const;
     const P = Array.from({ length: N }, (_, i) => this.at(along(pts, i / (N - 1))));
     const sides: [P2[], P2[]] = [[], []];
     P.forEach((p, i) => {
@@ -429,9 +432,10 @@ export class View {
       const f = (i / (N - 1)) * (radii.length - 1);
       const k = Math.min(Math.floor(f), radii.length - 2);
       const r = radii[k]! + (radii[k + 1]! - radii[k]!) * (f - k);
-      const end = i === 0 ? -r * 0.5 : i === N - 1 ? r * 0.5 : 0;
-      sides[0].push(p2(p[0] - ty * r + tx * end, p[1] + tx * r + ty * end));
-      sides[1].push(p2(p[0] + ty * r + tx * end, p[1] - tx * r + ty * end));
+      const put = (wide: number, on: number): void => sides.forEach((side, k) => side.push(p2(p[0] + (k ? ty : -ty) * wide * r + tx * on * r, p[1] + (k ? -tx : tx) * wide * r + ty * on * r)));
+      if (i === 0) for (const [wide, on] of [...cap].reverse()) put(wide, -on);
+      put(1, 0);
+      if (i === N - 1) for (const [wide, on] of cap) put(wide, on);
     });
     const points = [...sides[0], ...sides[1].reverse()];
     const edge = o.stroke === false ? {} : { stroke: o.stroke ?? this.ink, width: pos(o.width ?? 0.03) };
@@ -649,7 +653,8 @@ export interface Folk {
   bulk?: number;
   belly?: number;
   torso?: Fill;
-  legs?: Fill;
+  /** Null leaves them off: it sits in something. */
+  legs?: Fill | null;
   feet?: Fill;
   hands?: Fill;
   /** Arm length and thickness (default 1). */
@@ -663,7 +668,7 @@ export interface FolkFrame { s: number; body: number; hips: V3; chest: V3; head:
 export function folk(v: View, o: Folk): FolkFrame {
   const { s = 1, hip = 0.6, hunch = 0, bulk = 1, belly = 0.95, reach = 1, arm = 1 } = o;
   const P = (x: number, y: number, z: number): V3 => add(o.at ?? [0, 0, 0], [x * s, y * s, z * s]);
-  for (const [y, part] of [[1, 'legs-a'], [-1, 'legs-b']] as const) {
+  if (o.legs !== null) for (const [y, part] of [[1, 'legs-a'], [-1, 'legs-b']] as const) {
     const [top, knee, foot] = [P(-0.03, 0.17 * y * bulk, hip), P(0.07 + 0.05 * hunch, 0.2 * y * bulk, hip * 0.5), P(0, 0.2 * y * bulk, 0.08)];
     const near = v.near(mid(top, foot));
     v.tube([top, knee, foot], [0.17 * bulk * s, 0.125 * bulk * s, 0.11 * bulk * s], o.legs ?? o.skin, { part, near });
@@ -688,6 +693,20 @@ export function folk(v: View, o: Folk): FolkFrame {
     return v.mass([{ at: hand, r: 0.125 * bulk * arm * s }], o.hands ?? o.skin, { part, near: at + 1e-3 });
   }) as [number, number];
   return { s, body, hips, chest, head: add(chest, [(0.1 + 0.2 * hunch) * s, 0, (0.48 - 0.16 * hunch) * s]), shoulders, hands, near };
+}
+
+/** Degrees a head turns to face the camera by `share` of the way, so it still shows both eyes from the side. */
+export function toward(v: View, share: number): number {
+  const away = Math.atan2(v.c, v.s);
+  return Math.abs(away) < 1.8 ? (away * share) / DEG : 0;
+}
+/** `p` turned with such a head. */
+export const gaze = (v: View, p: V3, share = 0.45): V3 => orient(p, 0, toward(v, share));
+
+/** The gloss on something round and `r` wide at `at`: upper left, wherever the camera stands. */
+export function shine(v: View, near: number, at: V3, r: number, part = 'body'): void {
+  const [x, y] = v.at(at);
+  v.paint(near, [{ part, shape: 'ellipse', x: x - r * 0.42, y: y - r * 0.52, rx: r * 0.27, ry: r * 0.15, rotate: -36, fill: '#ffffff9c' }]);
 }
 
 export interface Visage {

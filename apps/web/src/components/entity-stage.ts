@@ -1,14 +1,23 @@
-// The preview of a unit or building, shared by the Wiki and the Editor: a unit walks a tile grid at
-// its speed, then (like an armed building) shoots a dummy at its weapon range and cooldown, with
+// The preview of a unit or building, shared by the Wiki and the Editor: a unit walks past a stone per
+// tile at its speed, then (like an armed building) shoots a dummy at its weapon range and cooldown, with
 // rings, bars and pips drawn to scale from the same numbers the game uses. Whatever was just edited glows.
+// The buttons under it play one sound each while the stage acts it out.
 
-import type { BuildingDef, Footprint, Sound, UnitDef } from '@slopwar/api';
-import { TILE } from '@slopwar/engine/constants.ts';
+import type { BuildingDef, Drawing, Footprint, RaceFx, Sound, UnitDef } from '@slopwar/api';
+import { FRONT, type Tones } from '@slopwar/api/kit';
+import { TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
 import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
-import { drawSprite } from '@slopwar/render';
 import type { App } from '../app/app.ts';
+import { pose } from '@slopwar/render';
 import { h } from '../app/ui.ts';
+import { drawAreaAbove, drawAreaGround } from '../render/areas.ts';
+import { Effects, type Scene } from '../render/effects.ts';
+import { LAND, floating, motes } from './battlefield.ts';
+import { pop, smooth, spark, stand } from './cast.ts';
 import { icon } from './icon.ts';
+import { picture } from './picture.ts';
+import { STEEL, WOOD, layer, put } from './places.ts';
+import { castSpell, spellReach, type Spell } from './spell.ts';
 import { stageTeam } from './team-picker.ts';
 
 export type StageDef = UnitDef | BuildingDef;
@@ -20,6 +29,10 @@ const DUMMY_HP = 200;
 const DUMMY_ARMOR = 1;
 const MAX_SHOTS = 6;
 const PAUSE = 1.4;
+/** Seconds the unit takes to say it is ready, and to fall. */
+const READY = 0.9;
+const DEATH = 2;
+const STRAW: Tones = ['#ffe3a0', '#b0762f'];
 
 /** The first area radius anywhere in an ability, in tiles. */
 const areaOf = (v: unknown): number | null => {
@@ -46,230 +59,335 @@ export const stageKeyOf = (path: string): StageKey | null => {
   return top && keys.includes(top) ? (top as StageKey) : null;
 };
 
-function drawStage(ctx: CanvasRenderingContext2D, w: number, h: number, u: StageDef, t: number, team: string, glow: (k: StageKey) => number): void {
+/** The straw target: in a steel pot and breastplate when the weapon is good against armor. */
+const dummy = (armored: boolean): Drawing =>
+  layer((v) => {
+    v.cyl([0, 0, 0], [0, 0, 0.08], 0.34, WOOD);
+    v.limb([0, 0, 0.1], [0, 0, 1.4], 0.06, WOOD, { near: 1 });
+    v.limb([-0.6, 0, 1.02], [0.6, 0, 1.02], 0.07, WOOD, { near: 2 });
+    for (const x of [-0.6, 0.6]) v.mass([{ at: [x, 0, 1.02], r: 0.12 }], STRAW, { near: 2.1 });
+    v.lathe([0, 0, 0.42], [0, 0, 0.78], [[0, 0.24], [0.4, 0.36], [0.8, 0.33], [1, 0.16]], armored ? STEEL : STRAW, { near: 3 });
+    for (const [r, fill] of [[0.25, '#fff6e6'], [0.17, '#e8473f'], [0.08, '#fff6e6']] as const) v.disc([0, 0.36, 0.78], FRONT, r, fill, { near: 3.1 });
+    v.mass([{ at: [0, 0, 1.42], r: 0.25 }], STRAW, { near: 4 });
+    for (const x of [-0.09, 0.09]) v.disc([x, 0.24, 1.42], FRONT, 0.035, '#15101f', { near: 4.1 });
+    if (armored) v.lathe([0, 0, 1.5], [0, 0, 0.22], [[0, 0.29], [0.6, 0.24], [1, 0.05]], STEEL, { near: 4.2 });
+  });
+const DUMMIES = { plain: dummy(false), armored: dummy(true) };
+
+/** The ground is seen from above at an angle, so its circles are this flat. */
+const FLAT = 0.42;
+const GROUND = 'skyreef-drift';
+
+/** What the stage acts out instead of its round, `t` seconds in. */
+type Act = { t: number } & ({ kind: 'ready' } | { kind: 'death'; effects: Effects } | { kind: 'ability'; reach: number; spell: Spell; effects: Effects });
+/** Effects look up who they happen to; on the stage they only need to know where. */
+const NOBODY: Scene = { get: () => undefined, byId: new Map(), players: [] };
+
+const walkTime = (u: StageDef): number => ('footprint' in u ? 0 : Math.min(6, WALK / Math.max(u.speed, 0.1)));
+const radiusOf = (u: StageDef): number => ('footprint' in u ? (FOOTPRINT_TILES[u.footprint] * TILE) / 2 : SIZE_RADIUS[u.size]);
+
+function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDef, t: number, round: number, act: Act | null, team: string, glow: (k: StageKey) => number): void {
   const unit = 'footprint' in u ? null : u;
-  const tiles = unit ? (SIZE_RADIUS[unit.size] / TILE) * 2 : FOOTPRINT_TILES[(u as BuildingDef).footprint];
+  const tiles = (radiusOf(u) / TILE) * 2;
   const walk = unit ? WALK : 0;
+  const cast = act?.kind === 'ability' ? act : null;
   const wp = u.weapons?.[0];
-  const range = wp ? Math.max(wp.range, 0.6) : 0;
-  const ppt = Math.max(8, Math.min(48, w / (walk + range + tiles / 2 + 1.8), (h * 0.36) / tiles));
-  const ground = h * 0.66;
-  const r = Math.max(4, (tiles / 2) * ppt);
-  /** The art stays readable at any scale; the footprint keeps the true size. */
-  const art = Math.max(16, r);
-  const x0 = unit ? Math.max(ppt * 0.8, art + 14) : Math.max(art + 14, (w - range * ppt) / 2);
+  const range = cast ? cast.reach : wp ? Math.max(wp.range, 0.6) : 0;
+  const ppt = Math.max(8, Math.min(48, (w * 0.72) / (walk + range || 1), (h * 0.36) / tiles));
+  const y = h * LAND.y;
+  const r = (tiles / 2) * ppt;
+  /** The art stays readable at any scale; the ring at its feet keeps the true size. */
+  const art = Math.max(h * 0.14, r);
+  const reach = range ? Math.max(range * ppt, art + h * 0.1) : 0;
+  const x0 = (w - walk * ppt - reach) / 2;
   const stop = x0 + walk * ppt;
-  const dx = stop + range * ppt;
+  const dx = stop + reach;
   const lit = (k: StageKey, a: number) => Math.min(1, a + glow(k) * 0.8);
 
-  const walkT = unit ? Math.min(6, WALK / Math.max(unit.speed, 0.1)) : 0;
+  const walkT = walkTime(u);
   const bonus = wp?.bonus ? Object.entries(wp.bonus)[0] : undefined;
   const perShot = wp ? Math.max(0.5, wp.damage + (bonus?.[1] ?? 0) - DUMMY_ARMOR) * (wp.hits ?? 1) : 0;
   const shots = wp ? Math.min(MAX_SHOTS, Math.ceil(DUMMY_HP / perShot)) : 0;
   const attackT = wp ? shots * wp.cooldown : 0;
   const loop = walkT + attackT + PAUSE;
-  const tm = t % loop;
-  const inAttack = wp && tm >= walkT && tm < walkT + attackT;
-  const ux = tm < walkT ? x0 + (tm / walkT) * walk * ppt : stop;
-  const travel = wp && wp.range > 1 ? (wp.range / Math.max(wp.projectile?.speed ?? 14, 1)) : 0.12;
+  /** An act starts where the walk ends. */
+  const tm = act ? walkT : round % loop;
+  const home = x0 + Math.min(1, walkT ? tm / walkT : 1) * walk * ppt;
+  /** Screen px for a world px, stretched like the dummy's distance. */
+  const k = cast ? reach / (range * TILE) : ppt / TILE;
+  const ux = home + (cast?.spell.blink && cast.t > cast.spell.blink.at ? cast.spell.blink.x * k : 0);
+  const travel = wp && wp.range > 1 ? wp.range / Math.max(wp.projectile?.speed ?? 14, 1) : 0.12;
+  /** Both spring up when a round starts and duck away when it ends; a building stays. */
+  const here = act ? 1 : unit ? pop(tm / 0.4) * (1 - smooth((tm - loop + 0.25) / 0.25)) : 1;
 
-  // tile grid: speed reads as tiles crossed per second
-  ctx.strokeStyle = `rgba(96,168,224,${lit('speed', 0.12)})`;
-  ctx.lineWidth = 1;
-  for (let x = x0 % ppt; x < w; x += ppt) {
-    ctx.beginPath();
-    ctx.moveTo(x, ground - ppt * 0.5);
-    ctx.lineTo(x, ground + ppt * 0.5);
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.moveTo(0, ground);
-  ctx.lineTo(w, ground);
-  ctx.stroke();
-
-  const ring = (rad: number, color: string, dash: number[], width = 1.2) => {
-    ctx.save();
-    ctx.setLineDash(dash);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.arc(ux, ground, rad, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+  const ring = (x: number, rad: number, color: string, alpha: number, width: number, dash: number[] = []) => {
+    c.globalAlpha = Math.max(0, alpha);
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.setLineDash(dash);
+    c.lineDashOffset = -t * 10;
+    c.beginPath();
+    c.ellipse(x, y, rad, rad * FLAT, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.setLineDash([]);
+    c.globalAlpha = 1;
   };
-  if (unit) ring(unit.sight * ppt, `rgba(160,200,255,${lit('sight', 0.14)})`, [3, 5]);
-  if (wp) {
-    ring(range * ppt, `rgba(255,190,90,${lit('range', 0.45)})`, [], 1.2 + glow('range') * 2);
-    if (wp.minRange) ring(wp.minRange * ppt, 'rgba(255,190,90,0.3)', [2, 3]);
-  }
 
-  // dummy: armored when the weapon has a bonus, so the bonus shows in the numbers
-  const landed = wp && tm >= walkT ? Math.max(0, Math.min(shots, Math.floor((tm - walkT - travel) / wp.cooldown) + 1)) : 0;
-  const dummyHp = Math.max(0, DUMMY_HP - landed * perShot);
-  if (wp) {
-    const dead = dummyHp <= 0;
-    ctx.globalAlpha = dead ? Math.max(0, 1 - (tm - walkT - attackT) * 2) : 1;
-    ctx.fillStyle = 'rgba(200,80,80,0.35)';
-    ctx.strokeStyle = 'rgba(230,110,110,0.8)';
-    ctx.beginPath();
-    ctx.arc(dx, ground, ppt * 0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    bar(ctx, dx - 18, ground - ppt * 0.35 - 10, 36, dummyHp / DUMMY_HP, '#e06060', 0);
-    if (bonus) label(ctx, bonus[0], dx, ground + ppt * 0.35 + 12, 'rgba(255,190,90,0.8)');
-    ctx.globalAlpha = 1;
+  // a stone at every tile: speed reads as stones passed per second
+  for (let i = 0; i <= walk + range; i++) {
+    c.globalAlpha = lit('speed', 0.4);
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.ellipse(x0 + i * ppt, y + art * 0.55, 3.5, 2, 0, 0, Math.PI * 2);
+    c.fill();
   }
-
-  // shots in flight, hits, splash and damage numbers
-  if (wp && tm >= walkT) {
-    for (let i = 0; i < shots; i++) {
-      const fired = walkT + i * wp.cooldown;
-      const since = tm - fired;
-      if (since < 0) break;
-      if (since < travel && wp.range > 1) {
-        const f = since / travel;
-        ctx.fillStyle = '#ffd27a';
-        ctx.beginPath();
-        ctx.arc(ux + art + (dx - ux - art) * f, ground - 4, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const after = since - travel;
-      if (after >= 0 && after < 0.7) {
-        if (wp.splash) {
-          ctx.strokeStyle = `rgba(255,150,60,${lit('splash', 0.7) * (1 - after / 0.7)})`;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(dx, ground, wp.splash.radius * ppt * (0.6 + after), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1 - after / 0.7;
-        ctx.font = `700 ${12 + glow('damage') * 6}px ui-monospace, monospace`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = bonus ? '#ffbe5a' : '#ffffff';
-        ctx.fillText(String(Math.round(perShot * 10) / 10), dx, ground - ppt * 0.35 - 16 - after * 24);
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
+  if (unit) ring(ux, unit.sight * ppt, '#cfe4ff', lit('sight', 0.2), 2, [2, 9]);
+  if (wp && !cast) ring(ux, range * ppt, '#ffc74d', lit('range', 0.75), 2.5 + glow('range') * 2, [10, 7]);
+  if (wp?.minRange && !cast) ring(ux, wp.minRange * ppt, '#ff6a5e', 0.6, 2, [3, 6]);
+  ring(ux, r, team, lit('size', 0.8) * here, 2.5 + glow('size') * 2);
 
   // ability, aura or field area, cast in the pause
   const area = unit ? (unit.abilities ? areaOf(Object.values(unit.abilities)[0]) : areaOf(unit.aura)) : (u as BuildingDef).field ?? (u as BuildingDef).spread ?? areaOf((u as BuildingDef).aura);
-  if (area && tm >= walkT + attackT) {
-    const f = (tm - walkT - attackT) / PAUSE;
-    ctx.strokeStyle = `rgba(170,120,255,${lit('abilities', 0.8) * (1 - f)})`;
-    ctx.fillStyle = `rgba(170,120,255,${0.12 * (1 - f)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(ux, ground, area * ppt * Math.min(1, f * 3), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+  const pause = act ? 0 : (tm - walkT - attackT) / PAUSE;
+  if (area && pause > 0) {
+    ring(ux, area * ppt * pop(pause * 2.2), '#c792ea', lit('abilities', 0.9) * (1 - pause), 4);
+    ring(ux, area * ppt * pop(pause * 2.2 - 0.2), '#fff', 0.6 * (1 - pause), 2);
+  }
+  if (act?.kind === 'ready') ring(ux, r * (1 + 0.5 * pop(act.t * 2)), '#fff', 1 - act.t / READY, 3);
+
+  /** Runs `paint` in world px around the caster, on the ground as the stage sees it. */
+  const ground = (paint: (px: number) => void) => {
+    c.save();
+    c.translate(home, y);
+    c.scale(k, k * FLAT);
+    paint(1 / k);
+    c.restore();
+  };
+  const areas = cast ? cast.spell.areas.filter((a) => cast.t >= a.at).map((a) => ({ ...a, t: a.total - (cast.t - a.at) * TICK_RATE })).filter((a) => a.t > 0) : [];
+  if (cast) ground((px) => areas.forEach((a) => drawAreaGround(c, a, t, px)));
+
+  if (range) {
+    const landed = act || !wp ? 0 : Math.max(0, Math.min(shots, Math.floor((tm - walkT - travel) / wp.cooldown) + 1));
+    const hurt = Math.max(0, DUMMY_HP - landed * perShot);
+    const since = wp ? tm - walkT - travel - (landed - 1) * wp.cooldown : 0;
+    const lean = !landed ? 0 : hurt ? 0.4 * Math.exp(-5 * since) * Math.cos(since * 17) : 1.4 * pop(since / 0.5);
+    const size = h * 0.17 * here;
+    c.save();
+    c.translate(dx, y);
+    c.rotate(lean);
+    put(c, bonus?.[0] === 'armored' ? DUMMIES.armored : DUMMIES.plain, t, 0, size * -0.4, size);
+    c.restore();
+    if (hurt && here > 0.9) bar(c, dx - 20, y - h * 0.27, 40, hurt / DUMMY_HP, '#ff6a5e', 0);
+    if (bonus && bonus[0] !== 'armored' && hurt) label(c, bonus[0], dx, y + h * 0.09, 11, '#ffc74d');
   }
 
-  // footprint, and supply pips (garrison slots for a building)
-  const pips = unit ? unit.supply : u.cargo ?? 0;
-  ctx.strokeStyle = `rgba(96,168,224,${lit('size', 0.35)})`;
-  ctx.lineWidth = 1 + glow('size') * 2;
-  ctx.strokeRect(ux - r, ground - r, r * 2, r * 2);
-  ctx.fillStyle = `rgba(120,220,140,${lit('supply', 0.7)})`;
-  for (let i = 0; i < pips; i++) {
-    ctx.beginPath();
-    ctx.arc(ux - ((pips - 1) * 7) / 2 + i * 7, ground + art + 9, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const sinceShot = !act && wp && tm >= walkT && tm < walkT + attackT ? (tm - walkT) % wp.cooldown : 99;
+  const casting = cast && cast.t < 0.5;
+  const anim = act?.kind === 'death' ? 'death' : casting ? 'attack' : tm < walkT ? 'move' : sinceShot < 0.4 ? 'attack' : 'idle';
+  const mode = cast?.spell.mode && cast.t > cast.spell.mode.at ? unit?.modes?.[cast.spell.mode.to] : undefined;
+  c.globalAlpha = unit?.cloaked ? 0.45 : 1;
+  // without a death clip it is simply gone
+  if (act?.kind !== 'death' || act.t < 0.35 || pose(u.art, 0).drawing.anim?.death?.length)
+    stand(c, ux, y, {
+      def: { sprite: mode?.art ?? u.art, air: mode?.air ?? !!unit?.air },
+      size: art * here,
+      team,
+      facing: 0,
+      anim,
+      time: act?.kind === 'death' ? act.t : casting ? cast.t : anim === 'attack' ? sinceShot : t,
+      lift: act?.kind === 'ready' ? Math.abs(Math.sin((act.t / READY) * Math.PI * 2)) * (1 - act.t / READY) * art * 0.7 : 0,
+    });
+  c.globalAlpha = 1;
 
-  // the unit
-  const lift = unit?.air ? ppt * 0.8 : 0;
-  if (unit?.air) {
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(ux, ground + 2, art, art * 0.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = unit?.cloaked ? 0.45 : 1;
-  const sinceShot = wp && inAttack ? (tm - walkT) % wp.cooldown : 99;
-  drawSprite(ctx, u.art, { x: ux, y: ground - lift, radius: art, team, anim: tm < walkT ? 'move' : sinceShot < 0.3 ? 'attack' : 'idle', time: t, facing: 0 });
-  ctx.globalAlpha = 1;
-
-  // shields over health, armor badge beside them
-  const top = ground - lift - art - 12;
-  const len = (v: number) => Math.max(14, Math.min(90, 14 + Math.sqrt(v) * 4));
-  const hpW = len(u.hp);
-  bar(ctx, ux - hpW / 2, top, hpW, 1, '#5fd06a', glow('hp'));
-  label(ctx, String(u.hp), ux + hpW / 2 + 4, top + 4, '#9fe6a6', 'left');
-  if (u.shields) {
-    const sW = len(u.shields);
-    bar(ctx, ux - sW / 2, top - 9, sW, 1, '#58b8ff', glow('shields'));
-    label(ctx, String(u.shields), ux + sW / 2 + 4, top - 4, '#9fd4ff', 'left');
-  }
-  shield(ctx, ux - hpW / 2 - 12, top + 2, u.armor, glow('armor'));
-}
-
-function bar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, f: number, color: string, glow: number): void {
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.fillRect(x - 1, y - 1, w + 2, 6);
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w * f, 4);
-  if (glow > 0) {
-    ctx.strokeStyle = `rgba(255,255,255,${glow})`;
-    ctx.strokeRect(x - 2, y - 2, w + 4, 8);
-  }
-}
-
-function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, align: CanvasTextAlign = 'center'): void {
-  ctx.font = '600 10px ui-monospace, monospace';
-  ctx.textAlign = align;
-  ctx.fillStyle = color;
-  ctx.fillText(text, x, y);
-}
-
-function shield(ctx: CanvasRenderingContext2D, x: number, y: number, armor: number, glow: number): void {
-  ctx.fillStyle = `rgba(150,170,195,${0.5 + glow * 0.5})`;
-  ctx.beginPath();
-  ctx.moveTo(x - 6, y - 7);
-  ctx.lineTo(x + 6, y - 7);
-  ctx.lineTo(x + 6, y);
-  ctx.lineTo(x, y + 6);
-  ctx.lineTo(x - 6, y);
-  ctx.closePath();
-  ctx.fill();
-  label(ctx, String(armor), x, y + 2, '#0b1220');
-}
-
-/** A self-animating stage with the def's sounds under it; `def` is read every frame so edits show live, and it stops once it leaves the page. */
-export function entityStage(app: App, def: () => StageDef | undefined, glow: (k: StageKey) => number = () => 0): HTMLElement {
-  const canvas = h('canvas', { class: 'stage-canvas' }) as HTMLCanvasElement;
-  let shown = false;
-  const frame = (now: number) => {
-    if (!canvas.isConnected) {
-      if (!shown) requestAnimationFrame(frame);
-      return;
+  const lift = unit?.air ? art * 1.1 : 0;
+  /** A shot `f` of its way to `hx`. */
+  const shot = (hx: number, f: number, color = '#ffd27a') => {
+    const [sx, sy, hy] = [ux + art * 0.7, y - art * 0.6 - lift, y - h * 0.13];
+    for (const [late, size] of [[0.14, 2], [0.07, 3], [0, 4.5]] as const) {
+      const g = Math.max(0, f - late);
+      c.fillStyle = color;
+      c.strokeStyle = '#0b0918';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(sx + (hx - sx) * g, sy + (hy - sy) * g - Math.sin(Math.PI * g) * h * 0.05, size, 0, Math.PI * 2);
+      c.fill();
+      if (!late) c.stroke();
     }
-    shown = true;
-    requestAnimationFrame(frame);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.clientWidth;
-    const ht = canvas.clientHeight;
-    if (!w || !ht) return;
-    if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
-    if (canvas.height !== Math.round(ht * dpr)) canvas.height = Math.round(ht * dpr);
-    const ctx = canvas.getContext('2d')!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, ht);
+  };
+  for (const s of cast?.spell.shots ?? []) {
+    const f = (cast!.t - s.at) / s.time;
+    if (f >= 0 && f < 1) shot(home + s.to * k, f, cast!.spell.color);
+  }
+  if (act && act.kind !== 'ready')
+    ground(() => {
+      areas.forEach((a) => drawAreaAbove(c, a, t, undefined));
+      act.effects.draw(c, false);
+    });
+  for (let i = 0; !act && wp && i < shots; i++) {
+    const since = tm - walkT - i * wp.cooldown;
+    if (since < 0) break;
+    const [hx, hy] = [dx, y - h * 0.13];
+    if (since < travel && wp.range > 1) shot(hx, since / travel, wp.fx?.color);
+    const f = (since - travel) / 0.7;
+    if (f < 0 || f >= 1) continue;
+    if (wp.splash) ring(dx, wp.splash.radius * ppt * (0.6 + 0.4 * f), '#ff9a4d', lit('splash', 0.9) * (1 - f), 3);
+    spark(c, hx, hy, h * 0.11, f * 2);
+    label(c, String(Math.round(perShot * 10) / 10), hx, y - h * 0.31 - pop(f * 2) * h * 0.07, 16 + glow('damage') * 6, bonus ? '#ffc74d' : '#fff');
+  }
+
+  if (act?.kind === 'death') return;
+
+  // garrison slots or supply, then health and shields with the armor beside them
+  const pips = unit ? unit.supply : u.cargo ?? 0;
+  for (let i = 0; i < pips; i++) {
+    c.globalAlpha = lit('supply', 0.85);
+    c.fillStyle = '#5bea78';
+    c.strokeStyle = '#0b0918';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(ux + (i - (pips - 1) / 2) * 10, y + art * 0.55 + 12, 3.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  const top = Math.max(26, y - lift - art * 1.75 - 8);
+  const len = (v: number) => Math.max(18, Math.min(90, 14 + Math.sqrt(v) * 4));
+  const hpW = len(u.hp);
+  for (const [v, color, k, up] of [[u.hp, '#5bea78', 'hp', 0], [u.shields ?? 0, '#62d4ff', 'shields', 11]] as const) {
+    if (!v) continue;
+    bar(c, ux - len(v) / 2, top - up, len(v), 1, color, glow(k));
+    label(c, String(v), ux + len(v) / 2 + 5, top - up + 4, 12, color, 'left');
+  }
+  const [ax, ay] = [ux - hpW / 2 - 14, top + 3];
+  c.fillStyle = glow('armor') ? '#fff' : '#aebbd6';
+  c.strokeStyle = '#0b0918';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.moveTo(ax, ay + 10);
+  c.quadraticCurveTo(ax - 10, ay + 5, ax - 9, ay - 8);
+  c.quadraticCurveTo(ax, ay - 7, ax, ay - 11);
+  c.quadraticCurveTo(ax, ay - 7, ax + 9, ay - 8);
+  c.quadraticCurveTo(ax + 10, ay + 5, ax, ay + 10);
+  c.fill();
+  c.stroke();
+  label(c, String(u.armor), ax, ay - 1, 11, '#fff');
+}
+
+function bar(c: CanvasRenderingContext2D, x: number, y: number, w: number, f: number, color: string, glow: number): void {
+  for (const [pad, of, fill] of [[glow * 4, 1, '#fff'], [0, 1, '#0b0918'], [-2, f, color]] as const) {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.roundRect(x - pad, y - pad, (w + pad * 2) * of, 8 + pad * 2, 4);
+    c.fill();
+  }
+}
+
+function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'center'): void {
+  c.font = `700 ${size}px 'Chakra Petch', sans-serif`;
+  c.textAlign = align;
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  c.lineWidth = 4;
+  c.strokeStyle = '#0b0918';
+  c.strokeText(text, x, y);
+  c.fillStyle = color;
+  c.fillText(text, x, y);
+}
+
+/**
+ * A self-animating stage with a button per sound of the def, which it also acts out; `def` is read every frame so
+ * edits show live, and it stops once it leaves the page. `fx` is what the race's effects are made of.
+ */
+export function entityStage(app: App, def: () => StageDef | undefined, fx: () => Required<RaceFx>, glow: (k: StageKey) => number = () => 0): HTMLElement {
+  const land = floating();
+  /** When the round now playing began, in stage time. */
+  let from = 0;
+  let now = 0;
+  /** `start` is set by the first frame, which can come late while the page is busy. */
+  let act: { start?: number; length: number; button: HTMLElement; draw?: (t: number, dt: number) => Act } | null = null;
+  /** Back to the round, from its start unless it was playing all along. */
+  const stop = () => {
+    act?.button.classList.remove('on');
+    if (act?.draw) from = now;
+    act = null;
+  };
+  const canvas = picture('stage-canvas', (c, w, ht, t) => {
+    const dt = Math.min(0.05, t - now);
+    now = t;
+    land(c, GROUND, w, ht);
+    motes(c, GROUND, w, ht, t);
     const d = def();
     if (!d) return;
+    if (act && act.start === undefined) {
+      act.start = t;
+      // an attack is the usual round from its first shot
+      if (!act.draw) from = t - walkTime(d);
+    }
+    const acted = t - (act?.start ?? t);
+    if (act && acted > act.length) stop();
     try {
-      drawStage(ctx, w, ht, d, now / 1000, stageTeam(), glow);
+      drawStage(c, w, ht, d, t, t - from, act?.draw?.(acted, dt) ?? null, stageTeam(), glow);
     } catch {
       /* def mid-edit */
     }
+  });
+
+  const play = (button: HTMLElement, sound: Sound, start: (d: StageDef) => Pick<NonNullable<typeof act>, 'length' | 'draw'>) => {
+    void app.audio.preview(sound);
+    const d = def();
+    if (!d) return;
+    stop();
+    act = { button, ...start(d) };
+    button.classList.add('on');
   };
-  requestAnimationFrame(frame);
-  const snd = def()?.sound;
-  const sounds: [string, Sound | undefined][] = [['Ready', snd?.ready], ['Attack', snd?.attack], ['Death', snd?.death], ...Object.entries(snd?.ability ?? {})];
+  const button = (label: string, sound: Sound | undefined, start: (d: StageDef) => Pick<NonNullable<typeof act>, 'length' | 'draw'>) => {
+    if (!sound) return [];
+    const el: HTMLElement = h('button', { type: 'button', class: 'chip-btn', onclick: () => play(el, sound, start) }, icon('play', 12), label);
+    return [el];
+  };
+
+  const first = def();
+  const snd = first?.sound;
+  const abilityOf = (d: StageDef | undefined, id: string) => (d && 'abilities' in d ? d.abilities?.[id] : undefined);
   return h(
     'div',
     { class: 'stage' },
     canvas,
-    h('div', { class: 'stage-sounds' }, ...sounds.flatMap(([label, s]) => (s ? [h('button', { type: 'button', class: 'chip-btn', onclick: () => void app.audio.preview(s) }, icon('play', 12), label)] : []))),
+    h(
+      'div',
+      { class: 'stage-sounds' },
+      ...button('Ready', snd?.ready, () => ({ length: READY, draw: (t) => ({ kind: 'ready', t }) })),
+      ...button('Attack', snd?.attack, (d) => ({ length: d.weapons?.[0]?.cooldown ?? 0 })),
+      ...button('Death', snd?.death, (d) => {
+        const effects = new Effects();
+        const unit = 'footprint' in d ? undefined : d;
+        effects.fall(fx().death, !!unit?.attributes.includes('mech'), { x: 0, y: 0, r: radiusOf(d), air: !!unit?.air, building: !unit }, radiusOf(d));
+        return {
+          length: DEATH,
+          draw: (t, dt) => {
+            effects.update(dt);
+            return { kind: 'death', t, effects };
+          },
+        };
+      }),
+      ...Object.entries(snd?.ability ?? {}).flatMap(([id, sound]) =>
+        button(abilityOf(first, id)?.name ?? id, sound, (d) => {
+          const ability = abilityOf(d, id);
+          if (!ability) return { length: 0 };
+          const spell = castSpell(ability, ability.fx ?? fx().cast, radiusOf(d));
+          const effects = new Effects();
+          effects.lowFx = app.settings.lowFx;
+          const due = [...spell.events].sort((a, b) => a.at - b.at);
+          return {
+            length: spell.length,
+            draw: (t, dt) => {
+              while (due[0] && due[0].at <= t) effects.onEvents([due.shift()!.ev], NOBODY);
+              effects.update(dt);
+              return { kind: 'ability', t, reach: spellReach(ability), spell, effects };
+            },
+          };
+        }),
+      ),
+    ),
   );
 }

@@ -4,6 +4,7 @@ import type { ReplayFile } from '@slopwar/engine/replay.ts';
 import type { App } from '../app/app.ts';
 import { h } from '../app/ui.ts';
 import type { ArenaMatch } from '../net/arena-api.ts';
+import { emptyField, matchField } from './battlefield.ts';
 import { filterBar, newFilter, passes, type Filter } from './filter-bar.ts';
 import { icon } from './icon.ts';
 import { detailPanel, listDetail, pickRows } from './list-detail.ts';
@@ -44,7 +45,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
   const watch = async (m: ArenaMatch) => {
     app.audio.ui('click');
     try {
-      await app.launchReplay(await matchReplay(app, m), m.id);
+      await app.launchReplay(matchReplay(app, m), m.id);
     } catch (e) {
       fail((e as Error).message);
     }
@@ -71,7 +72,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
     current = m;
     preview?.dispose();
     // A replay that will not load (its bot or race is gone) leaves the list.
-    preview = replayPreview(() => matchReplay(app, m), () => {
+    preview = replayPreview(matchField(m), () => matchReplay(app, m), () => {
       matches = matches.filter((x) => x !== m);
       current = null;
       render();
@@ -105,7 +106,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
       preview?.dispose();
       preview = null;
       current = null;
-      list.replaceChildren(h('div', { class: 'card empty-box' }, matches.length ? icon('search', 28) : (opts.empty?.() ?? icon('play', 28))));
+      list.replaceChildren(emptyField(matches.length ? icon('search', 28) : (opts.empty?.() ?? icon('play', 28))));
       detail.replaceChildren();
       return;
     }

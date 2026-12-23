@@ -8,7 +8,7 @@ const pick = <T>(a: T[]): T | undefined => a[Math.floor(Math.random() * a.length
 
 /** A unit worth watching: one in a fight, else any army unit, else anything of `team` (-1: anyone's). */
 function spot(g: Game, team: number): { x: number; y: number } | undefined {
-  const mine = g.entities.filter((e) => e.alive && e.owner >= 0 && (team < 0 || g.players[e.owner].team === team));
+  const mine = g.entities.filter((e) => e.alive && e.owner >= 0 && !g.players[e.owner].wild && (team < 0 || g.players[e.owner].team === team));
   const army = mine.filter((e) => !e.isBuilding && !e.def.worker);
   const fighting = army.filter((e) => e.cds.some((c) => c > 0));
   return pick(fighting.length ? fighting : army.length ? army : mine);
@@ -26,15 +26,10 @@ export class Director {
     this.to = { x: cam.centerX, y: cam.centerY };
   }
 
-  /** Pick a new spot on the next step. */
-  retarget(): void {
-    this.next = 0;
-  }
-
-  /** Call once a frame; `snap` jumps straight to the spot instead of gliding. */
+  /** Call once a frame; `snap` picks a new spot and jumps straight to it. */
   step(g: Game, team = -1, snap = false): void {
     const now = performance.now();
-    if (now >= this.next) {
+    if (snap || now >= this.next) {
       this.next = now + this.everyMs;
       this.to = spot(g, team) ?? this.to;
     }

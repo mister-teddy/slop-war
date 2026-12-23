@@ -1,16 +1,11 @@
-// Deterministic StarCraft II-style Race Tech Tree renderer.
-// Automatically computes a layered DAG from any RaceDef's `requires` + `upgradeOf` edges
-// and nests trainable/unlocked unit portrait badges right beneath each building card.
+// A race's tech tree: its buildings in layers by what they require and upgrade from, each with
+// the units it trains beneath it.
 
 import { adaptRace } from '@slopwar/engine/data/adapter.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { BuildingRole, RaceDef, UnitDef } from '@slopwar/api';
 import { h } from './ui.ts';
-
-export interface TechTreeCallbacks {
-  registerStage: (def: EntityDef, isBuilding: boolean, cls: string) => HTMLCanvasElement;
-  onInspect: (def: EntityDef) => void;
-}
+import { defPicture } from '../components/picture.ts';
 
 const ROLE_TAG: Record<BuildingRole, string> = { townhall: 'HQ', tech: 'TECH', defense: 'DEF', supply: 'SUP', gas: 'GAS', research: 'LAB', production: 'PROD', utility: 'AID' };
 const ROLE_ORDER: Record<BuildingRole, number> = {
@@ -139,12 +134,11 @@ function buildTechGraph(raw: RaceDef): { rows: TreeNode[][]; edges: { from: stri
   return { rows, edges };
 }
 
-/** Render a live SC2-style deterministic Tech Tree for `race`. */
 /** `title` heads the tree: the Wiki puts its race picker there. */
-export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTMLElement, selectedId?: string): { el: HTMLElement; dispose: () => void } {
+export function renderTechTree(race: RaceDef, title: HTMLElement, inspect: (def: EntityDef) => void, selectedId?: string): HTMLElement {
   const { rows, edges } = buildTechGraph(race);
 
-  const wrap = h('div', { class: 'tt-wrap rts-bezel' });
+  const wrap = h('div', { class: 'tt-wrap panel' });
   const header = h(
     'div',
     { class: 'tt-head' },
@@ -176,38 +170,37 @@ export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTML
         ? h(
             'div',
             { class: 'tt-units' },
-            ...node.units.map((u) => {
-              const btn = h(
+            ...node.units.map((u) =>
+              h(
                 'button',
                 {
                   type: 'button',
-                  class: 'tt-unit-thumb' + (u.id === selectedId ? ' selected' : ''),
+                  class: 'tt-unit-thumb' + (u.id === selectedId ? ' on' : ''),
                   'data-tip': `${u.cost.m}m${u.cost.g ? ` ${u.cost.g}g` : ''}`,
                   onclick: (ev: Event) => {
                     ev.stopPropagation();
-                    cb.onInspect(u);
+                    inspect(u);
                   },
                 },
-                cb.registerStage(u, false, 'tt-unit-ico'),
+                defPicture('tt-unit-ico', u),
                 h('span', { class: 'tt-unit-lbl' }, u.name),
-              );
-              return btn;
-            }),
+              ),
+            ),
           )
         : null;
 
       const card = h(
         'div',
         {
-          class: `tt-node role-${node.role}` + (node.def.id === selectedId ? ' selected' : ''),
+          class: `tt-node role-${node.role}` + (node.def.id === selectedId ? ' on' : ''),
           role: 'button',
           tabIndex: 0,
-          onclick: () => cb.onInspect(node.def),
+          onclick: () => inspect(node.def),
         },
         h(
           'div',
           { class: 'tt-node-main' },
-          h('div', { class: 'tt-ico-box' }, cb.registerStage(node.def, true, 'tt-bld-ico')),
+          h('div', { class: 'tt-ico-box' }, defPicture('tt-bld-ico', node.def)),
           h(
             'div',
             { class: 'tt-node-meta' },
@@ -234,7 +227,6 @@ export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTML
   wrap.appendChild(header);
   wrap.appendChild(stage);
 
-  // Draw crisp orthogonal glowing SVG connectors once cards have laid out
   const drawEdges = () => {
     const sRect = stage.getBoundingClientRect();
     if (sRect.width < 10 || sRect.height < 10) return;
@@ -242,26 +234,11 @@ export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTML
     svg.setAttribute('width', String(Math.ceil(sRect.width)));
     svg.setAttribute('height', String(Math.ceil(sRect.height)));
     svg.innerHTML = '';
-
-    const defs = document.createElementNS(svgNS, 'defs');
-    const mkArrow = (id: string, color: string) => {
-      const m = document.createElementNS(svgNS, 'marker');
-      m.setAttribute('id', id);
-      m.setAttribute('viewBox', '0 0 10 10');
-      m.setAttribute('refX', '8');
-      m.setAttribute('refY', '5');
-      m.setAttribute('markerWidth', '7');
-      m.setAttribute('markerHeight', '7');
-      m.setAttribute('orient', 'auto');
-      const p = document.createElementNS(svgNS, 'path');
-      p.setAttribute('d', 'M 0 1 L 9 5 L 0 9 z');
-      p.setAttribute('fill', color);
-      m.appendChild(p);
-      return m;
+    const add = (tag: string, attrs: Record<string, string | number>) => {
+      const e = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      svg.appendChild(e);
     };
-    defs.appendChild(mkArrow('tt-arrow-req', '#46e2a5'));
-    defs.appendChild(mkArrow('tt-arrow-upg', '#ffbe4f'));
-    svg.appendChild(defs);
 
     edges.forEach((edge, idx) => {
       const fromEl = cardByKey.get(edge.from);
@@ -274,41 +251,17 @@ export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTML
       const x2 = b.left - sRect.left + b.width / 2;
       const y2 = b.top - sRect.top;
 
-      // Orthogonal SC2-style elbow line
       const midY = y1 + Math.max(12, Math.min(26, (y2 - y1) * 0.5)) + ((idx % 3) - 1) * 2;
-      const d =
-        y2 > y1 + 4
-          ? `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x1.toFixed(1)} ${midY.toFixed(1)} L ${x2.toFixed(1)} ${midY.toFixed(1)} L ${x2.toFixed(1)} ${(y2 - 3).toFixed(1)}`
-          : `M ${x1.toFixed(1)} ${(a.top - sRect.top + a.height / 2).toFixed(1)} L ${x2.toFixed(1)} ${(b.top - sRect.top + b.height / 2).toFixed(1)}`;
-
-      const color = edge.upgrade ? '#ffbe4f' : '#46e2a5';
-      const glow = document.createElementNS(svgNS, 'path');
-      glow.setAttribute('d', d);
-      glow.setAttribute('fill', 'none');
-      glow.setAttribute('stroke', color);
-      glow.setAttribute('stroke-opacity', '0.24');
-      glow.setAttribute('stroke-width', '5');
-      glow.setAttribute('stroke-linejoin', 'round');
-      svg.appendChild(glow);
-
-      const line = document.createElementNS(svgNS, 'path');
-      line.setAttribute('d', d);
-      line.setAttribute('fill', 'none');
-      line.setAttribute('stroke', color);
-      line.setAttribute('stroke-width', '2');
-      line.setAttribute('stroke-linejoin', 'round');
-      if (edge.upgrade) line.setAttribute('stroke-dasharray', '6 4');
-      line.setAttribute('marker-end', `url(#${edge.upgrade ? 'tt-arrow-upg' : 'tt-arrow-req'})`);
-      svg.appendChild(line);
+      const flat = y2 <= y1 + 4;
+      const [sy, ey] = flat ? [a.top - sRect.top + a.height / 2, b.top - sRect.top + b.height / 2] : [y1, y2 - 7];
+      const d = `M ${x1} ${sy}${flat ? '' : ` V ${midY} H ${x2}`} L ${x2} ${ey}`;
+      const kind = edge.upgrade ? 'upg' : 'req';
+      add('path', { d, class: 'tt-edge ink' });
+      if (!flat) add('path', { d: `M ${x2 - 6} ${ey - 3} L ${x2} ${ey + 5} L ${x2 + 6} ${ey - 3} Z`, class: `tt-tip ${kind}` });
+      add('path', { d, class: `tt-edge ${kind}` });
     });
   };
 
-  const ro = new ResizeObserver(() => requestAnimationFrame(drawEdges));
-  ro.observe(stage);
-  requestAnimationFrame(() => requestAnimationFrame(drawEdges));
-
-  return {
-    el: wrap,
-    dispose: () => ro.disconnect(),
-  };
+  new ResizeObserver(() => requestAnimationFrame(drawEdges)).observe(stage);
+  return wrap;
 }

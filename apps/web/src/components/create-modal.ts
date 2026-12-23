@@ -10,7 +10,9 @@ import { dropdown, type DropItem } from './dropdown.ts';
 import { icon } from './icon.ts';
 import { agentStack } from './agent-logos.ts';
 import { openModal } from './modal.ts';
+import { tabs } from './tabs.ts';
 import { openAuthModal } from '../app/auth.ts';
+import type { IconId } from '../ui/icons.ts';
 
 export interface Made<K> {
   name: string;
@@ -22,7 +24,7 @@ export interface Made<K> {
 
 export interface CreateSpec<K extends string> {
   title: string;
-  icon: string;
+  icon: IconId;
   name: string;
   /** A look to pick apart from the start (a race's emblem, a bot's avatar); with `color`, a colour row sits under its grid. */
   art?: { items: (color: BotColor) => DropItem<string>[]; cur: string; color?: BotColor };
@@ -73,23 +75,16 @@ export function openCreate<K extends string>(app: App, spec: CreateSpec<K>): voi
           : null,
         input,
       ),
-      from
-        ? h(
-        'div',
-        { class: 'create-row' },
-        h(
-          'div',
-          { class: 'seg-tabs' },
-          ...([
-            [true, 'plus', 'Empty'],
-            [false, 'tree', 'Fork'],
-          ] as const).map(([empty, ic, label]) =>
-            h('button', { type: 'button', class: st.empty === empty ? 'active' : '', onclick: () => { app.audio.ui('click'); st.empty = empty; render(); } }, icon(ic, 14), label),
-          ),
-        ),
-        st.empty && !spec.emptyFrom ? null : dropdown(app, from.items, st.from, (k) => { st.from = k; render(); }, { label: `What the new ${noun} starts from` }),
-      )
-        : null,
+      ...(from
+        ? [
+            h(
+              'div',
+              { class: 'create-row' },
+              tabs(app, [['empty', icon('plus', 14), 'Empty'], ['fork', icon('tree', 14), 'Fork']], st.empty ? 'empty' : 'fork', (k) => { st.empty = k === 'empty'; render(); }),
+              st.empty && !spec.emptyFrom ? null : dropdown(app, from.items, st.from, (k) => { st.from = k; render(); }, { label: `What the new ${noun} starts from` }),
+            ),
+          ]
+        : []),
       err,
       h(
         'div',

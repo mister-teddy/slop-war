@@ -39,8 +39,7 @@ async function boot(): Promise<void> {
   const pending = authCb.signedIn ? consumePendingTakeover() : null;
   if (pending) {
     try {
-      const rep = await app.arena.fetchReplay(pending.replayRef);
-      await app.launchReplay(rep, pending.replayRef, { seekTick: pending.tick, promptTakeover: true, autoSeat: pending.seat });
+      await app.launchReplay(app.arena.fetchReplay(pending.replayRef), pending.replayRef, { seekTick: pending.tick, promptTakeover: true, autoSeat: pending.seat });
       return;
     } catch {
       // fall through to normal start with notice
@@ -77,15 +76,11 @@ async function route(): Promise<void> {
   }
   if (replayParam) {
     try {
-      const rep = await app.arena.fetchReplay(replayParam);
-      const tick = Number(q.get('tick') ?? q.get('takeoverTick') ?? '0') || 0;
-      const promptTakeover = q.has('takeover') || q.has('takeoverTick');
-      app.launchReplay(rep, replayParam, { seekTick: tick, promptTakeover });
-      return;
+      await app.launchReplay(app.arena.fetchReplay(replayParam), replayParam);
     } catch (e) {
       app.mainMenu({ text: `Could not open replay: ${(e as Error).message}`, kind: 'err' });
-      return;
     }
+    return;
   }
 
   if (q.has('join') || q.has('live')) {
@@ -136,7 +131,7 @@ async function route(): Promise<void> {
       if (app.game!.ctl.view.team !== team) {
         team = app.game!.ctl.view.team;
         userUntil = 0;
-        director.retarget();
+        director.step(app.game!.session.game, team, true);
       }
       if (performance.now() > userUntil) director.step(app.game!.session.game, team);
       requestAnimationFrame(glide);

@@ -1,9 +1,9 @@
 // Early sprouts: a daisy with a watering can, a pea with a temper, a pod about to go off and a nut that will not come out.
 import { area, status, type Clips } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { add, groove, mul, poly, shade, TAU, throb, type Profile, type V3, type View } from '@slopwar/api/kit';
+import { TAU, add, gaze, groove, mul, poly, shade, shine, throb, type Profile, type V3, type View } from '@slopwar/api/kit';
 import { C, FX, S, T } from '../art.ts';
-import { arm, bloom, face, feet, gaze, leaves, model, podHead, shine, stalk } from '../model.ts';
+import { arm, bloom, face, feet, leaves, model, podHead, stalk } from '../model.ts';
 
 // --- Daisy -------------------------------------------------------------------------
 

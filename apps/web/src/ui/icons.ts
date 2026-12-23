@@ -1,6 +1,8 @@
 // Original line-art command icons (24x24 SVG). No external icon sets are used.
 
-const P: Record<string, string> = {
+import type { ResearchDef } from '@slopwar/engine/data/types.ts';
+
+const P = {
   move: '<path d="M4 12h12M12 6l6 6-6 6"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
   hold: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
@@ -50,10 +52,6 @@ const P: Record<string, string> = {
   pounce: '<path d="M3 12h10M9 8l4 4-4 4M14 7l5 5-5 5"/>',
   up_weapon: '<path d="M5 19L17 7M14 4l6 6M4 16l4 4M15 15l4 4M19 15v4h-4"/>',
   up_armor: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v8M8 12h8"/>',
-  up_air: '<path d="M2 14l10-8 10 8-10-3z"/><path d="M12 11v9"/>',
-  up_claw: '<path d="M6 20c0-7 3-12 8-15M10 20c0-6 3-10 7-12M14 20c0-4 2-7 6-9"/>',
-  up_sting: '<path d="M4 20L18 6M18 6l-6 1M18 6l-1 6"/><path d="M8 12l-3-1M12 16l-1 3"/>',
-  up_hide: '<path d="M4 14a8 8 0 0 1 16 0v3H4z"/><path d="M8 17V11M12 17V8M16 17v-6"/>',
   up_shield: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/>',
   thickfur: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 9v6M9 12h6"/>',
   speed: '<path d="M4 7l5 5-5 5M10 7l5 5-5 5M16 7l5 5-5 5"/>',
@@ -66,6 +64,7 @@ const P: Record<string, string> = {
   check: '<path d="M4 12l5 5L20 6"/>',
   tree: '<circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v5M6 17v-2h12v2M12 12v3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3l1.400 3 3.200-.9.9 3.200 3 1.400-1.500 2.800 1.500 2.800-3 1.400-.9 3.200-3.200-.9L12 21l-1.400-3-3.200.9-.9-3.200-3-1.400L5 11.500 3.500 8.700l3-1.400.9-3.200 3.200.9z"/>',
   fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
@@ -102,23 +101,24 @@ const P: Record<string, string> = {
   swap: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
+  coffee: '<path d="M5 9h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
   play: '<path d="M8 5l11 7-11 7z"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   cub: '<path d="M6 15c0-4 3-7 6-7s6 3 6 7c0 2-2 3-6 3s-6-1-6-3z"/><path d="M9 11l-1-2M15 11l1-2"/>',
 };
+export type IconId = keyof typeof P;
 
-export function iconSvg(id: string, size = 24): string {
-  const body = P[id] ?? P.move;
-  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+export function iconSvg(id: IconId, size = 24): string {
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg>`;
 }
 
-export function hasIcon(id: string): boolean {
+export function hasIcon(id: string): id is IconId {
   return id in P;
 }
 
 /** Icon for a data-driven ability, chosen from what its effect blocks do. */
-export function abilityIcon(ab: { key: string; mode?: { to: string }; effect?: { kind: string } & Record<string, unknown> }, toBase = false): string {
-  if (ab.key in P) return ab.key;
+export function abilityIcon(ab: { key: string; mode?: { to: string }; effect?: { kind: string } & Record<string, unknown> }, toBase = false): IconId {
+  if (hasIcon(ab.key)) return ab.key;
   if (ab.mode) return toBase ? 'digout' : 'digin';
   const kinds = new Set<string>();
   const walk = (e: unknown, d = 0): void => {
@@ -145,3 +145,7 @@ export function abilityIcon(ab: { key: string; mode?: { to: string }; effect?: {
   if (kinds.has('s:speed') || kinds.has('s:attackSpeed') || kinds.has('s:damage')) return 'honeyrush';
   return 'stingswarm';
 }
+
+/** Icon for a research, chosen from what it raises. */
+export const researchIcon = ({ stats }: ResearchDef): IconId =>
+  stats?.range ? 'range' : stats?.speed ? 'speed' : stats?.armor || stats?.shields ? 'up_armor' : stats?.hp ? 'thickfur' : 'up_weapon';

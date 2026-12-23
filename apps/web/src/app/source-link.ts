@@ -1,4 +1,5 @@
-const REPO = 'https://github.com/mister-teddy/slop-war/blob/main/';
+const REPO_NAME = 'mister-teddy/slop-war';
+export const REPO = `https://github.com/${REPO_NAME}`;
 const files = import.meta.glob(['../../../../races/*/units/*.ts', '../../../../users/*/races/*/units/*.ts'], { query: '?raw', import: 'default' });
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -10,7 +11,21 @@ export async function unitSourceUrl(race: string, name: string): Promise<string 
     const text = (await load()) as string;
     const at = text.search(re);
     if (at < 0) continue;
-    return `${REPO}${path.replace(/^(\.\.\/)+/, '')}#L${text.slice(0, at).split('\n').length - 1}`;
+    return `${REPO}/blob/main/${path.replace(/^(\.\.\/)+/, '')}#L${text.slice(0, at).split('\n').length - 1}`;
   }
   return null;
+}
+
+interface Contributor {
+  login: string;
+  avatar_url: string;
+  html_url: string;
+  type: 'User' | 'Bot';
+}
+
+/** Everyone GitHub credits with a commit, most commits first. */
+export async function contributors(): Promise<Contributor[]> {
+  const res = await fetch(`https://api.github.com/repos/${REPO_NAME}/contributors?per_page=100`);
+  if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+  return ((await res.json()) as Contributor[]).filter((c) => c.type === 'User');
 }

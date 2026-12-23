@@ -20,6 +20,7 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW0001 | The race module threw while loading (syntax/runtime error, or file missing). |
 | SW0002 | The module has no default export. |
 | SW0003 | The default export wasn't made with `kit().race`, so locations are approximate. |
+| SW0005 | No entry file at the given path. |
 | SW0006 | Cross-checks were skipped because of earlier errors. |
 | SW1001 | Missing required field. |
 | SW1002 | Wrong type (e.g. `'60'` instead of `60`). |

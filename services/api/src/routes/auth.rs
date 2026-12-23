@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 use crate::app::Shared;
 use crate::crypto;
+use crate::email::card;
 use crate::error::{ApiError, ApiResult};
 use crate::validate;
 
@@ -42,11 +43,6 @@ pub async fn unsub(State(s): State<Shared>, Query(q): Query<TokenQuery>) -> ApiR
         return Err(ApiError::bad_request("invalid unsubscribe link"));
     }
     s.db.set_digest_pref(&q.handle, "off").await?;
-    Ok(Html(format!(
-        "<!doctype html><meta charset=utf-8><title>Unsubscribed</title>\
-         <body style=\"font-family:system-ui;max-width:32rem;margin:4rem auto\">\
-         <h1>You're unsubscribed</h1><p>No more battle digests for <b>{}</b>. \
-         You can turn them back on from your <a href=\"{}\">Slop War</a> account.</p>",
-        q.handle, s.cfg.frontend_url
-    )))
+    let site = &s.cfg.frontend_url;
+    Ok(Html(card(site, "Unsubscribed", "You can turn battle reports back on in the Bot Arena.", (site, "Play"))))
 }

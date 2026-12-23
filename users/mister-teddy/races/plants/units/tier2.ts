@@ -1,9 +1,9 @@
 // Midsummer: wishes and fire in the air, a pea that swallowed a lantern, sleep, and a very good flytrap.
 import { area, status, wall, type Clips, type Track } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { add, groove, mul, TAU, wings3, type Profile, type V3, type View } from '@slopwar/api/kit';
+import { TAU, add, gaze, groove, mul, shine, wings3, type Profile, type V3, type View } from '@slopwar/api/kit';
 import { C, FX, S, T } from '../art.ts';
-import { face, feet, gaze, leaves, model, podHead, shine, stalk } from '../model.ts';
+import { face, feet, leaves, model, podHead, stalk } from '../model.ts';
 
 // --- Wishflower --------------------------------------------------------------------
 

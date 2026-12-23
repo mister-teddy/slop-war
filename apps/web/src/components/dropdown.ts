@@ -3,6 +3,7 @@
 
 import type { App } from '../app/app.ts';
 import { h } from '../app/ui.ts';
+import { newButton } from './new-button.ts';
 import { icon } from './icon.ts';
 
 export interface DropItem<K> {
@@ -10,6 +11,8 @@ export interface DropItem<K> {
   face: (px: number) => Node[];
   /** The name for faces that are art alone, else what the face doesn't show. */
   tip?: string;
+  /** Heads a new row of the grid. */
+  row?: () => Node;
 }
 
 /** An art node then a name, with an optional second line. */
@@ -29,7 +32,7 @@ export function dropdown<K>(
     disabled?: boolean;
     /** Under the list; `redraw` paints the faces again and keeps the menu open. */
     footer?: (close: () => void, redraw: () => void) => Node | null;
-    /** Art alone, picked from a grid. */
+    /** Picked from a grid that shows the art alone. */
     grid?: boolean;
   },
 ): HTMLElement {
@@ -56,7 +59,8 @@ export function dropdown<K>(
     menu = h(
       'div',
       { class: 'pick-menu' + (opts.grid ? ' pick-grid' : ''), role: 'listbox' },
-      ...items.map((it) =>
+      ...items.flatMap((it) => [
+        it.row ? h('span', { class: 'pick-row' }, it.row()) : null,
         h(
           'button',
           {
@@ -74,9 +78,9 @@ export function dropdown<K>(
               pick(it.key);
             },
           },
-          ...it.face(opts.grid ? 36 : 30),
+          ...it.face(opts.grid ? 40 : 30),
         ),
-      ),
+      ]),
       opts.footer?.(close, redraw) ?? null,
     );
     const r = wrap.getBoundingClientRect();
@@ -102,7 +106,7 @@ export function dropdown<K>(
     paint();
     if (menu) menu.scrollTop = top;
   };
-  const btn = h('button', { type: 'button', class: 'pick-btn' + (opts.grid ? ' art' : ''), disabled: !!opts.disabled, 'aria-haspopup': 'listbox', onclick: () => (menu ? close() : open()) });
+  const btn = h('button', { type: 'button', class: 'pick-btn', disabled: !!opts.disabled, 'aria-haspopup': 'listbox', onclick: () => (menu ? close() : open()) });
   // Shows the pick at once, for callers that don't render again.
   const paint = (): void => {
     const shown = items.find((it) => it.key === cur) ?? items[0];
@@ -118,4 +122,4 @@ export function dropdown<K>(
 
 /** The "+ New ..." row at the end of a dropdown. */
 export const dropNew = (app: App, label: string, run: () => void) => (close: () => void) =>
-  h('button', { type: 'button', class: 'pick-new', onclick: () => { app.audio.ui('click'); close(); run(); } }, icon('plus'), label);
+  newButton(app, label, () => { close(); run(); });

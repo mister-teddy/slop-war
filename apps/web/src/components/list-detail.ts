@@ -5,7 +5,7 @@ import { h } from '../app/ui.ts';
 export const detailPanel = (): HTMLElement => h('section', { class: 'split-detail card' });
 
 export const listDetail = (left: (Node | null)[], detail: HTMLElement): HTMLElement =>
-  h('div', { class: 'split' }, h('div', { class: 'split-left' }, ...left), detail);
+  h('div', { class: 'split' }, h('section', { class: 'split-left card' }, ...left), detail);
 
 /** One clickable row per item; a click marks it and calls `pick`, a double click calls `open`. */
 export function pickRows<T>(items: T[], row: (t: T) => Node[], pick: (t: T) => void, open?: (t: T) => void): HTMLElement[] {

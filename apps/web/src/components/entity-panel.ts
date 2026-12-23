@@ -4,6 +4,7 @@
 import { ABILITY_DEFS, DEFS, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
 import type { AbilityDef, EntityDef, ResearchDef } from '@slopwar/engine/data/types.ts';
 import { h } from '../app/ui.ts';
+import { icon } from './icon.ts';
 
 /** Where names of other entities, abilities and research come from: the registered races, or a draft race. */
 export interface EntityLookup {
@@ -61,8 +62,8 @@ export function entityInfo(d: EntityDef, look: EntityLookup = registered, ...ext
             h(
               'div',
               { class: 'man-chips' },
-              h('span', { class: 'mchip wpn' }, `⚔ ${w.dmg}${w.hits && w.hits > 1 ? `×${w.hits}` : ''}`),
-              h('span', { class: 'mchip' }, w.melee ? 'Melee' : `R ${w.range}`),
+              h('span', { class: 'mchip wpn' }, icon('up_weapon', 12), `${w.dmg}${w.hits && w.hits > 1 ? `×${w.hits}` : ''}`),
+              h('span', { class: 'mchip' }, ...(w.melee ? ['Melee'] : [icon('range', 12), String(w.range)])),
               h('span', { class: 'mchip' }, `${w.targets.toUpperCase()}`),
               !w.suicide ? h('span', { class: 'mchip' }, `${((w.dmg * (w.hits ?? 1)) / Math.max(0.1, w.cd)).toFixed(1)} DPS`) : h('span', { class: 'mchip bad' }, 'SUICIDE'),
               w.splash ? h('span', { class: 'mchip warn' }, 'SPLASH') : null,
@@ -86,12 +87,12 @@ export function entityInfo(d: EntityDef, look: EntityLookup = registered, ...ext
           h(
             'div',
             { class: 'man-row-item' },
-            h('div', { class: 'man-row-top' },
+            h('div', {},
               h('b', {}, a.name),
               h('div', { class: 'man-chips' },
-                a.energy ? h('span', { class: 'mchip' }, `⚡ ${a.energy}`) : null,
-                a.cooldown ? h('span', { class: 'mchip' }, `⏱ ${a.cooldown}s`) : null,
-                a.range ? h('span', { class: 'mchip' }, `R ${a.range}`) : null,
+                a.energy ? h('span', { class: 'mchip' }, icon('staticburst', 12), String(a.energy)) : null,
+                a.cooldown ? h('span', { class: 'mchip' }, icon('clock', 12), `${a.cooldown}s`) : null,
+                a.range ? h('span', { class: 'mchip' }, icon('range', 12), String(a.range)) : null,
               ),
             ),
             h('div', { class: 'muted small' }, a.desc),
@@ -107,7 +108,7 @@ export function entityInfo(d: EntityDef, look: EntityLookup = registered, ...ext
   return h(
     'div',
     { class: 'man-inspect-info' },
-    h('p', { class: 'muted small', style: { margin: '0 0 8px' } }, d.desc),
+    h('p', { class: 'muted small' }, d.desc),
     h(
       'div',
       { class: 'man-cost-row' },
@@ -115,12 +116,12 @@ export function entityInfo(d: EntityDef, look: EntityLookup = registered, ...ext
       d.cost.g ? h('span', { class: 'cost-g' }, h('i', { class: 'ico gas' }), String(d.cost.g)) : null,
       d.supply ? h('span', { class: 'cost-s' }, h('i', { class: 'ico sup' }), String(d.supply)) : null,
       d.provides ? h('span', { class: 'cost-s' }, `+${d.provides} Supply`) : null,
-      h('span', { class: 'muted' }, `⏱ ${d.time}s`),
+      h('span', { class: 'muted' }, icon('clock', 14), `${d.time}s`),
     ),
     statBars(d, dpsOf(d)),
     h(
       'div',
-      { class: 'man-chips', style: { marginTop: '8px' } },
+      { class: 'man-chips' },
       d.air ? h('span', { class: 'mchip accent' }, 'AIR') : h('span', { class: 'mchip' }, 'GROUND'),
       ...d.attrs.map((a) => h('span', { class: 'mchip' }, a.toUpperCase())),
       d.detector ? h('span', { class: 'mchip good' }, 'DETECTOR') : null,

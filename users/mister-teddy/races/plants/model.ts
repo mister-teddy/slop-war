@@ -1,5 +1,5 @@
 // The garden's bodies for the kit's `model`: big faces, leaves, petals, root feet and pots.
-import { add, mul, pens, sub, TAU, unit, UP, type Fill, type V3, type View } from '@slopwar/api/kit';
+import { add, gaze, mul, pens, shine, sub, TAU, unit, UP, type Fill, type V3, type View } from '@slopwar/api/kit';
 import { C, T } from './art.ts';
 
 type Hex = `#${string}`;
@@ -23,12 +23,6 @@ export interface Mood {
   cheeks?: boolean;
   /** Eyelids in this colour on the part `lids`, for `groove` to blink with. */
   skin?: Hex;
-}
-/** Turns a point on the front of a round body toward the camera, so a face still shows both eyes from the side. */
-export function gaze(v: View, [x, y, z]: V3): V3 {
-  const away = Math.atan2(v.c, v.s);
-  const g = Math.abs(away) < 1.8 ? away * 0.45 : 0;
-  return [x * Math.cos(g) - y * Math.sin(g), x * Math.sin(g) + y * Math.cos(g), z];
 }
 /** A cartoon face on the part painted at `host`: two big eyes `gap` apart around `front`, brows, cheeks and a mouth. */
 export function face(v: View, host: number, front: V3, r: number, gap: number, o: Mood = {}): void {
@@ -93,12 +87,6 @@ export function feet(v: View, hip: number, w: number, r: number, fill: Fill = T.
       v.mass([{ at: [k + r * 0.55, w * y, r * 0.5], r: [r * 1.3, r * 0.92, r * 0.62] }], fill, { part, near: near + 1e-3 });
     }
   }
-}
-
-/** The gloss on something round and `r` wide at `at`: upper left, wherever the camera stands. */
-export function shine(v: View, near: number, at: V3, r: number, part = 'body'): void {
-  const [x, y] = v.at(at);
-  v.paint(near, [{ part, shape: 'ellipse', x: x - r * 0.42, y: y - r * 0.52, rx: r * 0.27, ry: r * 0.15, rotate: -36, fill: '#ffffff9c' }]);
 }
 
 /** A springy stem up to `top`, on a whorl of four broad leaves that take turns to step. */

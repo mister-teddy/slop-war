@@ -11,17 +11,20 @@ import type { CodeEditor } from './code-editor.ts';
 import { DUEL_MAPS, testMatch, type Contender } from './test-match.ts';
 import { mapPreview } from '../components/map-picker.ts';
 import { h } from './ui.ts';
-import { codeBar, edHead, edRow, edSection, edTabs, fillSide, freeId, resetItems, setTitle, slugOf, unitItems } from './editor-shell.ts';
+import { codeBar, edHead, edRow, edSection, fillSide, freeId, resetItems, setTitle, slugOf } from './editor-shell.ts';
+import { tabs } from '../components/tabs.ts';
+import { unitItems } from '../components/unit-items.ts';
+import { battlefield, emptyField } from '../components/battlefield.ts';
 import { avatarDef, botAvatar } from '../components/bot-avatar.ts';
 import { openCodeView } from '../components/code-view.ts';
 import { openCreate, type Made } from '../components/create-modal.ts';
 import { dropdown, pickFace, type DropItem } from '../components/dropdown.ts';
 import { icon } from '../components/icon.ts';
+import { duel } from '../components/match-lobby.ts';
 import { loader } from '../components/loader.ts';
 import { newButton } from '../components/new-button.ts';
 import { publishButton } from '../components/publish-button.ts';
 import { replayBrowser, type ReplayBrowser } from '../components/replay-browser.ts';
-import { versus } from '../components/versus.ts';
 
 const STORE_KEY = 'slopwar.editor.bots.v1';
 type CodeModule = typeof import('./code-editor.ts');
@@ -250,7 +253,7 @@ export function createBotMode(d: BotModeDeps) {
       'Bots',
       'bot',
       slots().map((slot) => edRow(app, { on: slot === open, art: face(slot, 24), name: botName(slot), edited: drafts.has(slot), data: { 'data-bot': slot }, pick: () => openSlot(slot), menu: [
-        ...(text(slot) !== undefined && meta(slot) ? [{ icon: 'edit', label: 'Edit', run: () => edit(slot) }] : []),
+        ...(text(slot) !== undefined && meta(slot) ? [{ icon: 'edit' as const, label: 'Edit', run: () => edit(slot) }] : []),
         ...resetItems(drafts.has(slot), !isPublished(slot), () => {
           drafts.delete(slot);
           save();
@@ -307,6 +310,7 @@ export function createBotMode(d: BotModeDeps) {
       window.clearInterval(tick);
       running = false;
       d.rerender();
+      document.querySelector('.ed-report')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   };
   const runTest = () => {
@@ -314,11 +318,16 @@ export function createBotMode(d: BotModeDeps) {
     play({ bot: open }).catch(() => {});
   };
 
+  /** The races this Test puts against each other. */
+  const testing = (): [mine: string, theirs: string] => {
+    const mine = raceOf(open) ?? myRace;
+    return [mine, opponent(vs)?.race ?? (vsRace || mine)];
+  };
+  const field = battlefield(() => ({ map: testMap, forces: testing().map((race, i) => ({ race, color: 1 - i, team: i })) }));
+
   /** The first race in this Test that fails its checks. */
   const broken = (): { id: string; n: number } | null => {
-    const mine = raceOf(open) ?? myRace;
-    const theirs = opponent(vs)?.race ?? (vsRace || mine);
-    for (const id of new Set([mine, theirs])) {
+    for (const id of new Set(testing())) {
       const n = d.raceErrors(id);
       if (n) return { id, n };
     }
@@ -340,22 +349,16 @@ export function createBotMode(d: BotModeDeps) {
     return h(
       'div',
       { class: 'ed-test' },
-      h(
-        'div',
-        { class: 'vs-banner duel' },
-        h(
-          'div',
-          { class: 'ed-side' },
+      field,
+      duel(
+        [
           dropdown(app, [{ key: open, face: (px: number) => pickFace(face(open, px), botName(open)) }], open, () => {}, { label: 'Your bot', disabled: true }),
           dropdown(app, d.raceItems(mine ? [mine] : d.testRaces()), mine ?? myRace, (r) => { myRace = r; d.rerender(); }, { label: mine ? tied(mine) : 'Race your bot plays', disabled: !!mine }),
-        ),
-        versus(),
-        h(
-          'div',
-          { class: 'ed-side' },
+        ],
+        [
           dropdown(app, playableBots().map((b) => ({ key: b.ref, face: (px: number) => pickFace(oppFace(b, px), b.name, `@${b.owner}`) })), vs, (o) => { vs = o; d.rerender(); }, { label: 'Bot to test against' }),
           dropdown(app, theirs ? d.raceItems([theirs]) : [{ key: MIRROR, face: (px: number) => pickFace(icon('swap', px * 0.7), 'Mirror') }, ...races], theirs ?? vsRace, (r) => { vsRace = r; d.rerender(); }, { label: theirs ? tied(theirs) : 'Race the opponent plays', disabled: !!theirs }),
-        ),
+        ],
       ),
       dropdown(
         app,
@@ -395,7 +398,7 @@ export function createBotMode(d: BotModeDeps) {
     history = replayBrowser(app, {
       top: [versions],
       filter: false,
-      empty: () => h('div', { class: 'ed-empty' }, icon('replay', 28), p ? 'No ranked games yet' : 'Publish to play ranked'),
+      empty: () => h('span', {}, p ? 'No ranked games yet' : 'Publish to play ranked'),
       group: (m) => `v${parseRef(mine(m)?.bot ?? '')?.version ?? ''}`,
     });
     if (!p) history.set([]);
@@ -412,7 +415,7 @@ export function createBotMode(d: BotModeDeps) {
       code?.ed.destroy();
       code = null;
       title.replaceChildren();
-      host.replaceChildren(h('div', { class: 'ed-empty' }, icon('bot', 40), newButton(app, 'New bot', create)));
+      host.replaceChildren(emptyField(newButton(app, 'New bot', create)));
       return;
     }
     void load();
@@ -430,7 +433,7 @@ export function createBotMode(d: BotModeDeps) {
     code?.ed.destroy();
     code = null;
     const pane = h('div', { class: 'ed-pane code' });
-    host.replaceChildren(edHead(null, title, bar), pane);
+    host.replaceChildren(edHead(title, bar), pane);
     if (src === undefined) return pane.append(loader());
     const slot = open;
     void d.loadCode().then((m) => {
@@ -458,7 +461,7 @@ export function createBotMode(d: BotModeDeps) {
     const test = tab === 'test' && text() !== undefined ? h('button', { type: 'button', class: 'mbtn compact', disabled: running || !!broken(), onclick: runTest }, ...(running ? [loader()] : [icon('attack', 14), 'Test'])) : null;
     fillSide(
       host,
-      [edTabs(app, TABS, tab, (t) => { tab = t; d.rerender(); }), body, d.agentPanel()],
+      [tabs(app, TABS.map(([t, ic, label]) => [t, icon(ic, 14), label] as const), tab, (t) => { tab = t; d.rerender(); }), body, d.agentPanel()],
       [running ? h('div', { class: 'sim-bar' }, h('div', { class: 'sim-bar-fill', style: `width:${Math.round(progress * 100)}%` })) : null, test, publishButton(app, why, async () => {
         const slot = open;
         const src = text(slot)!;

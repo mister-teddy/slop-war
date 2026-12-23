@@ -152,28 +152,34 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 const RACE_ICON: Record<string, string> = { bears: '🐻', fish: '🐟', bugs: '🐞', birds: '🐦', plants: '🌱', polar: '🐧', nocturnals: '🦇', monsters: '🦖', mecha: '🤖', druids: '🦌', glitches: '👾' };
 const EVENT_ICON: Record<ReplayMilestone['kind'], string> = { expand: '🏠', tech: '🔬', battle: '⚔️', base_lost: '🔥', gg: '💀' };
 const RANK: Record<ReplayMilestone['kind'], number> = { tech: 1, expand: 2, battle: 3, base_lost: 4, gg: 5 };
-const COLS = 24;
-const C = { bg: '#04070d', panel: '#0d1522', edge: '#1d3350', text: '#dbe7f3', muted: '#7f93a8', win: '#3ddc84', loss: '#ff5c5c', draw: '#9aa7b8', gold: '#f0b84a', you: '#4fa3ff' };
-const FONT = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const MONO = "font-family:'JetBrains Mono',Menlo,Consolas,monospace";
+/** Columns of 4%, so that a lane is mostly empty cells and stays small. */
+const COLS = 25;
+/** Gmail cuts off emails above 100 KB. */
+const MAX_CARDS = 10;
+const INK = '#0b0918';
+const C = { bg: '#1a1646', plate: '#302e78', well: '#12102f', text: '#f4f2ff', muted: '#aeabdf', win: '#5bea78', loss: '#ff6a5e', draw: '#62d4ff', gold: '#ffc74d' };
+const FONT = "font-family:'Chakra Petch','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const PLATE = `background:${C.plate};border:3px solid ${INK};border-bottom-width:7px;border-radius:14px`;
+const TABLE = '<table width="100%" cellpadding="0" cellspacing="0"';
+const button = (href: string, label: string) =>
+  `<a href="${href}" style="display:inline-block;padding:8px 20px;background:${C.gold};border:3px solid ${INK};border-bottom-width:6px;border-radius:11px;color:#3b1d02;font-weight:700;font-size:14px;text-decoration:none">${label}</a>`;
 
-/** Two lanes of event icons over the match, the decisive moment highlighted. */
-function timeline(m: LedgerMatch, me: 0 | 1): string {
-  const total = Math.max(1, m.durationSec);
-  const lanes: (ReplayMilestone | undefined)[][] = [Array(COLS), Array(COLS)];
+const column = (sec: number, m: LedgerMatch) => Math.min(COLS - 1, Math.floor((sec / Math.max(1, m.durationSec)) * COLS));
+
+/** What one side did over the match, as icons along a line. */
+function lane(m: LedgerMatch, side: number): string {
+  const at: ReplayMilestone[] = [];
   for (const ms of m.milestones) {
-    if (ms.player !== 0 && ms.player !== 1) continue;
-    const lane = lanes[ms.player === me ? 0 : 1]!;
-    const col = Math.min(COLS - 1, Math.floor((ms.time / total) * COLS));
-    if (!lane[col] || RANK[ms.kind] >= RANK[lane[col]!.kind]) lane[col] = ms;
+    const col = column(ms.time, m);
+    if (ms.player === side && (!at[col] || RANK[ms.kind] >= RANK[at[col].kind])) at[col] = ms;
   }
-  const tp = Math.min(COLS - 1, Math.floor((m.turningPointTick / TICK_RATE / total) * COLS));
-  const cell = (ms: ReplayMilestone | undefined, i: number) =>
-    `<td width="${Math.floor(100 / COLS)}%" align="center" style="height:20px;font-size:12px;line-height:20px;${i === tp ? `background:${C.gold}22;` : ''}border-right:1px solid ${C.edge}55">${ms ? EVENT_ICON[ms.kind] : ''}</td>`;
-  const at = clock(Math.round(m.turningPointTick / TICK_RATE));
-  const lane = (row: (ReplayMilestone | undefined)[], color: string) => `<tr><td width="4" style="background:${color}"></td>${Array.from({ length: COLS }, (_, i) => cell(row[i], i)).join('')}</tr>`;
-  return `<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.edge};border-radius:4px;background:${C.bg};margin:10px 0 4px">${lane(lanes[0]!, C.you)}${lane(lanes[1]!, C.loss)}</table>
-<table width="100%" cellpadding="0" cellspacing="0" style="${MONO};font-size:10px;color:${C.muted}"><tr>${tp > COLS - 4 ? `<td align="right" style="color:${C.gold};white-space:nowrap">⚡ ${at}</td>` : `<td width="${Math.round((tp / COLS) * 100)}%"></td><td style="color:${C.gold};white-space:nowrap">⚡ ${at}</td>`}</tr></table>`;
+  let next = 0;
+  const cells = Object.entries(at).map(([k, ms]) => {
+    const gap = Number(k) - next;
+    next = Number(k) + 1;
+    return `${gap ? `<td width="${gap * 4}%"></td>` : ''}<td width="4%" align="center">${EVENT_ICON[ms.kind]}</td>`;
+  });
+  return `${TABLE} style="font-size:13px;line-height:22px"><tr>${cells.join('')}<td>&nbsp;</td></tr></table>`;
 }
 
 export function digest(handle: string, matches: LedgerMatch[], site: string, unsub: string): { subject: string; text: string; html: string } {
@@ -198,33 +204,32 @@ export function digest(handle: string, matches: LedgerMatch[], site: string, uns
   ].join('\n');
 
   const tile = (n: number | string, label: string, color: string) =>
-    `<td align="center" style="padding:10px 4px;background:${C.panel};border:1px solid ${C.edge};border-top:3px solid ${color}"><div style="${MONO};font-size:28px;font-weight:700;color:${color}">${n}</div><div style="font-size:10px;letter-spacing:2px;color:${C.muted}">${label}</div></td>`;
-  const banner = { win: ['VICTORY', C.win, '🏆'], loss: ['DEFEAT', C.loss, '💀'], draw: ['DRAW', C.draw, '🤝'] } as const;
+    `<td width="25%" align="center" style="${PLATE};padding:10px 4px"><div style="font-size:28px;font-weight:700;color:${color}">${n}</div><div style="font-size:12px;color:${C.muted}">${label}</div></td>`;
+  const banner = { win: ['🏆 Victory', C.win], loss: ['💀 Defeat', C.loss], draw: ['🤝 Draw', C.draw] } as const;
+  const name = (s: Side) => `<span style="font-size:20px">${RACE_ICON[s.race] ?? '⚔️'}</span> <b>${esc(s.name)}</b> <span style="color:${C.muted};font-size:12px">@${esc(s.handle)}</span>`;
   const card = (r: (typeof rows)[number]) => {
-    const [label, color, icon] = banner[r.res];
-    return `<tr><td style="padding:0 0 12px">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border:1px solid ${C.edge};border-left:4px solid ${color};border-radius:4px"><tr><td style="padding:12px 14px">
-<table width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="font-size:11px;font-weight:700;letter-spacing:3px;color:${color}">${icon} ${label}</td>
-<td align="right" style="${MONO};font-size:12px;color:${C.muted}">⏱️ ${clock(r.m.durationSec)} &nbsp; <span style="color:${r.elo >= 0 ? C.win : C.loss};font-weight:700">${sign(r.elo)}</span></td>
-</tr></table>
-<div style="margin-top:8px;font-size:16px;color:${C.text}"><span style="font-size:20px">${RACE_ICON[r.mine.race] ?? '⚔️'}</span> <b>${esc(r.mine.name)}</b> <span style="color:${C.muted};font-size:12px">&nbsp;vs&nbsp;</span> <span style="font-size:20px">${RACE_ICON[r.theirs.race] ?? '⚔️'}</span> <b>${esc(r.theirs.name)}</b> <span style="color:${C.muted};font-size:12px">@${esc(r.theirs.handle)}</span></div>
-${timeline(r.m, r.me)}
-<a href="${r.watch}" style="display:inline-block;margin-top:8px;padding:7px 16px;background:${C.gold};color:#1a1204;font-weight:700;font-size:12px;letter-spacing:2px;text-decoration:none;border-radius:3px">▶ WATCH</a>
-</td></tr></table>
-</td></tr>`;
+    const [label, color] = banner[r.res];
+    const turn = column(r.m.turningPointTick / TICK_RATE, r.m) * 4;
+    return `<tr><td style="padding:0 0 14px">${TABLE} style="${PLATE}"><tr><td style="padding:12px 14px">
+${TABLE}><tr><td style="font-size:18px;font-weight:700;color:${color}">${label}</td><td align="right" style="font-size:13px;color:${C.muted}">${clock(r.m.durationSec)} &nbsp; <b style="color:${r.elo >= 0 ? C.win : C.loss}">${sign(r.elo)}</b></td></tr></table>
+<div style="margin:8px 0 10px;padding:8px 10px;background:${C.well};border:3px solid ${INK};border-radius:11px;font-size:15px">${name(r.mine)}
+${lane(r.m, r.me)}
+${TABLE} style="font-size:0;line-height:8px"><tr><td width="${turn}%" height="8" style="background:${C.plate}"></td><td width="4%" style="background:${C.gold}"></td><td style="background:${color}"></td></tr></table>
+${lane(r.m, 1 - r.me)}
+${name(r.theirs)}</div>
+${button(r.watch, '▶ Watch')}
+</td></tr></table></td></tr>`;
   };
+  const more = rows.length - MAX_CARDS;
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:${C.bg}">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};${FONT};color:${C.text}"><tr><td align="center" style="padding:24px 12px">
+${TABLE} style="background:${C.bg};${FONT};color:${C.text}"><tr><td align="center" style="padding:24px 12px">
 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
-<tr><td style="padding:0 0 16px"><table width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="font-size:22px;font-weight:800;letter-spacing:4px;color:${C.text}">⚔️ SLOP WAR</td>
-<td align="right" style="font-size:11px;letter-spacing:3px;color:${C.muted}">BATTLE REPORT</td>
-</tr></table></td></tr>
-<tr><td style="padding:0 0 16px"><table width="100%" cellpadding="0" cellspacing="6"><tr>${tile(w, 'WINS', C.win)}${tile(l, 'LOSSES', C.loss)}${tile(d, 'DRAWS', C.draw)}${tile(sign(net), 'ELO', net >= 0 ? C.gold : C.loss)}</tr></table></td></tr>
-${rows.map(card).join('\n')}
-<tr><td style="padding:4px 0 0;font-size:11px;color:${C.muted}"><span style="color:${C.you}">▍</span>you &nbsp; <span style="color:${C.loss}">▍</span>them &nbsp; 🏠 expand &nbsp; 🔬 tech &nbsp; ⚔️ battle &nbsp; 🔥 base lost &nbsp; 💀 defeated &nbsp; <span style="color:${C.gold}">⚡</span> decisive</td></tr>
-<tr><td align="center" style="padding:20px 0 0;font-size:11px"><a href="${site}" style="color:${C.muted};text-decoration:none">slop-war.com</a> &nbsp;·&nbsp; <a href="${unsub}" style="color:${C.muted}">Unsubscribe</a></td></tr>
+<tr><td style="padding:0 0 14px;font-size:24px;font-weight:700"><img src="${site}/icon-192.png" width="44" height="44" alt="" style="vertical-align:middle;border-radius:10px"> &nbsp;Slop War</td></tr>
+<tr><td style="padding:0 0 14px">${TABLE}><tr>${[tile(w, 'Wins', C.win), tile(l, 'Losses', C.loss), tile(d, 'Draws', C.draw), tile(sign(net), 'Elo', C.gold)].join('<td width="8"></td>')}</tr></table></td></tr>
+${rows.slice(0, MAX_CARDS).map(card).join('\n')}
+${more > 0 ? `<tr><td align="center" style="padding:4px 0 18px">${button(`${site}/?replays`, `${more} more`)}</td></tr>` : ''}
+<tr><td align="center" style="font-size:12px;color:${C.muted}">🏠 expand &nbsp; 🔬 tech &nbsp; ⚔️ battle &nbsp; 🔥 base lost &nbsp; 💀 defeated &nbsp; <span style="color:${C.gold}">■</span> turning point</td></tr>
+<tr><td align="center" style="padding:16px 0 0;font-size:12px"><a href="${site}" style="color:${C.muted}">slop-war.com</a> &nbsp; <a href="${unsub}" style="color:${C.muted}">Unsubscribe</a></td></tr>
 </table></td></tr></table></body></html>`;
   return { subject, text, html };
 }

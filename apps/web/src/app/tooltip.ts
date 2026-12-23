@@ -15,7 +15,7 @@ export function installTooltips(): void {
     tip.textContent = el.dataset.tip ?? '';
     tip.classList.add('on');
     const a = el.getBoundingClientRect();
-    const t = tip.getBoundingClientRect();
+    const t = { width: tip.offsetWidth, height: tip.offsetHeight };
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const x = Math.min(Math.max(MARGIN, a.left + a.width / 2 - t.width / 2), vw - t.width - MARGIN);

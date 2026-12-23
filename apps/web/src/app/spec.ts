@@ -47,7 +47,7 @@ export function renderSpec(app: App): { nav: HTMLElement; el: HTMLElement } {
         );
       }
     } else body.push(...fieldsOf(s, DOCS).map(row));
-    return h('section', { class: 'codex-card rts-bezel', id: anchor(title) }, h('h2', {}, title), ...body);
+    return h('section', { class: 'codex-card panel', id: anchor(title) }, h('h2', {}, title), ...body);
   };
 
   let at: string = CODEX[0].title;

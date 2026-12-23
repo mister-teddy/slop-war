@@ -49,7 +49,7 @@ export async function testMatch(o: {
     seed,
     players: [
       { name: 'You', race: seatRace(o.you.race), color: 1, team: 0, bot: o.you.bot },
-      { name: 'Them', race: seatRace(o.vs.race), color: 0, team: 1, bot: o.vs.bot },
+      { name: 'Rival', race: seatRace(o.vs.race), color: 0, team: 1, bot: o.vs.bot },
     ],
   });
   const rec = new TranscriptRecorder();

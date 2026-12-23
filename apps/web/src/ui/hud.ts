@@ -6,12 +6,16 @@ import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import type { ReplayMilestone } from '@slopwar/engine/replay.ts';
+import type { ReplaySession } from '../net/replay.ts';
 import { armorOf, maxHp, maxShields, weaponRangePx } from '@slopwar/engine/stats.ts';
 import { HALF_DAY, TEAM_COLORS, TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
+import { picture } from '../components/picture.ts';
+import { shade } from '../render/noise.ts';
 import { fitRadius, teamHex, type SpriteCache } from '../render/sprites.ts';
 import { GRID_CODES, buildCard, layout, watchGridLabels, type CmdButton } from './commandcard.ts';
 import type { Controller } from './controller.ts';
-import { iconSvg } from './icons.ts';
+import { iconSvg, researchIcon } from './icons.ts';
+import { icon } from '../components/icon.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', parent?: HTMLElement): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -28,7 +32,7 @@ function fmtTime(sec: number): string {
 
 export interface ReplayHudInfo {
   /** Read as it plays: a match watched for the first time learns its milestones and its length on the way. */
-  session: { readonly totalTicks: number; readonly milestones: readonly ReplayMilestone[] };
+  session: Pick<ReplaySession, 'totalTicks' | 'milestones' | 'heading'>;
   seek(tick: number, focus?: { x?: number; y?: number }): void;
   onTakeControl(): void;
 }
@@ -72,10 +76,6 @@ export class Hud {
   private elHint: HTMLElement;
   private elGroups: HTMLElement;
   private elAlerts: HTMLElement;
-  private elPortrait: HTMLElement;
-  private portraitCanvas: HTMLCanvasElement;
-  private portraitLabel: HTMLElement;
-  private portraitTime = 0;
   private cardBtns: HTMLButtonElement[] = [];
   /** current innerHTML of each command button */
   private cardInner: string[] = [];
@@ -86,7 +86,6 @@ export class Hud {
   private selTimer = 0;
   private lastCardKey = '';
   private selKey = '';
-  private tipFor: CmdButton | null = null;
   private groupBtns: HTMLButtonElement[] = [];
   private groupKeys: string[] = [];
   private idleBtn: HTMLButtonElement | null = null;
@@ -99,7 +98,7 @@ export class Hud {
     this.ctl = ctl;
     this.sprites = sprites;
     this.cb = cb;
-    const root = (this.root = el('div', 'hud', parent));
+    const root = (this.root = el('div', 'hud idle', parent));
     const sustain = RACES[g.players[ctl.player]?.race ?? '']?.mechanics.sustain;
     root.dataset.skin = sustain ?? 'repair';
     // keep keyboard focus off HUD buttons so hotkeys (and Space) always reach the game
@@ -108,16 +107,15 @@ export class Hud {
     });
 
     if (cb.alternateTimeline) {
-      const badge = el('div', 'hud-alt-badge panel rts-bezel', root);
-      badge.textContent = `⚔ ALTERNATE TIMELINE · ${cb.alternateTimeline.seatName}`;
-      badge.title = 'Live takeover: official result unchanged';
+      const badge = el('div', 'hud-alt-badge panel', root);
+      badge.append(icon('tree', 14), cb.alternateTimeline.seatName);
+      badge.dataset.tip = 'Live takeover: official result unchanged';
     }
-    // Top-right resource bar + F10 menu button
     const topWrap = el('div', 'hud-top-wrap', root);
-    const top = el('div', 'hud-top panel rts-bezel', topWrap);
+    const top = el('div', 'hud-top panel', topWrap);
     const res = (cls: string, label: string) => {
       const w = el('div', 'res ' + cls, top);
-      w.title = label;
+      w.dataset.tip = label;
       el('span', 'ico ' + cls, w);
       return { wrap: w, val: el('b', '', w) };
     };
@@ -127,9 +125,9 @@ export class Hud {
     this.elSup = sup.val;
     this.elSupWrap = sup.wrap;
 
-    const menu = el('button', 'hud-menu panel rts-bezel', topWrap);
+    const menu = el('button', 'mbtn compact hud-menu', topWrap);
     menu.innerHTML = iconSvg('menu', 16) + '<span>F10</span>';
-    menu.title = 'Menu (F10)';
+    menu.dataset.tip = 'Menu (F10)';
     menu.addEventListener('click', () => cb.onMenu());
 
     if (ctl.player < 0) {
@@ -138,51 +136,41 @@ export class Hud {
     }
     this.elHeroes = el('div', 'hud-heroes', root);
     this.elMsgs = el('div', 'hud-msgs', root);
-    this.elStatus = el('div', 'hud-status panel rts-bezel', root);
-    this.elTip = el('div', 'hud-tip panel rts-bezel', root);
-    this.elHint = el('div', 'hud-hint panel rts-bezel', root);
+    this.elStatus = el('div', 'hud-status panel', root);
+    this.elTip = el('div', 'hud-tip panel', root);
+    this.elHint = el('div', 'hud-hint panel', root);
 
     this.elPlace = el('div', 'hud-place', root);
-    const ok = el('button', 'ok', this.elPlace);
+    const ok = el('button', 'mbtn primary', this.elPlace);
     ok.innerHTML = `${iconSvg('check', 14)}Build`;
     ok.addEventListener('click', () => {
       if (this.ctl.confirmPlacement(false)) this.refreshCard(true);
     });
-    const no = el('button', 'no', this.elPlace);
+    const no = el('button', 'mbtn', this.elPlace);
     no.innerHTML = `${iconSvg('cancel', 14)}Cancel`;
     no.addEventListener('click', () => {
       this.ctl.cancelModes();
       this.ctl.bump();
     });
 
-    // Classic 3-wing bottom console: [Minimap] — [Groups + Selection + Portrait] — [Command Card]
     const bottom = el('div', 'hud-bottom', root);
 
-    // Left wing: F1/F2 alerts + Minimap console with integrated timer
     const leftWing = el('div', 'rts-left', bottom);
     this.elAlerts = el('div', 'rts-alerts', leftWing);
-    const mm = el('div', 'hud-minimap panel rts-bezel', leftWing);
+    const mm = el('div', 'hud-minimap panel', leftWing);
     const mmHead = el('div', 'rts-mm-head', mm);
-    el('span', 'rts-mm-tag', mmHead).textContent = 'TACTICAL';
     if (g.map.nights) this.elSky = el('div', 'sky-dial', mmHead);
     this.elTime = el('div', 'clock', mmHead);
     this.minimapCanvas = el('canvas', '', mm);
 
-    // Center console: Control group tabs + Selection deck + Live Portrait well
     const center = el('div', 'rts-center', bottom);
     this.elGroups = el('div', 'hud-groups', center);
-    this.buildGroups();
-    const deck = el('div', 'rts-deck panel rts-bezel', center);
-    this.elSel = el('div', 'hud-sel empty', deck);
-    this.elPortrait = el('div', 'rts-portrait empty', deck);
-    const screen = el('div', 'portrait-screen', this.elPortrait);
-    this.portraitCanvas = el('canvas', 'portrait-canvas', screen);
-    this.portraitCanvas.width = 128;
-    this.portraitCanvas.height = 128;
-    this.portraitLabel = el('div', 'portrait-label', this.elPortrait);
+    if (ctl.player >= 0) this.buildGroups();
+    const deck = el('div', 'rts-deck panel', center);
+    deck.append(picture('portrait', (c, w, h, t) => this.drawPortrait(c, w, h, t)));
+    this.elSel = el('div', 'hud-sel', deck);
 
-    // Right wing: 4x3 Command Card console
-    this.elCard = el('div', 'hud-card panel rts-bezel', bottom);
+    this.elCard = el('div', 'hud-card panel none', bottom);
     for (let i = 0; i < 12; i++) {
       const b = el('button', 'cbtn empty', this.elCard);
       b.dataset.i = String(i);
@@ -200,17 +188,18 @@ export class Hud {
   private pauseBtn?: HTMLButtonElement;
   private scrubInput?: HTMLInputElement;
   private scrubTime?: HTMLElement;
+  private trail?: HTMLElement;
   private scrubbing = false;
   private pins?: HTMLElement;
   private pinsKey = '';
   private calm = 0;
 
   private buildSpectatorBar(root: HTMLElement): void {
-    const bar = el('div', 'hud-spec panel rts-bezel', root);
+    const bar = el('div', 'hud-spec panel', root);
     const ctrl = el('div', 'spec-ctrl', bar);
     if (this.cb.togglePause) {
       const pb = (this.pauseBtn = el('button', 'qbtn', ctrl));
-      pb.title = 'Pause / Resume';
+      pb.dataset.tip = 'Pause / Resume';
       pb.addEventListener('click', () => this.cb.togglePause!());
     }
     if (this.cb.setSpeed) {
@@ -220,16 +209,16 @@ export class Hud {
         this.autoBtn!.classList.remove('on');
         this.cb.setSpeed!(Number(sel.value));
       });
-      const auto = (this.autoBtn = el('button', 'qbtn spec-auto', ctrl));
+      const auto = (this.autoBtn = el('button', 'mbtn compact', ctrl));
       auto.textContent = 'Auto';
-      auto.title = 'Fast-forward quiet moments, slow down for fights';
+      auto.dataset.tip = 'Fast-forward quiet moments, slow down for fights';
       auto.addEventListener('click', () => auto.classList.toggle('on'));
     }
     const rep = this.cb.replayInfo;
     if (rep) {
-      const tc = el('button', 'qbtn takeover-btn', ctrl);
-      tc.textContent = '⚔ Take Control';
-      tc.title = 'Jump in and command an army live from this exact tick (sign in required)';
+      const tc = el('button', 'mbtn compact primary', ctrl);
+      tc.innerHTML = iconSvg('attack', 14) + 'Take control';
+      tc.dataset.tip = 'Jump in and command an army live from this exact tick (sign in required)';
       tc.addEventListener('click', () => rep.onTakeControl());
     }
 
@@ -247,14 +236,15 @@ export class Hud {
       inp.addEventListener('change', commit);
       inp.addEventListener('pointerup', () => (this.scrubbing = false));
 
+      this.trail = el('div', 'spec-trail', el('div', 'spec-pins', trackWrap));
       this.pins = el('div', 'spec-pins', trackWrap);
       this.scrubTime = el('div', 'spec-clock', scrubWrap);
     }
 
     for (const p of this.g.seats) {
       const row = el('button', 'spec-row', bar);
-      row.title = 'See this team\'s vision (click again to see everything)';
-      row.innerHTML = `<span class="swatch" style="background:${TEAM_COLORS[p.color].main}"></span><b></b><span class="m"></span><span class="gs"></span><span class="sp"></span>`;
+      row.dataset.tip = 'See this team\'s vision (click again to see everything)';
+      row.innerHTML = `<span class="swatch" style="background:${TEAM_COLORS[p.color].main}"></span><b></b>${['min', 'gas', 'sup'].map((r) => `<i class="ico ${r}"></i><span class="${r}-n"></span>`).join('')}`;
       (row.querySelector('b') as HTMLElement).textContent = p.name;
       row.addEventListener('click', () => {
         const team = this.ctl.view.team === p.team ? -1 : p.team;
@@ -280,7 +270,7 @@ export class Hud {
       const pct = Math.max(3, Math.min(97, (ms.tick / totalTicks) * 100));
       const pin = el('button', `spec-pin ${ms.kind}`, pins);
       pin.style.left = `${pct.toFixed(1)}%`;
-      pin.title = `${fmtTime(ms.time)} · ${ms.text}`;
+      pin.dataset.tip = `${fmtTime(ms.time)} · ${ms.text}`;
       pin.addEventListener('click', (ev) => {
         ev.stopPropagation();
         rep.seek(Math.max(0, ms.tick - 120), ms);
@@ -312,15 +302,22 @@ export class Hud {
     if (rep) {
       this.renderPins(rep);
       if (!this.scrubbing) this.scrubInput!.value = String(this.g.tick);
-      setText(this.scrubTime!, `${fmtTime(this.g.time)} / ${fmtTime(rep.session.totalTicks / TICK_RATE)}`);
+      const { heading, totalTicks } = rep.session;
+      const trail = this.trail!;
+      trail.hidden = heading === null;
+      if (heading !== null) {
+        trail.style.left = `${(Math.min(this.g.tick, heading) / totalTicks) * 100}%`;
+        trail.style.right = `${(1 - heading / totalTicks) * 100}%`;
+      }
+      setText(this.scrubTime!, `${fmtTime(this.g.time)} ${heading === null ? '/' : '→'} ${fmtTime((heading ?? totalTicks) / TICK_RATE)}`);
     }
     this.g.seats.forEach((p, i) => {
       const row = this.specRows[i];
       if (!row) return;
       row.classList.toggle('dead', p.defeated);
-      setText(row.querySelector('.m') as HTMLElement, `◆ ${Math.floor(p.minerals)}`);
-      setText(row.querySelector('.gs') as HTMLElement, `● ${Math.floor(p.gas)}`);
-      setText(row.querySelector('.sp') as HTMLElement, `⌂ ${Math.ceil(p.supplyUsed)}/${p.supplyMax}`);
+      setText(row.querySelector('.min-n') as HTMLElement, String(Math.floor(p.minerals)));
+      setText(row.querySelector('.gas-n') as HTMLElement, String(Math.floor(p.gas)));
+      setText(row.querySelector('.sup-n') as HTMLElement, `${Math.ceil(p.supplyUsed)}/${p.supplyMax}`);
     });
   }
 
@@ -329,7 +326,7 @@ export class Hud {
   private buildGroups(): void {
     const box = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     box.innerHTML = iconSvg('select', 16);
-    box.title = 'Box select mode (touch)';
+    box.dataset.tip = 'Box select mode (touch)';
     box.addEventListener('click', () => {
       this.cb.setBoxMode(!this.cb.boxMode());
       box.classList.toggle('on', this.cb.boxMode());
@@ -339,26 +336,26 @@ export class Hud {
     const idle = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     this.idleBtn = idle;
     idle.innerHTML = `<span class="hk">F1</span>${iconSvg('worker', 16)}<span class="n"></span>`;
-    idle.title = 'Idle worker (F1). Long-press: all idle workers';
+    idle.dataset.tip = 'Idle worker (F1). Long-press: all idle workers';
     this.longPress(idle, () => this.ctl.selectIdleWorker(false), () => this.ctl.selectIdleWorker(true));
 
     const army = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     this.armyBtn = army;
     army.innerHTML = `<span class="hk">F2</span>${iconSvg('army', 16)}<span class="n"></span>`;
-    army.title = 'Select all army (F2)';
+    army.dataset.tip = 'Select all army (F2)';
     army.addEventListener('click', () => this.ctl.selectArmy());
 
     if (this.cb.chat) {
       const cbtn = el('button', 'qbtn rts-alert-btn', this.elAlerts);
       cbtn.innerHTML = iconSvg('chat', 18);
-      cbtn.title = 'Chat (Enter)';
+      cbtn.dataset.tip = 'Chat (Enter)';
       cbtn.addEventListener('click', () => this.openChat());
     }
     const maxGroups = this.cb.touch() ? 5 : 9;
     for (let i = 1; i <= maxGroups; i++) {
       const b = el('button', 'qbtn cg-tab empty', this.elGroups);
       b.innerHTML = `<span class="hk">${i}</span><span class="cg-ico"></span><span class="n"></span>`;
-      b.title = `Control group ${i}: tap to select (double-tap to jump), long-press to assign. Keys: ${i} / Ctrl+${i}`;
+      b.dataset.tip = `Control group ${i}: tap to select (double-tap to jump), long-press to assign. Keys: ${i} / Ctrl+${i}`;
       let lastTap = 0;
       this.longPress(
         b,
@@ -507,7 +504,6 @@ export class Hud {
     const owner = ctl.player < 0 ? (active[0]?.owner ?? -1) : ctl.player;
     const btns = buildCard(g, owner, all, active, ctl.page);
     this.buttons = layout(btns);
-    // on small screens an empty command card is just wasted space
     this.elCard.classList.toggle('none', btns.length === 0);
     const p = g.players[owner];
     const key = this.buttons.map((b) => (b ? `${b.key}|${b.enabled}|${b.label}|${b.hotkey ?? ''}|${b.badge ?? ''}` : '-')).join(',') + ctl.page + JSON.stringify(ctl.targeting);
@@ -528,7 +524,7 @@ export class Hud {
         return;
       }
       const poor = !!(b.cost && p && (p.minerals < b.cost.m || p.gas < b.cost.g));
-      const cls = 'cbtn' + (b.enabled ? '' : ' disabled') + (poor ? ' poor' : '') + (b.key === armedKey ? ' armed' : '');
+      const cls = 'cbtn' + (b.enabled ? '' : ' disabled') + (poor ? ' poor' : '') + (b.key === armedKey ? ' on' : '');
       if (elb.className !== cls) elb.className = cls;
       let inner = '';
       if (b.def) inner = `<img src="${this.iconUrl(b.def, this.myColor(), 64)}" alt="">`;
@@ -546,7 +542,6 @@ export class Hud {
   // ------------------------------------------------------------------ tooltip
 
   private showTip(b: CmdButton, anchor: HTMLElement): void {
-    this.tipFor = b;
     const p = this.g.players[this.ctl.player];
     let html = `<b>${b.label}</b>`;
     if (b.hotkey && !this.cb.touch()) html += ` <span class="muted">(${b.hotkey})</span>`;
@@ -557,8 +552,8 @@ export class Hud {
         if (b.cost.g) html += `<span style="color:${p && p.gas < b.cost.g ? 'var(--bad)' : ''}"><i class="ico gas"></i>${b.cost.g}</span>`;
       }
       if (b.supply) html += `<span><i class="ico sup"></i>${b.supply}</span>`;
-      if (b.energy) html += `<span style="color:#c9a0ff">⚡${b.energy}</span>`;
-      if (b.time) html += `<span class="muted">⏱${b.time}s</span>`;
+      if (b.energy) html += `<span style="color:var(--agent)">${iconSvg('staticburst')}${b.energy}</span>`;
+      if (b.time) html += `<span class="muted">${iconSvg('clock')}${b.time}s</span>`;
       html += '</div>';
     }
     if (!b.enabled && b.why) html += `<div class="why">${b.why}</div>`;
@@ -566,18 +561,19 @@ export class Hud {
     this.elTip.innerHTML = html;
     this.elTip.classList.add('show');
     const cr = this.elCard.getBoundingClientRect();
-    const tr = this.elTip.getBoundingClientRect();
+    // its springing in would shrink a bounding box
+    const { offsetWidth: width, offsetHeight: height } = this.elTip;
     let x: number;
     let y: number;
     if (!this.cb.touch() && window.innerWidth > 760) {
       // Tooltip anchored cleanly above the command card
-      x = Math.max(6, Math.min(window.innerWidth - tr.width - 8, cr.right - tr.width));
-      y = Math.max(6, cr.top - tr.height - 10);
+      x = Math.max(6, Math.min(window.innerWidth - width - 8, cr.right - width));
+      y = Math.max(6, cr.top - height - 10);
     } else {
       const r = anchor.getBoundingClientRect();
-      x = r.left + r.width / 2 - tr.width / 2;
-      x = Math.max(6, Math.min(window.innerWidth - tr.width - 6, x));
-      y = r.top - tr.height - 8;
+      x = r.left + r.width / 2 - width / 2;
+      x = Math.max(6, Math.min(window.innerWidth - width - 6, x));
+      y = r.top - height - 8;
       if (y < 6) y = r.bottom + 8;
     }
     this.elTip.style.left = x + 'px';
@@ -585,7 +581,6 @@ export class Hud {
   }
 
   hideTip(): void {
-    this.tipFor = null;
     this.elTip.classList.remove('show');
   }
 
@@ -676,11 +671,6 @@ export class Hud {
         ico.innerHTML = lead ? `<img src="${this.iconUrl(lead.def, g.players[lead.owner]?.color ?? 0, 36)}" alt="">` : '';
       }
     });
-    // live animated portrait well
-    this.drawPortrait(dt);
-    if (this.tipFor && !this.cb.touch()) {
-      // keep tooltip text fresh (affordability), cheap enough
-    }
   }
 
   /** One portrait per living hero: click to select it, again to go there. */
@@ -692,8 +682,8 @@ export class Hud {
       this.heroKey = key;
       this.elHeroes.innerHTML = '';
       for (const e of heroes) {
-        const b = el('button', 'hero-face rts-bezel', this.elHeroes);
-        b.title = e.def.name;
+        const b = el('button', 'hero-face panel', this.elHeroes);
+        b.dataset.tip = e.def.name;
         b.innerHTML = `<img src="${this.iconUrl(e.def, this.myColor(), 96)}" alt=""><span class="lv"></span><i class="hp"></i><i class="en"></i><i class="xp"></i>`;
         b.addEventListener('click', () => {
           const now = g.get(e.id);
@@ -713,44 +703,34 @@ export class Hud {
     });
   }
 
-  private drawPortrait(dt: number): void {
-    const active = this.ctl.sel.activeEntities(this.g);
-    const e = active[0] ?? this.ctl.selected()[0];
-    this.elPortrait.classList.toggle('empty', !e);
+  /** What is selected, alive on a patch of ground under its team's sky. */
+  private drawPortrait(c: CanvasRenderingContext2D, w: number, h: number, time: number): void {
+    const e = this.ctl.sel.activeEntities(this.g)[0] ?? this.ctl.selected()[0];
     if (!e) return;
-    this.portraitTime += dt;
-    setText(this.portraitLabel, e.def.name);
-    const c = this.portraitCanvas;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    const w = c.width;
-    const h = c.height;
-    ctx.clearRect(0, 0, w, h);
-    const color = e.owner < 0 ? -1 : (this.g.players[e.owner]?.color ?? 0);
-    const hex = color < 0 ? '#7aa4c4' : teamHex(color);
-    // holographic backdrop glow
-    const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 6, w * 0.5, h * 0.5, w * 0.62);
-    bg.addColorStop(0, `${hex}38`);
-    bg.addColorStop(0.65, 'rgba(8, 16, 26, 0.85)');
-    bg.addColorStop(1, 'rgba(3, 6, 10, 0.98)');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-    if (e.def.sprite) {
+    const { sprite, air } = e.def;
+    const color = this.g.players[e.owner]?.color ?? -1;
+    const team = color < 0 ? '#8d8aa8' : teamHex(color);
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, shade(team, -0.45));
+    sky.addColorStop(0.75, shade(team, 0.3));
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#5d8f45';
+    c.strokeStyle = '#0b0918';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.ellipse(w / 2, h * 1.12, w * 0.85, h * 0.42, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#0b091855';
+    c.beginPath();
+    c.ellipse(w / 2, h * 0.84, w * 0.3, h * 0.08, 0, 0, Math.PI * 2);
+    c.fill();
+    const y = h * (air ? 0.44 : 0.5);
+    if (sprite) {
       const anim = this.g.tick - e.lastAttackTick < 14 ? 'attack' : e.wantMove ? 'move' : 'idle';
-      const bob = Math.sin(this.portraitTime * 2.4) * 2.5;
-      drawSprite(ctx, e.def.sprite, {
-        x: w * 0.5,
-        y: h * 0.52 + bob,
-        radius: fitRadius(e.def.sprite, w * 0.9),
-        facing: e.isBuilding || e.def.sprite.view === '3/4' ? undefined : -0.35 + Math.sin(this.portraitTime * 1.1) * 0.12,
-        team: hex,
-        anim,
-        time: this.portraitTime,
-      });
-    } else {
-      const ic = this.sprites.icon(e.def, color, 96);
-      ctx.drawImage(ic, (w - 96) / 2, (h - 96) / 2);
-    }
+      drawSprite(c, sprite, { x: w / 2, y, radius: fitRadius(sprite, w * 0.92), facing: e.isBuilding || sprite.view === '3/4' ? undefined : -0.35, team, anim, time });
+    } else c.drawImage(this.sprites.icon(e.def, color, 96), w * 0.08, y - w * 0.42, w * 0.84, w * 0.84);
   }
 
   private refreshSelection(): void {
@@ -758,13 +738,12 @@ export class Hud {
     const ctl = this.ctl;
     const es = ctl.selected();
     const box = this.elSel;
+    this.root.classList.toggle('idle', !es.length);
     if (!es.length) {
-      box.classList.add('empty');
       box.innerHTML = '';
       this.selKey = '';
       return;
     }
-    box.classList.remove('empty');
     if (es.length === 1) {
       this.renderSingle(es[0]);
       return;
@@ -776,7 +755,7 @@ export class Hud {
       box.innerHTML = '';
       const grid = el('div', 'sel-grid', box);
       for (const e of es.slice(0, 48)) {
-        const c = el('div', 'cell' + (e.def.id === ctl.sel.active ? ' active' : ''), grid);
+        const c = el('div', 'cell' + (e.def.id === ctl.sel.active ? ' on' : ''), grid);
         c.dataset.id = String(e.id);
         const img = el('img', '', c);
         img.src = this.iconUrl(e.def, g.players[e.owner]?.color ?? -1, 48);
@@ -824,16 +803,6 @@ export class Hud {
     if (key !== this.selKey) {
       this.selKey = key;
       box.innerHTML = '';
-      const wire = el('div', 'sel-wire', box);
-      const por = el('div', 'sel-portrait', wire);
-      const img = el('img', '', por);
-      img.src = this.iconUrl(e.def, p?.color ?? -1, 96);
-      if (!e.isResource) {
-        const read = el('div', 'wire-read', wire);
-        if (e.def.shields) el('span', 'w-sh', read);
-        el('span', 'w-hp', read);
-        if (e.def.energy) el('span', 'w-en', read);
-      }
       const info = el('div', 'sel-info', box);
       const name = el('div', 'sel-name', info);
       name.innerHTML = `${e.def.name}${p ? `<small>${escapeHtml(p.name)}</small>` : ''}`;
@@ -854,7 +823,7 @@ export class Hud {
           const u = g.get(id);
           if (!u) continue;
           const s = el('div', 'qslot', row);
-          s.title = `${u.def.name}: click to unload`;
+          s.dataset.tip = `${u.def.name}: click to unload`;
           el('img', '', s).src = this.iconUrl(u.def, p?.color ?? 0, 48);
           s.addEventListener('click', () => ctl.issue({ c: 'unload', ids: [e.id], u: id }));
         }
@@ -864,7 +833,7 @@ export class Hud {
         for (let i = 0; i < 5; i++) {
           const s = el('div', 'qslot', q);
           s.dataset.slot = String(i);
-          s.title = 'Click to cancel';
+          s.dataset.tip = 'Click to cancel';
           s.addEventListener('click', () => {
             const ent = g.get(e.id);
             if (ent && ent.queue[i]) ctl.issue({ c: 'cancel', id: ent.id, slot: i });
@@ -881,24 +850,12 @@ export class Hud {
       setText(b.lastChild as HTMLElement, text);
     };
     if (!e.isResource) {
-      const hpFrac = e.hp / mh;
-      set('.bar.hp', hpFrac, `${Math.ceil(e.hp)} / ${mh}`);
-      const whp = box.querySelector<HTMLElement>('.w-hp');
-      if (whp) {
-        setText(whp, `${Math.ceil(e.hp)}/${mh}`);
-        whp.style.color = hpFrac > 0.6 ? 'var(--good)' : hpFrac > 0.3 ? 'var(--warn)' : 'var(--bad)';
-      }
+      set('.bar.hp', e.hp / mh, `${Math.ceil(e.hp)} / ${mh}`);
       if (e.def.shields) {
         const ms = maxShields(e, p);
         set('.bar.sh', e.shields / ms, `${Math.ceil(e.shields)} / ${ms}`);
-        const wsh = box.querySelector<HTMLElement>('.w-sh');
-        if (wsh) setText(wsh, `${Math.ceil(e.shields)}/${ms}`);
       }
-      if (e.def.energy) {
-        set('.bar.en', e.energy / e.def.energy, `${Math.floor(e.energy)} / ${e.def.energy}`);
-        const wen = box.querySelector<HTMLElement>('.w-en');
-        if (wen) setText(wen, `${Math.floor(e.energy)}/${e.def.energy}`);
-      }
+      if (e.def.energy) set('.bar.en', e.energy / e.def.energy, `${Math.floor(e.energy)} / ${e.def.energy}`);
       if (e.level) set('.bar.xp', xpShare(e), `★ ${e.level}`);
       if (e.isBuilding && !e.built) set('.bar.pr', e.progress, `Building ${Math.floor(e.progress * 100)}%`);
       else if (e.morphTo) set('.bar.pr', e.morphT / Math.max(1, e.morphTotal), `${DEFS[e.morphTo].name} ${Math.floor((e.morphT / Math.max(1, e.morphTotal)) * 100)}%`);
@@ -906,15 +863,14 @@ export class Hud {
     const badges = box.querySelector<HTMLElement>('.sel-badges');
     if (badges && !e.isResource) {
       const items: string[] = [];
-      items.push(`<span class="sbadge arm" title="Armor">🛡 ${armorOf(e, p)}</span>`);
+      items.push(`<span class="sbadge arm" data-tip="Armor">${iconSvg('up_armor', 14)} ${armorOf(e, p)}</span>`);
       for (const w of e.def.weapons ?? []) {
         const dmgVal = Math.round(w.dmg * e.mDmg);
         const hits = w.hits && w.hits > 1 ? `×${w.hits}` : '';
-        items.push(`<span class="sbadge wpn" title="${escapeHtml(w.name)}">⚔ ${dmgVal}${hits} <em>R${(weaponRangePx(e, w, p) / TILE).toFixed(0)}</em></span>`);
+        items.push(`<span class="sbadge wpn" data-tip="${escapeHtml(w.name)}">${iconSvg('up_weapon', 14)} ${dmgVal}${hits} <em>R${(weaponRangePx(e, w, p) / TILE).toFixed(0)}</em></span>`);
       }
       if (e.kills) {
-        const rank = e.kills >= 10 ? 'Hero' : e.kills >= 5 ? 'Elite' : e.kills >= 2 ? 'Veteran' : 'Kills';
-        items.push(`<span class="sbadge kls" title="Kills">★ ${rank} ${e.kills}</span>`);
+        items.push(`<span class="sbadge kls" data-tip="Kills">${iconSvg('star', 14)} ${e.kills}</span>`);
       }
       const bHtml = items.join('');
       if (badges.dataset.h !== bHtml) {
@@ -937,7 +893,7 @@ export class Hud {
         if (e.stunned) parts.push('STUNNED');
         else if (e.rooted) parts.push('ROOTED');
         if (e.lifeT > 0) parts.push(`Timed ${Math.ceil(e.lifeT / 20)}s`);
-        if (e.isBuilding && e.def.needsPower && !e.powered) parts.push('⚡ UNPOWERED');
+        if (e.isBuilding && e.def.needsPower && !e.powered) parts.push('Unpowered');
       }
       setText(stats, parts.join(' · '));
     }
@@ -948,7 +904,7 @@ export class Hud {
       if (s.dataset.want !== want) {
         s.dataset.want = want;
         if (!it) s.innerHTML = '';
-        else if (it.kind === 'research') s.innerHTML = iconSvg(RESEARCH_DEFS[it.id]?.icon ?? 'up_weapon', 22) + '<div class="prog"></div>';
+        else if (it.kind === 'research') s.innerHTML = iconSvg(researchIcon(RESEARCH_DEFS[it.id]!), 22) + '<div class="prog"></div>';
         else s.innerHTML = `<img src="${this.iconUrl(DEFS[it.id]!, p?.color ?? 0, 48)}" alt=""><div class="prog"></div>`;
       }
       const prog = s.querySelector<HTMLElement>('.prog');

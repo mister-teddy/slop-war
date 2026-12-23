@@ -4,31 +4,42 @@ import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { playableBots, startGame } from '../net/content.ts';
 import { NetClient, defaultServerUrl } from '../net/client.ts';
 import { NetSession } from '../net/netsession.ts';
-import type { RoomInfo, RoomState, S2C } from '../net/protocol.ts';
+import type { C2S, RoomInfo, RoomState, S2C } from '../net/protocol.ts';
 import type { App } from './app.ts';
 import { h } from './ui.ts';
-import { mapPicker } from '../components/map-picker.ts';
+import { mapPicker, mapPreview } from '../components/map-picker.ts';
 import { select } from '../components/select.ts';
 import { mpScreen } from './mp-shell.ts';
 import { racePicker } from '../components/race-picker.ts';
+import { battlefield, emptyField } from '../components/battlefield.ts';
 import { botOption } from '../components/bot-avatar.ts';
+import { copyable } from '../components/copyable.ts';
 import { loader } from '../components/loader.ts';
 import { icon } from '../components/icon.ts';
+import { lobby, slotRow, speedPicker, swatch, teamSelect } from '../components/match-lobby.ts';
+import { holdScroll } from '../components/shell.ts';
 
 export function openMultiplayer(app: App): void {
   new Lobby(app).open();
 }
 
+const playersOf = (map: string): number => MAPS.find((m) => m.id === map)?.players ?? 2;
+
 class Lobby {
-  app: App;
-  client: NetClient | null = null;
-  room: RoomState | null = null;
-  rooms: RoomInfo[] = [];
-  chat: { from: string; text: string; sys?: boolean }[] = [];
-  error = '';
+  private readonly app: App;
+  private client: NetClient | null = null;
+  private room: RoomState | null = null;
+  /** The game being set up before there is a room for it. */
+  private draft = { map: MAPS[0].id as string, public: true };
   private listTimer = 0;
   private unsub: (() => void) | null = null;
-  private root = h('div', { class: 'screen arena-screen' });
+  private root = h('div', { class: 'screen' });
+  private games = h('div', { class: 'live-games' });
+  private chat = h('div', { class: 'chat' });
+  private error = h('div', { class: 'notice err' });
+  private field = battlefield(() =>
+    this.room ? { map: this.room.map, forces: this.room.slots.filter((s) => s.kind === 'human' || s.kind === 'bot') } : { map: this.draft.map, forces: [] },
+  );
   /** The game code of an invite link; it stays in the address, so a reload joins again. */
   private invite = new URLSearchParams(location.search).get('join');
 
@@ -41,19 +52,21 @@ class Lobby {
   }
 
   open(): void {
-    this.app.show(this.root, this.invite ? `?join=${encodeURIComponent(this.invite)}` : '?live', () => this.leave());
     this.connect();
+    this.app.show(this.root, this.invite ? `?join=${encodeURIComponent(this.invite)}` : '?live', () => this.leave());
   }
 
   private render(...body: (Node | null)[]): void {
+    const scroll = holdScroll(this.root);
     this.root.replaceChildren(...mpScreen(this.app, 'live', (tab) => this.app.multiplayerMenu(tab), ...body).childNodes);
+    scroll(this.root);
   }
 
   /** Connects to the relay from Settings; a failure offers a retry and the way to Settings. */
   private connect(msg = ''): void {
-    const body = h('div', { class: 'card empty-box' }, loader());
+    const note = h('div', { class: 'row' });
     const go = async () => {
-      body.replaceChildren(loader());
+      note.replaceChildren(loader());
       const c = new NetClient();
       try {
         await c.connect(this.s.server || defaultServerUrl(), this.s.name);
@@ -72,16 +85,12 @@ class Lobby {
       else this.browse();
     };
     const failed = (why: string) =>
-      body.replaceChildren(
-        h('div', { class: 'notice err' }, why),
-        h(
-          'div',
-          { class: 'row' },
-          h('button', { type: 'button', class: 'mbtn compact', onclick: () => this.app.settingsScreen() }, 'Settings'),
-          h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void go() }, icon('replay', 14), 'Retry'),
-        ),
+      note.replaceChildren(
+        h('span', { class: 'notice err' }, why),
+        h('button', { type: 'button', class: 'mbtn compact', onclick: () => this.app.settingsScreen() }, icon('settings', 14), 'Settings'),
+        h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void go() }, icon('replay', 14), 'Retry'),
       );
-    this.render(body);
+    this.render(emptyField(note));
     if (msg) failed(msg);
     else void go();
   }
@@ -89,32 +98,25 @@ class Lobby {
   private onMessage(m: S2C): void {
     switch (m.t) {
       case 'rooms':
-        this.rooms = m.rooms;
-        if (!this.room) this.renderBrowse();
+        this.games.replaceChildren(...(m.rooms.length ? m.rooms.map((r) => this.gameRow(r)) : [h('span', { class: 'muted' }, 'None yet')]));
         break;
       case 'room':
         if (!m.room) {
-          this.room = null;
-          this.chat = [];
           this.browse();
-        } else {
-          const first = !this.room;
-          this.room = m.room;
-          if (first) this.chat = [];
-          this.stopList();
-          this.renderRoom();
+          break;
         }
+        if (!this.room) this.chat.replaceChildren();
+        this.room = m.room;
+        this.stopList();
+        this.renderRoom();
         break;
       case 'chat':
-        this.chat.push({ from: m.from, text: m.text, sys: m.sys });
-        if (this.chat.length > 100) this.chat.shift();
-        if (this.room && !this.app.game) this.renderRoom();
+        this.chat.append(h('div', { class: m.sys ? 'muted' : '' }, ...(m.sys ? [] : [h('b', {}, m.from), ' ']), m.text));
+        this.chat.scrollTop = this.chat.scrollHeight;
         break;
       case 'error':
-        this.error = m.msg;
-        if (this.room) this.renderRoom();
-        else this.renderBrowse();
-        window.setTimeout(() => (this.error = ''), 4000);
+        this.error.textContent = m.msg;
+        window.setTimeout(() => (this.error.textContent = ''), 4000);
         break;
       case 'start':
         void this.beginMatch(m);
@@ -127,7 +129,7 @@ class Lobby {
     this.listTimer = 0;
   }
 
-  browse(): void {
+  private browse(): void {
     this.room = null;
     this.client?.send({ t: 'list' });
     this.stopList();
@@ -135,46 +137,36 @@ class Lobby {
     this.renderBrowse();
   }
 
+  private gameRow(r: RoomInfo): HTMLElement {
+    return h(
+      'button',
+      { type: 'button', class: 'split-row', onclick: () => this.client?.send({ t: 'join', code: r.code }) },
+      mapPreview(r.map, 48),
+      h('b', { class: 'who' }, r.name),
+      h('span', { class: 'mchip' }, icon('user', 12), `${r.players}/${r.max}`),
+    );
+  }
+
   private renderBrowse(): void {
     if (this.app.game) return;
     const c = this.client!;
-    let map = MAPS[0].id;
-    let isPublic = true;
-    const mapPick = h('div', {});
-    const drawPick = () =>
-      mapPick.replaceChildren(
-        mapPicker(map, (id) => {
-          map = id;
-          drawPick();
-        }),
-      );
-    drawPick();
-    const codeIn = h('input', { type: 'text', placeholder: 'Game code', maxLength: 5, style: { textTransform: 'uppercase' } }) as HTMLInputElement;
-    const list = h('div', {});
-    if (!this.rooms.length) list.appendChild(h('p', { class: 'muted small' }, 'No open public games right now, create one!'));
-    for (const r of this.rooms) {
-      list.appendChild(
-        h('div', { class: 'row', style: { marginBottom: '6px' } },
-          h('div', {}, h('b', {}, r.name), h('div', { class: 'muted small' }, `${MAPS.find((x) => x.id === r.map)?.name ?? r.map} · ${r.players}/${r.max} players`)),
-          h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: r.code }) }, 'Join'),
-        ),
-      );
-    }
+    const code = h('input', { type: 'text', class: 'live-code', placeholder: 'CODE', maxLength: 5, 'aria-label': 'Game code' });
+    const { map, public: listed } = this.draft;
     this.render(
-      this.client?.motd ? h('div', { class: 'notice info' }, this.client.motd) : null,
-      this.error ? h('div', { class: 'notice err' }, this.error) : null,
-      h('div', { class: 'card' },
-        h('h3', {}, 'Create a game'),
-        mapPick,
-        h('label', { class: 'toggle', style: { justifyContent: 'flex-start', marginTop: '8px' } }, h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) }), 'Public'),
-        h('div', { style: { height: '8px' } }),
-        h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: MAPS.find((m) => m.id === map)?.players ?? 2, public: isPublic }) }, 'Create game'),
+      c.motd ? h('div', { class: 'notice info' }, c.motd) : null,
+      this.error,
+      lobby(
+        this.field,
+        [
+          h('section', { class: 'card' }, h('h3', {}, 'Open games'), this.games),
+          h('section', { class: 'card row' }, code, h('button', { type: 'button', class: 'mbtn', onclick: () => c.send({ t: 'join', code: code.value }) }, 'Join')),
+        ],
+        [
+          mapPicker(map, (id) => { this.draft.map = id; this.renderBrowse(); }),
+          h('label', { class: 'toggle' }, 'Listed for everyone', h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: listed, onchange: (e: Event) => (this.draft.public = (e.target as HTMLInputElement).checked) })),
+          h('button', { type: 'button', class: 'mbtn primary lobby-start', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: playersOf(map), public: this.draft.public }) }, icon('plus', 16), 'Create game'),
+        ],
       ),
-      h('div', { class: 'card' },
-        h('h3', {}, 'Join with a code'),
-        h('div', { class: 'row' }, codeIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: codeIn.value }) }, 'Join')),
-      ),
-      h('div', { class: 'card' }, h('h3', {}, 'Open games'), list),
     );
   }
 
@@ -182,89 +174,64 @@ class Lobby {
     if (this.app.game || !this.room) return;
     const r = this.room;
     const c = this.client!;
-    const me = c.id;
-    const isHost = r.host === me;
-    const slots = h('div', {});
-    r.slots.forEach((s, i) => {
-      const mine = s.id === me;
+    const isHost = r.host === c.id;
+    const slots = r.slots.map((s, i) => {
+      const set = (change: Omit<Extract<C2S, { t: 'slot' }>, 't' | 'slot'>) => c.send({ t: 'slot', slot: i, ...change });
+      const mine = s.id === c.id;
       const editable = mine || (isHost && s.kind === 'bot');
-      const bot = s.kind === 'bot' && s.bot ? { ref: s.bot, name: s.name ?? 'Bot', race: s.botRace } : undefined;
-      let who: HTMLElement;
-      if (s.kind === 'human') who = h('div', { class: 'who' }, s.name, s.id === r.host ? icon('crown', 14) : null);
-      else if (isHost)
-        who = select(
-          this.app,
-          [
-            { value: 'open', label: 'Open' },
-            { value: 'closed', label: 'Closed' },
-            ...playableBots().map((b) => botOption(this.app, b, `bot:${b.ref}`, s.color)),
-          ],
-          bot ? `bot:${bot.ref}` : s.kind,
-          (v) => {
-            if (v.startsWith('bot:')) {
-              const b = playableBots().find((x) => `bot:${x.ref}` === v);
-              if (!b) return;
-              if (s.kind !== 'bot') c.send({ t: 'slot', slot: i, kind: 'bot' });
-              c.send({ t: 'slot', slot: i, bot: { ref: b.ref, name: b.name, ...(b.race ? { race: b.race } : {}) } });
-            } else c.send({ t: 'slot', slot: i, kind: v as 'open' });
-          },
-          'Who plays this slot',
-        );
-      else who = h('div', { class: 'who muted' }, bot ? bot.name : s.kind === 'open' ? 'Open' : 'Closed');
-      const occupied = s.kind === 'human' || s.kind === 'bot';
-      const raceLocked = !!bot?.race;
-      const row = h(
-        'div',
-        { class: 'slot' },
-        occupied && editable
-          ? select(this.app, TEAM_COLORS.map((col, ci) => ({ value: String(ci), label: col.name, art: () => h('span', { class: 'swatch', style: { background: col.main } }) })), String(s.color), (v) => c.send({ t: 'slot', slot: i, color: Number(v) }), 'Color of this player')
-          : h('span', {}, occupied ? h('span', { class: 'swatch', style: { background: TEAM_COLORS[s.color].main } }) : ''),
+      const taken = s.kind === 'human' || s.kind === 'bot';
+      const who =
+        s.kind === 'human' ? h('div', { class: 'who' }, s.name, ' ', s.id === r.host ? icon('crown', 14) : null)
+        : isHost ? select(
+            this.app,
+            [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }, ...playableBots().map((b) => botOption(this.app, b, b.ref, s.color))],
+            s.bot ?? s.kind,
+            (v) => {
+              const b = playableBots().find((x) => x.ref === v);
+              if (!b) return set({ kind: v as 'open' | 'closed' });
+              if (s.kind !== 'bot') set({ kind: 'bot' });
+              set({ bot: { ref: b.ref, name: b.name, ...(b.race ? { race: b.race } : {}) } });
+            },
+            'Who plays this slot',
+          )
+        : h('div', { class: 'who muted' }, s.kind === 'bot' ? s.name : s.kind === 'open' ? 'Open' : 'Closed');
+      return slotRow(
+        !taken ? h('span', {})
+        : editable ? select(this.app, TEAM_COLORS.map((col, ci) => ({ value: String(ci), label: col.name, art: () => swatch(ci) })), String(s.color), (v) => set({ color: Number(v) }), 'Color of this player')
+        : swatch(s.color),
         who,
-        occupied
-          ? racePicker(this.app, s.race, (v) => c.send({ t: 'slot', slot: i, race: v, ...(v !== 'random' && RACES[v]?.ref ? { raceRef: RACES[v]!.ref } : {}) }), { disabled: !editable || raceLocked })
-          : h('span', {}),
-        occupied && editable
-          ? select(this.app, Array.from({ length: r.slots.length }, (_, t) => ({ value: String(t), label: `Team ${t + 1}` })), String(s.team), (v) => c.send({ t: 'slot', slot: i, team: Number(v) }), 'Team this player fights on')
-          : h('span', { class: 'muted small' }, occupied ? `Team ${s.team + 1}` : ''),
-        isHost && s.kind === 'human' && !mine ? h('button', { class: 'qbtn', title: 'Kick', onclick: () => c.send({ t: 'slot', slot: i, kind: 'open' }) }, icon('cancel', 14)) : h('span', {}),
+        taken ? racePicker(this.app, s.race, (race) => set({ race, ...(race !== 'random' && RACES[race]?.ref ? { raceRef: RACES[race]!.ref } : {}) }), { disabled: !editable || !!s.botRace }) : null,
+        !taken ? null : editable ? teamSelect(this.app, r.slots.length, s.team, (team) => set({ team })) : h('span', { class: 'muted' }, `Team ${s.team + 1}`),
+        isHost && s.kind === 'human' && !mine ? h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Remove', onclick: () => set({ kind: 'open' }) }, icon('cancel', 14)) : null,
       );
-      slots.appendChild(row);
     });
-    const chatBox = h('div', { class: 'chat' });
-    for (const m of this.chat) chatBox.appendChild(h('div', { class: m.sys ? 'muted' : '' }, m.sys ? m.text : `${m.from}: ${m.text}`));
-    const chatIn = h('input', { type: 'text', placeholder: 'Say something…', maxLength: 200 }) as HTMLInputElement;
+    const say = h('input', { type: 'text', placeholder: 'Say something', maxLength: 200, onkeydown: (e: KeyboardEvent) => e.key === 'Enter' && send() });
     const send = () => {
-      if (chatIn.value.trim()) c.send({ t: 'chat', text: chatIn.value });
-      chatIn.value = '';
+      if (say.value.trim()) c.send({ t: 'chat', text: say.value });
+      say.value = '';
     };
-    chatIn.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') send();
-    });
     const link = `${location.origin}${location.pathname}?join=${r.code}${this.s.server ? `&server=${encodeURIComponent(this.s.server)}` : ''}`;
     this.render(
-      h('div', { class: 'card live-room-head' }, h('h3', {}, r.name), h('b', { class: 'live-code' }, r.code)),
-      this.error ? h('div', { class: 'notice err' }, this.error) : null,
-      h('div', { class: 'bot-actions' },
-        h('button', { class: 'mbtn compact', onclick: () => { void navigator.clipboard?.writeText(link); this.chat.push({ from: '', text: 'Invite link copied to clipboard', sys: true }); this.renderRoom(); } }, '🔗 Copy invite link'),
-        navigator.share ? h('button', { class: 'mbtn compact', onclick: () => void navigator.share({ title: 'Slop War', text: `Join my Slop War game (code ${r.code})`, url: link }).catch(() => {}) }, '📤 Share') : null,
-      ),
-      h('div', { class: 'card' },
-        h('h3', {}, 'Settings'),
-        mapPicker(r.map, (id) => c.send({ t: 'settings', map: id }), { disabled: !isHost }),
-        isHost
-          ? h('div', { class: 'row', style: { marginTop: '10px' } },
-              h('label', { class: 'field' }, 'Speed', select(this.app, [{ value: '0.75', label: 'Slower' }, { value: '1', label: 'Normal' }, { value: '1.4', label: 'Faster' }], String(r.speed), (v) => c.send({ t: 'settings', speed: Number(v) }), null)),
-            )
-          : h('p', { class: 'muted small' }, `speed ${r.speed}×`),
-      ),
-      h('div', { class: 'card' }, h('h3', {}, 'Players'), slots),
-      h('div', { class: 'card' }, h('h3', {}, 'Chat'), chatBox, h('div', { class: 'row', style: { marginTop: '8px' } }, chatIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: send }, 'Send'))),
-      h('div', { class: 'bot-actions' },
-        isHost ? h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'start' }) }, 'Start') : h('div', { class: 'muted' }, 'Waiting for the host to start…'),
-        h('button', { class: 'mbtn compact', onclick: () => c.send({ t: 'leaveRoom' }) }, 'Leave'),
+      this.error,
+      lobby(
+        this.field,
+        [
+          h('section', { class: 'card' }, h('h3', {}, 'Players'), ...slots),
+          h('section', { class: 'card' }, this.chat, h('div', { class: 'row' }, say, h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Send', onclick: send }, icon('chat', 14)))),
+        ],
+        [
+          h('div', { class: 'live-room-head' }, h('b', { class: 'live-code' }, r.code), copyable(h('button', { type: 'button', class: 'mbtn' }, icon('link', 14), 'Invite'), link), navigator.share ? h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Share', onclick: () => void navigator.share({ title: 'Slop War', url: link }).catch(() => {}) }, icon('share', 14)) : null),
+          mapPicker(r.map, (id) => c.send({ t: 'settings', map: id }), { disabled: !isHost }),
+          isHost ? speedPicker(this.app, r.speed, (speed) => c.send({ t: 'settings', speed })) : null,
+          h(
+            'div',
+            { class: 'row' },
+            h('button', { type: 'button', class: 'mbtn', onclick: () => c.send({ t: 'leaveRoom' }) }, icon('back', 14), 'Leave'),
+            isHost ? h('button', { type: 'button', class: 'mbtn primary lobby-start', onclick: () => c.send({ t: 'start' }) }, icon('attack', 16), 'Start') : h('span', { class: 'row muted' }, loader(), 'Waiting for the host'),
+          ),
+        ],
       ),
     );
-    chatBox.scrollTop = chatBox.scrollHeight;
   }
 
   private async beginMatch(m: Extract<S2C, { t: 'start' }>): Promise<void> {

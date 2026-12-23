@@ -250,12 +250,12 @@ export class TranscriptRecorder {
         if (!d || !p) continue;
         const val = d.cost.m + d.cost.g * 1.5;
         if (d.townHall) {
-          this.milestones.push({ tick: t, time: sec, kind: 'base_lost', player: ev.owner, text: `${p.name} lost a ${d.name}!`, x: ev.x, y: ev.y });
+          this.milestones.push({ tick: t, time: sec, kind: 'base_lost', player: ev.owner, text: `${p.name} lost a ${d.name}`, x: ev.x, y: ev.y });
           if (val + 500 > this.peakClashVal) {
             this.peakClashVal = val + 500;
             this.peakClashTick = t;
           }
-        } else if (val > 0) {
+        } else if (val > 0 && !p.wild && ev.by && !g.players[ev.by.owner]?.wild) {
           this.deaths.push({ tick: t, owner: ev.owner, val, x: ev.x, y: ev.y });
         }
       } else if (ev.k === 'defeat') {
@@ -271,29 +271,24 @@ export class TranscriptRecorder {
     if (this.deaths.length >= 4 && t - this.lastBattleTick >= TICK_RATE * 35) {
       let total = 0;
       const lossByPlayer: Record<number, number> = {};
-      let sx = 0;
-      let sy = 0;
       for (const s of this.deaths) {
         total += s.val;
         lossByPlayer[s.owner] = (lossByPlayer[s.owner] ?? 0) + s.val;
-        sx += s.x;
-        sy += s.y;
       }
       if (total >= 480) {
         this.lastBattleTick = t;
         const entries = Object.entries(lossByPlayer).sort((a, b) => b[1] - a[1]);
         const biggestLoser = Number(entries[0]![0]);
         const loserName = g.players[biggestLoser]?.name ?? 'Forces';
-        const cx = sx / this.deaths.length;
-        const cy = sy / this.deaths.length;
+        const { x, y } = this.deaths.at(-1)!;
         this.milestones.push({
           tick: t,
           time: sec,
           kind: 'battle',
           player: biggestLoser,
-          text: `Major clash — ${loserName} lost ~${Math.round(lossByPlayer[biggestLoser]!)} value`,
-          x: cx,
-          y: cy,
+          text: `Major clash: ${loserName} lost ~${Math.round(lossByPlayer[biggestLoser]!)} value`,
+          x,
+          y,
         });
         if (total > this.peakClashVal) {
           this.peakClashVal = total;
@@ -313,12 +308,9 @@ export class TranscriptRecorder {
 
   summary(g: Game): string {
     const winners = g.winners.map((i) => g.players[i]?.name).filter(Boolean).join(', ');
-    const mins = Math.floor(g.time / 60);
-    const secs = String(Math.floor(g.time % 60)).padStart(2, '0');
-    const dur = `${mins}m${secs}s`;
-    if (!winners) return `Match ended in a draw after ${dur}.`;
+    if (!winners) return `Draw after ${fmtSec(g.time)}.`;
     const key = this.milestones.find((m) => m.kind === 'base_lost') ?? this.milestones.filter((m) => m.kind === 'battle').at(-1);
-    return key ? `${winners} won in ${dur} — decisive moment at ${fmtSec(key.time)}: ${key.text}.` : `${winners} won in ${dur}.`;
+    return `${winners} won in ${fmtSec(g.time)}.${key ? ` Turning point at ${fmtSec(key.time)}: ${key.text}.` : ''}`;
   }
 }
 

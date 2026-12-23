@@ -59,7 +59,7 @@ export function renderBotSpec(app: App): { nav: HTMLElement; el: HTMLElement } {
     const { links, members } = flatten(d);
     return h(
       'section',
-      { class: 'codex-card rts-bezel', id: anchor(name) },
+      { class: 'codex-card panel', id: anchor(name) },
       h('h2', {}, name, links.length ? typeEl(`extends ${links.join(', ')}`) : null),
       d.doc ? h('span', { class: 'codex-doc' }, d.doc) : null,
       d.alias ? typeEl(d.alias) : null,

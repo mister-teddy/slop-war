@@ -3,12 +3,12 @@
 // Building space: x to the right, y toward the camera, z up; the footprint is x and y in -1..1.
 import { linearGradient, radialGradient, type Clips, type Paint, type PaintColor, type Shape } from '@slopwar/api';
 import { b } from './ids.ts';
-import { BOTH, FRONT, ORDER, UP, add, bob, fade, flash, flash3, gear, hide, picture, poly, puffs, pulse, recoil, shade, shadow, spin, steam, sway, throb, type V3, type View } from '@slopwar/api/kit';
-import { C, FUR, FX, S, type Fur } from './art.ts';
+import { BOTH, FRONT, ORDER, UP, add, bob, fade, flash, flash3, gear, hide, picture, poly, puffs, pulse, recoil, shade, shadow, spin, steam, sway, throb, type Tones, type V3, type View } from '@slopwar/api/kit';
+import { C, FX, S, T } from './art.ts';
 
-const STONE: Fur = [C.stone, C.darkStone];
-const BRICK: Fur = ['#c4664a', '#7a3424'];
-const EARTH: Fur = [C.dirt, '#4e321b'];
+const STONE: Tones = [C.stone, C.darkStone];
+const BRICK: Tones = ['#c4664a', '#7a3424'];
+const EARTH: Tones = [C.dirt, '#4e321b'];
 const SUNNY: [PaintColor, PaintColor] = ['team-light', 'team'];
 const SHADY: [PaintColor, PaintColor] = ['team', 'team-dark'];
 const SEAM = '#00000030';
@@ -17,13 +17,13 @@ const HOLE = '#2a1a10';
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
 
 /** A footing slab `h` tall. */
-function plinth(v: View, x0: number, x1: number, y0: number, y1: number, h = 0.08, fill: Fur = STONE): void {
+function plinth(v: View, x0: number, x1: number, y0: number, y1: number, h = 0.08, fill: Tones = STONE): void {
   v.box([(x0 + x1) / 2, (y0 + y1) / 2, h / 2], [(x1 - x0) / 2, (y1 - y0) / 2, h / 2], fill, ORDER);
   for (let x = x0 + 0.22; x < x1 - 0.1; x += 0.27) v.line([x, y1, 0.012], [x, y1, h - 0.012], SEAM, 0.014, ORDER);
 }
 
 type Kind = 'logs' | 'stone' | 'brick';
-const WALLS: Record<Kind, Fur> = { logs: FUR.wood, stone: STONE, brick: BRICK };
+const WALLS: Record<Kind, Tones> = { logs: T.wood, stone: STONE, brick: BRICK };
 
 /**
  * A wall facing the camera at y, `n` courses high, from `base` up to `top` (or a top sloping from
@@ -70,7 +70,7 @@ function frontRoof(v: View, x0: number, x1: number, y0: number, y1: number, eave
     }
   }
   poly(v, [[x0, y1, eave], [xm, y1, ridge], [x1, y1, eave], [x1, y1, eave - 0.06], [xm, y1, ridge - 0.06], [x0, y1, eave - 0.06]], 'team-dark');
-  v.limb([xm, y1 + 0.01, ridge + 0.015], [xm, y0, ridge + 0.015], 0.032, FUR.wood, ORDER);
+  v.limb([xm, y1 + 0.01, ridge + 0.015], [xm, y0, ridge + 0.015], 0.032, T.wood, ORDER);
 }
 
 /** A roof sloping up from its front eave at yf to its ridge at yr, facing the camera (a lean-to, or a gable hiding its back slope). */
@@ -81,7 +81,7 @@ function sideRoof(v: View, x0: number, x1: number, yr: number, yf: number, eave:
     v.line([x0, y, z], [x1, y, z], SEAM, 0.016, ORDER);
   }
   poly(v, [[x0, yf, eave], [x1, yf, eave], [x1, yf, eave - 0.06], [x0, yf, eave - 0.06]], 'team-dark');
-  v.limb([x0 - 0.01, yr, ridge + 0.015], [x1 + 0.01, yr, ridge + 0.015], 0.032, FUR.wood, ORDER);
+  v.limb([x0 - 0.01, yr, ridge + 0.015], [x1 + 0.01, yr, ridge + 0.015], 0.032, T.wood, ORDER);
 }
 
 /** A hipped roof over x0..x1 and y0..y1: its front and both ends show; a pyramid when `inset` is half its width. Returns its peak. */
@@ -96,7 +96,7 @@ function hipRoof(v: View, x0: number, x1: number, y0: number, y1: number, eave: 
     v.line([x0 + d, y, z], [x1 - d, y, z], SEAM, 0.016, ORDER);
   }
   poly(v, [[x0, y1, eave], [x1, y1, eave], [x1, y1, eave - 0.05], [x0, y1, eave - 0.05]], 'team-dark');
-  if (xb - xa > 0.05) v.limb([xa, ym, ridge + 0.015], [xb, ym, ridge + 0.015], 0.03, FUR.wood, ORDER);
+  if (xb - xa > 0.05) v.limb([xa, ym, ridge + 0.015], [xb, ym, ridge + 0.015], 0.03, T.wood, ORDER);
   return [(xa + xb) / 2, ym, ridge];
 }
 
@@ -140,7 +140,7 @@ function band(v: View, x: number, y: number, r: number, z0: number, z1: number, 
 
 /** An upright barrel with iron hoops standing on `z0`. */
 function barrel(v: View, x: number, y: number, r: number, h: number, lid: Paint, z0 = 0): void {
-  v.cyl([x, y, z0], [x, y, z0 + h], r, FUR.wood, { ...ORDER, cap: lid });
+  v.cyl([x, y, z0], [x, y, z0 + h], r, T.wood, { ...ORDER, cap: lid });
   for (const k of [0.25, 0.75]) band(v, x, y, r + 0.004, z0 + h * k - 0.015, z0 + h * k + 0.015, [C.iron, C.ink]);
 }
 
@@ -177,12 +177,12 @@ function paw(v: View, x: number, y: number, z: number, r: number): void {
 /** A team pennant flying right from a pole standing at `at`: `sway` the 'flag'. */
 function pennant(v: View, at: V3, h: number): void {
   const top = add(at, [0, 0, h]);
-  v.limb(at, top, 0.016, FUR.wood, ORDER);
+  v.limb(at, top, 0.016, T.wood, ORDER);
   v.face([top, add(top, [h * 0.55, 0, -h * 0.14]), add(top, [0, 0, -h * 0.32])], 'team', { ...BOTH, part: 'flag' });
 }
 
 /** A square chimney rising to `top` out of a roof met at zl and zr across its front; returns its mouth. */
-function chimney(v: View, x: number, y: number, w: number, zl: number, zr: number, top: number, fill: Fur = STONE): V3 {
+function chimney(v: View, x: number, y: number, w: number, zl: number, zr: number, top: number, fill: Tones = STONE): V3 {
   const f = y + w;
   v.face([[x - w, f, zl], [x - w, f, top], [x + w, f, top], [x + w, f, zr]], fill, BOTH);
   v.line([x - w, f, top - 0.14], [x + w, f, top - 0.14], SEAM, 0.012, ORDER);
@@ -258,11 +258,11 @@ function fortressArt(v: View): Clips {
   for (const s of [-1, 1]) pane(v, 0.36 * s, 0.3, 0.3, 0.16, 0.16);
   frontRoof(v, -0.74, 0.74, -0.7, 0.4, 0.44, 1.06);
   v.box([0, -0.18, 0.98], [0.26, 0.22, 0.12], STONE, ORDER);
-  v.mass([{ at: [0, -0.18, 1.22], r: 0.2 }], FUR.steel, ORDER);
+  v.mass([{ at: [0, -0.18, 1.22], r: 0.2 }], T.steel, ORDER);
   band(v, 0, -0.18, 0.21, 1.1, 1.22, [C.steel, C.darkSteel]);
   for (const a of [-0.6, 0, 0.6]) v.disc([Math.sin(a) * 0.21, -0.18 + Math.cos(a) * 0.21, 1.16], [Math.sin(a), Math.cos(a), 0], 0.02, C.brass, ORDER);
-  v.cyl([0.17, -0.1, 1.27], [0.58, -0.1, 1.27], 0.065, FUR.iron, { ...ORDER, part: 'cannon', cap: C.ink });
-  v.cyl([0.5, -0.1, 1.27], [0.58, -0.1, 1.27], 0.078, FUR.brass, { ...ORDER, part: 'cannon', cap: C.ink });
+  v.cyl([0.17, -0.1, 1.27], [0.58, -0.1, 1.27], 0.065, T.iron, { ...ORDER, part: 'cannon', cap: C.ink });
+  v.cyl([0.5, -0.1, 1.27], [0.58, -0.1, 1.27], 0.078, T.brass, { ...ORDER, part: 'cannon', cap: C.ink });
   for (const s of [-1, 1]) {
     const [x, y] = [0.74 * s, 0.56];
     v.cyl([x, y, 0.1], [x, y, 0.72], 0.2, STONE, { ...ORDER, cap: C.stone });
@@ -297,7 +297,7 @@ function cellarArt(v: View): Clips {
   v.mass([{ at: [0, -0.22, 0.32], r: [0.84, 0.66, 0.52] }], ['#86b24e', '#3f6424'], ORDER);
   for (const [x, y, z] of [[-0.45, -0.42, 0.74], [-0.1, -0.62, 0.66], [0.62, -0.12, 0.56], [-0.66, 0.0, 0.5]] as const) v.disc([x, y, z], UP, 0.07, C.leaf, ORDER);
   for (const [x, y, z] of [[-0.3, -0.55, 0.74], [0.3, -0.62, 0.64]] as const) v.disc([x, y, z], UP, 0.03, C.honey, ORDER);
-  v.cyl([0.42, -0.42, 0.68], [0.42, -0.42, 0.98], 0.05, FUR.iron, { ...ORDER, cap: C.ink });
+  v.cyl([0.42, -0.42, 0.68], [0.42, -0.42, 0.98], 0.05, T.iron, { ...ORDER, cap: C.ink });
   wall(v, -0.4, 0.4, 0.5, 0.34, 3, { kind: 'stone' });
   gable(v, -0.4, 0.4, 0.5, 0.34, 0.68, 2);
   door(v, 0, 0.505, 0.3, 0.32);
@@ -324,27 +324,27 @@ function sapTapArt(v: View): Clips {
   shadow(v, -0.94, 0.92, -0.68, 0.88);
   plinth(v, -0.96, 0.96, -0.66, 0.9, 0.1);
   const [wx, wy] = [-0.44, 0.18];
-  v.limb([wx, -0.24, 0.1], [wx, wy, 0.92], 0.035, FUR.wood, ORDER);
+  v.limb([wx, -0.24, 0.1], [wx, wy, 0.92], 0.035, T.wood, ORDER);
   v.cyl([wx, wy, 0.1], [wx, wy, 0.28], 0.3, STONE, { ...ORDER, cap: C.darkStone });
   const [px, py] = v.at([wx, wy, 0.28]);
   v.disc([wx, wy, 0.285], UP, 0.24, radialGradient(px, py, 0.24, ['#fff1b0', C.honey]), { ...ORDER, part: 'sap' });
   v.line([wx, wy, 0.3], [wx, wy, 0.9], C.iron, 0.03, ORDER);
-  for (const x of [wx - 0.32, wx + 0.32]) v.limb([x, wy + 0.04, 0.1], [wx, wy, 0.92], 0.035, FUR.wood, ORDER);
+  for (const x of [wx - 0.32, wx + 0.32]) v.limb([x, wy + 0.04, 0.1], [wx, wy, 0.92], 0.035, T.wood, ORDER);
   v.line([wx - 0.22, wy + 0.03, 0.42], [wx + 0.22, wy + 0.03, 0.42], C.darkWood, 0.03, ORDER);
   cog(v, [wx, wy + 0.04, 0.92], 0.2, 6, 'gear');
-  v.limb([-0.12, 0.12, 0.2], [0.12, 0.12, 0.2], 0.04, FUR.iron, ORDER);
+  v.limb([-0.12, 0.12, 0.2], [0.12, 0.12, 0.2], 0.04, T.iron, ORDER);
   const [tx, ty] = [0.44, -0.12];
-  v.cyl([tx, ty, 0.1], [tx, ty, 0.9], 0.36, FUR.copper, { ...ORDER, cap: C.copper });
-  v.mass([{ at: [tx, ty, 0.9], r: [0.36, 0.36, 0.26] }], FUR.team, ORDER);
+  v.cyl([tx, ty, 0.1], [tx, ty, 0.9], 0.36, T.copper, { ...ORDER, cap: C.copper });
+  v.mass([{ at: [tx, ty, 0.9], r: [0.36, 0.36, 0.26] }], T.team, ORDER);
   band(v, tx, ty, 0.37, 0.78, 0.9, [C.copper, C.darkCopper]);
   band(v, tx, ty, 0.365, 0.42, 0.56, ['team-light', 'team-dark']);
   for (const a of [-1, -0.5, 0, 0.5, 1]) v.disc([tx + Math.sin(a) * 0.37, ty + Math.cos(a) * 0.37, 0.84], [Math.sin(a), Math.cos(a), 0], 0.018, C.brass, ORDER);
   v.disc([tx - 0.16, ty + 0.33, 0.68], [-0.4, 0.9, 0], 0.06, C.canvas, { ...ORDER, stroke: C.darkBrass, width: 0.016 });
-  v.cyl([tx, ty, 1.1], [tx, ty, 1.22], 0.05, FUR.brass, { ...ORDER, cap: C.ink });
+  v.cyl([tx, ty, 1.1], [tx, ty, 1.22], 0.05, T.brass, { ...ORDER, cap: C.ink });
   barrel(v, -0.8, 0.6, 0.1, 0.24, C.honey, 0.1);
   barrel(v, -0.6, 0.74, 0.1, 0.24, C.plank, 0.1);
   barrel(v, tx, ty + 0.5, 0.09, 0.13, C.honey, 0.1);
-  v.limb([tx, ty + 0.34, 0.36], [tx, ty + 0.48, 0.34], 0.025, FUR.brass, ORDER);
+  v.limb([tx, ty + 0.34, 0.36], [tx, ty + 0.48, 0.34], 0.025, T.brass, ORDER);
   v.mass([{ at: [tx, ty + 0.5, 0.28], r: 0.03 }], [C.honey, C.darkBrass], { ...ORDER, part: 'drip' });
   smoke(v, [tx, ty, 1.24]);
   return {
@@ -379,19 +379,19 @@ function denArt(v: View): Clips {
   v.line([xm - 0.13, y + 0.01, 0.02], [xm + 0.13, y + 0.01, 0.36], C.plank, 0.03, ORDER);
   v.line([xm + 0.13, y + 0.01, 0.02], [xm - 0.13, y + 0.01, 0.36], C.plank, 0.03, ORDER);
   for (const s of [-1, 1]) {
-    v.limb([xm - 0.09 * s, y + 0.02, 0.52], [xm + 0.06 * s, y + 0.02, 0.67], 0.012, FUR.wood, ORDER);
-    v.face([[xm + 0.04 * s, y + 0.02, 0.66], [xm + 0.08 * s, y + 0.02, 0.61], [xm + 0.12 * s, y + 0.02, 0.66], [xm + 0.08 * s, y + 0.02, 0.71]], FUR.steel, BOTH);
+    v.limb([xm - 0.09 * s, y + 0.02, 0.52], [xm + 0.06 * s, y + 0.02, 0.67], 0.012, T.wood, ORDER);
+    v.face([[xm + 0.04 * s, y + 0.02, 0.66], [xm + 0.08 * s, y + 0.02, 0.61], [xm + 0.12 * s, y + 0.02, 0.66], [xm + 0.08 * s, y + 0.02, 0.71]], T.steel, BOTH);
   }
   v.disc([xm, y + 0.03, 0.58], FRONT, 0.055, 'team', { ...ORDER, stroke: C.ink, width: 0.014 });
   frontRoof(v, x0 - 0.06, x1 + 0.06, 0.05, y + 0.05, 0.47, 0.86, { n: 2, valley: 0.48 });
-  v.limb([0.78, 0.36, 0], [0.78, 0.36, 0.56], 0.03, FUR.wood, ORDER);
-  v.limb([0.62, 0.36, 0.48], [0.94, 0.36, 0.48], 0.026, FUR.wood, { ...ORDER, part: 'dummy' });
+  v.limb([0.78, 0.36, 0], [0.78, 0.36, 0.56], 0.03, T.wood, ORDER);
+  v.limb([0.62, 0.36, 0.48], [0.94, 0.36, 0.48], 0.026, T.wood, { ...ORDER, part: 'dummy' });
   v.mass([{ at: [0.78, 0.36, 0.4], r: [0.12, 0.1, 0.16] }, { at: [0.78, 0.36, 0.64], r: 0.085 }], [C.flame, C.darkBrass], { ...ORDER, part: 'dummy' });
   v.disc([0.78, 0.46, 0.4], FRONT, 0.06, 'team', { ...ORDER, part: 'dummy', stroke: C.ink, width: 0.012 });
   v.disc([0.78, 0.462, 0.4], FRONT, 0.025, C.canvas, { ...ORDER, part: 'dummy' });
-  v.cyl([0.62, 0.76, 0.0], [0.62, 0.76, 0.14], 0.08, FUR.wood, { ...ORDER, cap: C.plank });
-  v.limb([0.6, 0.76, 0.15], [0.74, 0.7, 0.36], 0.018, FUR.wood, ORDER);
-  v.face([[0.72, 0.7, 0.32], [0.82, 0.7, 0.36], [0.78, 0.7, 0.44], [0.7, 0.7, 0.4]], FUR.steel, BOTH);
+  v.cyl([0.62, 0.76, 0.0], [0.62, 0.76, 0.14], 0.08, T.wood, { ...ORDER, cap: C.plank });
+  v.limb([0.6, 0.76, 0.15], [0.74, 0.7, 0.36], 0.018, T.wood, ORDER);
+  v.face([[0.72, 0.7, 0.32], [0.82, 0.7, 0.36], [0.78, 0.7, 0.44], [0.7, 0.7, 0.4]], T.steel, BOTH);
   pennant(v, [-0.86, -0.22, 1.1], 0.3);
   smoke(v, mouth, 1);
   return {
@@ -416,9 +416,9 @@ function foundryArt(v: View): Clips {
   poly(v, arch(0.36, 0.785, 0.56, 0.44), fade(v, [0.36, 0.78, 0], [0.36, 0.78, 0.44], ['#ff9a3a', '#3a1a0a']));
   v.glow([0.36, 0.8, 0.16], 0.22, '#ff8a3a', { ...ORDER, part: 'forge' });
   for (const x of [0.16, 0.36, 0.56]) v.line([x, 0.79, 0.3], [x, 0.79, 0.42], C.iron, 0.02, ORDER);
-  v.box([0.36, 0.84, 0.08], [0.1, 0.06, 0.06], FUR.iron, ORDER);
+  v.box([0.36, 0.84, 0.08], [0.1, 0.06, 0.06], T.iron, ORDER);
   cog(v, [-0.58, 0.8, 0.28], 0.17, 6, 'gear');
-  cog(v, [-0.33, 0.8, 0.15], 0.1, 4, 'gear2', shade(...v.at([-0.33, 0.8, 0.15]), 0.1, FUR.steel));
+  cog(v, [-0.33, 0.8, 0.15], 0.1, 4, 'gear2', shade(...v.at([-0.33, 0.8, 0.15]), 0.1, T.steel));
   const teeth = [-0.5, -0.047, 0.407, 0.86];
   const tooth = (i: number): void => {
     const [yb, yf] = [teeth[i]!, teeth[i + 1]!];
@@ -431,9 +431,9 @@ function foundryArt(v: View): Clips {
   };
   tooth(0);
   v.cyl([-0.62, -0.28, 0.7], [-0.62, -0.28, 1.3], 0.12, BRICK, { ...ORDER, cap: HOLE });
-  band(v, -0.62, -0.28, 0.135, 1.2, 1.28, FUR.brass);
-  v.cyl([0.0, -0.3, 0.7], [0.0, -0.3, 1.08], 0.08, FUR.iron, { ...ORDER, cap: HOLE });
-  band(v, 0.0, -0.3, 0.09, 1.0, 1.06, FUR.brass);
+  band(v, -0.62, -0.28, 0.135, 1.2, 1.28, T.brass);
+  v.cyl([0.0, -0.3, 0.7], [0.0, -0.3, 1.08], 0.08, T.iron, { ...ORDER, cap: HOLE });
+  band(v, 0.0, -0.3, 0.09, 1.0, 1.06, T.brass);
   tooth(1);
   tooth(2);
   poly(v, [[-0.96, 0.86, 0.56], [0.96, 0.86, 0.56], [0.96, 0.86, 0.5], [-0.96, 0.86, 0.5]], 'team-dark');
@@ -457,17 +457,17 @@ export const foundry = b.building({
 function aerieArt(v: View): Clips {
   shadow(v, -0.94, 0.92, -0.6, 0.9);
   plinth(v, -0.96, -0.04, -0.56, 0.4, 0.08);
-  v.box([0.5, 0.48, 0.05], [0.45, 0.42, 0.05], FUR.wood, ORDER);
+  v.box([0.5, 0.48, 0.05], [0.45, 0.42, 0.05], T.wood, ORDER);
   for (const x of [0.2, 0.42, 0.64]) v.line([x, 0.06, 0.1], [x, 0.9, 0.1], C.darkWood, 0.012, ORDER);
   v.disc([0.5, 0.48, 0.105], UP, 0.26, 'team', { ...ORDER, stroke: C.ink, width: 0.016 });
   v.disc([0.5, 0.48, 0.106], UP, 0.15, C.canvas, ORDER);
   v.disc([0.5, 0.48, 0.107], UP, 0.08, 'team', ORDER);
   const ship: V3 = [0.42, 0.2, 1.12];
   v.disc([ship[0], ship[1], 0.11], UP, 0.3, '#00000030', ORDER);
-  v.limb([0.88, -0.36, 0], [0.88, -0.36, 1.08], 0.03, FUR.iron, ORDER);
-  v.limb([0.74, -0.36, 1.0], [0.96, -0.36, 1.0], 0.02, FUR.iron, ORDER);
+  v.limb([0.88, -0.36, 0], [0.88, -0.36, 1.08], 0.03, T.iron, ORDER);
+  v.limb([0.74, -0.36, 1.0], [0.96, -0.36, 1.0], 0.02, T.iron, ORDER);
   const legs = (y: number): void => {
-    for (const x of [-0.82, -0.18]) v.limb([x, y, 0.08], [x * 0.9, y * 0.85, 0.82], 0.04, FUR.wood, ORDER);
+    for (const x of [-0.82, -0.18]) v.limb([x, y, 0.08], [x * 0.9, y * 0.85, 0.82], 0.04, T.wood, ORDER);
     v.line([-0.8, y, 0.12], [-0.2, y * 0.9, 0.72], C.darkWood, 0.022, ORDER);
     v.line([-0.2, y, 0.12], [-0.8, y * 0.9, 0.72], C.darkWood, 0.022, ORDER);
   };
@@ -475,21 +475,21 @@ function aerieArt(v: View): Clips {
   legs(0.26);
   for (const z of [0.2, 0.34, 0.48, 0.62]) v.line([-0.08, 0.36, z], [0.04, 0.36, z], C.darkWood, 0.02, ORDER);
   for (const x of [-0.08, 0.04]) v.line([x, 0.36, 0.08], [x, 0.3, 0.86], C.wood, 0.022, ORDER);
-  v.box([-0.5, -0.1, 0.86], [0.4, 0.4, 0.04], FUR.wood, ORDER);
+  v.box([-0.5, -0.1, 0.86], [0.4, 0.4, 0.04], T.wood, ORDER);
   wall(v, -0.76, -0.24, 0.12, 1.16, 2, { base: 0.9 });
   pane(v, -0.5, 0.125, 0.93, 0.14, 0.1);
   const peak = hipRoof(v, -0.84, -0.16, -0.5, 0.16, 1.1, 1.4, 0.34);
   const pin = add(peak, [0, 0, 0.12]);
-  v.limb(peak, pin, 0.014, FUR.iron, ORDER);
+  v.limb(peak, pin, 0.014, T.iron, ORDER);
   v.face([pin, add(pin, [0.26, 0, -0.04]), add(pin, [0.26, 0, -0.09]), add(pin, [0, 0, -0.1])], 'team', { ...BOTH, part: 'sock' });
   v.line(add(pin, [0.09, 0, -0.01]), add(pin, [0.09, 0, -0.09]), C.white, 0.03, { ...ORDER, part: 'sock' });
-  for (const x of [-0.9, -0.5, -0.1]) v.limb([x, 0.3, 0.9], [x, 0.3, 1.02], 0.015, FUR.wood, ORDER);
-  v.limb([-0.9, 0.3, 1.0], [-0.1, 0.3, 1.0], 0.015, FUR.wood, ORDER);
+  for (const x of [-0.9, -0.5, -0.1]) v.limb([x, 0.3, 0.9], [x, 0.3, 1.02], 0.015, T.wood, ORDER);
+  v.limb([-0.9, 0.3, 1.0], [-0.1, 0.3, 1.0], 0.015, T.wood, ORDER);
   v.line([0.88, -0.36, 1.06], add(ship, [0.34, 0, 0]), C.darkWood, 0.012, { ...ORDER, part: 'balloon' });
   for (const x of [-0.08, 0.08]) v.line(add(ship, [x * 2.4, 0, -0.17]), add(ship, [x, 0, -0.3]), C.darkWood, 0.012, { ...ORDER, part: 'balloon' });
-  v.box(add(ship, [0, 0, -0.34]), [0.12, 0.07, 0.05], FUR.wood, { ...ORDER, part: 'balloon' });
-  v.face([add(ship, [-0.26, 0, 0.04]), add(ship, [-0.42, 0, 0.04]), add(ship, [-0.44, 0, 0.2]), add(ship, [-0.3, 0, 0.14])], FUR.canvas, { ...BOTH, part: 'balloon' });
-  v.mass([{ at: ship, r: [0.34, 0.2, 0.2] }], FUR.team, { ...ORDER, part: 'balloon' });
+  v.box(add(ship, [0, 0, -0.34]), [0.12, 0.07, 0.05], T.wood, { ...ORDER, part: 'balloon' });
+  v.face([add(ship, [-0.26, 0, 0.04]), add(ship, [-0.42, 0, 0.04]), add(ship, [-0.44, 0, 0.2]), add(ship, [-0.3, 0, 0.14])], T.canvas, { ...BOTH, part: 'balloon' });
+  v.mass([{ at: ship, r: [0.34, 0.2, 0.2] }], T.team, { ...ORDER, part: 'balloon' });
   for (const z of [0.06, -0.06]) v.curve([add(ship, [-0.3, 0.11, z]), add(ship, [0, 0.24, z * 1.2]), add(ship, [0.3, 0.11, z])], '#ffffff60', 0.02, { ...ORDER, part: 'balloon' });
   return {
     idle: [sway('sock', 2, 8), bob('balloon', 2.6, 0.05), pulse('windows', 3, 0.7)],
@@ -512,16 +512,16 @@ function workshopArt(v: View): Clips {
   shadow(v, -0.94, 0.92, -0.66, 0.86);
   plinth(v, -0.96, 0.96, -0.62, 0.88);
   poly(v, [[-0.08, 0.62, 0], [-0.08, 0.62, 0.5], [0.92, 0.62, 0.5], [0.92, 0.62, 0]], fade(v, [0, 0.62, 0.42], [0, 0.62, 0], ['#1e140c', '#4a3220']));
-  v.box([0.4, 0.5, 0.25], [0.36, 0.1, 0.03], FUR.wood, ORDER);
-  for (const x of [0.08, 0.72]) v.limb([x, 0.58, 0.0], [x, 0.58, 0.22], 0.025, FUR.wood, ORDER);
-  cog(v, [0.56, 0.54, 0.36], 0.11, 6, 'saw', shade(...v.at([0.56, 0.54, 0.36]), 0.11, FUR.steel));
-  v.box([0.18, 0.54, 0.31], [0.06, 0.05, 0.04], FUR.iron, ORDER);
-  v.limb([0.22, 0.52, 0.29], [0.34, 0.52, 0.29], 0.012, FUR.wood, ORDER);
-  for (const x of [0.36, 0.9]) v.limb([x, 0.66, 0.0], [x, 0.66, 0.5], 0.035, FUR.wood, ORDER);
+  v.box([0.4, 0.5, 0.25], [0.36, 0.1, 0.03], T.wood, ORDER);
+  for (const x of [0.08, 0.72]) v.limb([x, 0.58, 0.0], [x, 0.58, 0.22], 0.025, T.wood, ORDER);
+  cog(v, [0.56, 0.54, 0.36], 0.11, 6, 'saw', shade(...v.at([0.56, 0.54, 0.36]), 0.11, T.steel));
+  v.box([0.18, 0.54, 0.31], [0.06, 0.05, 0.04], T.iron, ORDER);
+  v.limb([0.22, 0.52, 0.29], [0.34, 0.52, 0.29], 0.012, T.wood, ORDER);
+  for (const x of [0.36, 0.9]) v.limb([x, 0.66, 0.0], [x, 0.66, 0.5], 0.035, T.wood, ORDER);
   sideRoof(v, -0.1, 0.96, -0.52, 0.72, 0.5, 0.82, 4);
   const roofZ = (y: number): number => 0.5 + ((0.72 - y) / 1.24) * 0.32;
-  v.cyl([0.62, -0.24, roofZ(-0.2)], [0.62, -0.24, 1.2], 0.06, FUR.iron, { ...ORDER, cap: HOLE });
-  band(v, 0.62, -0.24, 0.07, 1.1, 1.15, FUR.brass);
+  v.cyl([0.62, -0.24, roofZ(-0.2)], [0.62, -0.24, 1.2], 0.06, T.iron, { ...ORDER, cap: HOLE });
+  band(v, 0.62, -0.24, 0.07, 1.1, 1.15, T.brass);
   const [x0, x1, y] = [-0.9, -0.12, 0.56];
   wall(v, x0, x1, y, 0.48, 4);
   gable(v, x0, x1, y, 0.48, 1.0, 3);
@@ -551,17 +551,17 @@ function armoryArt(v: View): Clips {
   wall(v, -0.86, 0.86, 0.66, 0.5, 4, { kind: 'stone' });
   poly(v, arch(0.42, 0.665, 0.48, 0.42), fade(v, [0.42, 0.66, 0], [0.42, 0.66, 0.42], ['#ff9a3a', '#3a1a0a']));
   v.glow([0.42, 0.7, 0.14], 0.22, '#ff8a3a', { ...ORDER, part: 'forge' });
-  for (const [a, b2] of [[[-0.72, 0.67, 0.08], [-0.28, 0.67, 0.42]], [[-0.28, 0.67, 0.08], [-0.72, 0.67, 0.42]]] as const) v.limb(a, b2, 0.018, FUR.wood, ORDER);
-  for (const [x, d] of [[-0.3, 1], [-0.7, -1]] as const) v.face([[x, 0.67, 0.42], [x + 0.1 * d, 0.67, 0.46], [x + 0.06 * d, 0.67, 0.34]], FUR.steel, BOTH);
+  for (const [a, b2] of [[[-0.72, 0.67, 0.08], [-0.28, 0.67, 0.42]], [[-0.28, 0.67, 0.08], [-0.72, 0.67, 0.42]]] as const) v.limb(a, b2, 0.018, T.wood, ORDER);
+  for (const [x, d] of [[-0.3, 1], [-0.7, -1]] as const) v.face([[x, 0.67, 0.42], [x + 0.1 * d, 0.67, 0.46], [x + 0.06 * d, 0.67, 0.34]], T.steel, BOTH);
   paw(v, -0.5, 0.675, 0.25, 0.12);
   hipRoof(v, -0.95, 0.95, -0.6, 0.76, 0.42, 1.02, 0.45);
-  v.box([0.42, 0.82, 0.08], [0.1, 0.05, 0.04], FUR.iron, ORDER);
-  v.box([0.42, 0.82, 0.15], [0.14, 0.06, 0.03], FUR.iron, ORDER);
+  v.box([0.42, 0.82, 0.08], [0.1, 0.05, 0.04], T.iron, ORDER);
+  v.box([0.42, 0.82, 0.15], [0.14, 0.06, 0.03], T.iron, ORDER);
   for (const [x, z] of [[0.36, 0.3], [0.5, 0.34], [0.44, 0.42]] as const) v.mass([{ at: [x, 0.84, z], r: 0.025 }], [C.white, C.flame], { ...ORDER, part: 'sparks', outline: false });
-  v.cyl([-0.76, 0.8, 0.08], [-0.76, 0.8, 0.26], 0.1, FUR.wood, { ...ORDER, cap: HOLE });
+  v.cyl([-0.76, 0.8, 0.08], [-0.76, 0.8, 0.26], 0.1, T.wood, { ...ORDER, cap: HOLE });
   for (const [dx, dy] of [[-0.04, 0], [0.04, -0.02], [0, 0.03]] as const) {
-    v.limb([-0.76 + dx, 0.8 + dy, 0.2], [-0.76 + dx * 2.5, 0.8 + dy, 0.62], 0.012, FUR.wood, ORDER);
-    v.face([[-0.76 + dx * 2.5 - 0.025, 0.8 + dy, 0.6], [-0.76 + dx * 2.5 + 0.025, 0.8 + dy, 0.6], [-0.76 + dx * 2.6, 0.8 + dy, 0.7]], FUR.steel, BOTH);
+    v.limb([-0.76 + dx, 0.8 + dy, 0.2], [-0.76 + dx * 2.5, 0.8 + dy, 0.62], 0.012, T.wood, ORDER);
+    v.face([[-0.76 + dx * 2.5 - 0.025, 0.8 + dy, 0.6], [-0.76 + dx * 2.5 + 0.025, 0.8 + dy, 0.6], [-0.76 + dx * 2.6, 0.8 + dy, 0.7]], T.steel, BOTH);
   }
   band(v, -0.76, 0.8, 0.105, 0.2, 0.23, [C.iron, C.ink]);
   smoke(v, mouth);
@@ -589,13 +589,13 @@ function observatoryArt(v: View): Clips {
   const [ox, oy, r] = [-0.18, -0.08, 0.52];
   v.cyl([ox, oy, 0.1], [ox, oy, 0.42], r, STONE, { ...ORDER, cap: C.stone });
   pane(v, ox - 0.2, oy + r - 0.02, 0.18, 0.12, 0.14);
-  v.mass([{ at: [ox, oy, 0.64], r: r - 0.02 }], FUR.team, ORDER);
+  v.mass([{ at: [ox, oy, 0.64], r: r - 0.02 }], T.team, ORDER);
   for (const a of [-0.9, 0.9]) v.curve([[ox + Math.sin(a) * 0.5, oy + Math.cos(a) * 0.5, 0.64], [ox + Math.sin(a) * 0.62, oy + Math.cos(a) * 0.62, 1.02], [ox, oy, 1.14]], 'team-dark', 0.022, ORDER);
   v.curve([[ox + 0.05, oy + 0.48, 0.66], [ox + 0.1, oy + 0.62, 1.0], [ox, oy, 1.14]], '#1d2233', 0.13, ORDER);
-  band(v, ox, oy, 0.53, 0.42, 0.66, FUR.brass);
+  band(v, ox, oy, 0.53, 0.42, 0.66, T.brass);
   for (const a of [-1.1, -0.4, 0.4, 1.1]) v.disc([ox + Math.sin(a) * 0.53, oy + Math.cos(a) * 0.53, 0.54], [Math.sin(a), Math.cos(a), 0], 0.022, C.darkBrass, ORDER);
-  v.cyl([ox + 0.04, oy + 0.38, 0.92], [0.46, 0.3, 1.3], 0.075, FUR.brass, { ...ORDER, part: 'scope', cap: C.glass });
-  v.cyl([0.36, 0.28, 1.24], [0.46, 0.3, 1.3], 0.09, FUR.iron, { ...ORDER, part: 'scope', cap: C.glass });
+  v.cyl([ox + 0.04, oy + 0.38, 0.92], [0.46, 0.3, 1.3], 0.075, T.brass, { ...ORDER, part: 'scope', cap: C.glass });
+  v.cyl([0.36, 0.28, 1.24], [0.46, 0.3, 1.3], 0.09, T.iron, { ...ORDER, part: 'scope', cap: C.glass });
   wall(v, 0.38, 0.9, 0.62, 0.46, 3);
   door(v, 0.52, 0.625, 0.16, 0.28);
   pane(v, 0.76, 0.625, 0.16, 0.12, 0.13);
@@ -625,7 +625,7 @@ function stockadeArt(v: View): Clips {
   const peak = hipRoof(v, -0.46, 0.46, -0.64, 0.04, 0.46, 0.94, 0.46);
   pennant(v, peak, 0.28);
   for (const s of [-1, 1]) {
-    v.box([0.85 * s, 0.05, 0.26], [0.07, 0.67, 0.26], FUR.wood, ORDER);
+    v.box([0.85 * s, 0.05, 0.26], [0.07, 0.67, 0.26], T.wood, ORDER);
     for (let y = -0.55; y < 0.7; y += 0.18) v.disc([0.85 * s, y, 0.525], UP, 0.062, C.plank, { ...ORDER, stroke: C.darkWood, width: 0.012 });
   }
   stakes(v, -0.92, 0.92, 0.74, 0.46, 10);
@@ -653,11 +653,11 @@ export const stockade = b.building({
 function hiveTowerArt(v: View): Clips {
   v.disc([0.04, 0.02, 0], UP, 0.56, '#0000002e', ORDER);
   for (const [x, y] of [[0, -0.46], [-0.52, 0.5], [0.52, 0.5]] as const) v.box([x, y, 0.04], [0.08, 0.08, 0.04], STONE, ORDER);
-  v.limb([0, -0.46, 0.08], [0, -0.1, 0.72], 0.04, FUR.wood, ORDER);
-  for (const s of [-1, 1]) v.limb([0.52 * s, 0.5, 0.08], [0.12 * s, 0.1, 0.72], 0.045, FUR.wood, ORDER);
+  v.limb([0, -0.46, 0.08], [0, -0.1, 0.72], 0.04, T.wood, ORDER);
+  for (const s of [-1, 1]) v.limb([0.52 * s, 0.5, 0.08], [0.12 * s, 0.1, 0.72], 0.045, T.wood, ORDER);
   v.line([-0.36, 0.36, 0.3], [0.36, 0.36, 0.3], C.darkWood, 0.03, ORDER);
   v.line([-0.42, 0.42, 0.22], [0.2, 0.22, 0.5], C.darkWood, 0.022, ORDER);
-  v.cyl([0, 0, 0.68], [0, 0, 0.76], 0.36, FUR.wood, { ...ORDER, cap: C.plank });
+  v.cyl([0, 0, 0.68], [0, 0, 0.76], 0.36, T.wood, { ...ORDER, cap: C.plank });
   v.mass([{ at: [0, 0, 1.0], r: [0.3, 0.3, 0.32] }], [C.honey, C.darkBrass], { ...ORDER, part: 'hive' });
   for (const z of [0.82, 0.94, 1.06, 1.18]) {
     const rr = 0.3 * Math.sqrt(Math.max(0, 1 - ((z - 1) / 0.32) ** 2));

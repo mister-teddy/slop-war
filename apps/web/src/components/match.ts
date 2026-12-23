@@ -8,6 +8,7 @@ import { h } from '../app/ui.ts';
 import { downloadText } from '../net/replay.ts';
 import { emblemCanvas } from './emblem.ts';
 import { icon } from './icon.ts';
+import type { IconId } from '../ui/icons.ts';
 
 export function fmtDur(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -33,7 +34,7 @@ export const matchSide = (s: { handle: string; name: string; race: RaceId }, won
     won ? icon('crown', 14) : null,
   );
 
-const KIND: Record<MatchKind, [icon: string, tip: string]> = { ranked: ['star', 'Ranked'], skirmish: ['user', 'Skirmish'] };
+const KIND: Record<MatchKind, [icon: IconId, tip: string]> = { ranked: ['star', 'Ranked'], skirmish: ['user', 'Skirmish'] };
 
 /** What a match was: a ranked bot fight or a player's Skirmish. */
 export const matchKind = (kind: MatchKind): HTMLElement => h('span', { class: 'match-kind', 'data-tip': KIND[kind][1] }, icon(KIND[kind][0], 14));
