@@ -57,57 +57,57 @@
   "races": [
     {
       "id": "bears",
-      "version": 7,
+      "version": 8,
       "name": "Bears"
     },
     {
       "id": "birds",
-      "version": 3,
+      "version": 4,
       "name": "Birds"
     },
     {
       "id": "bugs",
-      "version": 4,
+      "version": 5,
       "name": "Bugs"
     },
     {
       "id": "druids",
-      "version": 1,
+      "version": 2,
       "name": "Druids"
     },
     {
       "id": "fish",
-      "version": 4,
+      "version": 5,
       "name": "Fish"
     },
     {
       "id": "glitches",
-      "version": 1,
+      "version": 2,
       "name": "Glitches"
     },
     {
       "id": "mecha",
-      "version": 1,
+      "version": 2,
       "name": "Mecha"
     },
     {
       "id": "monsters",
-      "version": 1,
+      "version": 2,
       "name": "Monsters"
     },
     {
       "id": "nocturnals",
-      "version": 1,
+      "version": 2,
       "name": "Nocturnals"
     },
     {
       "id": "plants",
-      "version": 5,
+      "version": 6,
       "name": "Plants"
     },
     {
       "id": "polar",
-      "version": 1,
+      "version": 2,
       "name": "Polar"
     }
   ]
