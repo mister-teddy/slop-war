@@ -8,7 +8,7 @@ import type { Entity } from '../entity.ts';
 import type { Game } from '../game.ts';
 import { dist } from '../math.ts';
 import { edgeDist, isCloaked, maxHp } from '../stats.ts';
-import { abilityError, isHarmful, passesOnly } from '../systems/abilities.ts';
+import { abilityError, isHarmful, lacksCorpses, passesOnly } from '../systems/abilities.ts';
 import { canSee } from '../systems/combat.ts';
 
 export interface CastPlan {
@@ -134,6 +134,7 @@ export function planCast(g: Game, e: Entity, ab: AbilityDef, look: number): Cast
   if (ab.target === 'none') {
     const R = r || 7 * TILE;
     if (k.has('summon')) {
+      if (lacksCorpses(g, ab, e.x, e.y)) return null;
       const en = visibleEnemies(g, e, e.x, e.y, 10 * TILE, ab);
       return en.length ? { ab, x: e.x, y: e.y, score: en.length } : null;
     }

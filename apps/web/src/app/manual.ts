@@ -19,7 +19,12 @@ import { racePicker } from '../components/race-picker.ts';
 import { loader } from '../components/loader.ts';
 import { icon } from '../components/icon.ts';
 
-type ManualTab = 'tech' | 'duel' | 'controls';
+const TABS = [
+  ['tech', 'Tech Tree'],
+  ['duel', 'Battle Lab'],
+  ['controls', 'Controls'],
+] as const;
+type ManualTab = (typeof TABS)[number][0];
 
 const counterCache = new Map<string, CounterMatrix>();
 
@@ -32,10 +37,11 @@ interface StageItem {
 
 export function createManualScreen(
   app: App,
-  opts: { overlay?: boolean; initialTab?: ManualTab; initialRace?: RaceId; onClose: () => void },
+  /** `at` is the tab or race it opens on. */
+  opts: { overlay?: boolean; at?: string; onClose: () => void },
 ): { el: HTMLElement; dispose: () => void } {
-  let tab: ManualTab = opts.initialTab ?? 'tech';
-  let curRace: RaceId = opts.initialRace && RACES[opts.initialRace] ? opts.initialRace : RACE_IDS[0]!;
+  let tab: ManualTab = TABS.find(([k]) => k === opts.at)?.[0] ?? 'tech';
+  let curRace: RaceId = opts.at && RACES[opts.at] ? opts.at : RACE_IDS[0]!;
   const team = teamPicker();
   const spin = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let inspected: EntityDef | null = null;
@@ -222,7 +228,7 @@ export function createManualScreen(
             'div',
             { class: 'row' },
             !isB && !opts.overlay && isOwnRace(app.arena.session?.handle, d.race)
-              ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }, () => app.manualScreen(false, undefined, d.race)); } }, icon('edit', 14))
+              ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }); } }, icon('edit', 14))
               : null,
             h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => { inspected = null; render(); } }, icon('cancel', 14)),
           ),
@@ -386,7 +392,7 @@ export function createManualScreen(
           render();
         },
       },
-      racePicker(app, curRace, (r) => { curRace = r; inspected = null; render(); }, { random: false, techTree: false, label: 'Race to browse', create: () => app.editorScreen({ newRace: true }, () => app.manualScreen(false, undefined, curRace)) }),
+      racePicker(app, curRace, (r) => { curRace = r; inspected = null; render(); }, { random: false, techTree: false, label: 'Race to browse', create: () => app.editorScreen({ newRace: true }) }),
       inspected?.id,
     );
     activeSubDispose = tree.dispose;
@@ -421,12 +427,7 @@ export function createManualScreen(
     clearStages();
     root.innerHTML = '';
 
-    const tabs: [ManualTab, string][] = [
-      ['tech', 'Tech Tree'],
-      ['duel', 'Battle Lab'],
-      ['controls', 'Controls'],
-    ];
-
+    if (!opts.overlay && root.isConnected) app.locate(`?manual=${tab === 'tech' ? curRace : tab}`);
     const header = pageHead(
       app,
       'Wiki',
@@ -435,7 +436,7 @@ export function createManualScreen(
       h(
         'div',
         { class: 'seg-tabs' },
-        ...tabs.map(([k, lbl]) =>
+        ...TABS.map(([k, lbl]) =>
           h(
             'button',
             {

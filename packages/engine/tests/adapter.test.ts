@@ -15,9 +15,11 @@ describe('adapter', () => {
     const slinger = prices.get('slinger')!;
     expect(DEFS['bears:slinger']!.cost).toEqual({ m: slinger.minerals, g: slinger.gas });
     expect(DEFS['bears:slinger']!.time).toBe(slinger.time);
-    expect(DEFS['bears:cellar']!.cost.m).toBe(BUILDING_COST.supply.minerals);
-    expect(DEFS['bears:cellar']!.provides).toBe(BUILDING_COST.supply.supply);
-    expect(DEFS['bears:armory']!.cost).toEqual({ m: TECH_COST[2].minerals, g: TECH_COST[2].gas });
+    expect(DEFS['fish:beacon']!.cost.m).toBe(BUILDING_COST.supply.minerals);
+    expect(DEFS['fish:beacon']!.provides).toBe(BUILDING_COST.supply.supply);
+    expect(DEFS['fish:tide-archive']!.cost).toEqual({ m: TECH_COST[2].minerals, g: TECH_COST[2].gas });
+    // bear workers stay to build, so the minerals they don't mine meanwhile come off the price
+    expect(DEFS['bears:cellar']!.cost.m).toBeLessThan(BUILDING_COST.supply.minerals);
     expect(RESEARCH_DEFS['bears:steel-plating']!.costs[0]).toEqual({ m: RESEARCH_COST[2].minerals, g: RESEARCH_COST[2].gas });
   });
 

@@ -3,12 +3,8 @@
 // Building space: x to the right, y toward the camera, z up; the footprint is x and y in -1..1.
 import { linearGradient, radialGradient, type Clips, type Paint, type PaintColor, type Shape } from '@slopwar/api';
 import { b } from './ids.ts';
-import { C, FUR, S, bob, flash, gear, hide, puffs, pulse, recoil, shade, spin, steam, sway, throb, type Fur } from './art.ts';
-import { add, flash3, picture, type V3, type View } from './model.ts';
-
-/** A building is only seen from the south, so its shapes paint in the order they are drawn: back to front. */
-const ORDER = { near: 0 } as const;
-const BOTH = { near: 0, both: true } as const;
+import { BOTH, FRONT, ORDER, UP, add, bob, fade, flash, flash3, gear, hide, picture, poly, puffs, pulse, recoil, shade, shadow, spin, steam, sway, throb, type V3, type View } from '@slopwar/api/kit';
+import { C, FUR, FX, S, type Fur } from './art.ts';
 
 const STONE: Fur = [C.stone, C.darkStone];
 const BRICK: Fur = ['#c4664a', '#7a3424'];
@@ -17,28 +13,8 @@ const SUNNY: [PaintColor, PaintColor] = ['team-light', 'team'];
 const SHADY: [PaintColor, PaintColor] = ['team', 'team-dark'];
 const SEAM = '#00000030';
 const HOLE = '#2a1a10';
-const UP: V3 = [0, 0, 1];
-const FRONT: V3 = [0, 1, 0];
 
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
-
-interface Look {
-  part?: string;
-  stroke?: Paint | false;
-}
-/** A flat polygon with its own paint (a gradient across a roof, a glowing pane). */
-function poly(v: View, pts: readonly V3[], fill: Paint, o: Look = {}): void {
-  const edge = o.stroke === false ? {} : { stroke: o.stroke ?? C.ink, width: 0.018 };
-  v.paint(0, [{ ...(o.part ? { part: o.part } : {}), shape: 'poly', points: pts.map((p) => v.at(p)), fill, ...edge }]);
-}
-/** A paint going from the first stop at `a` to the second at `b`, on screen. */
-const fade = (v: View, a: V3, b: V3, stops: readonly [PaintColor, PaintColor]): Paint => linearGradient(v.at(a), v.at(b), [stops[0], stops[1]]);
-
-/** A soft shadow on the ground, cast back and to the right. */
-function shadow(v: View, x0: number, x1: number, y0: number, y1: number): void {
-  const d = 0.06;
-  poly(v, [[x0, y1, 0], [x1, y1, 0], [x1 + d, y1 - d, 0], [x1 + d, y0 - d, 0], [x0 + d, y0 - d, 0], [x0, y0, 0]], '#0000002e', { stroke: false });
-}
 
 /** A footing slab `h` tall. */
 function plinth(v: View, x0: number, x1: number, y0: number, y1: number, h = 0.08, fill: Fur = STONE): void {
@@ -309,7 +285,7 @@ export const fortress = b.building({
   name: 'Fortress Lodge',
   desc: 'The Lodge armored in stone with a boulder cannon on the roof. Still trains Hardhats and takes resources.',
   role: 'defense', upgradeOf: 'lodge', requires: ['workshop'], footprint: 'large', hp: 1500, armor: 3, gas: 'low',
-  weapons: [{ name: 'Roof Cannon', damage: 40, cooldown: 2, range: 6, targets: 'ground', splash: { radius: 1.25, falloff: 'linear' }, projectile: { speed: 16, look: 'shell' } }],
+  weapons: [{ name: 'Roof Cannon', fx: FX.fire, damage: 40, cooldown: 2, range: 6, targets: 'ground', splash: { radius: 1.25, falloff: 'linear' }, projectile: { speed: 16, look: 'shell' } }],
   art: picture(fortressArt),
   sound: { attack: S.mortar, ready: S.horn, death: S.crash },
 });

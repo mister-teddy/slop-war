@@ -7,7 +7,7 @@ import { RACES } from '@slopwar/engine/data/index.ts';
 import { Game, type SeatDrivers } from '@slopwar/engine/game.ts';
 import type { GameMap } from '@slopwar/engine/map/gamemap.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { githubSource, loadRace, prepareSeats, readCatalog, type ContentSource, type TypeScriptModule } from '@slopwar/sandbox/loader';
+import { githubSource, loadRaces, prepareSeats, readCatalog, type ContentSource, type TypeScriptModule } from '@slopwar/sandbox/loader';
 
 const DEV = (import.meta as unknown as { env: { DEV: boolean } }).env.DEV;
 const github = githubSource();
@@ -51,7 +51,7 @@ let house: Catalog = { bots: [], races: [] };
 export async function bootContent(): Promise<string | null> {
   try {
     house = await readCatalog(source, HOUSE_OWNER);
-    for (const r of house.races) await loadRace(source, parseRef(catalogRef(HOUSE_OWNER, r))!);
+    await loadRaces(source, house.races.map((r) => parseRef(catalogRef(HOUSE_OWNER, r))!));
     return null;
   } catch (e) {
     return (e as Error).message;
@@ -70,13 +70,9 @@ export const isOwnRace = (owner: string | undefined, id: string): boolean =>
 export async function ownContent(owner: string): Promise<{ races: RaceDef[]; bots: BotCatalogEntry[] }> {
   // the live branch, not the house snapshot from boot: the house owner publishes their own content there too
   const cat = await readCatalog(source, owner);
-  const races: RaceDef[] = [];
-  for (const r of cat.races) {
-    if (!isOwnRace(owner, r.id)) continue;
-    if (!RACES[r.id]) await loadRace(source, parseRef(catalogRef(owner, r))!);
-    if (RACES[r.id]) races.push(RACES[r.id]!.data);
-  }
-  return { races, bots: cat.bots.filter((b) => !isHouse(owner, 'bots', b.id)) };
+  const own = cat.races.filter((r) => isOwnRace(owner, r.id));
+  await loadRaces(source, own.filter((r) => !RACES[r.id]).map((r) => parseRef(catalogRef(owner, r))!));
+  return { races: own.map((r) => RACES[r.id]!.data), bots: cat.bots.filter((b) => !isHouse(owner, 'bots', b.id)) };
 }
 export const DEFAULT_BOT_ID = 'commander';
 export const houseBotRef = (id: string): string | null => {

@@ -2,8 +2,9 @@
 // blimp with its stinger box, and the flagship.
 import { blink as jump, damage, delay, heal, mode, status, type PaintColor, type Track } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { C, FUR, S, bob, drift, flash, pulse, sway, throb, type Fur } from '../art.ts';
-import { add, bear, bearClips, bearHead, flash3, lunge3, model, mul, recoil3, unit, type Fill, type V3, type View } from '../model.ts';
+import { add, bob, drift, flash, flash3, lunge3, model, mul, pulse, recoil3, sway, throb, unit, type Fill, type V3, type View } from '@slopwar/api/kit';
+import { C, FUR, FX, S, type Fur } from '../art.ts';
+import { bear, bearClips, bearHead } from '../model.ts';
 
 /** A point on the surface of an egg `r` wide around `c`, `turn` degrees round from the front and `rise` up from the middle, with its normal. */
 function onEgg(c: V3, r: V3, turn: number, rise: number): [V3, V3] {
@@ -63,11 +64,11 @@ export const ambulloon = b.unit({
   cargo: 8,
   abilities: {
     mend: {
-      name: 'Honey Mend', desc: 'Heals a living ally for 20.', target: 'ally', range: 4, energy: 10, autocast: true,
+      name: 'Honey Mend', fx: FX.honey, desc: 'Heals a living ally for 20.', target: 'ally', range: 4, energy: 10, autocast: true,
       only: { attributes: ['bio'] }, effect: heal(20),
     },
     afterburner: {
-      name: 'Afterburner', desc: '+70 % movement speed for 4 seconds.', target: 'self', cooldown: 14,
+      name: 'Afterburner', fx: FX.fire, desc: '+70 % movement speed for 4 seconds.', target: 'self', cooldown: 14,
       effect: status({ speed: 0.7 }, 4),
     },
   },
@@ -122,7 +123,7 @@ export const flapjack = b.unit({
   supply: 2, hp: 135, armor: 0, speed: 3.85, sight: 10, size: 'medium', air: true, attributes: ['armored', 'mech'],
   weapons: [
     { name: 'Talon Darts', damage: 10, hits: 2, cooldown: 2, range: 9, targets: 'air', bonus: { armored: 4 }, projectile: { speed: 16, look: 'spike' } },
-    { name: 'Acorn Drop', damage: 12, cooldown: 1.4, range: 5, targets: 'ground', projectile: { speed: 14, look: 'shell' } },
+    { name: 'Acorn Drop', fx: FX.wood, damage: 12, cooldown: 1.4, range: 5, targets: 'ground', projectile: { speed: 14, look: 'shell' } },
   ],
   modes: {
     flying: { name: 'Flying', switchTime: 1.5 },
@@ -177,7 +178,7 @@ export const nightglider = b.unit({
   weapons: [{ name: 'Hive Bombs', damage: 12, hits: 2, cooldown: 1.25, range: 6, targets: 'ground', projectile: { speed: 14, look: 'shell' } }],
   abilities: {
     vanish: {
-      name: 'Vanish', desc: 'Cloaked for 12 seconds: unseen without a detector.', target: 'self', energy: 50, research: 'shadow-silk',
+      name: 'Vanish', fx: FX.star, desc: 'Cloaked for 12 seconds: unseen without a detector.', target: 'self', energy: 50, research: 'shadow-silk',
       effect: status({ cloak: true }, 12),
     },
   },

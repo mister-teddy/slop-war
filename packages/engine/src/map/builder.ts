@@ -3,7 +3,8 @@
 // fair (rotational or mirror symmetry). rot3 and rot6 turn by non-right angles, so their
 // tiles only match up to rounding.
 
-import { GameMap, F_BUILD, F_CLIFF, F_EDGE, F_RAMP, F_ROCK, F_ROUGH, F_WALK, F_WATER, type ResourceSpawn, type Tileset } from './gamemap.ts';
+import { GameMap, F_BUILD, F_CLIFF, F_EDGE, F_RAMP, F_ROCK, F_ROUGH, F_TREE, F_WALK, F_WATER, type CampSize, type ResourceSpawn, type Tileset } from './gamemap.ts';
+import { campGuards } from '../data/creeps.ts';
 import { TAU, dcos, dsin, datan2 } from '../math.ts';
 import { GEYSER_AMOUNT, MINERAL_AMOUNT, MINERAL_SMALL } from '../constants.ts';
 
@@ -121,6 +122,11 @@ export class MapBuilder {
   water: Uint8Array;
   ramp: Uint8Array;
   rough: Uint8Array;
+  tree: Uint8Array;
+  camps: { x: number; y: number; size: CampSize }[] = [];
+  beacons: { x: number; y: number }[] = [];
+  nightly = false;
+  sky = false;
   bases: CanonBase[] = [];
   warnings: string[] = [];
 
@@ -137,6 +143,7 @@ export class MapBuilder {
     this.water = new Uint8Array(n);
     this.ramp = new Uint8Array(n);
     this.rough = new Uint8Array(n);
+    this.tree = new Uint8Array(n);
     const W = w;
     const H = h;
     const id2: Xf = { f: (x, y) => [x, y], inv: (x, y) => [x, y], keepsAxes: true };
@@ -241,6 +248,35 @@ export class MapBuilder {
     this.paint(shape, (i) => (this.rough[i] = 1));
     return this;
   }
+  /** A forest: blocks the way until splash or area damage knocks it down. */
+  trees(shape: Shape): this {
+    this.paint(shape, (i) => (this.tree[i] = 1));
+    return this;
+  }
+  clearTrees(shape: Shape): this {
+    this.paint(shape, (i) => (this.tree[i] = 0));
+    return this;
+  }
+  /** Creeps guarding (x, y). They pay minerals and hero experience. */
+  camp(x: number, y: number, size: CampSize): this {
+    this.camps.push({ x, y, size });
+    return this;
+  }
+  /** A beacon at (x, y): the side that takes it sees around it and earns minerals. */
+  beacon(x: number, y: number): this {
+    this.beacons.push({ x, y });
+    return this;
+  }
+  /** Day and night take turns. */
+  nights(): this {
+    this.nightly = true;
+    return this;
+  }
+  /** Islands with no way between the players on foot. */
+  islands(): this {
+    this.sky = true;
+    return this;
+  }
   /** cx, cy: town hall center in tiles (use x.5 values). angle: direction the minerals lie in. */
   base(cx: number, cy: number, angle: number, opts: BaseOpts = {}): this {
     this.bases.push({ cx, cy, angle, opts });
@@ -277,26 +313,6 @@ export class MapBuilder {
         cliff[i] = isCliff ? 1 : 0;
       }
     }
-
-    for (let ty = 0; ty < h; ty++) {
-      for (let tx = 0; tx < w; tx++) {
-        const i = ty * w + tx;
-        let f = 0;
-        const edge = tx === 0 || ty === 0 || tx === w - 1 || ty === h - 1;
-        if (edge) f |= F_EDGE;
-        if (cliff[i]) f |= F_CLIFF;
-        if (this.rock[i]) f |= F_ROCK;
-        if (this.water[i]) f |= F_WATER;
-        if (this.ramp[i]) f |= F_RAMP;
-        if (this.rough[i]) f |= F_ROUGH;
-        if (!edge && !cliff[i] && !blocked(i)) {
-          f |= F_WALK;
-          if (!this.ramp[i] && !this.rough[i]) f |= F_BUILD;
-        }
-        map.flags[i] = f;
-      }
-    }
-    map.elev.set(elev);
 
     // bases and resources
     let startCount = 0;
@@ -339,8 +355,58 @@ export class MapBuilder {
       }
     });
 
+    // woods leave room for bases
+    const clear = (tx: number, ty: number, tw: number, th: number, gap: number): void => {
+      for (let y = Math.max(0, ty - gap); y < Math.min(h, ty + th + gap); y++) this.tree.fill(0, y * w + Math.max(0, tx - gap), y * w + Math.min(w, tx + tw + gap));
+    };
+    for (const m of map.bases) clear(m.tx, m.ty, 5, 5, 3);
+    for (const r of map.resources) clear(r.tx, r.ty, ...resourceSize(r), 1);
+
+    for (let ty = 0; ty < h; ty++) {
+      for (let tx = 0; tx < w; tx++) {
+        const i = ty * w + tx;
+        let f = 0;
+        const edge = tx === 0 || ty === 0 || tx === w - 1 || ty === h - 1;
+        if (edge) f |= F_EDGE;
+        if (cliff[i]) f |= F_CLIFF;
+        if (this.rock[i]) f |= F_ROCK;
+        if (this.water[i]) f |= F_WATER;
+        if (this.ramp[i]) f |= F_RAMP;
+        if (this.rough[i]) f |= F_ROUGH;
+        if (!edge && !cliff[i] && !blocked(i)) {
+          if (this.tree[i] && !this.ramp[i]) f |= F_TREE;
+          else {
+            f |= F_WALK;
+            if (!this.ramp[i] && !this.rough[i]) f |= F_BUILD;
+          }
+        }
+        map.flags[i] = f;
+      }
+    }
+    map.elev.set(elev);
+
+    map.nights = this.nightly;
+    this.camps.forEach((c, k) => {
+      for (const at of this.copies(c)) map.camps.push({ ...at, size: c.size, guards: campGuards(c.size, k) });
+    });
+    for (const b of this.beacons) map.beacons.push(...this.copies(b));
+    for (const b of map.beacons) {
+      for (let ty = Math.floor(b.y - 2); ty <= b.y + 2; ty++) for (let tx = Math.floor(b.x - 2); tx <= b.x + 2; tx++) if (map.inBounds(tx, ty)) map.flags[map.idx(tx, ty)]! &= ~F_BUILD;
+    }
+
     this.verify(map);
     return map;
+  }
+
+  /** A spot under every symmetry transform; one on a mirror line or the centre counts once. */
+  private copies(p: { x: number; y: number }): { x: number; y: number }[] {
+    const spots = new Map<string, { x: number; y: number }>();
+    for (const xf of this.xfs) {
+      const [x, y] = xf.f(p.x, p.y);
+      const at = `${x.toFixed(1)},${y.toFixed(1)}`;
+      if (!spots.has(at)) spots.set(at, { x, y });
+    }
+    return [...spots.values()];
   }
 
   private verify(map: GameMap): void {
@@ -356,16 +422,15 @@ export class MapBuilder {
         }
       }
     }
-    const size = (r: ResourceSpawn): P => (r.kind === 'mineral' ? [2, 1] : [3, 3]);
     for (const [ri, r] of map.resources.entries()) {
-      const [sw, sh] = size(r);
+      const [sw, sh] = resourceSize(r);
       for (let y = r.ty; y < r.ty + sh; y++) {
         for (let x = r.tx; x < r.tx + sw; x++) {
           if (!map.walkable(x, y)) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} on unwalkable tile`);
         }
       }
       for (const o of map.resources.slice(ri + 1)) {
-        if (overlap(r.tx, r.ty, sw, sh, o.tx, o.ty, ...size(o))) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} overlaps ${o.kind} at ${o.tx},${o.ty}`);
+        if (overlap(r.tx, r.ty, sw, sh, o.tx, o.ty, ...resourceSize(o))) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} overlaps ${o.kind} at ${o.tx},${o.ty}`);
       }
       for (const [bi, b] of map.bases.entries()) {
         if (overlap(r.tx, r.ty, sw, sh, b.tx - 3, b.ty - 3, 11, 11)) this.warnings.push(`${map.id}: ${r.kind} at ${r.tx},${r.ty} crowds base ${bi}`);
@@ -378,6 +443,8 @@ export class MapBuilder {
     }
     // connectivity between all bases
     const seen = new Uint8Array(map.w * map.h);
+    for (const c of map.camps) if (!map.walkable(Math.floor(c.x), Math.floor(c.y))) this.warnings.push(`${map.id}: camp at ${c.x},${c.y} on unwalkable tile`);
+    for (const b of map.beacons) if (!map.walkable(Math.floor(b.x), Math.floor(b.y))) this.warnings.push(`${map.id}: beacon at ${b.x},${b.y} on unwalkable tile`);
     const b0 = map.bases[0];
     if (!b0) return;
     const q: number[] = [b0.ty * w + b0.tx];
@@ -398,12 +465,14 @@ export class MapBuilder {
       }
     }
     for (const [bi, b] of map.bases.entries()) {
-      if (!seen[b.ty * w + b.tx]) this.warnings.push(`${map.id}: base ${bi} at ${b.tx},${b.ty} unreachable from base 0`);
+      if (!this.sky && !seen[b.ty * w + b.tx]) this.warnings.push(`${map.id}: base ${bi} at ${b.tx},${b.ty} unreachable from base 0`);
     }
   }
 }
 
 // ---------------------------------------------------------------- resources
+
+const resourceSize = (r: ResourceSpawn): P => (r.kind === 'mineral' ? [2, 1] : [3, 3]);
 
 function overlap(ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number): boolean {
   return ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;

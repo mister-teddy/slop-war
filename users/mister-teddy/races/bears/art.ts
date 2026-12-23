@@ -1,6 +1,6 @@
-// Bears palette, sounds and screen-space tracks, plus the 2D pieces of buildings (lit from the top left).
-// Tracks turn and scale a part about its own bounding-box centre, so each moving piece is its own part.
-import { radialGradient, type Paint, type PaintColor, type Shape, type Sound, type Track } from '@slopwar/api';
+// Bears palette and sounds.
+import type { Fx, Sound } from '@slopwar/api';
+import type { Tones } from '@slopwar/api/kit';
 
 export const C = {
   nose: '#1a1110',
@@ -34,8 +34,7 @@ export const C = {
   white: '#ffffff',
 } as const;
 
-/** Fur: a light and a dark tone. */
-export type Fur = readonly [PaintColor, PaintColor];
+export type Fur = Tones;
 export const FUR = {
   brown: ['#c88a56', '#76462a'],
   black: ['#6e6058', '#2a2320'],
@@ -53,101 +52,19 @@ export const FUR = {
   night: ['#525a7a', '#1c1f30'],
 } as const satisfies Record<string, Fur>;
 
-const r2 = (v: number): number => Math.round(v * 1000) / 1000;
-const pt = (x: number, y: number): [number, number] => [r2(x), r2(y)];
-const w = (v: number): number => Math.max(0.01, r2(v));
+/** Effects: steel sparks on iron, honey, hearth fire and storm magic. */
+export const FX = {
+  steel: { matter: 'sparks', color: '#ffe2a0', glow: '#ffae4a' },
+  honey: { matter: 'wax', color: '#f2b63c', glow: '#ffd98a' },
+  storm: { matter: 'lightning', color: '#dcecff', glow: '#5f9bff' },
+  star: { matter: 'stars', color: '#dcdcff', glow: '#6f7bff' },
+  stone: { matter: 'splinters', color: '#a39a8c' },
+  fire: { matter: 'embers', color: '#ffb04a', glow: '#ff6a1e' },
+  wood: { matter: 'splinters', color: '#c08a55' },
+  fur: { matter: 'dust', color: '#a8805a' },
+  steam: { matter: 'mist', color: '#f2f6f8' },
+} as const satisfies Record<string, Fx>;
 
-/** Top-left lit round fill for fur, metal or anything round. */
-export const shade = (x: number, y: number, r: number, [hi, lo]: Fur): Paint =>
-  radialGradient(r2(x - r * 0.35), r2(y - r * 0.4), w(r * 1.4), [hi, lo]);
-
-// --- machines & effects -------------------------------------------------------------
-
-/** A cog with up to 6 teeth, for `spin`. */
-export function gear(x: number, y: number, r: number, teeth: number, part: string, fill: Paint = shade(x, y, r, FUR.brass)): Shape[] {
-  const n = Math.min(teeth, 6) * 4;
-  const pts: [number, number][] = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const rr = i % 4 < 2 ? r : r * 0.78;
-    pts.push(pt(x + Math.cos(a) * rr, y + Math.sin(a) * rr));
-  }
-  return [
-    { part, shape: 'poly', points: pts, fill, stroke: C.ink, width: w(r * 0.07) },
-    { part, shape: 'circle', x: r2(x), y: r2(y), r: w(r * 0.3), fill: C.iron, stroke: C.ink, width: w(r * 0.05) },
-  ];
-}
-
-/** A soft glow that fades to nothing. */
-const glow = (x: number, y: number, r: number, color: Color6, part: string): Shape =>
-  ({ part, shape: 'circle', x: r2(x), y: r2(y), r: w(r), fill: radialGradient(r2(x), r2(y), w(r), [`${color}cc`, `${color}00`]) });
-type Color6 = `#${string}`;
-
-/** A jagged lightning bolt from (x0, y0) to (x1, y1). */
-export function bolt(x0: number, y0: number, x1: number, y1: number, part: string, color: Color6 = C.bolt): Shape[] {
-  const pts: [number, number][] = [];
-  const n = 5;
-  for (let i = 0; i <= n; i++) {
-    const f = i / n;
-    const j = i === 0 || i === n ? 0 : i % 2 ? 0.08 : -0.08;
-    pts.push(pt(x0 + (x1 - x0) * f + j, y0 + (y1 - y0) * f - j));
-  }
-  return [
-    glow(x1, y1, 0.24, color, part),
-    { part, shape: 'poly', points: [...pts, ...pts.slice(1, -1).reverse().map(([x, y]) => pt(x + 0.03, y + 0.035))], fill: color, stroke: C.white, width: 0.02 },
-  ];
-}
-
-/** Steam puffs `${prefix}0..n` at a stack's mouth, for `steam`. */
-export const puffs = (x: number, y: number, n: number, prefix = 'steam', r = 0.12): Shape[] =>
-  Array.from({ length: n }, (_, i): Shape => ({ part: `${prefix}${i}`, shape: 'circle', x: r2(x), y: r2(y), r: w(r * (1 - i * 0.12)), fill: '#f6f2ead8' }));
-
-// --- animation tracks ---------------------------------------------------------------
-
-const clamp = (v: number): number => Math.max(-0.5, Math.min(0.5, v));
-
-export const bob = (part: string, period = 1, dy = 0.03): Track => ({
-  part, period, keys: [{ t: 0, dy: 0 }, { t: 0.5, dy: clamp(dy) }, { t: 1, dy: 0 }],
-});
-export const drift = (part: string, period = 1, dx = 0.03): Track => ({
-  part, period, keys: [{ t: 0, dx: 0 }, { t: 0.5, dx: clamp(dx) }, { t: 1, dx: 0 }],
-});
-export const sway = (part: string, period = 2, deg = 6): Track => ({
-  part, period, keys: [{ t: 0, rotate: -deg }, { t: 0.5, rotate: deg }, { t: 1, rotate: -deg }],
-});
-/** Full turns, clockwise: a wheel rolling right. */
-export const spin = (part: string, period = 0.4): Track => ({
-  part, period: Math.max(0.1, period), keys: [{ t: 0, rotate: 0 }, { t: 1, rotate: 360 }],
-});
-/** A propeller blur flickering. */
-export const whirl = (part: string, period = 0.12): Track => ({
-  part, period: Math.max(0.1, period), keys: [{ t: 0, scale: 1 }, { t: 0.5, scale: 0.75 }, { t: 1, scale: 1 }],
-});
-export const pulse = (part: string, period = 1, lo = 0.4): Track => ({
-  part, period, keys: [{ t: 0, alpha: lo }, { t: 0.5, alpha: 1 }, { t: 1, alpha: lo }],
-});
-export const throb = (part: string, period = 1, big = 1.2): Track => ({
-  part, period, keys: [{ t: 0, scale: 1 }, { t: 0.5, scale: big }, { t: 1, scale: 1 }],
-});
-export const recoil = (part: string, period = 0.5, kick = 0.12): Track => ({
-  part, period, keys: [{ t: 0, dx: 0 }, { t: 0.12, dx: clamp(-kick) }, { t: 1, dx: 0 }],
-});
-/** Hidden for the whole clip (a muzzle flash outside the attack clip). */
-export const hide = (part: string): Track => ({ part, period: 1, keys: [{ t: 0, alpha: 0 }, { t: 1, alpha: 0 }] });
-/** A flash at the start of every period. */
-export const flash = (part: string, period: number): Track => ({
-  part, period, keys: [{ t: 0, alpha: 1, scale: 1.1 }, { t: 0.2, alpha: 0, scale: 0.8 }, { t: 1, alpha: 0 }],
-});
-/** Flickers on and off quickly (flames). */
-export const flicker = (part: string, period = 0.2): Track => ({
-  part, period, keys: [{ t: 0, alpha: 1, scale: 1 }, { t: 0.5, alpha: 0.75, scale: 0.9 }, { t: 1, alpha: 1, scale: 1 }],
-});
-/** Puffs rising and drifting back from a stack. */
-export const steam = (n: number, period = 1.6, to: readonly [number, number] = [-0.25, -0.5], prefix = 'steam'): Track[] =>
-  Array.from({ length: n }, (_, i): Track => ({
-    part: `${prefix}${i}`, period: r2(period * (1 + i * 0.21)),
-    keys: [{ t: 0, dx: 0, dy: 0, scale: 0.4, alpha: 0.9 }, { t: 1, dx: clamp(to[0]), dy: clamp(to[1]), scale: 1.8, alpha: 0 }],
-  }));
 // --- sounds (tiny synth recipes) -----------------------------------------------------
 export const S = {
   sling: [

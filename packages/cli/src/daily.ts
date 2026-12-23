@@ -149,7 +149,7 @@ async function recipients(api: string, secret: string, handles: string[]): Promi
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-const RACE_ICON: Record<string, string> = { bears: '🐻', fish: '🐟', bugs: '🐞', birds: '🐦', plants: '🌱' };
+const RACE_ICON: Record<string, string> = { bears: '🐻', fish: '🐟', bugs: '🐞', birds: '🐦', plants: '🌱', polar: '🐧', nocturnals: '🦇', monsters: '🦖', mecha: '🤖', druids: '🦌', glitches: '👾' };
 const EVENT_ICON: Record<ReplayMilestone['kind'], string> = { expand: '🏠', tech: '🔬', battle: '⚔️', base_lost: '🔥', gg: '💀' };
 const RANK: Record<ReplayMilestone['kind'], number> = { tech: 1, expand: 2, battle: 3, base_lost: 4, gg: 5 };
 const COLS = 24;

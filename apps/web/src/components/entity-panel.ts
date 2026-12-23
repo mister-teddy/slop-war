@@ -125,6 +125,7 @@ export function entityInfo(d: EntityDef, look: EntityLookup = registered, ...ext
       ...d.attrs.map((a) => h('span', { class: 'mchip' }, a.toUpperCase())),
       d.detector ? h('span', { class: 'mchip good' }, 'DETECTOR') : null,
       d.cloaked ? h('span', { class: 'mchip warn' }, 'CLOAKED') : null,
+      d.openBack ? h('span', { class: 'mchip warn' }, `OPEN BACK +${Math.round(d.openBack * 100)}%`) : null,
       d.cargo ? h('span', { class: 'mchip' }, `CARGO ${d.cargo}`) : null,
     ),
     reqNames.length ? h('div', { class: 'man-link-line' }, h('span', { class: 'muted' }, 'Requires: '), reqNames.join(', ')) : null,

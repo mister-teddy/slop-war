@@ -35,7 +35,11 @@ interface Comp {
 
 interface Prof {
   eggs: boolean;
+  /** an unfinished building waits for a worker */
   construct: boolean;
+  /** cheapest first; `freeHeroes`: no tech level needed for the next one */
+  heroes: string[];
+  freeHeroes: boolean;
   worker: string;
   hall: string;
   supply: string;
@@ -49,7 +53,7 @@ interface Prof {
   research: string[];
   researchB: string[];
   defense: string;
-  defenses: string[];
+  detectors: string[];
   detectorUnit: string;
   /** sources (one: morph, several: merge) -> unit they become */
   growth: [string[], string][];
@@ -124,6 +128,12 @@ interface Mem {
   bad: Record<string, number>;
   modeIdle: Record<string, number>;
   badTiles: Record<string, number>;
+  /** building type -> tick the search for a spot last came back empty */
+  noSpot: Record<string, { tick: number; passes: number } | undefined>;
+  /** nobody can walk to the enemy: only flyers attack */
+  sky: boolean;
+  /** creep camp the army is clearing, or -1 */
+  camp: number;
   expandBase: number;
   expandAt: number;
   defStart: number;
@@ -136,6 +146,8 @@ interface Snap {
   builtHalls: B[];
   workers: U[];
   army: U[];
+  /** buildings that got up */
+  walkers: U[];
   armySupply: number;
   unitCount: Record<string, number>;
   bCount: Record<string, number>;
@@ -203,6 +215,19 @@ const dist = (a: Vec2, b: Vec2): number => Math.sqrt(d2(a, b));
 const sourcesOf = (u: UnitDataView): string[] => (u.morphFrom ? [u.morphFrom] : u.mergeFrom ? [...u.mergeFrom] : []);
 const grown = (u: UnitDataView | undefined): boolean => !!u && sourcesOf(u).length > 0;
 
+/** Share of its price a fallen hero costs to train again. */
+const REVIVE = 0.6;
+/** Army worth that clears a creep camp with few losses, by size. */
+const CAMP_WORTH = { small: 650, medium: 1400, large: 2800 } as const;
+/** Tiles out of the way that still count as passing a camp: guards come at anyone within 6 tiles of their posts. */
+const DETOUR = 20;
+/** Supply before the hero building: earlier, it costs more workers than the hero is worth. */
+const ALTAR_AT = 30;
+/** Supply for a second first production building. */
+const SECOND_AT = 26;
+/** Guards within this many tiles (squared) of a base keep us from settling it. */
+const GUARDED = 144;
+
 // ------------------------------------------------------------------ profile from data
 
 function buildProfile(ctx: Ctx): Prof | null {
@@ -254,13 +279,13 @@ function buildProfile(ctx: Ctx): Prof | null {
   let detectorUnit = '';
   let detTier = 9;
   for (const u of allU) {
+    const on = u.abilities.find((a) => isMode(a) && ctx.data.ability(a)?.mode !== 'base');
+    const off = u.abilities.find((a) => ctx.data.ability(a)?.mode === 'base');
+    if (on && off) toggles[u.type] = [on, off];
     if (u.worker) continue;
     if (!u.trainable && !grown(u)) continue;
     needs[u.type] = needsOf(u, {}, 0);
     if (grown(u)) growth.push([sourcesOf(u), u.type]);
-    const on = u.abilities.find((a) => isMode(a) && ctx.data.ability(a)?.mode !== 'base');
-    const off = u.abilities.find((a) => ctx.data.ability(a)?.mode === 'base');
-    if (on && off) toggles[u.type] = [on, off];
     spells[u.type] = u.abilities.filter((a) => !isMode(a) && a !== 'gather' && a !== 'return' && a !== 'repair' && a !== 'build');
     const armed = u.weapons.length > 0 || u.modes.some((md) => md.weapons.length > 0);
     if (u.detector && !armed) {
@@ -275,19 +300,21 @@ function buildProfile(ctx: Ctx): Prof | null {
     if (!armed) e.max = 3;
     if (u.weapons.some((w) => w.suicide)) e.max = 12;
     if (u.limit) e.max = Math.min(e.max, u.limit);
+    if (u.hero) e.max = 1;
     if (u.attributes.indexOf('massive') >= 0 && u.supply >= 8) e.max = 1;
     comp.push(e);
   }
   // core units: the most cost-efficient fighters, plus the best anti-air
   const mix: Mix = { air: 0.2, armored: 0.35, light: 0.4 };
-  let bestEff = 0;
+  /** by tier: a late bargain says nothing about what to field until then */
+  const bestEff = [0, 0, 0, 0];
   let bestAA = '';
   let bestAAEff = 0;
   for (const c of comp) {
     const u = unitByKey[c.unit];
     if (!u || c.support) continue;
     const ef = unitEff(ctx, u, mix);
-    if (ef.eff > bestEff) bestEff = ef.eff;
+    for (let t = c.tier; t < bestEff.length; t++) if (ef.eff > bestEff[t]!) bestEff[t] = ef.eff;
     if (ef.air > 0 && ef.eff > bestAAEff) {
       bestAAEff = ef.eff;
       bestAA = c.unit;
@@ -296,7 +323,7 @@ function buildProfile(ctx: Ctx): Prof | null {
   for (const c of comp) {
     const u = unitByKey[c.unit];
     if (!u) continue;
-    c.core = c.unit === bestAA || (!c.support && unitEff(ctx, u, mix).eff >= bestEff * 0.3);
+    c.core = u.hero || c.unit === bestAA || (!c.support && unitEff(ctx, u, mix).eff >= bestEff[c.tier]! * (c.tier === 1 ? 0.3 : 0.45));
   }
 
   const techs = allB.filter((b) => b.role === 'tech').sort((a, b) => a.minerals + a.gas - (b.minerals + b.gas) || (a.type < b.type ? -1 : 1));
@@ -310,8 +337,8 @@ function buildProfile(ctx: Ctx): Prof | null {
   const t1 = comp
     .filter((c) => c.tier === 1 && c.core && !grown(unitByKey[c.unit]) && (unitByKey[c.unit]?.weapons ?? []).some((w) => w.targets !== 'air'))
     .sort((a, b) => effOf(b.unit) - effOf(a.unit) || (a.unit < b.unit ? -1 : 1));
-  // the first production building must be buildable straight away (needs nothing but the townhall)
-  const openNow = (b: string): boolean => (bd(b)?.requires ?? []).every((r) => !!bd(r)?.townhall);
+  // the first production building must be buildable straight away (needs nothing but the townhall and the first supply)
+  const openNow = (b: string): boolean => (bd(b)?.requires ?? []).every((r) => !!bd(r)?.townhall || r === race.supplyBuilding);
   for (const c of t1) {
     const u = unitByKey[c.unit];
     if (!u) continue;
@@ -341,11 +368,13 @@ function buildProfile(ctx: Ctx): Prof | null {
     defs.filter((b) => b.gas === 0 && b.minerals >= 120).sort((a, b) => a.minerals - b.minerals)[0]?.type ??
     defs.sort((a, b) => a.minerals - b.minerals)[0]?.type ??
     '';
-  const defenses = defs.filter((b) => b.minerals <= 260).map((b) => b.type);
+  const detectors = defs.filter((b) => b.detector && b.minerals <= 260).map((b) => b.type);
 
   return {
     eggs,
-    construct: race.mechanics.build === 'construct',
+    construct: race.mechanics.build === 'construct' || race.mechanics.build === 'crew',
+    heroes: comp.filter((c) => unitByKey[c.unit]?.hero).map((c) => c.unit).sort((a, b) => cost(unitByKey[a]) - cost(unitByKey[b]) || (a < b ? -1 : 1)),
+    freeHeroes: race.mechanics.heroes === 'free',
     worker: race.worker,
     hall: race.townhall,
     supply: race.supplyBuilding ?? '',
@@ -359,7 +388,7 @@ function buildProfile(ctx: Ctx): Prof | null {
     research,
     researchB,
     defense,
-    defenses,
+    detectors,
     detectorUnit,
     growth,
     upgradeOf,
@@ -389,8 +418,8 @@ function unitDps(u: UnitDataView, mix: Mix): { ground: number; air: number } {
       const hit = Math.max(0.5, w.damage + bonus - 1);
       let dps = w.suicide ? hit * w.hits * 0.35 : (hit * w.hits) / Math.max(0.1, w.cooldown);
       dps *= 1 + 0.6 * w.splashRadius;
-      if (w.range <= 1) dps *= 0.75;
-      else if (w.range >= 5) dps *= 1.1;
+      if (w.range <= 1) dps *= 0.6;
+      else if (w.range >= 5) dps *= 1.15;
       if (w.targets !== 'air') g += dps;
       if (w.targets !== 'ground') a += dps;
     }
@@ -428,16 +457,21 @@ function cost(u: { minerals: number; gas: number } | undefined): number {
   return u ? u.minerals + u.gas : 1e9;
 }
 
-function makeOpening(p: Prof): Step[] {
+function makeOpening(ctx: Ctx, p: Prof): Step[] {
   const op: Step[] = [];
   const step = (s: number, id: string): void => {
     if (id) op.push({ s, build: id });
   };
+  // one hall alone can't replace the workers its buildings use up
+  const hallFirst = !p.eggs && ctx.data.race()?.mechanics.build === 'morph';
+  if (hallFirst) op.push({ s: 15, expand: true });
   step(15, p.firstProd);
   step(16, p.gas);
-  op.push({ s: p.eggs ? 17 : 19, expand: true });
+  if (!hallFirst) op.push({ s: p.eggs ? 17 : 19, expand: true });
+  const altar = p.heroes.length ? ctx.data.unit(p.heroes[0]!)?.from[0] ?? '' : '';
   step(21, p.gas);
   step(26, p.tech2);
+  if (altar !== p.firstProd) step(ALTAR_AT, altar);
   op.push({ s: 42, expand: true });
   step(66, p.tech3);
   op.push({ s: 80, expand: true });
@@ -452,7 +486,7 @@ function initMem(ctx: Ctx, lv: Level): Mem | null {
   const m: Mem = {
     v: 1,
     prof,
-    op: makeOpening(prof),
+    op: makeOpening(ctx, prof),
     step: 0,
     state: 'gather',
     attackSupply: lv.attackSupply,
@@ -481,6 +515,9 @@ function initMem(ctx: Ctx, lv: Level): Mem | null {
     bad: {},
     modeIdle: {},
     badTiles: {},
+    noSpot: {},
+    sky: false,
+    camp: -1,
     expandBase: -1,
     expandAt: 0,
     defStart: 0,
@@ -528,6 +565,7 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
   const builtHalls: B[] = [];
   const workers: U[] = [];
   const army: U[] = [];
+  const walkers: U[] = [];
   const unitCount: Record<string, number> = {};
   const bCount: Record<string, number> = {};
   const bDone: Record<string, number> = {};
@@ -573,9 +611,13 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
       }
       continue;
     }
-    if (p.needs[u.type] !== undefined || u.detector) {
+    if (u.rootsAs) {
+      walkers.push(u);
+      inc(bCount, u.rootsAs);
+      if (m.state === 'attack' && ctx.data.building(u.rootsAs)?.role === 'defense') army.push(u);
+    } else if (p.needs[u.type] !== undefined || u.detector) {
       army.push(u);
-      armySupply += unitData(u.type)?.supply ?? 1;
+      if (!m.sky || u.air) armySupply += unitData(u.type)?.supply ?? 1;
     } else {
       const d = unitData(u.type);
       if (d && d.weapons.length && d.summonedBy.length) army.push(u);
@@ -615,6 +657,7 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
     builtHalls,
     workers,
     army,
+    walkers,
     armySupply,
     unitCount,
     bCount,
@@ -698,7 +741,7 @@ function observe(ctx: Ctx, m: Mem, s: Snap): void {
   for (const ev of ctx.events) {
     if (ev.kind !== 'unitLost' || ev.isBuilding) continue;
     let near = false;
-    for (const e of ctx.enemies) if (d2(e, ev) < 121) near = true;
+    for (const e of [...ctx.enemies, ...ctx.wild]) if (d2(e, ev) < 121) near = true;
     if (!near && ctx.time > 240) m.ghostHits++;
   }
   if (m.ghostHits >= 3) m.cloakSeen = true;
@@ -849,7 +892,7 @@ function economy(ctx: Ctx, m: Mem, s: Snap): void {
     const target = workerTarget(ctx, s, ps);
     let total = s.workers.length + (s.unitCount[p.worker] ?? 0) - countType(s.workers, p.worker);
     const wd = ctx.data.unit(p.worker);
-    const needArmy = s.lv.armyFirst && ctx.time > 240 && total >= 16 && (s.armySupply < total * 0.45 || s.armySupply < m.enemyArmy * 0.8);
+    const needArmy = s.lv.armyFirst && ctx.time > 240 && total >= 14 * s.builtHalls.length && shortOfArmy(ctx, m, s, total * 25);
     if (needArmy && s.minerals < 400) total = target;
     for (const h of s.builtHalls) {
       if (total >= target) break;
@@ -871,6 +914,13 @@ function economy(ctx: Ctx, m: Mem, s: Snap): void {
       if (w) w.repair(b);
     }
   }
+}
+
+/** Fighters are worth less than `floor`, or clearly less than what the enemy has. Supply says little: some races pack more into it. */
+function shortOfArmy(ctx: Ctx, m: Mem, s: Snap, floor: number): boolean {
+  let worth = 0;
+  for (const u of s.army) worth += ownValue(ctx, u);
+  return worth < Math.max(floor, m.enemyValue * 0.8);
 }
 
 function countType(us: readonly U[], t: string): number {
@@ -905,7 +955,13 @@ function inKeepOut(s: Snap, tx: number, ty: number, w: number, h: number): boole
 
 function findSpot(ctx: Ctx, m: Mem, s: Snap, bd: BuildingDataView, defensive: boolean): Pt | null {
   const main = s.main ?? s.builtHalls[0];
-  if (!main) return null;
+  const last = m.noSpot[bd.type];
+  const tried = last && ctx.tick - last.tick < 200 ? last : { tick: ctx.tick, passes: 0 };
+  // strict keeps power buildings apart so their fields cover more ground
+  const pass = (['strict', 'roomy', 'tight'] as const)[tried.passes];
+  if (!main || !pass) return null;
+  // one pass a step, noted before it runs: a search that runs out of fuel must not start over
+  m.noSpot[bd.type] = { tick: tried.tick, passes: tried.passes + 1 };
   const anchors: Pt[] = [];
   const away = awayFromMinerals(ctx, main);
   if (defensive) {
@@ -927,13 +983,13 @@ function findSpot(ctx: Ctx, m: Mem, s: Snap, bd: BuildingDataView, defensive: bo
   const powerSpots: Pt[] = [];
   if (bd.powerRadius > 0) for (const b of ctx.buildings) if ((ctx.data.building(b.type)?.powerRadius ?? 0) > 0) powerSpots.push(b);
   const [w, h] = bd.size;
-  for (const strict of [true, false]) {
-    // strict keeps power buildings apart so their fields cover more ground
-    const accept = (p: Vec2): boolean =>
-      !inKeepOut(s, p.x, p.y, w, h) && m.badTiles[p.x + ',' + p.y] === undefined && !(strict && powerSpots.some((q) => d2(q, { x: p.x + w / 2, y: p.y + h / 2 }) < 25));
-    for (const a of anchors.slice(0, 6)) {
-      const spot = ctx.map.findPlacement(bd.type, a, strict ? 9 : 12, accept);
-      if (spot) return spot;
+  const accept = (p: Vec2): boolean =>
+    !inKeepOut(s, p.x, p.y, w, h) && m.badTiles[p.x + ',' + p.y] === undefined && !(pass === 'strict' && powerSpots.some((q) => d2(q, { x: p.x + w / 2, y: p.y + h / 2 }) < 25));
+  for (const a of anchors.slice(0, 6)) {
+    const spot = ctx.map.findPlacement(bd.type, a, pass === 'strict' ? 9 : 12, accept, pass === 'tight' ? 1 : 2);
+    if (spot) {
+      delete m.noSpot[bd.type];
+      return spot;
     }
   }
   return null;
@@ -998,13 +1054,28 @@ function obtain(ctx: Ctx, m: Mem, s: Snap, id: string): boolean {
 // ------------------------------------------------------------------ expansion
 
 function baseTaken(ctx: Ctx, m: Mem, b: Pt): boolean {
-  for (const h of ctx.buildings) if (d2(h, b) < 25) return true;
+  for (const h of [...ctx.buildings, ...ctx.map.enemyStarts]) if (d2(h, b) < 25) return true;
   for (const k in m.enemyMem) {
     const e = m.enemyMem[k];
     if (e && d2(e, b) < 196) return true;
   }
   return false;
 }
+
+/** Creeps still guard this spot. */
+const guarded = (ctx: Ctx, b: Pt): boolean => ctx.map.camps.some((c) => !c.cleared && d2(c, b) < GUARDED);
+
+/** Bases we could settle, nearest first (indexes into `ctx.map.bases`). */
+function freeBases(ctx: Ctx, m: Mem): number[] {
+  const out: number[] = [];
+  ctx.map.bases.forEach((b, i) => {
+    if ((m.expandTries[String(i)] ?? 0) <= 40 && (m.baseDist[i] ?? 1e9) < 1e8 && !baseTaken(ctx, m, b)) out.push(i);
+  });
+  return out.sort((a, b) => (m.baseDist[a] ?? 1e9) - (m.baseDist[b] ?? 1e9) || a - b);
+}
+
+/** The nearest base we could settle right now. */
+const openBase = (ctx: Ctx, m: Mem): number | undefined => freeBases(ctx, m).find((i) => !guarded(ctx, ctx.map.bases[i]!));
 
 function expand(ctx: Ctx, m: Mem, s: Snap): boolean {
   const p = m.prof;
@@ -1020,16 +1091,7 @@ function expand(ctx: Ctx, m: Mem, s: Snap): boolean {
   const hd = ctx.data.building(p.hall);
   if (!hd || !afford(s, hd.minerals, 0)) return false;
   const bases = ctx.map.bases;
-  const order: number[] = [];
-  for (let i = 0; i < bases.length; i++) {
-    const b = bases[i];
-    if (!b || baseTaken(ctx, m, b)) continue;
-    if ((m.expandTries[String(i)] ?? 0) > 40) continue;
-    if ((m.baseDist[i] ?? 1e9) >= 1e8) continue;
-    order.push(i);
-  }
-  order.sort((a, b) => (m.baseDist[a] ?? 1e9) - (m.baseDist[b] ?? 1e9) || a - b);
-  const i = order[0];
+  const i = openBase(ctx, m);
   if (i === undefined) return false;
   const b = bases[i];
   if (!b) return false;
@@ -1067,11 +1129,13 @@ function measureBases(ctx: Ctx, m: Mem): void {
   const b = ctx.map.bases[n];
   if (!b) return;
   const start = ctx.me.startPos;
+  const es = ctx.map.enemyStarts[0];
+  if (n === 0 && es) m.sky = ctx.map.pathDistance({ x: start.x, y: start.y + 3.5 }, { x: es.x, y: es.y + 3.5 }) === null;
   let d: number | null = dist(start, b);
   if (d > 2) {
     const pd = ctx.map.pathDistance({ x: start.x, y: start.y + 3.5 }, { x: b.x, y: b.y + 3.5 });
     d = pd ?? ctx.map.pathDistance({ x: start.x + 3.5, y: start.y }, { x: b.x + 3.5, y: b.y });
-    if (d === null) d = dist(start, b) * 1.6;
+    if (d === null) d = m.sky ? 1e9 : dist(start, b) * 1.6;
   }
   m.baseDist.push(d);
 }
@@ -1091,8 +1155,8 @@ function supply(ctx: Ctx, m: Mem, s: Snap): void {
 
 // ------------------------------------------------------------------ build order & macro
 
-function targetTier(ctx: Ctx, s: Snap): number {
-  const sup = ctx.me.supplyUsed / s.lv.slow;
+function targetTier(ctx: Ctx, s: Snap, sky: boolean): number {
+  const sup = (ctx.me.supplyUsed * (sky ? 1.5 : 1)) / s.lv.slow;
   const t = ctx.time / s.lv.slow;
   if (sup >= 70 || t > 660) return 3;
   if (sup >= 26 || t > 330) return 2;
@@ -1108,7 +1172,7 @@ function doStep(ctx: Ctx, m: Mem, s: Snap, st: Step, idx: number): 'done' | 'wai
   if (st.expand) {
     let wanted = 1;
     for (let i = 0; i <= idx; i++) if (m.op[i]?.expand) wanted++;
-    if (s.halls.length >= wanted || s.halls.length >= s.lv.maxBases || used < s.lv.expandSupply) return 'done';
+    if (s.halls.length >= wanted || s.halls.length >= s.lv.maxBases || used < s.lv.expandSupply || openBase(ctx, m) === undefined) return 'done';
     expand(ctx, m, s);
     return used > st.s + 14 ? 'done' : 'wait';
   }
@@ -1149,11 +1213,7 @@ function wantExpand(ctx: Ctx, m: Mem, s: Snap): boolean {
   let active = 0;
   for (const h of s.halls) if (!h.built || mineralsNear(ctx, h) >= 4) active++;
   if (active >= want) return false;
-  for (let i = 0; i < ctx.map.bases.length; i++) {
-    const b = ctx.map.bases[i];
-    if (b && !baseTaken(ctx, m, b) && (m.expandTries[String(i)] ?? 0) <= 40) return true;
-  }
-  return false;
+  return openBase(ctx, m) !== undefined;
 }
 
 function reserve(ctx: Ctx, m: Mem, s: Snap): { m: number; g: number } {
@@ -1184,14 +1244,14 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
     const want = Math.min(s.builtHalls.length * 2, 1 + Math.floor(s.workers.length / 14));
     if (refs < want && freeGeyser(ctx, s) && buildStructure(ctx, m, s, p.gas)) return;
   }
-  const tier = targetTier(ctx, s);
+  const tier = targetTier(ctx, s, m.sky);
   const used = ctx.me.supplyUsed;
   const wanted: string[] = [];
   const add = (b: string): void => {
     if (b && wanted.indexOf(b) < 0) wanted.push(b);
   };
   for (const c of p.comp) {
-    if (c.tier > tier || !c.core) continue;
+    if (c.tier > tier || !(m.sky ? ctx.data.unit(c.unit)?.air : c.core) || (used < ALTAR_AT && !p.freeHeroes && p.heroes.includes(c.unit))) continue;
     for (const b of p.needs[c.unit] ?? []) add(b);
   }
   if (tier >= 2) {
@@ -1205,21 +1265,25 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
     const db = ctx.data.building(b);
     return rank(a) - rank(b) || cost(da) - cost(db) || (a < b ? -1 : 1);
   });
+  // a second place for tier 1 fighters pays off before places that still wait for tier 2
+  const second = !p.eggs && !p.freeHeroes && used >= SECOND_AT && (s.bCount[p.firstProd] ?? 0) === 1;
   for (const id of order) {
-    if ((s.bCount[id] ?? 0) > 0) continue;
+    if ((s.bCount[id] ?? 0) > 0 || (second && p.producers.includes(id))) continue;
     if (obtain(ctx, m, s, id)) return;
   }
   // more production
   if (!p.eggs) {
-    const bank = s.minerals > 800 ? 1 + Math.floor((s.minerals - 800) / 600) : 0;
+    const bank = s.minerals > 500 ? 1 + Math.floor((s.minerals - 500) / 300) : 0;
     for (const id of p.producers) {
       if (wanted.indexOf(id) < 0) continue;
-      const th = p.producers.length === 1 ? [0, 18, 30, 46, 66, 90, 115, 140] : id === p.firstProd ? [0, 26, 40, 70, 110] : [0, 70, 120];
+      const th = p.producers.length === 1 ? [0, 18, 30, 46, 66, 90, 115, 140] : id === p.firstProd ? [0, SECOND_AT, 40, 70, 110] : [0, 70, 120];
       let want = 0;
       for (const t of th) if (used >= t) want++;
       want = Math.max(1, Math.round(want * s.lv.prodScale)) + (id === p.firstProd ? bank : 0);
       const bd = ctx.data.building(id);
       if (!bd) continue;
+      // one of each hero: a few places to train them will do
+      if (bd.trains.every((u) => ctx.data.unit(u)?.hero)) want = Math.min(want, Math.ceil(bd.trains.length / 3));
       if ((s.bCount[id] ?? 0) < Math.min(10, want) && techMet(ctx, bd.requires) && s.minerals >= bd.minerals) {
         if (buildStructure(ctx, m, s, id)) return;
       }
@@ -1262,7 +1326,7 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
     if (p.detectorUnit) {
       for (const r of p.needs[p.detectorUnit] ?? []) if ((s.bCount[r] ?? 0) === 0 && obtain(ctx, m, s, r)) return;
     } else {
-      for (const d of p.defenses) {
+      for (const d of p.detectors) {
         const bd = ctx.data.building(d);
         if (!bd) continue;
         if ((s.bCount[d] ?? 0) >= Math.min(3, s.halls.length)) continue;
@@ -1301,12 +1365,46 @@ function researchStep(ctx: Ctx, m: Mem, s: Snap): void {
 
 // ------------------------------------------------------------------ production
 
+const FLYERS: Mix = { air: 1, armored: 0.35, light: 0.4 };
+
+/** Train the next hero (the most experienced of the fallen first); hold its price while a building waits for it. */
+function trainHeroes(ctx: Ctx, m: Mem, s: Snap): void {
+  const p = m.prof;
+  const next = p.heroes
+    .filter((h) => !s.unitCount[h] && (!m.sky || !!ctx.data.unit(h)?.air))
+    .sort((a, b) => (ctx.me.fallen[b] ?? 0) - (ctx.me.fallen[a] ?? 0));
+  let room = p.freeHeroes ? next.length : ctx.me.techLevel - p.heroes.filter((h) => s.unitCount[h]).length;
+  for (const b of ctx.buildings) {
+    if (room <= 0 || !next.length) return;
+    if (!b.built || !b.powered || (p.eggs ? !b.eggs : b.queue.length)) continue;
+    const trains = ctx.data.building(b.type)?.trains ?? [];
+    const i = next.findIndex((h) => trains.indexOf(h) >= 0 && techMet(ctx, ctx.data.unit(h)?.requires ?? []));
+    const d = ctx.data.unit(next[i] ?? '');
+    if (!d || ctx.me.supplyUsed + d.supply > ctx.me.supplyMax) continue;
+    const k = ctx.me.fallen[d.type] ? REVIVE : 1;
+    if (!afford(s, d.minerals * k, d.gas * k)) {
+      if (m.state !== 'defend' || p.freeHeroes) spend(s, d.minerals * k, d.gas * k);
+      return;
+    }
+    b.train(d.type);
+    spend(s, d.minerals * k, d.gas * k);
+    s.unitCount[d.type] = 1;
+    s.armySupply += d.supply;
+    next.splice(i, 1);
+    room--;
+  }
+}
+
 function pickUnit(ctx: Ctx, m: Mem, s: Snap, options: readonly string[]): string | null {
   const p = m.prof;
+  let onFoot = 0;
+  if (m.sky) for (const u of s.army) if (!u.air) onFoot += ctx.data.unit(u.type)?.supply ?? 0;
   const avail: Comp[] = [];
   for (const c of p.comp) {
     const u = ctx.data.unit(c.unit);
-    if (!u || grown(u) || !techMet(ctx, u.requires)) continue;
+    if (!u || u.hero || grown(u) || !techMet(ctx, u.requires)) continue;
+    // where only flyers can attack, the rest is there to shoot theirs down
+    if (m.sky && !u.air && (c.support || onFoot >= m.enemyAir || unitDps(u, FLYERS).air <= 0)) continue;
     if (!p.eggs && !u.from.some((b) => techHas(ctx, b))) continue;
     if ((m.bad['u:' + c.unit] ?? 0) > 6) continue;
     avail.push(c);
@@ -1354,7 +1452,9 @@ function pickUnit(ctx: Ctx, m: Mem, s: Snap, options: readonly string[]): string
     }
   }
   const det = p.detectorUnit;
-  if (det && m.cloakSeen && options.indexOf(det) >= 0 && (s.unitCount[det] ?? 0) < 2) {
+  // some detectors are also half of a merge: have one ready for it
+  const mate = p.growth.some(([from, to]) => from.length > 1 && from.indexOf(det) >= 0 && techMet(ctx, p.needs[to] ?? []) && from.every((x) => x === det || s.unitCount[x]));
+  if (det && options.indexOf(det) >= 0 && (s.unitCount[det] ?? 0) < scouts(m) + (mate ? 1 : 0)) {
     const dd = ctx.data.unit(det);
     if (dd && techMet(ctx, dd.requires) && (p.eggs || dd.from.some((b) => techHas(ctx, b)))) return det;
   }
@@ -1444,8 +1544,7 @@ function eggProduction(ctx: Ctx, m: Mem, s: Snap): void {
       wd &&
       workers < target &&
       (!threatened || workers < 16) &&
-      (!s.lv.armyFirst || s.armySupply > workers * (ctx.time > 300 ? 0.6 : 0.35) || workers < 20) &&
-      (s.armySupply >= m.enemyArmy * 0.8 || workers < 20);
+      (workers < 20 || !shortOfArmy(ctx, m, s, s.lv.armyFirst ? workers * (ctx.time > 300 ? 35 : 20) : 0));
     if (wantWorker && wd) {
       if (s.minerals + s.held < wd.minerals) return;
       if (!hatch(p.worker)) return;
@@ -1485,6 +1584,9 @@ function eggProduction(ctx: Ctx, m: Mem, s: Snap): void {
   }
 }
 
+/** Detectors to keep around. */
+const scouts = (m: Mem): number => (m.cloakSeen ? 2 : 0);
+
 function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
   for (const [from, to] of m.prof.growth) {
     const c = m.prof.comp.find((x) => x.unit === to);
@@ -1494,6 +1596,7 @@ function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
     const have = s.unitCount[to] ?? 0;
     if (have >= c.max) continue;
     if (from.length > 1) {
+      if (from.indexOf(m.prof.detectorUnit) >= 0 && (s.unitCount[m.prof.detectorUnit] ?? 0) <= scouts(m)) continue;
       if (mergeUnits(ctx, s, from, to, have)) {
         spend(s, d.minerals, d.gas);
         s.unitCount[to] = have + 1;
@@ -1607,7 +1710,12 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
     threat += e.worker ? 0.5 : enemySupply(ctx, e);
     threatVal += foeValue(ctx, e);
   }
-  const army = s.army.filter((u) => mobile(m, u) && u.id !== m.peekId);
+  // badly hurt heroes walk home and stay until they have healed
+  const home = s.main ?? s.gatherPt;
+  const hurt = s.army.filter((u) => u.hero && mobile(m, u) && u.hp < u.maxHp * (m.state !== 'defend' && d2(u, home) < 100 ? 0.75 : 0.35));
+  const away = hurt.filter((u) => u.idle ? d2(u, home) > 49 : u.order.kind !== 'move');
+  if (away.length) ctx.act.move(away, home);
+  let army = s.army.filter((u) => mobile(m, u) && u.id !== m.peekId && !hurt.includes(u));
   if (tn > 0 && (m.state !== 'attack' || threat > s.armySupply * 0.4)) {
     if (m.state === 'attack') m.attackSupply += 6;
     if (m.state !== 'defend') {
@@ -1639,19 +1747,23 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
     if (s.lv.pull && s.armySupply < threat * 0.5 && threat >= 3 && ctx.tick % 40 < 4) {
       const pull = s.workers.filter((w) => isFree(m, w) && d2(w, tp) < 144).slice(0, Math.ceil(threat * 2));
       if (pull.length) ctx.act.amove(pull, tp);
+      for (const w of pull) arm(m, w, true);
     }
     return;
   }
+  if (m.sky) army = army.filter((u) => u.air);
   let mineV = 0;
   for (const u of army) mineV += ownValue(ctx, u);
   const maxed = ctx.me.supplyUsed >= 180;
   if (m.state === 'defend') {
     m.state = 'gather';
-    // held the line: strike back while they rebuild
-    if (ctx.time >= s.lv.firstAttack && s.armySupply >= 16 && mineV >= m.enemyValue * 1.3 + 200) startAttack(ctx, m, s);
+    // held the line against an army, not a scout: strike back while they rebuild
+    const beaten = m.defPeak >= Math.max(8, m.defStart * 0.5);
+    if (beaten && ctx.time >= s.lv.firstAttack && s.armySupply >= 16 && mineV >= m.enemyValue * 1.6 + 400) startAttack(ctx, m, s);
     else if (army.length) ctx.act.move(army, s.gatherPt);
     const back = s.workers.filter((w) => w.order.kind === 'amove');
     if (back.length) ctx.act.stop(back);
+    for (const w of s.workers) arm(m, w, false);
     return;
   }
   const c0 = centroid(army);
@@ -1665,8 +1777,6 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
       }
       return;
     }
-    const idle = army.filter((u) => u.idle && d2(u, s.gatherPt) > 49);
-    if (idle.length) ctx.act.amove(idle, s.gatherPt);
     // an enemy army we have not seen lately is assumed about as big as ours
     const known = m.foesSeen > 0 && ctx.tick - m.foesSeen < 1200;
     const foeV = known ? m.enemyValue : Math.max(m.enemyValue, mineV * 0.9);
@@ -1674,6 +1784,11 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
     const big = s.armySupply >= m.attackSupply && (!s.lv.cautious || mineV >= foeV * 1.05);
     const rested = ctx.tick - m.retreatAt > 400;
     if ((ctx.time >= s.lv.firstAttack && rested && (ahead || big)) || maxed) startAttack(ctx, m, s);
+    else if (!clearCamp(ctx, m, s, army.filter((u) => !ctx.data.unit(u.type)?.weapons.some((w) => w.suicide)), mineV)) {
+      const posted = takeBeacons(ctx, s, army);
+      const idle = army.filter((u) => u.idle && d2(u, s.gatherPt) > 49 && !posted.includes(u));
+      if (idle.length) ctx.act.amove(idle, s.gatherPt);
+    }
     return;
   }
   // attacking
@@ -1822,8 +1937,91 @@ function inContact(ctx: Ctx, army: readonly U[]): boolean {
   return false;
 }
 
+/** Workers with a fighting mode take it up, or go back to work. */
+function arm(m: Mem, w: U, fight: boolean): void {
+  const tg = m.prof.toggles[w.type];
+  if (tg && !!w.mode !== fight && !w.cooldowns[tg[fight ? 0 : 1]]) w.cast(tg[fight ? 0 : 1]);
+}
+
+/** Between attacks: the army clears creep camps on our side, the one that guards our next base first. */
+function clearCamp(ctx: Ctx, m: Mem, s: Snap, army: readonly U[], worth: number): boolean {
+  const camps = ctx.map.camps;
+  const cur = camps[m.camp];
+  if (cur && !cur.cleared && worth < CAMP_WORTH[cur.size] * 0.6) {
+    // going badly: walk away while there is something left
+    m.camp = -1;
+    m.retreatAt = ctx.tick;
+    ctx.act.move(army, s.gatherPt);
+    return true;
+  }
+  if (!cur || cur.cleared) {
+    m.camp = -1;
+    if (ctx.tick - m.retreatAt < 400 || ctx.tick % 40 >= 4 || !army.length) return false;
+    const home = s.main ?? ctx.me.startPos;
+    const from = walkableNear(ctx, centroid(army) ?? home);
+    const way = (a: Pt, b: Pt): number => (m.sky ? dist(a, b) : ctx.map.pathDistance(a, b) ?? 1e9);
+    const strong = m.sky ? [] : camps.filter((c) => !c.cleared && worth < CAMP_WORTH[c.size]);
+    const next = ctx.map.bases[freeBases(ctx, m)[0] ?? -1];
+    let best = 1e9;
+    camps.forEach((c, i) => {
+      if (c.cleared || worth < CAMP_WORTH[c.size] || dist(c, home) > dist(c, s.enemyStart)) return;
+      const d = way(from, c);
+      const score = d - (next && d2(c, next) < GUARDED ? 100 : 0);
+      if (score >= best || strong.some((o) => way(o, from) + way(o, c) <= d + DETOUR)) return;
+      best = score;
+      m.camp = i;
+    });
+  }
+  const camp = camps[m.camp];
+  if (!camp) return false;
+  if (ctx.tick - m.lastAmove >= 40) {
+    const send = army.filter((u) => u.order.kind !== 'attack' && (u.idle || d2(u, camp) > 25));
+    if (send.length) ctx.act.amove(send, walkableNear(ctx, camp));
+    m.lastAmove = ctx.tick;
+  }
+  return true;
+}
+
+/** Between attacks: three of the army go to each beacon on our half and stay until it is ours. Returns who is on it. */
+function takeBeacons(ctx: Ctx, s: Snap, army: readonly U[]): U[] {
+  const home = s.main ?? ctx.me.startPos;
+  const posted: U[] = [];
+  for (const b of ctx.map.beacons) {
+    if (b.holder === 'me' || b.holder === 'ally' || dist(b, home) > dist(b, s.enemyStart) * 1.1) continue;
+    const on = army.filter((u) => d2(u.idle ? u : { x: u.order.x ?? 0, y: u.order.y ?? 0 }, b) < 9);
+    if (on.length < 3 && ctx.tick % 40 < 4) {
+      const next = army.filter((u) => u.idle && !on.includes(u) && !posted.includes(u)).sort((p, q) => d2(p, b) - d2(q, b)).slice(0, 3 - on.length);
+      if (next.length) ctx.act.amove(next, b);
+      on.push(...next);
+    }
+    posted.push(...on);
+  }
+  return posted;
+}
+
+/** Walking buildings: towers march with an attack, a hall without minerals moves on, and all settle again after. */
+function walkers(ctx: Ctx, m: Mem, s: Snap): void {
+  const base = ctx.map.bases[openBase(ctx, m) ?? -1];
+  for (const b of ctx.buildings) {
+    if (!b.built || b.queue.length || !ctx.data.building(b.type)?.uproot) continue;
+    if (b.role === 'defense' ? m.state === 'attack' && !m.sky : base && ctx.data.building(b.type)?.townhall && s.builtHalls.length > 1 && !mineralsNear(ctx, b)) b.uproot();
+  }
+  for (const u of s.walkers) {
+    const bd = ctx.data.building(u.rootsAs ?? '');
+    if (!bd || u.order.kind === 'root' || (m.state === 'attack' && bd.role === 'defense')) continue;
+    if (!bd.townhall) {
+      const spot = findSpot(ctx, m, s, bd, bd.role === 'defense');
+      if (spot) u.root(spot);
+    } else if (base) {
+      if (ctx.map.canPlace(bd.type, base.tx, base.ty)) u.root({ x: base.tx, y: base.ty });
+      else if (u.order.kind !== 'move') u.move(base);
+    }
+  }
+}
+
 function startAttack(ctx: Ctx, m: Mem, s: Snap): void {
   m.state = 'attack';
+  m.camp = -1;
   m.attackStrength = s.armySupply;
   m.target = pickTarget(ctx, m, s);
   m.lastAmove = -1000;
@@ -1941,8 +2139,9 @@ function engageIdle(ctx: Ctx, s: Snap, foes: readonly EnemyView[]): void {
 function micro(ctx: Ctx, m: Mem, s: Snap): void {
   let casts = 0;
   const foes = ctx.enemies.filter((e) => !e.isBuilding);
+  if (m.camp >= 0) foes.push(...ctx.wild);
   engageIdle(ctx, s, foes);
-  if (!ctx.enemies.length) {
+  if (!ctx.enemies.length && !foes.length) {
     // nothing in sight: pack up deployed units after a while
     for (const u of s.army) if (u.mode && m.prof.toggles[u.type]) modeIdleTick(ctx, m, s, u, false);
     return;
@@ -1953,7 +2152,7 @@ function micro(ctx: Ctx, m: Mem, s: Snap): void {
     if (casts >= Math.min(10, s.lv.apm * 2)) return;
     if (u.stunned || u.morphingTo || u.inside || dodged.has(u.id)) continue;
     const tg = m.prof.toggles[u.type];
-    if (tg) {
+    if (tg && !u.cooldowns[tg[u.mode ? 1 : 0]]) {
       const d = ctx.data.unit(u.type);
       const baseW = d?.weapons ?? [];
       const modeW = d?.modes.find((md) => md.key === ctx.data.ability(tg[0])?.mode)?.weapons ?? [];
@@ -2092,7 +2291,8 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
   const ab = ctx.data.ability(key);
   if (!ab) return false;
   if (ab.requires && ctx.me.upgrades.indexOf(ab.requires) < 0) return false;
-  if ((u.cooldowns[key] ?? 0) > 0 || u.energy < ab.energy) return false;
+  if ((u.cooldowns[key] ?? 0) > 0 || u.energy < ab.energy || (u.hero?.level ?? 1) < ab.level) return false;
+  if (ab.usesCorpses && !ctx.corpses.some((c) => d2(c, u) <= 16)) return false;
   // the engine already casts autocast abilities
   if (ab.autocast && u.autocast) return false;
   const reach = ab.range + 2;
@@ -2177,7 +2377,7 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
 // ------------------------------------------------------------------ scouting
 
 function scout(ctx: Ctx, m: Mem, s: Snap): void {
-  if (m.scoutDone) return;
+  if (m.scoutDone || m.sky) return;
   if (!m.scoutId) {
     if (ctx.me.supplyUsed < 15 || !ctx.map.enemyStarts.length || ctx.time > 300) return;
     const w = pickWorker(m, s, ctx.me.startPos);
@@ -2224,7 +2424,7 @@ function peek(ctx: Ctx, m: Mem, s: Snap): void {
   let best: U | undefined;
   let bs = -1e9;
   for (const u of s.army) {
-    if (!mobile(m, u)) continue;
+    if (!mobile(m, u) || u.hero || (m.sky && !u.air)) continue;
     const d = ctx.data.unit(u.type);
     const sc = u.speed * 100 - (d ? d.minerals + d.gas : 100);
     if (sc > bs) {
@@ -2302,7 +2502,9 @@ export function commander(lv: Level, meta: Pick<BotDef, 'id' | 'name' | 'desc' |
       const hold = reserve(ctx, m, s);
       spend(s, hold.m, hold.g);
       s.held = hold.m;
+      if (m.prof.heroes.length) trainHeroes(ctx, m, s);
       if (phase === 0) {
+        walkers(ctx, m, s);
         if (m.step >= 3 || s.minerals > 400) macro(ctx, m, s);
         if (m.prof.growth.length) growUnits(ctx, m, s);
       }

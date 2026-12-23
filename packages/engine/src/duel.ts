@@ -9,7 +9,7 @@
 
 import { planCast } from './systems/spells.ts';
 import { TICK_RATE, TILE } from './constants.ts';
-import { ABILITY_DEFS, DEFS, RACES, baseRaceIds } from './data/index.ts';
+import { ABILITY_DEFS, DEFS, baseRaceIds, raceFxOf, worthOf } from './data/index.ts';
 import type { EntityDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
 import { Game } from './game.ts';
@@ -77,7 +77,7 @@ export interface CounterMatrix {
 let cachedDuelMap: GameMap | null = null;
 export function duelArenaMap(): GameMap {
   if (cachedDuelMap) return cachedDuelMap;
-  const b = new MapBuilder('battle-lab', 'Battle Lab Arena', 56, 36, 'none', 'badlands', 29);
+  const b = new MapBuilder('battle-lab', 'Battle Lab Arena', 56, 36, 'none', 'tropic', 29);
   b.fillElev(0);
   b.base(5.5, 5.5, -2.3, { start: true });
   b.base(50.5, 30.5, 0.8, { start: true });
@@ -85,10 +85,9 @@ export function duelArenaMap(): GameMap {
   return cachedDuelMap;
 }
 
-/** Mineral-equivalent cost of an engine unit def (minerals + 1.5*gas). */
+/** Mineral-equivalent worth of a unit, for equal-budget fights. */
 export function unitMineralValue(d: EntityDef): number {
-  const raw = d.cost.m + d.cost.g * 1.5;
-  return Math.max(25, raw);
+  return Math.max(25, worthOf(d));
 }
 
 export function canUnitHit(attacker: EntityDef, target: EntityDef): boolean {
@@ -191,9 +190,10 @@ export function createDuelGame(spec: DuelSpec): LiveDuel {
       x: 28 * TILE,
       y: midY * TILE,
       r: 30 * TILE,
-      owner: team,
+      owner: -1,
       team,
-      t: 0,
+      fx: raceFxOf(undefined).cast,
+      t: DUEL_MAX_TICKS + 200,
       total: DUEL_MAX_TICKS + 200,
       src: 0,
       target: 0,

@@ -165,6 +165,8 @@ export const BOT_RUNTIME_JS = /* js */ `
   let _dataCatalog = null;
   // distance fields over the static terrain, by source tile (most recent last)
   let _distCache = [];
+  // standing trees by tile, as far as this seat knows
+  let _trees = new Set();
   let _reserve = null;
 
   function makeMapView(snap) {
@@ -173,6 +175,10 @@ export const BOT_RUNTIME_JS = /* js */ `
     const h = m.height;
     const dyn = snap.dynamicMap;
     const blockedSet = new Set(dyn.blocked);
+    if (dyn.felled.length) {
+      for (const k of dyn.felled) { _trees.delete(k); m.walkable[k] = 1; m.buildable[k] = 1; }
+      _distCache = [];
+    }
 
     function bitAt(words, tx, ty) {
       if (tx < 0 || ty < 0 || tx >= w || ty >= h) return false;
@@ -190,11 +196,27 @@ export const BOT_RUNTIME_JS = /* js */ `
     function hasGround(tx, ty) {
       return bitAt(dyn.groundWords, tx, ty);
     }
+    // tiles this seat can build on (1) or not (2), filled in as they are asked for
+    const open = new Uint8Array(w * h);
+    function isOpen(x, y) {
+      const k = y * w + x;
+      if (!open[k]) open[k] = m.buildable[k] && !blockedSet.has(k) && bitAt(dyn.expWords, x, y) ? 1 : 2;
+      return open[k] === 1;
+    }
+    // ground units in the way: visible enemies, own cocoons and morphing units
+    let _inTheWay = null;
+    function inTheWay() {
+      if (_inTheWay) return _inTheWay;
+      _inTheWay = snap.enemies.filter((e) => !e.isBuilding && !e.air).concat(snap.units.filter((u) => u.morphingTo && !u.air && !u.inside));
+      for (const e of snap.eggs) if (e.hatching) _inTheWay.push({ x: e.x, y: e.y, radius: 0.25 });
+      return _inTheWay;
+    }
     // Mirrors the engine's placement rules (systems/placement.ts) over what this seat knows.
     function canPlace(bType, tx, ty) {
       const b = _dataCatalog.building(bType, snap.me.race);
-      if (!b) return false;
-      tx = Math.round(tx); ty = Math.round(ty);
+      return !!b && fits(b, Math.round(tx), Math.round(ty));
+    }
+    function fits(b, tx, ty) {
       if (b.refinery) {
         for (let i = 0; i < snap.resources.length; i++) {
           const r = snap.resources[i];
@@ -207,8 +229,8 @@ export const BOT_RUNTIME_JS = /* js */ `
       let anyGround = false, allGround = true;
       for (let dy = 0; dy < bh; dy++) {
         for (let dx = 0; dx < bw; dx++) {
-          const x = tx + dx, y = ty + dy, idx = y * w + x;
-          if (!m.buildable[idx] || blockedSet.has(idx) || !bitAt(dyn.expWords, x, y)) return false;
+          const x = tx + dx, y = ty + dy;
+          if (!isOpen(x, y)) return false;
           if (hasGround(x, y)) anyGround = true; else allGround = false;
         }
       }
@@ -222,25 +244,22 @@ export const BOT_RUNTIME_JS = /* js */ `
         }
       }
       if (b.needsPower && !hasPower(tx + bw / 2, ty + bh / 2)) return false;
-      // ground units in the way: visible enemies, own cocoons and morphing units
-      const blockers = [];
-      for (let i = 0; i < snap.enemies.length; i++) { const e = snap.enemies[i]; if (!e.isBuilding && !e.air) blockers.push(e); }
-      for (let i = 0; i < snap.units.length; i++) { const u = snap.units[i]; if (u.morphingTo && !u.air && !u.inside) blockers.push(u); }
-      for (let i = 0; i < snap.eggs.length; i++) { const e = snap.eggs[i]; if (e.hatching) blockers.push({ x: e.x, y: e.y, radius: 0.25 }); }
-      for (let i = 0; i < blockers.length; i++) {
-        const u = blockers[i];
+      for (const u of inTheWay()) {
         const qx = _math.clamp(u.x, tx, tx + bw), qy = _math.clamp(u.y, ty, ty + bh);
         const dx = u.x - qx, dy = u.y - qy;
         if (dx * dx + dy * dy < u.radius * u.radius * 0.8) return false;
       }
       return true;
     }
-    // tiles within BUILDING_GAP of a building or an ordered site; built on first use, once per think
+    // how near each tile is to a building or an ordered site, 0 beyond BUILDING_GAP; built on first use, once per think
     let near = null;
     function markNear(k) {
       const x0 = k % w, y0 = (k - x0) / w;
       for (let y = Math.max(0, y0 - ${BUILDING_GAP}); y <= Math.min(h - 1, y0 + ${BUILDING_GAP}); y++)
-        for (let x = Math.max(0, x0 - ${BUILDING_GAP}); x <= Math.min(w - 1, x0 + ${BUILDING_GAP}); x++) near[y * w + x] = 1;
+        for (let x = Math.max(0, x0 - ${BUILDING_GAP}); x <= Math.min(w - 1, x0 + ${BUILDING_GAP}); x++) {
+          const n = ${BUILDING_GAP} + 1 - Math.max(Math.abs(x - x0), Math.abs(y - y0));
+          if (n > near[y * w + x]) near[y * w + x] = n;
+        }
     }
     const pending = [];
     function reserve(bType, tx, ty) {
@@ -252,13 +271,13 @@ export const BOT_RUNTIME_JS = /* js */ `
         else pending.push(k);
       }
     }
-    function spaced(bw, bh, tx, ty) {
+    function spaced(bw, bh, tx, ty, gap) {
       if (!near) {
         near = new Uint8Array(w * h);
         for (const k of blockedSet) markNear(k);
         for (const k of pending) markNear(k);
       }
-      for (let y = ty; y < ty + bh; y++) for (let x = tx; x < tx + bw; x++) if (near[y * w + x]) return false;
+      for (let y = ty; y < ty + bh; y++) for (let x = tx; x < tx + bw; x++) if (near[y * w + x] > ${BUILDING_GAP} - gap) return false;
       return true;
     }
     _reserve = reserve;
@@ -266,7 +285,7 @@ export const BOT_RUNTIME_JS = /* js */ `
       const o = snap.units[i].order;
       if (o && o.kind === 'build' && o.buildType) reserve(o.buildType, o.x, o.y);
     }
-    function findPlacement(bType, near, maxRadius, accept) {
+    function findPlacement(bType, near, maxRadius, accept, gap = ${BUILDING_GAP}) {
       const b = _dataCatalog.building(bType, snap.me.race);
       if (!b) return null;
       const origin = near || snap.me.startPos;
@@ -284,12 +303,11 @@ export const BOT_RUNTIME_JS = /* js */ `
       const cx = Math.round(origin.x - b.size[0] / 2);
       const cy = Math.round(origin.y - b.size[1] / 2);
       const lim = maxRadius || 16;
-      const ok = (x, y) => (!accept || accept({ x, y })) && spaced(b.size[0], b.size[1], x, y) && canPlace(bType, x, y);
+      const ok = (x, y) => spaced(b.size[0], b.size[1], x, y, gap) && fits(b, x, y) && (!accept || accept({ x, y }));
       if (ok(cx, cy)) return { x: cx, y: cy };
       for (let r = 1; r <= lim; r++) {
         for (let dy = -r; dy <= r; dy++) {
-          for (let dx = -r; dx <= r; dx++) {
-            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          for (let dx = -r; dx <= r; dx += Math.abs(dy) === r ? 1 : 2 * r) {
             if (ok(cx + dx, cy + dy)) return { x: cx + dx, y: cy + dy };
           }
         }
@@ -336,6 +354,9 @@ export const BOT_RUNTIME_JS = /* js */ `
       startLocations: m.startLocations,
       enemyStarts: m.enemyStarts,
       ramps: m.ramps,
+      camps: m.camps.map((c, i) => ({ ...c, cleared: dyn.cleared.includes(i) })),
+      beacons: m.beacons.map((b, i) => ({ ...b, holder: dyn.holders[i] })),
+      nights: m.nights,
       isRamp(tx, ty) {
         tx = Math.floor(tx); ty = Math.floor(ty);
         return tx >= 0 && ty >= 0 && tx < w && ty < h && m.ramp[ty * w + tx] === 1;
@@ -343,6 +364,10 @@ export const BOT_RUNTIME_JS = /* js */ `
       walkable(tx, ty) {
         tx = Math.floor(tx); ty = Math.floor(ty);
         return tx >= 0 && ty >= 0 && tx < w && ty < h && m.walkable[ty * w + tx] === 1;
+      },
+      tree(tx, ty) {
+        tx = Math.floor(tx); ty = Math.floor(ty);
+        return tx >= 0 && ty >= 0 && tx < w && ty < h && _trees.has(ty * w + tx);
       },
       buildable(tx, ty) {
         tx = Math.floor(tx); ty = Math.floor(ty);
@@ -393,6 +418,9 @@ export const BOT_RUNTIME_JS = /* js */ `
       load(units, carrier, opts) { queue.push({ c: 'load', ids: toIds(units), t: toId(carrier), ...(opts && opts.queue ? { q: true } : {}) }); },
       unload(carrier, pos, opts) { queue.push({ c: 'unload', ids: toIds(carrier), ...(pos ? { x: pos.x, y: pos.y } : {}), ...(opts && opts.queue ? { q: true } : {}) }); },
       setAutocast(units, on) { queue.push({ c: 'autocast', ids: toIds(units), on: !!on }); },
+      uproot(buildings) { queue.push({ c: 'uproot', ids: toIds(buildings) }); },
+      root(walker, tile, opts) { queue.push({ c: 'root', id: toId(walker), tx: tile.x, ty: tile.y, ...(opts && opts.queue ? { q: true } : {}) }); },
+      fell(units, tile, opts) { queue.push({ c: 'fell', ids: toIds(units), tx: Math.floor(tile.x), ty: Math.floor(tile.y), ...(opts && opts.queue ? { q: true } : {}) }); },
       surrender() { queue.push({ c: 'surrender' }); },
     };
   }
@@ -412,6 +440,8 @@ export const BOT_RUNTIME_JS = /* js */ `
     u.load = (t, opts) => act.load([u.id], t, opts);
     u.unload = (pos, opts) => act.unload(u.id, pos, opts);
     u.setAutocast = (on) => act.setAutocast([u.id], on);
+    u.root = (tile, opts) => act.root(u.id, tile, opts);
+    u.fell = (tile, opts) => act.fell([u.id], tile, opts);
     u.cast = (ab, target, opts) => act.cast([u.id], ab, target, opts);
     return u;
   }
@@ -423,6 +453,7 @@ export const BOT_RUNTIME_JS = /* js */ `
     b.rally = (pos, t) => act.rally(b.id, pos, t);
     b.cancel = (slot) => act.cancel(b.id, slot);
     b.unload = () => act.unload(b.id);
+    b.uproot = () => act.uproot([b.id]);
     b.stop = () => act.stop([b.id]);
     b.cast = (ab, target, opts) => act.cast([b.id], ab, target, opts);
     return b;
@@ -441,6 +472,7 @@ export const BOT_RUNTIME_JS = /* js */ `
     _memory = {};
     _started = false;
     _distCache = [];
+    _trees = new Set(_static.map.trees);
     _dataCatalog = makeDataCatalog(_static.data, _static.race);
   };
 
@@ -459,6 +491,9 @@ export const BOT_RUNTIME_JS = /* js */ `
       buildings,
       eggs: snap.eggs,
       enemies: snap.enemies,
+      wild: snap.wild,
+      corpses: snap.corpses,
+      night: snap.night,
       resources: snap.resources,
       effects: snap.effects,
       map: makeMapView(snap),

@@ -1,5 +1,6 @@
 import './style.css';
-import { App } from './app/app.ts';
+import { App, type Entry } from './app/app.ts';
+import { ARENA_TABS } from './app/arena.ts';
 import { openMultiplayer as openLiveLobby } from './app/lobby.ts';
 import { saveSettings } from './app/settings.ts';
 import { installTooltips } from './app/tooltip.ts';
@@ -18,7 +19,7 @@ const q = new URLSearchParams(location.search);
 const authCb = consumeUrlAuthCallbacks();
 
 installTooltips();
-const app = new App(root);
+const app = new App(root, () => void route());
 
 if (q.get('server')) {
   app.settings.server = q.get('server')!;
@@ -33,20 +34,41 @@ if (q.get('api')) {
 (window as unknown as { slopwar: unknown; slopwarDefs: unknown }).slopwar = app;
 (window as unknown as { slopwarDefs: unknown }).slopwarDefs = DEFS;
 
-async function startRoute(): Promise<void> {
-  // 1. Resume mid-replay Take Control if the user just finished GitHub OAuth sign-in
+/** Resume mid-replay Take Control if the user just finished GitHub sign-in; else open the page the address names. */
+async function boot(): Promise<void> {
   const pending = authCb.signedIn ? consumePendingTakeover() : null;
   if (pending) {
     try {
       const rep = await app.arena.fetchReplay(pending.replayRef);
-      app.launchReplay(rep, pending.replayRef, { seekTick: pending.tick, promptTakeover: true, autoSeat: pending.seat });
+      await app.launchReplay(rep, pending.replayRef, { seekTick: pending.tick, promptTakeover: true, autoSeat: pending.seat });
       return;
     } catch {
       // fall through to normal start with notice
     }
   }
+  let notice: { text: string; kind: 'ok' | 'err' } | undefined;
+  if (authCb.signedIn) {
+    app.settings.name = authCb.signedIn.handle;
+    saveSettings(app.settings);
+    notice = { text: `Signed in as @${authCb.signedIn.handle}. Ready for the Bot Arena!`, kind: 'ok' };
+  } else if (authCb.authError) {
+    notice = { text: `Sign-in failed: ${authCb.authError}`, kind: 'err' };
+  } else if (authCb.verified !== undefined) {
+    notice = authCb.verified
+      ? { text: 'Email confirmed! You can now send Arena challenges and receive daily battle digests.', kind: 'ok' }
+      : { text: 'Email verification link was invalid or expired.', kind: 'err' };
+  }
+  if (notice) app.mainMenu(notice);
+  else await route();
+}
 
-  // 2. Direct replay link from email or share URL (NO login required to watch!)
+/** Open the page the address bar names: at start, and on the browser's Back and Forward. */
+async function route(): Promise<void> {
+  const q = new URLSearchParams(location.search);
+  // A game can't be reloaded, so go back to the page it began on.
+  if ((history.state as Entry | null)?.game && !q.has('replay')) return history.back();
+
+  // Direct replay link from email or share URL (NO login required to watch!)
   const replayParam = q.get('replay');
   const stash = replayParam === STASH_REF ? readStash() : null;
   if (stash) {
@@ -66,13 +88,22 @@ async function startRoute(): Promise<void> {
     }
   }
 
-  // 3. Direct shortcuts
-  if (q.has('join')) {
+  if (q.has('join') || q.has('live')) {
     openLiveLobby(app);
-  } else if (q.has('arena') || q.has('multiplayer')) {
-    app.multiplayerMenu();
+  } else if (q.has('arena')) {
+    app.multiplayerMenu(ARENA_TABS.find((t) => t === q.get('arena')));
   } else if (q.has('manual')) {
-    app.manualScreen();
+    app.manualScreen(q.get('manual')!);
+  } else if (q.has('editor')) {
+    app.editorScreen({ race: q.get('race') ?? undefined, unit: q.get('unit') ?? undefined, bot: q.get('bot') ?? undefined });
+  } else if (q.has('skirmish')) {
+    app.skirmishMenu();
+  } else if (q.has('replays')) {
+    app.replayArchiveScreen();
+  } else if (q.has('settings')) {
+    app.settingsScreen();
+  } else if (q.has('credits')) {
+    app.aboutScreen();
   } else if (q.has('quick')) {
     const race = (q.get('race') ?? RACE_IDS[0]) as RaceId;
     const vs = (q.get('vs') ?? 'random') as RaceId | 'random';
@@ -113,24 +144,11 @@ async function startRoute(): Promise<void> {
     glide();
     document.querySelector<HTMLElement>('.spec-auto')?.click();
   } else {
-    let notice: { text: string; kind: 'ok' | 'err' } | undefined;
-    if (authCb.signedIn) {
-      app.settings.name = authCb.signedIn.handle;
-      saveSettings(app.settings);
-      notice = { text: `Signed in as @${authCb.signedIn.handle}. Ready for the Bot Arena!`, kind: 'ok' };
-    } else if (authCb.authError) {
-      notice = { text: `Sign-in failed: ${authCb.authError}`, kind: 'err' };
-    } else if (authCb.verified !== undefined) {
-      notice = authCb.verified
-        ? { text: 'Email confirmed! You can now send Arena challenges and receive daily battle digests.', kind: 'ok' }
-        : { text: 'Email verification link was invalid or expired.', kind: 'err' };
-    }
-    if (contentError && !notice) notice = { text: `Bots offline: ${contentError}`, kind: 'err' };
-    app.mainMenu(notice);
+    app.mainMenu(contentError ? { text: `Bots offline: ${contentError}`, kind: 'err' } : undefined);
   }
 }
 
-void startRoute();
+void boot();
 
 // offline support: cache the whole game once it has been loaded (production builds only)
 if (!IS_COPY && 'serviceWorker' in navigator && (import.meta as unknown as { env: { PROD: boolean } }).env.PROD) {

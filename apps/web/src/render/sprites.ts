@@ -6,7 +6,7 @@
 
 import { spriteReach, type Sprite as Art } from '@slopwar/api';
 import { drawSprite } from '@slopwar/render';
-import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import { teamColors } from '@slopwar/engine/constants.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import { ART, fallbackArt, type ArtDef, type TeamPal } from './art/index.ts';
 
@@ -17,15 +17,13 @@ export interface Sprite {
   h: number;
 }
 
-const NEUTRAL_PAL: TeamPal = { main: '#9aa4ad', light: '#d5dde4', dark: '#4a525a', index: -1 };
-
 export function teamPal(color: number): TeamPal {
-  const c = TEAM_COLORS[color] ?? TEAM_COLORS[0];
+  const c = teamColors(color);
   return { main: c.main, light: c.light, dark: c.dark, index: color };
 }
 
 export function teamHex(color: number): string {
-  return (TEAM_COLORS[color] ?? TEAM_COLORS[0]).main;
+  return teamColors(color).main;
 }
 
 const isStructDef = (def: EntityDef) => def.kind === 'building' || def.kind === 'mineral' || def.kind === 'geyser';
@@ -104,7 +102,7 @@ export class SpriteCache {
     c.height = Math.ceil(h * scale);
     const ctx = c.getContext('2d')!;
     ctx.setTransform(scale, 0, 0, scale, (w * scale) / 2, (h * scale) / 2);
-    const pal = color < 0 ? NEUTRAL_PAL : teamPal(color);
+    const pal = teamPal(color);
     try {
       if (layer === 'turret') art.turret!(ctx, pal, f, def);
       else art.draw(ctx, pal, f, def);

@@ -42,7 +42,7 @@ export function racePicker(app: App, cur: RacePick, pick: (r: RaceId) => void, o
         r === 'random' || opts.techTree === false
           ? undefined
           : (close: () => void) =>
-              h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Tech tree', 'aria-label': `${RACES[r].name} tech tree`, onclick: () => { close(); app.manualScreen(true, () => {}, r); } }, icon('tree')),
+              h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Tech tree', 'aria-label': `${RACES[r].name} tech tree`, onclick: () => { close(); app.wikiOverlay(r); } }, icon('tree')),
     })),
     cur,
     pick as (r: RacePick) => void,

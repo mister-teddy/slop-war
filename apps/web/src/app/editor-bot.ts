@@ -494,6 +494,8 @@ export function createBotMode(d: BotModeDeps) {
     testRace: () => raceOf(open) ?? myRace,
     slots,
     openFile,
+    slot: () => open,
+    openSlot,
     create,
     dispose: () => {
       code?.ed.destroy();

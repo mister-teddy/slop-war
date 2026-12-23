@@ -125,7 +125,9 @@ export type OrderKind =
   | 'ability'
   | 'load'
   | 'pickup'
-  | 'unload';
+  | 'unload'
+  | 'root'
+  | 'fell';
 
 export interface UnitOrderView {
   readonly kind: OrderKind;
@@ -147,6 +149,8 @@ export interface UnitSnapshotBase extends EntityRef {
   readonly x: number;
   readonly y: number;
   readonly radius: number;
+  /** Where it looks, in radians (0 = right, a quarter turn = down). */
+  readonly facing: number;
   readonly hp: number;
   readonly maxHp: number;
   readonly shields: number;
@@ -178,6 +182,15 @@ export interface UnitSnapshotBase extends EntityRef {
   /** Id of the refinery, transport or bunker this unit is inside (position is the container's), or 0.
    * Units inside can't take commands until they come out. */
   readonly inside: number;
+  /** Heroes only: level 1 to 6 and the experience it holds (see `HERO.xp`). */
+  readonly hero?: HeroView;
+  /** A walking building: the building type it takes root as (`act.root`). */
+  readonly rootsAs?: string;
+}
+
+export interface HeroView {
+  readonly level: number;
+  readonly xp: number;
 }
 
 /** Own egg at a townhall (production: 'eggs'). An egg that is hatching is a cocoon with `hatching` set. */
@@ -220,7 +233,7 @@ export interface BuildingSnapshotBase extends EntityRef {
   readonly progress: number;
   readonly powered: boolean;
   readonly role: BuildingRole;
-  readonly queue: readonly { readonly kind: 'unit' | 'research' | 'morph'; readonly id: string; readonly progress: number }[];
+  readonly queue: readonly { readonly kind: 'unit' | 'research' | 'morph' | 'uproot'; readonly id: string; readonly progress: number }[];
   readonly eggs: number;
   readonly cargo: readonly number[];
   readonly cargoMax: number;
@@ -249,6 +262,8 @@ export interface EnemyView extends EntityRef {
   readonly cloaked: boolean;
   readonly built: boolean;
   readonly attributes: readonly Attribute[];
+  /** Hero level (absent: not a hero). */
+  readonly level?: number;
 }
 
 export interface ResourceView extends EntityRef {
@@ -301,6 +316,10 @@ export interface UnitCommonActions<R> {
   load(carrierOrPassenger: number | EntityRef, opts?: { queue?: boolean }): void;
   unload(pos?: Vec2, opts?: { queue?: boolean }): void;
   setAutocast(on: boolean): void;
+  /** A walking building settles with its top-left corner on `tile`. */
+  root(tile: Vec2, opts?: { queue?: boolean }): void;
+  /** Cut down the tree on `tile` (ground weapon). */
+  fell(tile: Vec2, opts?: { queue?: boolean }): void;
 }
 
 type SpecificOwnedUnit<R, K extends BotUnitType<R>> = Omit<UnitSnapshotBase, 'type'> &
@@ -324,6 +343,8 @@ export interface BuildingCommonActions {
   rally(pos: Vec2, target?: number | EntityRef): void;
   cancel(slot?: number): void;
   unload(): void;
+  /** Get up and walk (buildings whose data has `uproot`). */
+  uproot(): void;
   stop(): void;
 }
 
@@ -361,6 +382,8 @@ export interface WeaponDataView {
   readonly targets: TargetFilter;
   readonly splashRadius: number;
   readonly suicide: boolean;
+  /** Minerals its owner gets for each attack on an enemy building. */
+  readonly loot: number;
   /** Extra damage per hit against an attribute (or against buildings). */
   readonly bonus: Readonly<Bonus>;
 }
@@ -415,6 +438,12 @@ export interface UnitDataView {
   readonly summonedBy: readonly string[];
   /** Maximum alive at once (flagships). */
   readonly limit?: number;
+  /** One of each alive, one more hero per tech level (`mechanics.heroes: 'free'` lifts that), and it grows with kills. */
+  readonly hero: boolean;
+  /** Gets a bonus at night. */
+  readonly nocturnal: boolean;
+  /** Extra share of damage it takes from weapons that hit it from behind; 0 for most units. */
+  readonly openBack: number;
   readonly weapons: readonly WeaponDataView[];
   /** Alternate modes; their weapons replace `weapons` while the unit is in that mode. */
   readonly modes: readonly ModeDataView[];
@@ -455,6 +484,8 @@ export interface BuildingDataView {
   readonly weapons: readonly WeaponDataView[];
   /** Garrison slots (bunker). */
   readonly cargo: number;
+  /** Unit type it walks as. */
+  readonly uproot?: string;
 }
 
 /** Kind of an ability effect block (see `Effect`). */
@@ -484,6 +515,10 @@ export interface AbilityDataView {
   readonly mode?: string;
   /** Unit type it summons. */
   readonly summons?: string;
+  /** Needs fresh bodies within 4 tiles (see `ctx.corpses`). */
+  readonly usesCorpses: boolean;
+  /** Hero level that opens it (1: from the start). */
+  readonly level: number;
   /** What it may target or affect. */
   readonly only?: { readonly air?: boolean; readonly ground?: boolean; readonly attributes?: readonly Attribute[]; readonly units?: boolean };
   readonly autocast: boolean;
@@ -560,6 +595,23 @@ export interface RampView extends Vec2 {
   readonly bottom: Vec2;
 }
 
+/** A creep camp. Its guards are in `ctx.wild` while you see them. */
+export interface CampView extends Vec2 {
+  readonly x: number;
+  readonly y: number;
+  readonly size: 'small' | 'medium' | 'large';
+  /** You saw the spot with no guard left. */
+  readonly cleared: boolean;
+}
+
+/** A beacon: stand within 3.5 tiles with no enemy near for 8 seconds to take it. It pays its holder 60 minerals a minute and shows what is around it. */
+export interface BeaconView extends Vec2 {
+  readonly x: number;
+  readonly y: number;
+  /** Who holds it. Everyone can see that. */
+  readonly holder: 'me' | 'ally' | 'enemy' | null;
+}
+
 export interface MapView {
   readonly id: string;
   readonly width: number;
@@ -568,7 +620,14 @@ export interface MapView {
   readonly startLocations: readonly BaseLocation[];
   readonly enemyStarts: readonly BaseLocation[];
   readonly ramps: readonly RampView[];
+  readonly camps: readonly CampView[];
+  readonly beacons: readonly BeaconView[];
+  /** It has day and night, 4 minutes each. */
+  readonly nights: boolean;
+  /** Trees block it until they are cut down (known fallen trees count as open). */
   walkable(tx: number, ty: number): boolean;
+  /** A standing tree, as far as you know. */
+  tree(tx: number, ty: number): boolean;
   isRamp(tx: number, ty: number): boolean;
   buildable(tx: number, ty: number): boolean;
   elevation(tx: number, ty: number): number;
@@ -582,8 +641,9 @@ export interface MapView {
    * and visible enemy ground units, own cocoons and morphing units in the way. */
   canPlace(buildingType: string, tx: number, ty: number): boolean;
   /** Find a valid top-left placement tile near `near` (tile coords) for `buildingType`. It skips spots that
-   * would wall off an area so units can't get stuck, and any spot `accept` turns down. */
-  findPlacement(buildingType: string, near?: Vec2, maxRadius?: number, accept?: (spot: Vec2) => boolean): Vec2 | null;
+   * would wall off an area so units can't get stuck, and any spot `accept` turns down. It keeps `gap` tiles
+   * free on every side: 2, or 1 when a small base has no room for that. */
+  findPlacement(buildingType: string, near?: Vec2, maxRadius?: number, accept?: (spot: Vec2) => boolean, gap?: 1 | 2): Vec2 | null;
   /** Walking distance in tiles over the static terrain (4-way steps, structures ignored), or null if unreachable. */
   pathDistance(from: Vec2, to: Vec2): number | null;
 }
@@ -655,6 +715,8 @@ export interface PlayerInfo {
   readonly upgrades: readonly string[];
   /** Highest tech level unlocked by completed tech buildings (1 at start). */
   readonly techLevel: Tier;
+  /** Your fallen heroes and their level: training one again costs 60% and it keeps the level. */
+  readonly fallen: Readonly<Record<string, number>>;
   readonly startPos: Vec2;
 }
 
@@ -698,6 +760,9 @@ export interface BatchActions<R = RaceDef> {
   load(units: readonly (number | EntityRef)[], carrier: number | EntityRef, opts?: { queue?: boolean }): void;
   unload(carrier: number | EntityRef, pos?: Vec2, opts?: { queue?: boolean }): void;
   setAutocast(units: readonly (number | EntityRef)[], on: boolean): void;
+  uproot(buildings: readonly (number | EntityRef)[]): void;
+  root(walker: number | EntityRef, tile: Vec2, opts?: { queue?: boolean }): void;
+  fell(units: readonly (number | EntityRef)[], tile: Vec2, opts?: { queue?: boolean }): void;
   surrender(): void;
 }
 
@@ -722,6 +787,9 @@ export type BotWireCommand =
   | { c: 'autocast'; ids: number[]; on: boolean }
   | { c: 'load'; ids: number[]; t: number; q?: boolean }
   | { c: 'unload'; ids: number[]; x?: number; y?: number; q?: boolean }
+  | { c: 'uproot'; ids: number[] }
+  | { c: 'root'; id: number; tx: number; ty: number; q?: boolean }
+  | { c: 'fell'; ids: number[]; tx: number; ty: number; q?: boolean }
   | { c: 'surrender' };
 
 export interface BotContext<R = RaceDef> {
@@ -735,8 +803,14 @@ export interface BotContext<R = RaceDef> {
   readonly buildings: readonly OwnedBuilding<R>[];
   /** Own eggs and cocoons (production: 'eggs'; empty otherwise). */
   readonly eggs: readonly EggView[];
-  /** Currently visible enemy units and structures (strictly fog-of-war filtered). */
+  /** Currently visible enemy units and structures (strictly fog-of-war filtered), without the invulnerable ones. */
   readonly enemies: readonly EnemyView[];
+  /** Visible creeps: wild camp guards. They pay minerals and experience, and sleep at night. */
+  readonly wild: readonly EnemyView[];
+  /** Fresh bodies you can see (only in matches where a race can raise them). */
+  readonly corpses: readonly Vec2[];
+  /** It is night: everyone sees 30% less far. */
+  readonly night: boolean;
   /** Visible/explored mineral patches, geysers, and friendly refineries. */
   readonly resources: readonly ResourceView[];
   /** Active battlefield zones, delayed spell markers, reveals, and force-field walls. */

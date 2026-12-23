@@ -1,9 +1,9 @@
-// Bugs: a swarming insect hive. Worker Grubs morph into hive buildings on spreading
-// brood ground, every bug hatches from eggs at the Hive Heart, everything regenerates,
-// and bugs evolve into deadlier forms (Mantid -> Bombardier, Wasp -> Dragonfly).
+// Bugs: a primitive alien brood. Grubs grow into buildings on spreading living ground, the whole
+// brood hatches from eggs at the hive, everything regenerates, and some grow into deadlier
+// forms (Scythe -> Bile Bag, Stinger -> Razorwing).
 import { b } from './ids.ts';
-import { bombardier, grub, mantid, spitter } from './units/tier1.ts';
-import { antlion, cicada, cricket, firefly, juneBug, locust, scarab, wasp } from './units/tier2.ts';
+import { bombardier, grub, locust, mantid, spitter } from './units/tier1.ts';
+import { antlion, cicada, cricket, firefly, juneBug, scarab, wasp } from './units/tier2.ts';
 import { dragonfly, mothQueen, rhino } from './units/tier3.ts';
 import {
   acidNest, beetleCavern, broodLair, hiveHeart, larvaPod, mantidDen, nectarVat, queenHive,
@@ -11,13 +11,15 @@ import {
 } from './buildings.ts';
 import { research } from './research.ts';
 import { emblem } from './emblem.ts';
+import { FX } from './art.ts';
 
 export default b.race({
   id: 'bugs',
   name: 'Bugs',
-  desc: 'A relentless insect swarm that hatches from eggs at the Hive Heart, morphs Grubs into structures on spreading brood ground, regenerates, and evolves deadlier forms.',
-  theme: 'swarming chitinous hive, eggs, burrowing antlions, bouncing wasps, horned colossi, mind parasites',
+  desc: 'A primitive alien brood of bone, bile and teeth. It hatches from eggs, grows its Grubs into buildings, regenerates, and fields the strongest brawler on the ground.',
+  theme: 'primitive aliens, ribbed chitin, bone blades, lidless eyes, slime, egg sacs, living buildings with teeth',
   emblem,
+  fx: { hit: FX.bone, cast: FX.bile, death: FX.bile, ground: FX.flesh },
   mechanics: { build: 'morph', production: 'eggs', placement: 'ground', sustain: 'regenerate' },
   worker: 'grub',
   townhall: 'hive-heart',

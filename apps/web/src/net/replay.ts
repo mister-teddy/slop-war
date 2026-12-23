@@ -4,7 +4,7 @@
 
 import { TICK_MS } from '@slopwar/engine/constants.ts';
 import type { Game, SeatDrivers } from '@slopwar/engine/game.ts';
-import { replayGame, seatsNeedingBots, takeControlOfSeat, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
+import { TranscriptRecorder, replayGame, seatsNeedingBots, takeControlOfSeat, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
 import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 import { defaultBotRef, prepareSeatsFor } from './content.ts';
 import { LocalSession, disposeBots, type Session } from './session.ts';
@@ -18,6 +18,9 @@ export {
   type ReplayMeta,
   type ReplayMilestone,
 } from '@slopwar/engine/replay.ts';
+
+/** Simulation time per frame: with drawing, about 30 frames a second. A replay that asks for more runs slower instead of freezing the page. */
+const BUDGET_MS = 28;
 
 export class ReplaySession implements Session {
   game: Game;
@@ -36,12 +39,18 @@ export class ReplaySession implements Session {
   /** Fresh bot drivers for the next rewind (bots keep state, so a rewind needs new ones). */
   private spare: Promise<SeatDrivers>;
   private handedOver = false;
+  /** Where the running seek is heading: each frame simulates a slice of the way there, so the match is seen going by. */
+  private goal: { tick: number; done: (arrived: boolean) => void } | null = null;
+  /** Finds the milestones of a match that has none yet (a ranked one being played for the first time), up to `seen`. */
+  private recorder: TranscriptRecorder | null;
+  private seen = 0;
 
   private constructor(replay: ReplayFile, bots: SeatDrivers, sourceRef?: string) {
     this.replay = replay;
     this.sourceRef = sourceRef;
     this.log = replay.log;
     this.game = replayGame(replay, bots);
+    this.recorder = replay.milestones ? null : new TranscriptRecorder();
     this.spare = this.nextSpare();
   }
 
@@ -61,7 +70,7 @@ export class ReplaySession implements Session {
   }
 
   get milestones(): ReplayMilestone[] {
-    return this.replay.milestones ?? [];
+    return this.replay.milestones ?? this.recorder?.milestones ?? [];
   }
 
   get turningPointTick(): number {
@@ -72,27 +81,55 @@ export class ReplaySession implements Session {
 
   issue(): void {}
 
-  /** Deterministically seek to any tick (re-simulates from tick 0 when seeking backwards). */
-  async seek(targetTick: number): Promise<void> {
-    const goal = Math.max(0, Math.min(this.replay.ticks, Math.floor(targetTick)));
-    if (goal < this.game.tick) {
-      const bots = await this.spare;
+  /**
+   * Head for any tick; `update` gets there over the next frames. Going back starts over from tick 0.
+   * Resolves true on arrival, false when another seek took its place.
+   */
+  async seek(targetTick: number): Promise<boolean> {
+    const tick = Math.max(0, Math.min(this.replay.ticks, Math.floor(targetTick)));
+    this.goal?.done(false);
+    let goal!: NonNullable<ReplaySession['goal']>;
+    const arrival = new Promise<boolean>((done) => (goal = this.goal = { tick, done }));
+    this.acc = 0;
+    this.events = [];
+    if (tick < this.game.tick) {
+      const spare = this.spare;
       this.spare = this.nextSpare();
+      const bots = await spare;
+      if (this.goal !== goal) {
+        Object.values(bots).forEach((d) => d.dispose());
+        return false;
+      }
       disposeBots(this.game);
       this.game = replayGame(this.replay, bots);
       this.idx = 0;
     }
-    this.acc = 0;
-    this.events = [];
-    while (this.game.tick < goal && !this.game.over) {
-      const cmds: TickCommand[] = [];
-      while (this.idx < this.log.length && this.log[this.idx][0] === this.game.tick) {
-        const [, p, c] = this.log[this.idx++];
-        cmds.push({ p, c });
-      }
-      this.game.step(cmds);
+    return arrival;
+  }
+
+  get seeking(): boolean {
+    return !!this.goal;
+  }
+
+  private step(): void {
+    const cmds: TickCommand[] = [];
+    while (this.idx < this.log.length && this.log[this.idx][0] === this.game.tick) {
+      const [, p, c] = this.log[this.idx++];
+      cmds.push({ p, c });
     }
-    this.status = this.game.tick >= this.replay.ticks ? 'Replay finished' : '';
+    const g = this.game;
+    g.step(cmds);
+    if (!this.recorder || g.tick <= this.seen) return;
+    this.seen = g.tick;
+    this.recorder.observe(g);
+    if (!g.over && g.tick < this.replay.ticks) return;
+    this.replay = {
+      ...this.replay,
+      ticks: g.tick,
+      winners: g.winners,
+      milestones: this.recorder.milestones,
+      meta: { turningPointTick: this.recorder.turningPointTick(g.tick), summary: this.recorder.summary(g), ...this.replay.meta },
+    };
   }
 
   /**
@@ -104,7 +141,7 @@ export class ReplaySession implements Session {
     const g = this.game;
     const bot = defaultBotRef();
     const need = bot ? seatsNeedingBots(g, seat) : [];
-    const drivers = await prepareSeatsFor(g.players.map((p) => ({ name: p.name, race: p.race, color: p.color, team: p.team, bot: need.includes(p.index) ? bot : null })));
+    const drivers = await prepareSeatsFor(g.seats.map((p) => ({ name: p.name, race: p.race, color: p.color, team: p.team, bot: need.includes(p.index) ? bot : null })));
     takeControlOfSeat(g, seat, Object.fromEntries(need.map((pi) => [pi, { bot: bot!, driver: drivers[pi]! }])));
     this.handedOver = true;
     const priorLog = this.log.filter(([t]) => t < g.tick);
@@ -116,25 +153,26 @@ export class ReplaySession implements Session {
   }
 
   update(dtMs: number): number {
-    if (this.paused) return 0;
-    if (this.game.tick >= this.replay.ticks) {
-      this.status = 'Replay finished';
-      return 0;
+    const until = performance.now() + BUDGET_MS;
+    const goal = this.goal;
+    if (goal) {
+      this.status = '⏩';
+      // still ahead of the goal: the game that starts over is on its way
+      if (this.game.tick > goal.tick) return 0;
+      while (this.game.tick < goal.tick && !this.game.over && performance.now() < until) this.step();
+      if (this.game.tick < goal.tick && !this.game.over) return 0;
+      this.goal = null;
+      goal.done(true);
     }
-    this.acc += Math.min(dtMs, 250) * this.speed;
-    let steps = 0;
-    while (this.acc >= TICK_MS && steps < 200 && this.game.tick < this.replay.ticks) {
-      const cmds: TickCommand[] = [];
-      while (this.idx < this.log.length && this.log[this.idx][0] === this.game.tick) {
-        const [, p, c] = this.log[this.idx++];
-        cmds.push({ p, c });
-      }
-      this.game.step(cmds);
+    this.status = this.game.tick >= this.replay.ticks ? 'Replay finished' : '';
+    if (goal || this.paused || this.status) return 0;
+    this.acc += dtMs * this.speed;
+    while (this.acc >= TICK_MS && this.game.tick < this.replay.ticks) {
+      this.step();
       for (const ev of this.game.events) this.events.push(ev);
       this.acc -= TICK_MS;
-      steps++;
+      if (performance.now() >= until) this.acc = Math.min(this.acc, TICK_MS - 1);
     }
-    this.status = '';
     return Math.min(0.999, this.acc / TICK_MS);
   }
 
@@ -145,6 +183,8 @@ export class ReplaySession implements Session {
   }
 
   dispose(): void {
+    this.goal?.done(false);
+    this.goal = null;
     if (!this.handedOver) disposeBots(this.game);
     this.spare.then((s) => Object.values(s).forEach((d) => d.dispose()), () => {});
   }

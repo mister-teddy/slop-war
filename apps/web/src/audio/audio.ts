@@ -2,18 +2,24 @@
 // and the music is generated on the fly, no audio files are shipped.
 
 import type { GameEvent } from '@slopwar/engine/types.ts';
+import { TILE } from '@slopwar/engine/constants.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import type { Camera } from '../render/camera.ts';
 import type { Settings } from '../app/settings.ts';
-import { ABILITY_DEFS, DEFS, mechanicsOf } from '@slopwar/engine/data/index.ts';
+import { ABILITY_DEFS, DEFS, mechanicsOf, type WeaponDef } from '@slopwar/engine/data/index.ts';
 import { playSound } from '@slopwar/render';
-import type { ProjectileLook, Sound } from '@slopwar/api';
+import type { FxMatter, ProjectileLook, Sound } from '@slopwar/api';
 
-/** Synthesized fallback for weapons without a data sound, by projectile look / fx id. */
-const FX_SOUND: Record<string, string> = {
-  bullet: 'rifle', shot: 'rifle', melee: 'claw', shell: 'cannon', spit: 'sap', bubble: 'honey', feather: 'quill',
-  spike: 'quill', orb: 'moonorb', beam: 'sunlance', pea: 'sting', firepea: 'sap',
-} satisfies Record<ProjectileLook | 'shot' | 'melee', string>;
+/** Synthesized fallback for weapons without a data sound. */
+const LOOK_SOUND: Record<ProjectileLook, string> = {
+  bullet: 'rifle', shell: 'cannon', spit: 'sap', bubble: 'honey', feather: 'quill', spike: 'quill', orb: 'moonorb', beam: 'sunlance', pea: 'sting', firepea: 'sap',
+  axe: 'blade', stone: 'boulder', icicle: 'frost', leaf: 'quill', firepot: 'boulder', spirit: 'moonorb',
+};
+const MATTER_SOUND: Record<FxMatter, string> = {
+  sparks: 'rifle', embers: 'flame', lightning: 'sunlance', pixels: 'sting', stars: 'sunlance', mist: 'moonorb', snow: 'frost', goo: 'sap', wax: 'sap',
+  splinters: 'quill', bones: 'quill', dust: 'rifle', petals: 'quill', leaves: 'quill', feathers: 'quill',
+};
+const soundOf = (w: WeaponDef): string => (w.suicide ? 'burst' : w.proj ? LOOK_SOUND[w.proj] : w.melee ? (w.dmg >= 30 ? 'maul' : 'claw') : MATTER_SOUND[w.fx.matter]);
 
 type Voice = { t: number };
 
@@ -159,16 +165,11 @@ export class AudioEngine {
         this.noiseHit(o, 'bandpass', r(2200, 2800), 900, 1.2, t, 0.05, 0.35);
         this.tone(o, 'square', r(320, 380), 120, t, 0.03, 0.08);
         break;
-      case 'autocannon':
-        this.noiseHit(o, 'lowpass', 1800, 400, 0.8, t, 0.09, 0.45);
-        this.tone(o, 'sine', 140, 60, t, 0.08, 0.35);
-        break;
       case 'cannon':
         this.tone(o, 'sine', 110, 45, t, 0.28, 0.6);
         this.noiseHit(o, 'lowpass', 900, 150, 0.7, t, 0.25, 0.5);
         break;
       case 'boulder':
-      case 'keg':
         this.tone(o, 'sine', 80, 30, t, 0.5, 0.8);
         this.noiseHit(o, 'lowpass', 700, 80, 0.7, t, 0.5, 0.7);
         this.noiseHit(o, 'bandpass', 2500, 600, 1, t, 0.12, 0.25);
@@ -177,51 +178,25 @@ export class AudioEngine {
         this.tone(o, 'triangle', 220, 90, t, 0.12, 0.4);
         this.noiseHit(o, 'lowpass', 1200, 300, 0.7, t, 0.1, 0.3);
         break;
-      case 'missile':
-        this.noiseHit(o, 'bandpass', 700, 3200, 2, t, 0.25, 0.35, 0.02);
-        break;
       case 'flame':
         this.noiseHit(o, 'lowpass', 1400, 500, 0.6, t, 0.35, 0.45, 0.03);
         this.noiseHit(o, 'bandpass', 300, 200, 1.5, t, 0.3, 0.3, 0.02);
         break;
-      case 'guns':
-        this.tone(o, 'sawtooth', 1700, 500, t, 0.12, 0.16);
-        break;
-      case 'broadside':
-        this.tone(o, 'square', r(1400, 1600), 700, t, 0.07, 0.1);
-        break;
-      case 'prism':
       case 'sunlance':
-      case 'lockon':
         this.tone(o, 'sawtooth', 2200, 900, t, 0.09, 0.12);
         this.tone(o, 'sine', 3300, 1500, t, 0.09, 0.08);
         break;
       case 'moonorb':
       case 'frost':
-      case 'lantern':
         this.tone(o, 'sine', 950, 280, t, 0.18, 0.35);
         this.tone(o, 'triangle', 1900, 560, t, 0.12, 0.12);
         break;
-      case 'starbolt':
-        this.tone(o, 'sine', 700, 120, t, 0.45, 0.5);
-        this.noiseHit(o, 'bandpass', 1800, 300, 1.5, t, 0.4, 0.3, 0.02);
-        break;
-      case 'eyebeam':
-        this.tone(o, 'sawtooth', 160, 120, t, 0.3, 0.2, 0.02);
-        this.noiseHit(o, 'bandpass', 2600, 1800, 2, t, 0.3, 0.2, 0.02);
-        break;
       case 'quill':
       case 'honey':
-      case 'eruption':
         this.noiseHit(o, 'bandpass', 3200, 1600, 3, t, 0.06, 0.4);
         this.tone(o, 'triangle', 600, 200, t, 0.05, 0.15);
         break;
-      case 'glaive':
-        this.noiseHit(o, 'bandpass', 2400, 1200, 4, t, 0.12, 0.35);
-        this.tone(o, 'sine', 500, 900, t, 0.1, 0.1);
-        break;
       case 'sting':
-      case 'tongue':
         this.noiseHit(o, 'lowpass', 900, 400, 4, t, 0.15, 0.4);
         this.tone(o, 'sine', 300, 150, t, 0.12, 0.2);
         break;
@@ -231,26 +206,12 @@ export class AudioEngine {
         if (name === 'maul') this.tone(o, 'sine', 120, 60, t, 0.15, 0.4);
         break;
       case 'blade':
-      case 'scythe':
         this.noiseHit(o, 'highpass', 4500, 3000, 1, t, 0.07, 0.25);
-        this.tone(o, 'sine', name === 'scythe' ? 1200 : 1900, name === 'scythe' ? 600 : 1500, t, 0.12, 0.15);
-        break;
-      case 'torch':
-      case 'starspark':
-        this.tone(o, 'sawtooth', 180, 160, t, 0.08, 0.12);
-        this.noiseHit(o, 'highpass', 5000, 5000, 0.5, t, 0.06, 0.1);
-        break;
-      case 'thorn':
-        this.tone(o, 'sine', 170, 55, t, 0.2, 0.55);
-        this.noiseHit(o, 'lowpass', 600, 200, 1, t, 0.15, 0.3);
+        this.tone(o, 'sine', 1900, 1500, t, 0.12, 0.15);
         break;
       case 'burst':
         this.noiseHit(o, 'lowpass', 900, 120, 1.5, t, 0.45, 0.8);
         this.tone(o, 'sine', 140, 40, t, 0.4, 0.6);
-        break;
-      case 'grandshot':
-        this.tone(o, 'sawtooth', 90, 40, t, 0.6, 0.5);
-        this.noiseHit(o, 'bandpass', 3000, 200, 1, t, 0.6, 0.7);
         break;
       case 'explode_s':
         this.noiseHit(o, 'lowpass', 1500, 150, 0.7, t, 0.35, 0.6);
@@ -411,18 +372,18 @@ export class AudioEngine {
           const [pan, vol] = spatial(ev.x, ev.y);
           if (vol <= 0) break;
           const src = g.byId.get(ev.id);
-          const heavy = ev.fx === 'shell' || (src?.r ?? 0) > 16;
-          if (!this.allow('fx:' + (src?.def.id ?? ev.fx), heavy ? 3 : 4, 0.09)) break;
+          const heavy = ev.w.proj === 'shell' || ev.w.proj === 'stone' || (src?.r ?? 0) > 16;
+          if (!this.allow('fx:' + (src?.def.id ?? ev.w.name), heavy ? 3 : 4, 0.09)) break;
           if (src && this.data(src.def.sound?.attack, pan, vol * (heavy ? 0.8 : 0.5))) break;
-          this.play(FX_SOUND[ev.fx] ?? ev.fx, pan, vol * (heavy ? 0.9 : 0.55));
+          this.play(soundOf(ev.w), pan, vol * (heavy ? 0.9 : 0.55));
           break;
         }
-        case 'splash':
-          if (ev.fx === 'burst' && seen(ev.x, ev.y)) {
-            const [pan, vol] = spatial(ev.x, ev.y);
-            if (this.allow('burst', 3, 0.1)) this.play('burst', pan, vol);
-          }
+        case 'beam': {
+          if (!seen(ev.x, ev.y)) break;
+          const [pan, vol] = spatial(ev.x, ev.y);
+          if (this.allow('beam', 3, 0.12)) this.play(MATTER_SOUND[ev.fx.matter], pan, vol * 0.55);
           break;
+        }
         case 'death': {
           if (!seen(ev.x, ev.y)) break;
           const [pan, vol] = spatial(ev.x, ev.y);
@@ -474,6 +435,24 @@ export class AudioEngine {
           const n = k === 'mode' ? 'construct' : k === 'heal' || k === 'barrier' ? 'heal' : k === 'blink' ? 'blink' : k === 'reveal' ? 'sniff' :
             k === 'summon' ? 'summon' : k === 'status' ? 'honeyrush' : k === 'area' || k === 'delay' ? 'storm' : 'sting';
           this.play(n, pan, vol * 0.8);
+          break;
+        }
+        case 'level':
+          if (ev.owner === player) this.play('honeyrush', ...spatial(ev.x, ev.y));
+          break;
+        case 'loot':
+          if (ev.owner === player && this.allow('loot', 2, 0.2)) this.play('shimmer', ...spatial(ev.x, ev.y));
+          break;
+        case 'beacon':
+          if (ev.owner === player || seen(ev.x, ev.y)) this.play('honeyrush', ...spatial(ev.x, ev.y));
+          break;
+        case 'root':
+          if (seen(ev.x, ev.y)) this.play('grow', ...spatial(ev.x, ev.y));
+          break;
+        case 'tree': {
+          const x = (ev.tx + 0.5) * TILE;
+          const y = (ev.ty + 0.5) * TILE;
+          if (seen(x, y) && this.allow('tree', 2, 0.15)) this.play('boulder', ...spatial(x, y));
           break;
         }
         case 'blink': {

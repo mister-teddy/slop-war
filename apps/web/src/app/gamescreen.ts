@@ -2,6 +2,7 @@ import { TILE } from '@slopwar/engine/constants.ts';
 import { DEFS, RACES, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
 import { mechanicsText } from './mechanics.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
+import type { Game } from '@slopwar/engine/game.ts';
 import type { GameEvent } from '@slopwar/engine/types.ts';
 import type { Session } from '../net/session.ts';
 import { ReplaySession } from '../net/replay.ts';
@@ -91,8 +92,10 @@ export class GameScreen {
     this.root.appendChild(this.canvas);
     this.renderer = new Renderer(this.canvas);
     this.renderer.maxDpr = opts.settings.maxDpr;
-    this.renderer.setGame(g);
+    const seat = opts.session.localPlayer;
+    this.renderer.setGame(g, g.players[seat]?.team);
     this.renderer.fx.lowFx = opts.settings.lowFx;
+    this.renderer.shake = opts.settings.shake;
     if (this.renderer.terrain && (matchMedia('(pointer: coarse)').matches || opts.settings.lowFx)) this.renderer.terrain.budgetMs = 4;
     const audio = opts.audio;
     const fb: Feedback = {
@@ -122,16 +125,18 @@ export class GameScreen {
       replayInfo:
         replaySession && opts.onTakeControl
           ? {
-              totalTicks: replaySession.totalTicks,
-              milestones: replaySession.milestones,
-              seek: (tick, focus) => void this.seekReplay(tick, focus),
+              session: replaySession,
+              seek: (tick, focus) => {
+                void replaySession.seek(tick);
+                if (focus?.x !== undefined && focus.y !== undefined) this.renderer.cam.centerOn(focus.x, focus.y);
+              },
               onTakeControl: () => opts.onTakeControl!(this),
             }
           : undefined,
       alternateTimeline: this.session.alternateTimeline,
     });
     this.minimap = new Minimap(this.hud.minimapCanvas);
-    this.minimap.setGame(g, this.renderer.terrain!);
+    this.minimap.setGame(g, seat);
     this.input = new Input(this.canvas, this.ctl, this.hud, this.minimap);
     this.input.edgeScroll = opts.settings.edgeScroll;
     this.input.onMenu = () => opts.onMenu(this);
@@ -168,26 +173,17 @@ export class GameScreen {
     }
   }
 
-  /** Deterministically jump to a tick inside a ReplaySession and rebind rendering if rebuilt. */
-  async seekReplay(tick: number, focus?: { x?: number; y?: number }): Promise<void> {
-    if (!(this.session instanceof ReplaySession)) return;
-    const prev = this.session.game;
-    await this.session.seek(tick);
-    const next = this.session.game;
+  /** Watch a rewound replay's new game in place of the old one. */
+  private rebind(g: Game): void {
     this.ended = false;
     this.endTimer = -1;
-    if (next !== prev) {
-      this.renderer.setGame(next);
-      this.minimap.setGame(next, this.renderer.terrain!);
-      this.ctl.g = next;
-      this.ctl.sel.clear();
-      this.ctl.bump();
-      this.hud.g = next;
-    }
-    if (focus?.x !== undefined && focus?.y !== undefined) {
-      this.renderer.cam.centerOn(focus.x, focus.y);
-    }
-    this.hud.update(0);
+    const me = this.session.localPlayer;
+    this.renderer.setGame(g, g.players[me]?.team);
+    this.minimap.setGame(g, me);
+    this.ctl.g = g;
+    this.ctl.sel.clear();
+    this.ctl.bump();
+    this.hud.g = g;
   }
 
   private showTips(): void {
@@ -279,6 +275,7 @@ export class GameScreen {
     }
     const s = this.session;
     const g = s.game;
+    if (g !== this.hud.g) this.rebind(g);
     const alpha = s.update(dtMs);
     const events = s.drainEvents();
     if (events.length) {

@@ -166,7 +166,6 @@ function runBout(
   // Issue attack-move orders toward opposing army.
   for (const { e } of side0) {
     if ((e.def.speed ?? 0) > 0) e.orders = [{ t: 'amove', x: x1 * TILE, y: 20 * TILE }];
-    else e.zoneX = e.x, e.zoneY = e.y;
   }
   for (const { e } of side1) {
     if ((e.def.speed ?? 0) > 0) {

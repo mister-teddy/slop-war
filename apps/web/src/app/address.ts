@@ -1,0 +1,21 @@
+import type { ArenaTab } from './arena.ts';
+import type { EditorStart } from './editor.ts';
+
+/** A page's place in the address bar. A query works at any base path (older builds live at v/<hash>/) and on static hosting. */
+export type Address =
+  | ''
+  | '?skirmish'
+  | '?replays'
+  | '?settings'
+  | '?credits'
+  | '?live'
+  | `?join=${string}`
+  | `?arena=${ArenaTab}`
+  | `?manual=${string}`
+  | `?editor${string}`;
+
+/** The page an address belongs to; moving within it adds nothing to the browser's history. */
+export const pageOf = (query: string): string => query.slice(1).split(/[=&]/)[0]!;
+
+export const editorAddress = ({ race, unit, bot }: EditorStart = {}): Address =>
+  `?editor${Object.entries({ race, unit, bot }).map(([k, v]) => (v ? `&${k}=${encodeURIComponent(v)}` : '')).join('')}`;

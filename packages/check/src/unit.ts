@@ -86,7 +86,7 @@ export async function checkUnitFile(
           file,
           line: 1,
           column: 1,
-          message: `Standalone unit must declare 'baseRace' (e.g. 'bears', 'fish', 'birds', 'bugs', 'plants' or a custom race id).`,
+          message: `Standalone unit must declare 'baseRace' (a house race like 'bears', or a custom race id).`,
           fix: `Add baseRace: 'bears' (or your custom race id).`,
         });
       }
@@ -121,7 +121,7 @@ export async function checkUnitFile(
         line: 1,
         column: 1,
         message: `Unknown baseRace '${standalone.baseRace}'.`,
-        fix: `Set baseRace to a known race ('bears', 'fish', 'birds', 'bugs', 'plants') or pass --race <path> for a custom race.`,
+        fix: `Set baseRace to a house race like 'bears', or pass --race <path> for a custom race.`,
       });
     } else {
       if (standalone.replaces && !baseRace.units[standalone.replaces]) {

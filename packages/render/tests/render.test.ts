@@ -53,7 +53,7 @@ describe('animation', () => {
     },
   };
 
-  it('interpolates keyframes linearly at t = 0.25', () => {
+  it('eases between keyframes at t = 0.25', () => {
     // time 0.5 s of a 2 s period = t 0.25, halfway between the keys.
     const tf = partTransform(sprite.anim!.attack!, 'arm', 0.5);
     expect(tf.dx).toBeCloseTo(0.5);

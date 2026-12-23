@@ -22,8 +22,6 @@ const VIEW: ViewState = {
 };
 /** A battle milestone fires once ~480 value has died within 15 s, so the fight is already on by then. */
 const CLASH_LEAD = TICK_RATE * 4;
-/** Ticks simulated between yields while seeking, so a long match never freezes the page. */
-const SEEK_SLICE = 240;
 
 export function replayPreview(load: () => Promise<ReplayFile>, onError: (e: Error) => void): { el: HTMLElement; dispose: () => void } {
   const canvas = h('canvas', {});
@@ -49,11 +47,7 @@ export function replayPreview(load: () => Promise<ReplayFile>, onError: (e: Erro
       session = s;
       const clash = s.milestones.find((m) => m.kind === 'battle') ?? s.milestones.find((m) => m.kind === 'base_lost');
       const goal = clash ? Math.max(0, clash.tick - CLASH_LEAD) : s.turningPointTick;
-      while (!disposed && s.game.tick < goal && !s.game.over) {
-        await s.seek(Math.min(goal, s.game.tick + SEEK_SLICE));
-        await new Promise((r) => setTimeout(r));
-      }
-      if (disposed) return;
+      void s.seek(goal);
       s.speed = 2;
       renderer.setGame(s.game);
       fit();
@@ -70,7 +64,7 @@ export function replayPreview(load: () => Promise<ReplayFile>, onError: (e: Erro
         const alpha = s.update(dtMs);
         const events = s.drainEvents();
         if (events.length) renderer.fx.onEvents(events, g);
-        director.step(g);
+        if (!s.seeking) director.step(g);
         renderer.draw(g, alpha, VIEW, dtMs / 1000);
         if (g.tick < s.totalTicks) raf = requestAnimationFrame(frame);
       };

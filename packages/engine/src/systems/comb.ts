@@ -12,6 +12,9 @@ export class Comb {
   h: number;
   grid: Uint8Array;
   target: Uint8Array;
+  /** whose ground a tile shows: index into `races`; stays while the ground recedes */
+  look: Uint8Array;
+  races: string[] = [];
   dirty = true;
   version = 0;
   /** incremented whenever a tile in that chunk changes (for render caches) */
@@ -23,6 +26,7 @@ export class Comb {
     this.h = h;
     this.grid = new Uint8Array(w * h);
     this.target = new Uint8Array(w * h);
+    this.look = new Uint8Array(w * h);
     this.cw = Math.ceil(w / COMB_CHUNK);
     this.chunkVer = new Uint32Array(this.cw * Math.ceil(h / COMB_CHUNK));
   }
@@ -41,6 +45,8 @@ export class Comb {
     for (const e of g.entities) {
       if (!e.alive || !e.isBuilding || !e.def.combRadius || !e.built) continue;
       const r = e.def.combRadius;
+      let race = this.races.indexOf(e.def.race);
+      if (race < 0) race = this.races.push(e.def.race) - 1;
       const cx = e.x / TILE;
       const cy = e.y / TILE;
       const R = Math.ceil(r) + 3;
@@ -57,7 +63,9 @@ export class Comb {
           const dy = Math.max(Math.abs(ty + 0.5 - cy) - hh, 0);
           if (dx * dx + dy * dy > r * r * 0.55) continue;
           if (!(g.map.flags[ty * w + tx] & F_WALK) && !inside(tx, ty, e.tx, e.ty, e.tw, e.th)) continue;
+          if (target[ty * w + tx]) continue;
           target[ty * w + tx] = 1;
+          this.look[ty * w + tx] = race;
         }
       }
     }

@@ -4,7 +4,7 @@
 
 import { adaptRace } from '@slopwar/engine/data/adapter.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
-import type { BuildingRole, RaceDef } from '@slopwar/api';
+import type { BuildingRole, RaceDef, UnitDef } from '@slopwar/api';
 import { h } from './ui.ts';
 
 export interface TechTreeCallbacks {
@@ -12,6 +12,7 @@ export interface TechTreeCallbacks {
   onInspect: (def: EntityDef) => void;
 }
 
+const ROLE_TAG: Record<BuildingRole, string> = { townhall: 'HQ', tech: 'TECH', defense: 'DEF', supply: 'SUP', gas: 'GAS', research: 'LAB', production: 'PROD', utility: 'AID' };
 const ROLE_ORDER: Record<BuildingRole, number> = {
   gas: 0,
   supply: 1,
@@ -40,37 +41,16 @@ function buildTechGraph(raw: RaceDef): { rows: TreeNode[][]; edges: { from: stri
   const bDefs = defs.filter((d) => d.kind === 'building');
   const byKey = new Map<string, EntityDef>(bDefs.map((d) => [d.key, d]));
 
-  // Map each unit to its primary showcase building (trained at `from`, or for eggs races its highest `requires` building)
+  // Each unit shows where it is trained, else at the last building it requires, else with the unit it grows from
+  const own = (u?: UnitDef): string | undefined => u?.from ?? u?.requires?.at(-1);
+  const hostOf = (u?: UnitDef): string => own(u) ?? own(raw.units[u?.mergeFrom?.at(-1) ?? u?.morphFrom ?? '']) ?? raw.townhall;
   const unitsByBuilding = new Map<string, EntityDef[]>();
-  const allUnits = defs
-    .filter((d) => d.kind === 'unit' && !d.base && d.trainable !== false)
+  const units = defs
+    .filter((d) => d.kind === 'unit' && !d.base && (d.trainable !== false || d.morphFrom || d.mergeFrom))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-  for (const u of allUnits) {
-    const rawU = raw.units[u.key];
-    let hostKey: string | undefined = rawU?.from;
-    if (!hostKey && rawU?.requires?.length) {
-      hostKey = rawU.requires[rawU.requires.length - 1];
-    }
-    if (!hostKey && u.worker) hostKey = raw.townhall;
-    if (!hostKey) hostKey = raw.townhall;
-    if (hostKey && byKey.has(hostKey)) {
-      const list = unitsByBuilding.get(hostKey) ?? [];
-      list.push(u);
-      unitsByBuilding.set(hostKey, list);
-    }
-  }
-
-  // Also attach morph-from units to the building that unlocks them (or their base unit's building)
-  const morphUnits = defs.filter((d) => d.kind === 'unit' && !d.base && (d.morphFrom || d.mergeFrom));
-  for (const u of morphUnits) {
-    const rawU = raw.units[u.key];
-    const hostKey = rawU?.requires?.[rawU.requires.length - 1] ?? raw.townhall;
-    if (byKey.has(hostKey)) {
-      const list = unitsByBuilding.get(hostKey) ?? [];
-      if (!list.some((x) => x.id === u.id)) list.push(u);
-      unitsByBuilding.set(hostKey, list);
-    }
+  for (const u of units) {
+    const host = hostOf(raw.units[u.key]);
+    unitsByBuilding.set(host, [...(unitsByBuilding.get(host) ?? []), u]);
   }
 
   const edges: { from: string; to: string; upgrade: boolean }[] = [];
@@ -192,14 +172,6 @@ export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTML
     const rowEl = h('div', { class: 'tt-row', 'data-depth': String(depth) });
 
     for (const node of rowNodes) {
-      const roleTag =
-        node.role === 'townhall' ? 'HQ' :
-        node.role === 'tech' ? 'TECH' :
-        node.role === 'defense' ? 'DEF' :
-        node.role === 'supply' ? 'SUP' :
-        node.role === 'gas' ? 'GAS' :
-        node.role === 'research' ? 'LAB' : 'PROD';
-
       const unitStrip = node.units.length
         ? h(
             'div',
@@ -239,7 +211,7 @@ export function renderTechTree(race: RaceDef, cb: TechTreeCallbacks, title: HTML
           h(
             'div',
             { class: 'tt-node-meta' },
-            h('div', { class: 'tt-node-top' }, h('span', { class: 'tt-node-name' }, node.def.name), h('span', { class: 'tt-role-tag' }, roleTag)),
+            h('div', { class: 'tt-node-top' }, h('span', { class: 'tt-node-name' }, node.def.name), h('span', { class: 'tt-role-tag' }, ROLE_TAG[node.role])),
             h(
               'div',
               { class: 'tt-node-sub' },

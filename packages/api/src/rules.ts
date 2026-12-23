@@ -1,7 +1,7 @@
 // Engine-fixed rules every race plays by. Content can't change these; the checker enforces
 // them and quotes them in its errors.
 
-import type { BuildingRole, Drawing, Shape, Size, Sprite, Tier } from './types.ts';
+import type { BuildingRole, Drawing, HeroStep, Shape, Size, Sprite, Tier } from './types.ts';
 
 export interface Cost {
   minerals: number;
@@ -10,18 +10,21 @@ export interface Cost {
   time: number;
 }
 
-/** Per-tier limits on units (checked by SW3xxx). */
-export const TIER_LIMITS: Record<Tier, {
+export interface UnitLimits {
   /** Allowed supply range. */
   supply: [number, number];
   sizes: Size[];
-  /** Efficiency premium: tier-N units may be this much stronger than their price
-   * (they're gated behind fixed tech cost and time). */
-  premium: number;
   /** Maximum number of abilities. */
   abilities: number;
   /** Effects only available from this tier up. */
   effects: { summon: boolean; control: boolean; stun: boolean; wall: boolean };
+}
+
+/** Per-tier limits on units (checked by SW3xxx). */
+export const TIER_LIMITS: Record<Tier, UnitLimits & {
+  /** Efficiency premium: tier-N units may be this much stronger than their price
+   * (they're gated behind fixed tech cost and time). */
+  premium: number;
   /** Earliest time the tier is available with a fast build (seconds), for docs. */
   earliest: number;
 }> = {
@@ -32,6 +35,38 @@ export const TIER_LIMITS: Record<Tier, {
   3: { supply: [2, 8], sizes: ['medium', 'large', 'massive'], premium: 0.3, abilities: 3,
        effects: { summon: true, control: true, stun: true, wall: true }, earliest: 540 },
 };
+
+/** Heroes: how they grow, and the limits that replace the tier's. */
+export const HERO = {
+  limits: { supply: [3, 6], sizes: ['small', 'medium', 'large'], abilities: 4, effects: TIER_LIMITS[1].effects } satisfies UnitLimits,
+  /** Experience (the mineral value of what fell nearby) needed for level 1, 2, ... */
+  xp: [0, 200, 600, 1300, 2400, 4000],
+  /** Heroes nearby share it, but between no more than this many. */
+  sharers: 2,
+  /** Extra health and damage per level after the first. */
+  growth: 0.1,
+  /** Share of full health a hero heals back by itself each second. */
+  regen: 0.005,
+  /** Tiles from a dying enemy that still count. */
+  reach: 10,
+  /** Creeps teach nothing from this level on. */
+  creepCap: 4,
+  /** Share of cost and time to train a fallen hero again. */
+  revive: 0.6,
+  /** A hero costs the average of what it is worth at these levels. */
+  pricedAt: [1, 3],
+  /** Longest a hero takes to train, in seconds. */
+  trainTime: 55,
+} as const;
+
+/** Tier whose effects a hero's ability or aura may use, by the level that opens it. */
+export const heroTier = (level: HeroStep = 1): Tier => (level >= 5 ? 3 : level >= 3 ? 2 : 1);
+
+/** What a hero of this level multiplies its health and damage by (0: not a hero). */
+export const heroGrowth = (level: number): number => 1 + HERO.growth * Math.max(0, level - 1);
+
+/** A walking building may be worth this many times what the building costs (SW3016). */
+export const UPROOT_VALUE = 1.25;
 
 /** Hard caps for any unit (SW1xxx). [min, max] */
 export const UNIT_BOUNDS = {
@@ -56,7 +91,8 @@ export const UNIT_BOUNDS = {
 } as const satisfies Record<string, readonly [number, number]>;
 
 /** Fixed cost of every building role except 'defense' (priced like a unit) and 'tech'
- * (see TECH_COST). Same economy for every race. */
+ * (see TECH_COST), before the worker's share: races whose workers stay to build or become the
+ * building pay a little less, so the economy is the same for every race. */
 export const BUILDING_COST: Record<Exclude<BuildingRole, 'defense' | 'tech'>, Cost & { supply?: number }> = {
   townhall: { minerals: 400, gas: 0, time: 71, supply: 15 },
   supply: { minerals: 100, gas: 0, time: 21, supply: 8 },
@@ -101,7 +137,11 @@ export function shapeReach(p: Shape): number {
   const far = (pts: readonly (readonly [number, number])[]) => Math.max(...pts.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
   switch (p.shape) {
     case 'circle': return Math.max(Math.abs(p.x), Math.abs(p.y)) + p.r;
-    case 'ellipse': return Math.max(Math.abs(p.x), Math.abs(p.y)) + Math.max(p.rx, p.ry);
+    case 'ellipse': {
+      const a = ((p.rotate ?? 0) * Math.PI) / 180;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      return Math.max(Math.abs(p.x) + Math.hypot(p.rx * c, p.ry * s), Math.abs(p.y) + Math.hypot(p.rx * s, p.ry * c));
+    }
     case 'rect': return Math.max(Math.abs(p.x), Math.abs(p.x + p.w), Math.abs(p.y), Math.abs(p.y + p.h));
     case 'poly': return far(p.points);
     case 'line': return far([p.from, p.to]);

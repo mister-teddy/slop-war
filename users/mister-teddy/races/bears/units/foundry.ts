@@ -2,8 +2,9 @@
 // buggy and the walking iron bear.
 import { area, damage, mode, sequence, status } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { C, FUR, S, flash, flicker, pulse, steam, sway, type Fur } from '../art.ts';
-import { add, armClips, bear, bearClips, bearHead, biped, bob3, flame3, flash3, lunge3, mid, model, mul, recoil3, slump3, steam3, sub, upper, wheel3, type UpperFrame, type V3, type View } from '../model.ts';
+import { add, bob3, flame3, flash, flash3, flicker, lunge3, mid, model, mul, pulse, recoil3, slump3, steam, steam3, sub, sway, wheel3, type V3, type View } from '@slopwar/api/kit';
+import { C, FUR, FX, S, type Fur } from '../art.ts';
+import { armClips, bear, bearClips, bearHead, biped, upper, type UpperFrame } from '../model.ts';
 
 const red = '#ff5a3a';
 
@@ -175,16 +176,16 @@ function exosuit(v: View, kneel: boolean): UpperFrame {
 
 export const crawler = b.unit({
   name: 'Siege Crawler',
-  desc: 'A bear in a steam exosuit with a shoulder cannon, strong against armored. Braced, it kneels, plants its struts and lobs boulders 13 tiles that splash on impact; it cannot hit anything closer than 2 tiles.',
+  desc: 'A bear in a steam exosuit with a shoulder cannon, strong against armored. Braced, it is the strongest siege gun there is: it kneels, plants its struts and lobs boulders 13 tiles that splash on impact; it cannot hit anything closer than 2 tiles.',
   tier: 2, from: 'foundry', requires: ['armory'],
-  supply: 3, hp: 175, armor: 1, speed: 3.15, sight: 11, size: 'large', attributes: ['armored', 'mech'],
+  supply: 3, hp: 250, armor: 2, speed: 3.15, sight: 11, size: 'large', attributes: ['armored', 'mech'],
   weapons: [{ name: 'Steam Cannon', damage: 15, cooldown: 1.04, range: 7, targets: 'ground', bonus: { armored: 10 }, projectile: { speed: 25, look: 'shell' } }],
   modes: {
     braced: {
       name: 'Braced', switchTime: 2.7, speed: 0,
       weapons: [{
-        name: 'Boulder Mortar', damage: 40, cooldown: 2.14, range: 13, minRange: 2, targets: 'ground', bonus: { armored: 30 },
-        splash: { radius: 1.25, falloff: 'linear' }, projectile: { speed: 14, look: 'shell' },
+        name: 'Boulder Mortar', damage: 56, cooldown: 2.14, range: 13, minRange: 2, targets: 'ground', bonus: { armored: 34, structure: 30 },
+        splash: { radius: 1.5, falloff: 'linear' }, projectile: { speed: 14, look: 'shell' },
       }],
       art: model((v) => {
         const f = exosuit(v, true);
@@ -266,7 +267,7 @@ export const harpooner = b.unit({
   weapons: [{ name: 'Hook Shot', damage: 14, cooldown: 0.8, range: 5, targets: 'both', projectile: { speed: 30, look: 'spike' } }],
   abilities: {
     'lock-on': {
-      name: 'Harpoon Lock', desc: 'Hooks an enemy within 7 tiles: 15 damage every second for 10 seconds. Breaks if it gets 15 tiles away.',
+      name: 'Harpoon Lock', fx: FX.steel, desc: 'Hooks an enemy within 7 tiles: 15 damage every second for 10 seconds. Breaks if it gets 15 tiles away.',
       target: 'enemy', range: 7, cooldown: 15, effect: { kind: 'channel', duration: 10, every: 1, effect: damage(15), leash: 15 },
     },
   },
@@ -344,13 +345,13 @@ const kodiakClips = (v: View) => {
 
 export const ironKodiak = b.unit({
   name: 'Iron Kodiak',
-  desc: 'A massive steel bear that wades into melee and tears ground units apart. Quake Stomp stuns everything close.',
+  desc: 'A massive steel bear built to stand in front. Quake Stomp stuns everything close.',
   tier: 3, from: 'foundry', requires: ['observatory'], gas: 'high',
-  supply: 6, hp: 460, armor: 2, speed: 2.8, sight: 11, size: 'massive', attributes: ['armored', 'mech', 'massive'],
-  weapons: [{ name: 'Iron Claws', damage: 36, hits: 2, cooldown: IRON_CLAWS, range: 1, targets: 'ground' }],
+  supply: 6, hp: 780, armor: 5, speed: 2.8, sight: 11, size: 'massive', attributes: ['armored', 'mech', 'massive'],
+  weapons: [{ name: 'Iron Claws', damage: 23, hits: 2, cooldown: IRON_CLAWS, range: 1, targets: 'ground' }],
   abilities: {
     quake: {
-      name: 'Quake Stomp', desc: 'Stomps the ground: 30 damage and a 1.5 second stun to enemies within 2.5 tiles.',
+      name: 'Quake Stomp', fx: FX.stone, desc: 'Stomps the ground: 30 damage and a 1.5 second stun to enemies within 2.5 tiles.',
       target: 'self', cooldown: 30, effect: area(2.5, 'enemies', sequence(damage(30), status({ stun: true }, 1.5))),
     },
   },

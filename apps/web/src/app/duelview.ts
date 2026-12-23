@@ -252,6 +252,7 @@ export function createDuelViewer(app: App, opts: DuelViewOptions = {}): { el: HT
   const renderer = new Renderer(canvas);
   renderer.maxDpr = app.settings.maxDpr;
   renderer.fx.lowFx = app.settings.lowFx;
+  renderer.shake = app.settings.shake;
   if (renderer.terrain) renderer.terrain.budgetMs = 60;
 
   let duel: LiveDuel;

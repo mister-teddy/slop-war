@@ -1,10 +1,10 @@
 // Draws the game world: terrain, structures, units, projectiles, effects, fog of war
 // and world-space UI (selection rings, health bars, rally points, placement ghost).
 
-import { spriteReach } from '@slopwar/api';
+import { spriteReach, type Fx } from '@slopwar/api';
 import { cargoUsed } from '@slopwar/engine/systems/cargo.ts';
-import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
-import { DEFS, mechanicsOf, switchingMode } from '@slopwar/engine/data/index.ts';
+import { HALF_DAY, TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
+import { DEFS, mechanicsOf, staysToBuild, switchingMode } from '@slopwar/engine/data/index.ts';
 import { drawSprite } from '@slopwar/render';
 
 const EIGHTH = Math.PI / 4;
@@ -17,12 +17,18 @@ import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { isCloaked, maxHp, maxShields } from '@slopwar/engine/stats.ts';
-import type { AreaEffect, Projectile } from '@slopwar/engine/types.ts';
+import type { AreaEffect } from '@slopwar/engine/types.ts';
 import { Camera } from './camera.ts';
-import { Effects, glowSprite } from './effects.ts';
+import { drawAir, drawClouds, drawStones } from './air.ts';
+import { drawAreaAbove, drawAreaGround, drawAura, drawStatusOver, drawStatusUnder } from './areas.ts';
+import { Effects, chest } from './effects.ts';
+import { Forest } from './forest.ts';
+import { glow, mark } from './matter.ts';
+import { Projectiles } from './projectiles.ts';
 import { SpriteCache, spriteRadius, teamHex, teamPal } from './sprites.ts';
 import { TerrainRenderer } from './terrain.ts';
 import type { ArtDef } from './art/index.ts';
+import { drawBeacon, drawBeaconGround } from './beacon.ts';
 
 export interface Marker {
   x: number;
@@ -72,6 +78,8 @@ interface RState {
   ly: number;
 }
 
+const STEAM: Fx = { matter: 'mist', color: '#a9dcb4' };
+
 export class Renderer {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -79,14 +87,17 @@ export class Renderer {
   dpr = 1;
   sprites: SpriteCache;
   fx = new Effects();
+  private shots = new Projectiles();
+  /** Heavy blows shake the camera. */
+  shake = true;
   terrain: TerrainRenderer | null = null;
+  private forest: Forest | null = null;
   time = 0;
   private fogCanvas = document.createElement('canvas');
   private fogVer = -1;
   private fogTeam = -2;
   private memory = new Map<number, Memory>();
   private rstate = new Map<number, RState>();
-  private game: Game | null = null;
   maxDpr = 2;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -95,9 +106,10 @@ export class Renderer {
     this.sprites = new SpriteCache(2, 1.5);
   }
 
-  setGame(g: Game): void {
-    this.game = g;
+  /** `team`: whose eyes it is seen with (-1: everyone's). */
+  setGame(g: Game, team = -1): void {
     this.terrain = new TerrainRenderer(g.map);
+    this.forest = new Forest(g.map, team);
     this.cam.worldW = g.map.w * TILE;
     this.cam.worldH = g.map.h * TILE;
     this.memory.clear();
@@ -105,7 +117,11 @@ export class Renderer {
     this.fogCanvas.width = g.map.w;
     this.fogCanvas.height = g.map.h;
     this.fogVer = -1;
+    const { lowFx } = this.fx;
     this.fx = new Effects();
+    this.fx.map = g.map;
+    this.fx.lowFx = lowFx;
+    this.shots.clear();
   }
 
   resize(cssW: number, cssH: number): void {
@@ -160,14 +176,23 @@ export class Renderer {
     ctx.fillStyle = '#07080a';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     this.wk = k;
-    this.wox = -cam.x * k;
-    this.woy = -cam.y * k;
+    const [qx, qy] = this.shake ? this.fx.shake(cam.centerX, cam.centerY, cam.viewW * 0.8) : [0, 0];
+    this.wox = -cam.x * k + qx * this.dpr;
+    this.woy = -cam.y * k + qy * this.dpr;
     ctx.setTransform(k, 0, 0, k, this.wox, this.woy);
     ctx.imageSmoothingEnabled = true;
     if (!this.terrain) return;
-    this.terrain.draw(ctx, cam, g.comb, 6);
+    this.terrain.draw(ctx, cam, g.comb, this.time, () => this.forest?.drawBehind(ctx, cam));
     this.fx.update(dt);
+    this.forest?.update(g, dt, this.fx);
     this.fx.drawDecals(ctx);
+    this.forest?.drawStumps(ctx, cam);
+    for (const c of g.corpses) {
+      if (!this.seesPoint(g, v.team, c.x, c.y)) continue;
+      ctx.globalAlpha = Math.min(1, (c.until - g.tick) / (5 * TICK_RATE));
+      ctx.drawImage(mark('litter', BONES, c.x | 0), c.x - c.r, c.y - c.r * 0.7, c.r * 2, c.r * 1.6);
+    }
+    ctx.globalAlpha = 1;
 
     const team = v.team;
     if (g.tick % 4 === 0 || this.memory.size === 0) this.updateMemory(g, team);
@@ -181,7 +206,8 @@ export class Renderer {
     if (v.showPower) this.drawPowerFields(g, v.player);
 
     // area effects on the ground
-    for (const fx of g.effects) this.drawArea(fx, team, g);
+    const areas = g.effects.filter((a) => inView(a.x, a.y) && this.areaSeen(a, team, g));
+    for (const a of areas) drawAreaGround(ctx, a, this.time, 1 / cam.zoom);
 
     // remembered (fogged) structures
     for (const [id, m] of this.memory) {
@@ -192,6 +218,7 @@ export class Renderer {
     }
 
     const sel = new Set(v.selection.map((e) => e.id));
+    const picked = (e: Entity) => sel.has(e.id) || v.hover === e;
     const visible: Entity[] = [];
     const air: Entity[] = [];
     for (const e of g.entities) {
@@ -206,22 +233,37 @@ export class Renderer {
     }
 
     // selection rings (ground)
-    for (const e of visible) if (sel.has(e.id) || v.hover === e) this.drawSelRing(g, e, alpha, v, sel.has(e.id));
+    for (const e of visible) if (picked(e)) this.drawSelRing(g, e, alpha, v, sel.has(e.id));
+
+    for (const e of visible) if (e.def.aura && e.isBuilding && e.built) drawAura(ctx, e.def.aura, e.x, e.y + 4, e.r, this.time, picked(e));
+
+    if (this.terrain?.pal.liquid === 'sky') drawStones(ctx, g.map, this.terrain.pal, cam, this.time);
+
+    const sideHex = (owner: number): string | null => (owner < 0 ? null : teamHex(g.players[owner]!.color));
+    const beacons = g.beacons.filter((b) => inView(b.x, b.y));
+    for (const b of beacons) drawBeaconGround(ctx, b, sideHex(b.owner), sideHex(b.taker), this.time);
 
     // structures & resources
     for (const e of visible) {
       if (!(e.isBuilding || e.isResource)) continue;
-      this.drawStructure(g, e, team);
+      this.drawStructure(g, e, dt);
     }
+    for (const b of beacons) drawBeacon(ctx, b, sideHex(b.owner), this.time);
     // ground units
     for (const e of visible) {
       if (e.isBuilding || e.isResource) continue;
-      this.drawUnit(g, e, alpha, team);
+      this.drawUnit(g, e, alpha, team, picked(e));
     }
-    // lightning that circles a unit passes in front of it
-    for (const fx of g.effects) if (fx.zone?.look === 'sparks') this.drawSparks(fx, team, g);
+    if (g.trees && this.forest) {
+      const behind = new Set<number>();
+      for (const e of visible) if (e.isUnit) behind.add(Math.floor(e.y / TILE) * g.map.w + Math.floor(e.x / TILE));
+      this.forest.draw(ctx, cam, this.time, behind);
+    }
+    for (const a of areas) drawAreaAbove(ctx, a, this.time, g.get(a.target));
     this.drawProjectiles(g, alpha, false, team);
     this.fx.draw(ctx, false);
+    const { air: drifting, clouds } = this.terrain.pal;
+    if (clouds && !this.fx.lowFx) drawClouds(ctx, clouds, cam, this.time);
 
     // air units with shadows
     for (const e of air) {
@@ -229,20 +271,25 @@ export class Renderer {
       const iy = e.py + (e.y - e.py) * alpha;
       const k = e.r * (e.def.sprite?.scale ?? 1);
       ctx.globalAlpha = 0.3;
-      ctx.drawImage(glowSprite(0, 0, 0), ix - k + 10, iy - k * 0.8 + 16, k * 2, k * 1.6);
+      ctx.drawImage(glow('#000000'), ix - k + 10, iy - k * 0.8 + 16, k * 2, k * 1.6);
       ctx.globalAlpha = 1;
     }
-    for (const e of air) if (sel.has(e.id) || v.hover === e) this.drawSelRing(g, e, alpha, v, sel.has(e.id));
-    for (const e of air) this.drawUnit(g, e, alpha, team);
+    for (const e of air) if (picked(e)) this.drawSelRing(g, e, alpha, v, sel.has(e.id));
+    for (const e of air) this.drawUnit(g, e, alpha, team, picked(e));
     this.drawProjectiles(g, alpha, true, team);
     this.fx.draw(ctx, true);
+    if (drifting) drawAir(ctx, drifting, cam, this.time, this.fx.lowFx ? 0.4 : 1);
+
+    const dark = darkness(g);
+    if (dark > 0) this.drawNight(dark, [...visible, ...air]);
 
     // fog of war
     if (team >= 0) this.drawFog(g, team);
+    this.fx.drawGains(ctx);
 
     // overlays
     for (const e of [...visible, ...air]) {
-      const show = v.showAllBars || sel.has(e.id) || v.hover === e || this.damaged(g, e);
+      const show = v.showAllBars || picked(e) || e.level > 0 || this.damaged(g, e);
       if (show && (e.isUnit || e.isBuilding) && e.def.kind !== 'cub') this.drawBars(g, e, alpha, sel.has(e.id), v.player);
     }
     this.drawRallies(g, v);
@@ -284,7 +331,7 @@ export class Renderer {
 
   // ------------------------------------------------------------------ units
 
-  private drawUnit(g: Game, e: Entity, alpha: number, team: number): void {
+  private drawUnit(g: Game, e: Entity, alpha: number, team: number, focus: boolean): void {
     const ctx = this.ctx;
     const ix = e.px + (e.x - e.px) * alpha;
     const iy = e.py + (e.y - e.py) * alpha;
@@ -321,16 +368,25 @@ export class Renderer {
     if (!e.air && e.def.kind === 'unit') {
       ctx.globalAlpha = 0.28 * a;
       const k = e.r * (e.def.sprite?.scale ?? 1);
-      if (e.def.sprite?.view === '3/4') ctx.drawImage(glowSprite(0, 0, 0), ix - k * 1.05, iy + k * 0.15, k * 2.1, k * 0.7);
-      else ctx.drawImage(glowSprite(0, 0, 0), ix - e.r * 1.1 + 2, iy - e.r * 0.9 + 3, e.r * 2.2, e.r * 1.9);
+      if (e.def.sprite?.view === '3/4') ctx.drawImage(glow('#000000'), ix - k * 1.05, iy + k * 0.15, k * 2.1, k * 0.7);
+      else ctx.drawImage(glow('#000000'), ix - e.r * 1.1 + 2, iy - e.r * 0.9 + 3, e.r * 2.2, e.r * 1.9);
       ctx.globalAlpha = a;
     }
+    if (e.level) {
+      // a hero stands in a pool of its own colour
+      const k = e.r * (e.def.sprite?.scale ?? 1) * (1.45 + Math.sin(this.time * 2.2) * 0.06);
+      ctx.globalAlpha = 0.6 * a;
+      ctx.drawImage(glow(teamHex(color)), ix - k, iy + bob - k * 0.45, k * 2, k * 1.5);
+      ctx.globalAlpha = a;
+    }
+    if (e.def.aura && e.level >= (e.def.aura.level ?? 0)) drawAura(ctx, e.def.aura, ix, iy + bob + e.r * 0.3, e.r, this.time, focus);
+    if (e.st.length) drawStatusUnder(ctx, e, ix, iy + bob);
     if (e.def.sprite) {
       const anim = g.tick - e.lastAttackTick < 12 ? 'attack' : moved > 0.05 ? 'move' : 'idle';
       const still = e.def.kind === 'cub' || e.def.kind === 'cocoon';
       let facing = still ? 0 : e.angle;
       if (e.def.sprite.view === '3/4' && !still) facing = rs.heading = settle(rs.heading, e.angle);
-      drawSprite(ctx, e.def.sprite, { x: ix, y: iy + bob, radius: e.r, facing, team: color < 0 ? '#9aa4ad' : teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 });
+      drawSprite(ctx, e.def.sprite, { x: ix, y: iy + bob, radius: e.r, facing, team: teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 });
       ctx.globalAlpha = a;
     } else {
       const s = this.sprites.get(e.def, color, 'body', frame);
@@ -344,52 +400,20 @@ export class Renderer {
       ctx.save();
       ctx.translate(ix, iy + bob);
       ctx.rotate(e.angle);
-      art.overlay(ctx, teamPal(color < 0 ? 0 : color), { t: this.time, built: true, powered: true, working: g.tick - e.lastAttackTick < 10, seed: e.id }, e.def);
+      art.overlay(ctx, teamPal(color), { t: this.time, built: true, powered: true, working: g.tick - e.lastAttackTick < 10, seed: e.id }, e.def);
       ctx.restore();
     }
     const fl = this.fx.flash.get(e.id);
     if (fl) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(0.5, fl * 6);
-      ctx.drawImage(glowSprite(255, 255, 255), ix - e.r, iy - e.r, e.r * 2, e.r * 2);
+      ctx.drawImage(glow('#ffffff'), ix - e.r, iy - e.r, e.r * 2, e.r * 2);
       ctx.globalCompositeOperation = 'source-over';
     }
-    if (e.st.length) {
-      // status effects: red pulse for buffs, purple for debuffs, a ring for stuns/roots
-      const buff = e.mDmg > 1 || e.mAtk > 1 || e.mSpeed > 1 || e.mArmor > 0;
-      const debuff = e.mSpeed < 1 || e.mAtk < 1 || e.mDmg < 1 || e.mArmor < 0 || e.blindT > 0;
-      ctx.globalAlpha = 0.25 + 0.15 * Math.sin(this.time * 20);
-      if (buff) ctx.drawImage(glowSprite(255, 60, 40), ix - e.r * 1.4, iy - e.r * 1.4, e.r * 2.8, e.r * 2.8);
-      if (debuff) ctx.drawImage(glowSprite(150, 80, 220), ix - e.r * 1.3, iy - e.r * 1.3, e.r * 2.6, e.r * 2.6);
-      if (e.stunned || e.rooted) {
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = e.stunned ? '#ffe46b' : '#7bd66b';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.arc(ix, iy, e.r + 4, this.time * 3, this.time * 3 + Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-    if (e.def.weapons?.[0]?.zone && (own || vis)) {
-      ctx.globalAlpha = 0.35;
-      ctx.strokeStyle = Renderer.colorCss(color < 0 ? 0 : color);
-      ctx.lineWidth = 1.5 / this.cam.zoom;
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.arc(e.zoneX, e.zoneY, e.def.weapons[0].zone * TILE, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    if (e.bubble > 0) {
-      ctx.globalAlpha = 0.5;
-      ctx.strokeStyle = '#7fd0ff';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(ix, iy, e.r + 5, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    ctx.globalAlpha = a;
+    if (e.st.length) drawStatusOver(ctx, e, ix, iy + bob, this.time);
+    if (e.camp >= 0 && g.night && g.camps[e.camp]!.awake <= g.tick) this.drawSleep(e, ix, iy);
+    if (e.bubble > 0) this.drawBubble(ix, iy + bob - chest(e) * 0.6, e.r + 6);
     if (switchingMode(e.morphTo, e.def)) {
       ctx.globalAlpha = 0.8;
       ctx.strokeStyle = '#ffd36b';
@@ -419,6 +443,56 @@ export class Renderer {
     ctx.setTransform(cs, sn, -sn, cs, x * k + this.wox, y * k + this.woy);
     ctx.drawImage(c, -w / 2, -h / 2, w, h);
     ctx.setTransform(k, 0, 0, k, this.wox, this.woy);
+  }
+
+  private drawSleep(e: Entity, x: number, y: number): void {
+    const ctx = this.ctx;
+    ctx.fillStyle = '#d6e6ff';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < 3; i++) {
+      const t = (this.time * 0.35 + i / 3 + e.id * 0.37) % 1;
+      ctx.globalAlpha = Math.sin(t * Math.PI) * 0.85;
+      ctx.font = `bold ${7 + t * 7}px sans-serif`;
+      ctx.fillText('z', x + e.r * 0.5 + t * 10, y - e.r * 1.2 - t * 18);
+    }
+  }
+
+  /** Blue dark over everything, with warm light from homes and heroes. */
+  private drawNight(dark: number, seen: Entity[]): void {
+    const { ctx, cam } = this;
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = dark;
+    ctx.fillStyle = '#7886c4';
+    ctx.fillRect(cam.x - 20, cam.y - 20, cam.viewW + 40, cam.viewH + 40);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const e of seen) {
+      const lamp = e.isBuilding ? e.built : e.level > 0;
+      if (!lamp) continue;
+      const k = e.isBuilding ? (e.x1 - e.x0) * 0.95 : e.r * 3.4;
+      ctx.globalAlpha = dark * (0.3 + Math.sin(this.time * 3 + e.id) * 0.02);
+      ctx.drawImage(glow('#ffb45a'), e.x - k, e.y - k * 0.8, k * 2, k * 1.6);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  /** A barrier: a glassy ball with a moving shine. */
+  private drawBubble(x: number, y: number, r: number): void {
+    const ctx = this.ctx;
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(glow('#7fd0ff'), x - r * 1.25, y - r * 1.25, r * 2.5, r * 2.5);
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = '#c4ecff';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 2.4;
+    const a = -2.3 + Math.sin(this.time * 1.4) * 0.25;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.84, a, a + 0.8);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   private drawCargo(e: Entity, x: number, y: number): void {
@@ -468,7 +542,7 @@ export class Renderer {
 
   // ------------------------------------------------------------------ structures
 
-  private drawStructure(g: Game, e: Entity, team: number): void {
+  private drawStructure(g: Game, e: Entity, dt: number): void {
     const color = this.colorOf(g, e.owner);
     const art = this.sprites.art(e.def);
     const working = !!e.queue.length || (e.def.spawnsCubs && e.cubs.length < 3) || g.tick - e.lastAttackTick < 10;
@@ -487,16 +561,11 @@ export class Renderer {
       const t = this.sprites.get(e.def, color, 'turret', 0);
       if (t) this.blit(t.canvas, t.w, t.h, e.x, e.y, e.turret);
     }
-    // burning
-    if (e.isBuilding && e.built && mechanicsOf(e.def.race)?.sustain === 'repair' && e.hp < maxHp(e, g.players[e.owner]) / 3 && Math.random() < 0.3) {
-      this.fx.add({ x: e.x + (Math.random() - 0.5) * (e.x1 - e.x0) * 0.6, y: e.y + (Math.random() - 0.5) * (e.y1 - e.y0) * 0.6, vy: -20, vx: 5, life: 0.6, max: 0.6, size: 5, grow: 6, r: 255, g: 130, b: 40 });
-      if (Math.random() < 0.5) this.fx.add({ x: e.x, y: e.y - 10, vy: -25, vx: 10, life: 1.4, max: 1.4, size: 6, grow: 10, r: 40, g: 38, b: 36, a: 0.5, kind: 1 });
+    if (e.isBuilding && e.built) {
+      const left = e.hp / maxHp(e, g.players[e.owner]);
+      if (left < 0.5) this.fx.wound(e, dt, left < 0.25 ? 14 : 5);
     }
-    // geyser steam
-    if (e.def.kind === 'geyser' && e.amount > 0 && Math.random() < 0.08) {
-      this.fx.add({ x: e.x + (Math.random() - 0.5) * 20, y: e.y + (Math.random() - 0.5) * 20, vy: -14, vx: 6, life: 2, max: 2, size: 6, grow: 8, r: 140, g: 200, b: 150, a: 0.35, kind: 1 });
-    }
-    void team;
+    if (e.def.kind === 'geyser' && e.amount > 0 && Math.random() < dt * 4) this.fx.spray(STEAM, e.x, e.y, 1, { from: 12, up: 2.4, speed: 0.3, size: 0.9, life: 2 });
   }
 
   private drawStructureSprite(def: EntityDef, color: number, x: number, y: number, progress: number, alpha: number, art: ArtDef | null, e?: Entity, working = false): void {
@@ -504,7 +573,7 @@ export class Renderer {
     if (progress >= 1 && def.sprite) {
       // live building: animated from its sprite data
       ctx.globalAlpha = alpha;
-      drawSprite(ctx, def.sprite, { x, y, radius: spriteRadius(def), team: color < 0 ? '#9aa4ad' : teamHex(color), anim: working ? 'attack' : 'idle', time: this.time + (e ? (e.id % 13) * 0.21 : 0) });
+      drawSprite(ctx, def.sprite, { x, y, radius: spriteRadius(def), team: teamHex(color), anim: working ? 'attack' : 'idle', time: this.time + (e ? (e.id % 13) * 0.21 : 0) });
       ctx.globalAlpha = 1;
       return;
     }
@@ -516,17 +585,17 @@ export class Renderer {
       if (art?.overlay && e) {
         ctx.save();
         ctx.translate(x, y);
-        art.overlay(ctx, teamPal(color < 0 ? 0 : color), { t: this.time, built: true, powered: e.powered, working, seed: e.id }, def);
+        art.overlay(ctx, teamPal(color), { t: this.time, built: true, powered: e.powered, working, seed: e.id }, def);
         ctx.restore();
       }
       ctx.globalAlpha = 1;
       return;
     }
     // under construction
-    const build = mechanicsOf(def.race)?.build ?? 'construct';
+    const build = mechanicsOf(def.race)?.build;
     const W = (def.size?.[0] ?? 2) * TILE;
     const H = (def.size?.[1] ?? 2) * TILE;
-    if (build === 'construct') {
+    if (!build || staysToBuild(def.race)) {
       ctx.globalAlpha = 0.3 * alpha;
       ctx.drawImage(s.canvas, x - s.w / 2, y - s.h / 2, s.w, s.h);
       ctx.globalAlpha = alpha;
@@ -558,7 +627,7 @@ export class Renderer {
       ctx.drawImage(s.canvas, x - s.w / 2, y - s.h / 2, s.w, s.h);
       ctx.globalAlpha = alpha * 0.6;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(glowSprite(90, 170, 255), x - W * 0.7, y - H * 0.7, W * 1.4, H * 1.4);
+      ctx.drawImage(glow('#5aaaff'), x - W * 0.7, y - H * 0.7, W * 1.4, H * 1.4);
       const scan = y - H / 2 + ((this.time * 40) % H);
       ctx.fillStyle = 'rgba(140,210,255,0.5)';
       ctx.fillRect(x - W / 2, scan, W, 2);
@@ -630,6 +699,25 @@ export class Renderer {
       ctx.fillStyle = col;
       ctx.fillRect(x0, yy, w * Math.max(0, Math.min(1, frac)), bh);
     };
+    if (e.level) {
+      const q = Math.max(5, 7 / z);
+      const bx = x0 - q - 1;
+      const by = top + bh / 2;
+      ctx.fillStyle = '#ffd76a';
+      ctx.strokeStyle = '#2a1c06';
+      ctx.lineWidth = 1.2 / z;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) ctx.lineTo(bx + Math.cos((i / 6) * Math.PI * 2 + Math.PI / 6) * q, by + Math.sin((i / 6) * Math.PI * 2 + Math.PI / 6) * q);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#2a1c06';
+      ctx.font = `bold ${q * 1.5}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(e.level), bx, by + q * 0.1);
+      ctx.textBaseline = 'alphabetic';
+    }
     if (me && selected) {
       bar(e.energy / me, '#c56cff', y);
       y -= bh + 1;
@@ -697,8 +785,12 @@ export class Renderer {
             ty = o.y;
           }
           if (o.t === 'amove' || o.t === 'attack' || o.t === 'patrol') col = 'rgba(255,110,90,0.5)';
-          if (o.t === 'build') {
-            const d = DEFS[o.def];
+          if (o.t === 'fell') {
+            tx = (o.tx + 0.5) * TILE;
+            ty = (o.ty + 0.5) * TILE;
+          }
+          if (o.t === 'build' || o.t === 'root') {
+            const d = DEFS[o.t === 'build' ? o.def : e.rootsAs!]!;
             tx = (o.tx + d.size![0] / 2) * TILE;
             ty = (o.ty + d.size![1] / 2) * TILE;
             col = 'rgba(255,220,90,0.5)';
@@ -710,7 +802,7 @@ export class Renderer {
             }
           }
           if (tx === undefined || ty === undefined) continue;
-          if (e.orders.length > 1 || o.t === 'build') {
+          if (e.orders.length > 1 || o.t === 'build' || o.t === 'root') {
             ctx.strokeStyle = col;
             ctx.beginPath();
             ctx.moveTo(px, py);
@@ -796,7 +888,7 @@ export class Renderer {
     const h = e.def.hangar!;
     const drone = DEFS[h.unit];
     if (!drone?.sprite) return;
-    const team = color < 0 ? '#9aa4ad' : teamHex(color);
+    const team = teamHex(color);
     const rr = e.r * 0.62;
     for (let i = 0; i < e.docked; i++) {
       const a = e.angle + Math.PI + ((i - (h.max - 1) / 2) / h.max) * Math.PI * 1.4;
@@ -805,292 +897,26 @@ export class Renderer {
   }
 
   private drawProjectiles(g: Game, alpha: number, air: boolean, team: number): void {
-    const ctx = this.ctx;
+    this.shots.prune(g.projectiles);
     for (const pr of g.projectiles) {
       if (!pr.alive && pr.age === 0) continue;
       if (pr.air !== air) continue;
       const x = pr.px + (pr.x - pr.px) * alpha;
       const y = pr.py + (pr.y - pr.py) * alpha;
-      if (team >= 0 && !g.vision.visibleAt(team, x, y)) continue;
-      this.drawProjectile(pr, x, y);
+      if (!this.seesPoint(g, team, x, y)) continue;
+      const src = g.byId.get(pr.src);
+      this.shots.draw(this.ctx, pr, x, y, src?.isBuilding ? src.th * TILE * 0.35 : chest(src), this.time, this.fx);
     }
   }
 
-  private drawProjectile(pr: Projectile, x: number, y: number): void {
-    const ctx = this.ctx;
-    const ang = Math.atan2(pr.ty - pr.y, pr.tx - pr.x);
-    const look = pr.w.proj;
-    if (pr.eff) {
-      // ability projectiles glow a little brighter
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(glowSprite(200, 220, 255), x - 9, y - 9, 18, 18);
-      ctx.globalCompositeOperation = 'source-over';
-    }
-    switch (look) {
-      case 'shell':
-        ctx.fillStyle = '#3a3530';
-        ctx.strokeStyle = '#151210';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.ellipse(x, y, 3.4, 2.8, this.time * 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.drawImage(glowSprite(255, 200, 90), x - 3, y - 6, 6, 6);
-        break;
-      case 'spit':
-        ctx.drawImage(glowSprite(170, 230, 80), x - 6, y - 6, 12, 12);
-        ctx.fillStyle = '#9ad040';
-        ctx.beginPath();
-        ctx.arc(x, y, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      case 'bubble':
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = '#bfefff';
-        ctx.fillStyle = 'rgba(120,200,255,0.35)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        break;
-      case 'spike':
-      case 'feather':
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(ang);
-        ctx.fillStyle = look === 'feather' ? '#f2efe6' : '#d8ec8a';
-        ctx.beginPath();
-        ctx.moveTo(5, 0);
-        ctx.lineTo(-4, -1.4);
-        ctx.lineTo(-4, 1.4);
-        ctx.fill();
-        ctx.restore();
-        break;
-      case 'pea':
-      case 'firepea': {
-        const fire = look === 'firepea';
-        if (fire) {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(ang);
-          ctx.globalCompositeOperation = 'lighter';
-          for (let i = 0; i < 3; i++) {
-            const k = (this.time * 9 + i * 0.37) % 1;
-            ctx.drawImage(glowSprite(255, 120 + i * 40, 30), -4 - k * 9 - 3, -3 + Math.sin((this.time + i) * 20) * 1.5, 6 - k * 3, 6 - k * 3);
-          }
-          ctx.drawImage(glowSprite(255, 150, 40), -8, -8, 16, 16);
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.restore();
-        }
-        const r = fire ? 3.6 : 3;
-        const grad = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r);
-        grad.addColorStop(0, fire ? '#fff2a8' : '#d6ff8a');
-        grad.addColorStop(1, fire ? '#ff6a14' : '#46b52a');
-        ctx.fillStyle = grad;
-        ctx.strokeStyle = fire ? '#8a2a06' : '#22661a';
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        break;
-      }
-      case 'orb':
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.drawImage(glowSprite(90, 170, 255), x - 8, y - 8, 16, 16);
-        ctx.drawImage(glowSprite(220, 240, 255), x - 3, y - 3, 6, 6);
-        ctx.globalCompositeOperation = 'source-over';
-        break;
-      case 'beam':
-        ctx.strokeStyle = 'rgba(255,240,180,0.8)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x - Math.cos(ang) * 10, y - Math.sin(ang) * 10);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        break;
-      case 'bullet':
-      default:
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(ang);
-        ctx.fillStyle = '#fff3c0';
-        ctx.fillRect(-3, -0.8, 6, 1.6);
-        ctx.restore();
-    }
+  private seesPoint(g: Game, team: number, x: number, y: number): boolean {
+    return team < 0 || g.vision.visibleAt(team, x, y);
   }
 
-  /** Balls of lightning circling a zone's centre (its host unit, if it follows one), crackling to each other. */
-  private drawSparks(fx: AreaEffect, team: number, g: Game): void {
-    if (team >= 0 && fx.team !== team && !g.vision.visibleAt(team, fx.x, fx.y)) return;
-    const ctx = this.ctx;
-    const time = this.time;
-    const fade = Math.min(1, (fx.t / fx.total) * 4);
-    const host = g.get(fx.target);
-    const orbit = host ? host.r * 1.3 + 6 : fx.r * 0.45;
-    const size = Math.max(18, (host?.r ?? 14) * 1.1);
-    const n = 3;
-    const balls = Array.from({ length: n }, (_, i) => {
-      const a = time * 4 + fx.id + (i * Math.PI * 2) / n;
-      return [fx.x + Math.cos(a) * orbit, fx.y + Math.sin(a) * orbit * 0.8] as const;
-    });
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = `rgba(200,235,255,${0.75 * fade})`;
-    ctx.lineWidth = 1.5 / this.cam.zoom;
-    const flick = Math.floor(time * 14);
-    for (let i = 0; i < n; i++) {
-      if ((flick + i) % 3 === 0) continue;
-      const [x0, y0] = balls[i]!;
-      const [x1, y1] = balls[(i + 1) % n]!;
-      const nx = -(y1 - y0);
-      const ny = x1 - x0;
-      const len = Math.hypot(nx, ny) || 1;
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      for (let k = 1; k < 5; k++) {
-        const off = Math.sin(flick * 2.3 + i * 7 + k * 3.1) * 5;
-        ctx.lineTo(x0 + ((x1 - x0) * k) / 5 + (nx / len) * off, y0 + ((y1 - y0) * k) / 5 + (ny / len) * off);
-      }
-      ctx.lineTo(x1, y1);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = fade;
-    const glow = glowSprite(120, 190, 255);
-    for (const [x, y] of balls) {
-      ctx.drawImage(glow, x - size / 2, y - size / 2, size, size);
-      ctx.fillStyle = '#f2fbff';
-      ctx.beginPath();
-      ctx.arc(x, y, size * 0.13, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  private drawArea(fx: AreaEffect, team: number, g: Game): void {
-    const ctx = this.ctx;
-    const t = fx.t / fx.total;
-    const time = this.time;
-    const vis = team < 0 || fx.team === team || g.vision.visibleAt(team, fx.x, fx.y);
-    if (!vis) return;
-    const [r, gg, b] = fx.kind === 'reveal' ? [110, 200, 255] : fx.harm ? [255, 110, 70] : [110, 255, 150];
-    switch (fx.kind) {
-      case 'reveal': {
-        if (fx.team !== team && team >= 0) return;
-        ctx.strokeStyle = `rgba(${r},${gg},${b},${0.5 * Math.min(1, t * 4)})`;
-        ctx.lineWidth = 2 / this.cam.zoom;
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = `rgba(${r},${gg},${b},0.05)`;
-        ctx.fill();
-        ctx.save();
-        ctx.translate(fx.x, fx.y);
-        ctx.rotate(time * 2);
-        const gr = ctx.createLinearGradient(0, 0, fx.r, 0);
-        gr.addColorStop(0, `rgba(${r},${gg},${b},0)`);
-        gr.addColorStop(1, `rgba(${r},${gg},${b},0.25)`);
-        ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, fx.r, 0, 0.5);
-        ctx.fill();
-        ctx.restore();
-        return;
-      }
-      case 'marker': {
-        // a delayed effect about to land: a closing ring
-        ctx.strokeStyle = `rgba(${r},${gg},${b},${0.35 + 0.5 * (1 - t)})`;
-        ctx.lineWidth = 1.5 / this.cam.zoom;
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r * t, 0, Math.PI * 2);
-        ctx.stroke();
-        return;
-      }
-      case 'area': {
-        // an area burst: a quick expanding flash
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.5 * t;
-        ctx.drawImage(glowSprite(r, gg, b), fx.x - fx.r * 1.1, fx.y - fx.r * 1.1, fx.r * 2.2, fx.r * 2.2);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.strokeStyle = `rgba(${r},${gg},${b},${0.8 * t})`;
-        ctx.lineWidth = 2 / this.cam.zoom;
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r * (1.1 - 0.3 * t), 0, Math.PI * 2);
-        ctx.stroke();
-        return;
-      }
-      case 'zone': {
-        // persistent ground hazard or buff field (Psi Storm / Time Warp / Healing Ward)
-        const fade = Math.min(1, t * 4);
-        if (fx.zone?.look === 'sparks') {
-          // the reach on the ground; the balls themselves are drawn over the units
-          ctx.strokeStyle = `rgba(140,200,255,${0.16 * fade})`;
-          ctx.lineWidth = 1 / this.cam.zoom;
-          ctx.beginPath();
-          ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-          ctx.stroke();
-          return;
-        }
-        const pulse = 0.75 + 0.25 * Math.sin(time * 8 + fx.id);
-        ctx.fillStyle = `rgba(${r},${gg},${b},${0.14 * fade * pulse})`;
-        ctx.strokeStyle = `rgba(${r},${gg},${b},${0.65 * fade})`;
-        ctx.lineWidth = 2 / this.cam.zoom;
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        const inner = fx.r * ((time * 0.9 + fx.id * 0.17) % 1);
-        ctx.strokeStyle = `rgba(${r},${gg},${b},${0.4 * fade * (1 - inner / fx.r)})`;
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, inner, 0, Math.PI * 2);
-        ctx.stroke();
-        return;
-      }
-      case 'wall': {
-        // crystalline Force Field barrier
-        const fade = Math.min(1, t * 5);
-        const sides = 8;
-        ctx.save();
-        ctx.translate(fx.x, fx.y);
-        const gr = ctx.createRadialGradient(-fx.r * 0.25, -fx.r * 0.25, fx.r * 0.1, 0, 0, fx.r);
-        gr.addColorStop(0, `rgba(210,250,255,${0.55 * fade})`);
-        gr.addColorStop(0.65, `rgba(80,200,255,${0.38 * fade})`);
-        gr.addColorStop(1, `rgba(40,140,240,${0.65 * fade})`);
-        ctx.fillStyle = gr;
-        ctx.strokeStyle = `rgba(180,245,255,${0.9 * fade})`;
-        ctx.lineWidth = 2.2 / this.cam.zoom;
-        ctx.beginPath();
-        for (let i = 0; i < sides; i++) {
-          const a = (i / sides) * Math.PI * 2 + 0.39;
-          const px = Math.cos(a) * fx.r;
-          const py = Math.sin(a) * fx.r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // facet ribs
-        ctx.strokeStyle = `rgba(220,252,255,${0.35 * fade})`;
-        ctx.lineWidth = 1 / this.cam.zoom;
-        ctx.beginPath();
-        for (let i = 0; i < sides; i += 2) {
-          const a = (i / sides) * Math.PI * 2 + 0.39;
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * fx.r, Math.sin(a) * fx.r);
-        }
-        ctx.stroke();
-        ctx.restore();
-        return;
-      }
-    }
+  private areaSeen(a: AreaEffect, team: number, g: Game): boolean {
+    if (a.owner < 0) return false;
+    if (team < 0 || a.team === team) return true;
+    return a.kind !== 'reveal' && this.seesPoint(g, team, a.x, a.y);
   }
 
   private drawFog(g: Game, team: number): void {
@@ -1115,11 +941,16 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.fogCanvas, 0, 0, v.w * TILE, v.h * TILE);
   }
+}
 
-  /** Team colour as CSS string. */
-  static colorCss(color: number): string {
-    return (TEAM_COLORS[color] ?? TEAM_COLORS[0]).main;
-  }
+const BONES: Fx = { matter: 'bones', color: '#e6dcc4' };
+const DUSK = 12 * TICK_RATE;
+/** 0 by day, 1 by night, with a soft dusk and dawn. */
+export function darkness(g: Game): number {
+  if (!g.map.nights) return 0;
+  const t = g.tick % (2 * HALF_DAY);
+  if (t < HALF_DAY) return g.tick < HALF_DAY ? 0 : Math.max(0, 1 - t / DUSK);
+  return Math.min(1, (t - HALF_DAY) / DUSK);
 }
 
 function mineralStage(e: Entity): number {

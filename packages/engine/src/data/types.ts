@@ -2,7 +2,7 @@
 // simulation only ever reads these, never the authoring types directly.
 
 import type {
-  Ability, Aura, Bonus, BuildingRole, Effect, ProjectileLook, RaceDef as SlopRace, RaceMechanics, Sounds, Sprite, Status,
+  Ability, Aura, Bonus, BuildingRole, Effect, Fx, ProjectileLook, RaceFx, RaceDef as SlopRace, RaceMechanics, Sounds, Sprite, Status,
 } from '@slopwar/api';
 
 /** A race id (any registered race). */
@@ -51,8 +51,6 @@ export interface WeaponDef {
   suicide?: boolean;
   /** can't attack structures */
   unitsOnly?: boolean;
-  /** only hits targets within this radius (tiles) of the anchor point */
-  zone?: number;
   /** hits everything along a line of this half-width in tiles */
   line?: number;
   /** hits everything in a forward cone of `halfRad` radians */
@@ -61,10 +59,11 @@ export interface WeaponDef {
   onHit?: { status: Status; dur: number };
   /** can fire without stopping movement */
   fireWhileMoving?: boolean;
+  /** minerals gained per attack that hits an enemy building */
+  loot?: number;
   /** carrier: firing launches its docked drones at the target instead of dealing damage */
   launch?: boolean;
-  /** visual + audio effect id */
-  fx: string;
+  fx: Fx;
 }
 
 export interface EntityDef {
@@ -172,6 +171,14 @@ export interface EntityDef {
   techLevel?: number;
   /** max alive at once */
   limit?: number;
+  /** gains levels; at most one per tech level */
+  hero?: boolean;
+  /** status it has at night */
+  night?: Status;
+  /** extra share of damage from weapons that hit it from behind */
+  openBack?: number;
+  /** building: the unit it walks as */
+  uproot?: string;
   /** can be trained/hatched (false: summon-only or evolution-only) */
   trainable?: boolean;
   /** art & sound data */
@@ -180,7 +187,7 @@ export interface EntityDef {
   /** effect triggered when this unit dies */
   onDeath?: Effect<string>;
   /** continuous status aura around this entity */
-  aura?: Aura;
+  aura?: Aura & { fx: Fx };
 }
 
 export interface ResearchDef {
@@ -220,6 +227,8 @@ export interface AbilityDef {
   radius?: number;
   duration?: number; // seconds
   requires?: string; // research id
+  /** hero level that opens it */
+  level?: number;
   /** building tech requirements */
   needs?: string[];
   autocast?: boolean;
@@ -233,6 +242,7 @@ export interface AbilityDef {
   only?: Ability['only'];
   /** race id that owns it */
   race?: RaceId;
+  fx: Fx;
 }
 
 /** A registered race: the Slop War data plus what the engine derived from it. */
@@ -241,6 +251,7 @@ export interface RaceDef {
   name: string;
   desc: string;
   mechanics: RaceMechanics;
+  fx: Required<RaceFx>;
   worker: string;
   townHall: string;
   /** supply building def id */
@@ -250,6 +261,8 @@ export interface RaceDef {
   egg?: string;
   cocoon?: string;
   color: string;
+  /** has an ability that uses up bodies */
+  raises: boolean;
   /** the source data */
   data: SlopRace;
   /** `owner/id@version` when it came from a user branch */

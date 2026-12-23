@@ -1,11 +1,11 @@
 import { TICK_RATE, TILE } from './constants.ts';
-import { ABILITY_DEFS, DEFS, RACES, RESEARCH_DEFS, mechanicsOf } from './data/index.ts';
+import { ABILITY_DEFS, DEFS, RACES, RESEARCH_DEFS, staysToBuild } from './data/index.ts';
 import type { Entity, Order } from './entity.ts';
 import type { Game } from './game.ts';
 import { dist } from './math.ts';
-import { maxHp } from './stats.ts';
+import { maxHp, priceFor } from './stats.ts';
 import type { Command } from './types.ts';
-import { weaponFor } from './systems/combat.ts';
+import { fellingWeapon, weaponFor } from './systems/combat.ts';
 import { cancelSlot, enqueue, limitError, supplyError } from './systems/structures.ts';
 import { canPlace } from './systems/placement.ts';
 import { castAbility, useInstant } from './systems/abilities.ts';
@@ -187,7 +187,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
           { x: cx, y: cy },
         );
       }
-      if (allGround && !g.map.walkable(tx, ty)) {
+      if (allGround && !g.walkable(tx, ty)) {
         const pt = g.grid.nearestFreePoint(cmd.x, cmd.y, 1, 16);
         const nv = pt ? { x: Math.round((pt.x / TILE) * 10) / 10, y: Math.round((pt.y / TILE) * 10) / 10 } : undefined;
         // Still apply move order for human clicks (existing engine clamps/paths to nearest),
@@ -244,9 +244,13 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       }
       const units = mobile(all);
       const movers: Entity[] = [];
+      const tx = Math.floor(cmd.x / TILE);
+      const ty = Math.floor(cmd.y / TILE);
+      const tree = !t && g.treeAt(tx, ty);
       for (const u of units) {
         if (!t) {
-          movers.push(u);
+          if (tree && !u.air && fellingWeapon(u) >= 0) setOrder(u, { t: 'fell', tx, ty }, cmd.q);
+          else movers.push(u);
           continue;
         }
         if (t.isResource || (t.def.refinery && t.owner === pi)) {
@@ -261,7 +265,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
           continue;
         }
         if (u.def.worker && t.owner === pi) {
-          if (mechanicsOf(u.def.race)?.build === 'construct' && t.isBuilding && !t.built && t.def.race === u.def.race) {
+          if (staysToBuild(u.def.race) && t.isBuilding && !t.built && t.def.race === u.def.race) {
             setOrder(u, { t: 'construct', target: t.id }, cmd.q);
             continue;
           }
@@ -374,7 +378,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       let ok = false;
       for (const u of own(cmd.ids)) {
         if (!u.def.worker) continue;
-        if (t.isBuilding && !t.built && t.owner === pi && t.def.race === u.def.race && mechanicsOf(u.def.race)?.build === 'construct') {
+        if (t.isBuilding && !t.built && t.owner === pi && t.def.race === u.def.race && staysToBuild(u.def.race)) {
           setOrder(u, { t: 'construct', target: t.id }, cmd.q);
           ok = true;
         } else if (canRepairTarget(g, u, t)) {
@@ -434,6 +438,38 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         );
       }
       setOrder(w, { t: 'build', def: d.id, tx: cmd.tx, ty: cmd.ty }, cmd.q);
+      return null;
+    }
+    case 'uproot': {
+      const blds = own(cmd.ids).filter((b) => b.isBuilding && b.def.uproot);
+      if (!blds.length) return rej('SW8005', 'uproot', `'uproot' rejected: no selected building can walk.`);
+      for (const b of blds) {
+        const err = enqueue(g, b, 'uproot', b.def.uproot!);
+        if (err) {
+          g.error(pi, err);
+          return classifyEngineErr('uproot', `'uproot ${b.def.key}' rejected: ${err}.`);
+        }
+      }
+      return null;
+    }
+    case 'root': {
+      const e = own([cmd.id])[0];
+      if (!e?.rootsAs) return rej('SW8005', 'root', `'root' rejected: #${String(cmd.id)} is not one of your walking buildings.`);
+      if (!isNum(cmd.tx) || !isNum(cmd.ty)) return rej('SW8001', 'root', `'root' rejected: tile coordinates (tx, ty) must be finite numbers.`);
+      const err = canPlace(g, pi, e.rootsAs, cmd.tx, cmd.ty, e.id);
+      if (err) {
+        g.error(pi, err);
+        const nv = findNearestBuildTile(g, pi, e.rootsAs, cmd.tx, cmd.ty, e.id);
+        return rej('SW8008', 'root', `'root ${DEFS[e.rootsAs]!.key}' at (${cmd.tx}, ${cmd.ty}) rejected: ${err}.`, nv ? `Nearest valid tile: (${nv.x}, ${nv.y}).` : undefined, nv);
+      }
+      setOrder(e, { t: 'root', tx: cmd.tx, ty: cmd.ty }, cmd.q);
+      return null;
+    }
+    case 'fell': {
+      if (!isNum(cmd.tx) || !isNum(cmd.ty) || !g.treeAt(cmd.tx, cmd.ty)) return rej('SW8003', 'fell', `'fell' rejected: no tree stands on (${String(cmd.tx)}, ${String(cmd.ty)}).`);
+      const units = mobile(own(cmd.ids)).filter((u) => fellingWeapon(u) >= 0);
+      if (!units.length) return rej('SW8005', 'fell', `'fell' rejected: no selected unit has a weapon that hits the ground.`);
+      for (const u of units) setOrder(u, { t: 'fell', tx: cmd.tx, ty: cmd.ty }, cmd.q);
       return null;
     }
     case 'train': {
@@ -539,19 +575,22 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         }
         g.spend(p, d.cost);
         p.supplyUsed += Math.max(0, more);
-        taken.add(u.id);
-        for (const o of partners) {
+        // a walker grows where its walking part stands: the flying one may hover over a cliff
+        const body = [u, ...partners].find((o) => o.air === !!d.air) ?? u;
+        const joined = [u, ...partners].filter((o) => o !== body);
+        taken.add(body.id);
+        for (const o of joined) {
           taken.add(o.id);
           g.removeSilently(o);
         }
-        u.mergedIn = partners.map((o) => o.def.base ?? o.def.id);
-        u.morphTo = d.id;
-        u.morphT = 0;
-        u.morphTotal = Math.round(d.time * TICK_RATE);
-        u.morphCost = d.cost;
-        u.orders = [];
-        u.path = null;
-        u.target = 0;
+        body.mergedIn = joined.map((o) => o.def.base ?? o.def.id);
+        body.morphTo = d.id;
+        body.morphT = 0;
+        body.morphTotal = Math.round(d.time * TICK_RATE);
+        body.morphCost = d.cost;
+        body.orders = [];
+        body.path = null;
+        body.target = 0;
         morphed++;
       }
       if (morphed === 0 && d.mergeFrom && ready.length) {
@@ -728,7 +767,8 @@ export function gatherable(g: Game, pi: number, t: Entity): boolean {
 function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string): CommandRejection | null {
   const p = g.players[pi]!;
   const d = DEFS[unitId]!;
-  const err = (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`) ?? limitError(g, pi, d.id) ?? g.affordError(p, d.cost);
+  const { cost, time } = priceFor(p, d);
+  const err = (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`) ?? limitError(g, pi, d.id) ?? g.affordError(p, cost);
   if (err) {
     g.error(pi, err);
     return classifyEngineErr('train', `'train ${d.key}' rejected: ${err}.`);
@@ -747,7 +787,7 @@ function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string): Co
     g.error(pi, 'No cubs available');
     return rej('SW8010', 'train', `'train ${d.key}' rejected: no eggs available at townhall.`);
   }
-  g.spend(p, d.cost);
+  g.spend(p, cost);
   p.supplyUsed += sup;
   hive.cubs.splice(hive.cubs.indexOf(cub.id), 1);
   const cocoon = DEFS[RACES[p.race]!.cocoon!]!;
@@ -756,8 +796,8 @@ function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string): Co
   cub.hp = cocoon.hp;
   cub.morphTo = d.id;
   cub.morphT = 0;
-  cub.morphTotal = Math.round(d.time * TICK_RATE);
-  cub.morphCost = d.cost;
+  cub.morphTotal = Math.round(time * TICK_RATE);
+  cub.morphCost = cost;
   cub.wantMove = false;
   return null;
 }

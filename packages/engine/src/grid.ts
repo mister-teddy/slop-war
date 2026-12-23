@@ -74,6 +74,14 @@ export class PathGrid {
     this.dirty = true;
   }
 
+  /** A tree fell: its tile is open ground now. */
+  openTile(tx: number, ty: number): void {
+    for (let y = ty * CELLS_PER_TILE; y < (ty + 1) * CELLS_PER_TILE; y++) {
+      for (let x = tx * CELLS_PER_TILE; x < (tx + 1) * CELLS_PER_TILE; x++) this.terrain[y * this.cw + x] = 0;
+    }
+    this.dirty = true;
+  }
+
   /** Mark or unmark a temporary circular ground blocker (Force Field wall). */
   setCircle(wx: number, wy: number, rPx: number, add: boolean, prev?: number[]): number[] {
     if (!add) {
@@ -182,33 +190,39 @@ export class PathGrid {
     return this.passable(Math.floor(x / CELL), Math.floor(y / CELL), req);
   }
 
-  /** Nearest passable cell to (cx, cy) within maxR rings, or -1. */
-  nearestPassable(cx: number, cy: number, req: number, maxR: number): number {
+  /**
+   * Passable cell nearest to a world position within maxR rings, or -1. Equally near ones: the one closest to
+   * (fromX, fromY), so units walk to the near side of what they head for and mirrored players walk mirrored ways.
+   */
+  nearestPassable(x: number, y: number, req: number, maxR: number, fromX = x, fromY = y): number {
+    const cx = this.cellX(x);
+    const cy = this.cellY(y);
     if (this.passable(cx, cy, req)) return cy * this.cw + cx;
-    for (let r = 1; r <= maxR; r++) {
-      let best = -1;
-      let bestD = 1e18;
+    let best = -1;
+    let bestD = 1e18;
+    let bestF = 1e18;
+    for (let r = 1; r <= maxR && (r - 0.5) * (r - 0.5) * CELL * CELL <= bestD; r++) {
       for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-          const x = cx + dx;
-          const y = cy + dy;
-          if (!this.passable(x, y, req)) continue;
-          const d = dx * dx + dy * dy;
-          if (d < bestD) {
-            bestD = d;
-            best = y * this.cw + x;
-          }
+        for (let dx = -r; dx <= r; dx += Math.abs(dy) === r ? 1 : 2 * r) {
+          if (!this.passable(cx + dx, cy + dy, req)) continue;
+          const px = (cx + dx + 0.5) * CELL;
+          const py = (cy + dy + 0.5) * CELL;
+          const d = (px - x) * (px - x) + (py - y) * (py - y);
+          if (d > bestD) continue;
+          const f = (px - fromX) * (px - fromX) + (py - fromY) * (py - fromY);
+          if (d === bestD && f >= bestF) continue;
+          bestD = d;
+          bestF = f;
+          best = (cy + dy) * this.cw + cx + dx;
         }
       }
-      if (best >= 0) return best;
     }
-    return -1;
+    return best;
   }
 
   /** Nearest passable point (cell centre) to a world position. */
   nearestFreePoint(x: number, y: number, req: number, maxR = 40): { x: number; y: number } | null {
-    const c = this.nearestPassable(this.cellX(x), this.cellY(y), req, maxR);
+    const c = this.nearestPassable(x, y, req, maxR);
     if (c < 0) return null;
     const cx = c % this.cw;
     const cy = (c - cx) / this.cw;
@@ -321,13 +335,13 @@ export class PathGrid {
    */
   findPath(sx: number, sy: number, gx: number, gy: number, req: number, maxNodes = 25000): number[] | null {
     const cw = this.cw;
-    let s = this.nearestPassable(this.cellX(sx), this.cellY(sy), req, 4);
+    const s = this.nearestPassable(sx, sy, req, 4, gx, gy);
     if (s < 0) return null;
     let goalX = gx;
     let goalY = gy;
     let t = this.cellAt(gx, gy);
     if (this.clear[t] < req) {
-      t = this.nearestPassable(this.cellX(gx), this.cellY(gy), req, 30);
+      t = this.nearestPassable(gx, gy, req, 30, sx, sy);
       if (t < 0) return null;
       const tx = t % cw;
       goalX = (tx + 0.5) * CELL;

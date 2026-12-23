@@ -104,13 +104,16 @@ export function registerCheckedRace(race: RaceDef, label: string): void {
   installRace(race);
 }
 
-export async function loadRace(src: ContentSource, ref: ContentRef): Promise<void> {
-  const text = await readPinned(src, ref, raceFilePath(ref), 'race');
-  const race = JSON.parse(text) as RaceDef;
-  if (race.id !== ref.id) throw new Error(`Race ${formatRef(ref)} declares id '${race.id}'.`);
-  if (RACES[race.id]?.ref === formatRef(ref)) return;
-  registerCheckedRace(race, formatRef(ref));
-  RACES[race.id]!.ref = formatRef(ref);
+/** Fetches side by side, registers in the order given. */
+export async function loadRaces(src: ContentSource, refs: readonly ContentRef[]): Promise<void> {
+  const texts = await Promise.all(refs.map((ref) => readPinned(src, ref, raceFilePath(ref), 'race')));
+  for (const [i, ref] of refs.entries()) {
+    const race = JSON.parse(texts[i]!) as RaceDef;
+    if (race.id !== ref.id) throw new Error(`Race ${formatRef(ref)} declares id '${race.id}'.`);
+    if (RACES[race.id]?.ref === formatRef(ref)) continue;
+    registerCheckedRace(race, formatRef(ref));
+    RACES[race.id]!.ref = formatRef(ref);
+  }
 }
 
 /** Everything a game needs before it starts: the seats' pinned races, then their bots. */
@@ -120,7 +123,7 @@ export async function prepareSeats(
   players: readonly Pick<PlayerSetup, 'raceRef' | 'bot'>[],
 ): Promise<Record<number, BotDriver>> {
   const races = [...new Set(players.map((p) => p.raceRef).filter((r): r is string => !!r))];
-  for (const r of races) await loadRace(src, refOrThrow(r, 'Race'));
+  await loadRaces(src, races.map((r) => refOrThrow(r, 'Race')));
   const out: Record<number, BotDriver> = {};
   if (!players.some((p) => p.bot)) return out;
   const compiler = await ts();

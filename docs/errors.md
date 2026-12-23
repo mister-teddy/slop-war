@@ -48,7 +48,7 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW2017 | Research at a building that can't research. |
 | SW2018 | Ability costs energy but the unit has no energy pool. |
 | SW2019 | (warning) A mode can never be entered, or a unit can enter a mode but never switch back. |
-| SW2020 | `invulnerable` unit that isn't summon-only, is summoned without a duration, or has weapons. |
+| SW2020 | `invulnerable` unit that has weapons, is summoned without a duration, or is trained but does more than fly and watch. |
 | SW2021 | `energy` with `damage` (Feedback) whose amount restores instead of drains. |
 | SW2022 | A unit with both `morphFrom` and `mergeFrom`. |
 | SW2023 | `hangar` drone that isn't a summon-only armed air unit, or a carrier with weapons. |
@@ -66,6 +66,9 @@ gives a `Fix:`. `TSxxxx` codes come from the TypeScript compiler and use the sam
 | SW3012 | Research tier doesn't match its gate (building, requires, unit tier). |
 | SW3013 | Garrison (`cargo`) on a non-defense building. |
 | SW3014 | `aura` on a building whose role isn't `'defense'` or `'utility'`, or utility aura exceeds fixed-cost cap. |
+| SW3015 | `hero` on a unit that isn't trained (a worker, summoned, grown or limited one), or `level` on something that isn't a hero's. |
+| SW3016 | `uproot` on a gas building, a walking form that can be had another way or uses supply, or one worth more than 1.25 times the building. |
+| SW3017 | Worker worth more than its fixed price of 50. |
 | SW4002 | Art reaches past ART_LIMITS.reach for its size (small 1.6, medium 2, large 2.6, massive 3.4) or 1.6 for a building, after `scale`. |
 | SW4003 | Not a colour or gradient (`linearGradient` / `radialGradient`). |
 | SW4004 | Animation moves a part no shape is named. |

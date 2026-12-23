@@ -3,7 +3,7 @@
 // checker re-validates everything at load time with messages that say exactly what to change.
 
 import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwar/api';
-import type { Ability, Aura, ProjectileLook, BuildingDef, Clips, CurveSegment, Drawing, Facing, Keyframe, Mode, Picture, RaceDef, RaceMechanics, ResearchDef, Sounds, Status, ThreeQuarterSprite, Tone, TopSprite, Track, UnitDef, Weapon, ZoneLook } from '@slopwar/api';
+import type { Ability, Aura, Fx, FxMatter, HeroStep, ProjectileLook, RaceFx, BuildingDef, Clips, CurveSegment, Drawing, Facing, Keyframe, Mode, Picture, RaceDef, RaceMechanics, ResearchDef, Sounds, Status, ThreeQuarterSprite, Tone, TopSprite, Track, UnitDef, Weapon, ZoneLook } from '@slopwar/api';
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };
@@ -18,7 +18,7 @@ export type Spec =
   /** The id of a unit, building or research of the same race. */
   | { t: 'ref'; to: RefTo }
   | { t: 'boolean' }
-  | { t: 'enum'; values: readonly string[] }
+  | { t: 'enum'; values: readonly (string | number)[] }
   | { t: 'array'; of: Spec; min?: number; max?: number }
   | Obj
   | { t: 'record'; of: Spec }
@@ -27,6 +27,7 @@ export type Spec =
   | { t: 'tuple'; of: Spec[] }
   | { t: 'numOrPair'; min: number; max: number }
   | { t: 'paint' }
+  | { t: 'color' }
   | { t: 'lazy'; get: () => Spec };
 
 const num = (min?: number, max?: number, int = false): Num => ({ t: 'number', ...(min !== undefined && { min }), ...(max !== undefined && { max }), int });
@@ -34,7 +35,7 @@ const bound = (b: readonly [number, number]) => num(b[0], b[1]);
 const str: Spec = { t: 'string', nonEmpty: true };
 const bool: Spec = { t: 'boolean' };
 const ref = (to: RefTo): Spec => ({ t: 'ref', to });
-const en = (...values: string[]): Spec => ({ t: 'enum', values });
+const en = (...values: (string | number)[]): Spec => ({ t: 'enum', values });
 const arr = (of: Spec, min?: number, max?: number): Spec => ({ t: 'array', of, ...(min !== undefined && { min }), ...(max !== undefined && { max }) });
 const obj = (fields: Record<string, Spec | [Spec, 'required']>): Obj => ({
   t: 'object',
@@ -47,7 +48,9 @@ const shape = <T>(name: string, fields: FieldsOf<T>): Obj => ({ ...obj(fields as
 
 const ATTR = ['light', 'armored', 'bio', 'mech', 'massive', 'psionic'];
 const ZONE_LOOKS = Object.keys({ field: 1, sparks: 1 } satisfies Record<ZoneLook, 1>) as ZoneLook[];
-const LOOKS = Object.keys({ bullet: 1, shell: 1, spit: 1, feather: 1, bubble: 1, spike: 1, orb: 1, beam: 1, pea: 1, firepea: 1 } satisfies Record<ProjectileLook, 1>);
+const LOOKS = Object.keys({ bullet: 1, shell: 1, spit: 1, feather: 1, bubble: 1, spike: 1, orb: 1, beam: 1, pea: 1, firepea: 1, axe: 1, stone: 1, icicle: 1, leaf: 1, firepot: 1, spirit: 1 } satisfies Record<ProjectileLook, 1>);
+const MATTERS = Object.keys({ sparks: 1, splinters: 1, goo: 1, petals: 1, leaves: 1, feathers: 1, stars: 1, snow: 1, embers: 1, bones: 1, dust: 1, wax: 1, mist: 1, lightning: 1, pixels: 1 } satisfies Record<FxMatter, 1>);
+const LEVEL = en(...Object.values({ 1: 1, 3: 3, 5: 5 } satisfies { [L in HeroStep]: L }));
 const B = UNIT_BOUNDS;
 
 const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure', 'summoned'].map((a) => [a, num(0, 200)])));
@@ -55,7 +58,10 @@ const bonus: Spec = obj(Object.fromEntries([...ATTR, 'structure', 'summoned'].ma
 export const STATUS = shape<Status>('Status', {
   speed: num(-0.9, 1), attackSpeed: num(-0.9, 1), damage: num(-0.9, 1), armor: num(-5, 5),
   root: bool, stun: bool, blind: bool, cloak: bool, dot: num(0, 100), hot: num(0, 100), control: bool, taunt: bool,
+  leech: num(0, 1), energy: num(0, 10),
 });
+
+export const FX: Obj = shape<Fx>('Fx', { matter: req(en(...MATTERS)), color: req({ t: 'color' }), glow: { t: 'color' } });
 
 export const WEAPON: Obj = shape<Weapon>('Weapon', {
   name: req(str),
@@ -74,7 +80,9 @@ export const WEAPON: Obj = shape<Weapon>('Weapon', {
   slow: obj({ amount: req(num(0.05, 0.75)), duration: req(num(0.1, 10)) }),
   onHit: obj({ status: req(STATUS), duration: req(num(0.1, 15)) }),
   fireWhileMoving: bool,
+  loot: num(1, 20, true),
   projectile: obj({ speed: req(num(1, 40)), look: req(en(...LOOKS)) }),
+  fx: FX,
 });
 
 const dur = bound(B.effectDuration);
@@ -99,7 +107,7 @@ export const EFFECT: Spec = {
     projectile: obj({ kind: req(str), speed: req(num(1, 40)), look: req(en(...LOOKS)), effect: req({ t: 'lazy', get: () => EFFECT }) }),
     channel: obj({ kind: req(str), duration: req(dur), every: req(num(0.1, 5)), effect: req({ t: 'lazy', get: () => EFFECT }), leash: num(1, 16) }),
     sequence: obj({ kind: req(str), effects: req(arr({ t: 'lazy', get: () => EFFECT }, 1, 6)) }),
-    summon: obj({ kind: req(str), unit: req(ref('units')), count: req(num(1, 8, true)), duration: dur }),
+    summon: obj({ kind: req(str), unit: req(ref('units')), count: req(num(1, 8, true)), duration: dur, uses: en('corpses') }),
     pull: obj({ kind: req(str), distance: req(num(0.5, 12)) }),
     push: obj({ kind: req(str), distance: req(num(0.5, 12)) }),
     blink: obj({ kind: req(str), distance: req(num(0.5, 14)) }),
@@ -115,6 +123,8 @@ export const AURA: Obj = shape<Aura>('Aura', {
   affects: req(en('allies', 'enemies', 'all')),
   status: req(STATUS),
   only: ONLY,
+  level: LEVEL,
+  fx: FX,
 });
 
 export const ABILITY: Obj = shape<Ability>('Ability', {
@@ -123,7 +133,7 @@ export const ABILITY: Obj = shape<Ability>('Ability', {
   range: bound(B.abilityRange), energy: bound(B.abilityEnergy), cooldown: bound(B.abilityCooldown),
   hp: num(1, 200),
   only: ONLY,
-  effect: req(EFFECT), research: ref('research'), autocast: bool,
+  effect: req(EFFECT), research: ref('research'), level: LEVEL, autocast: bool, fx: FX,
 });
 
 // Raw coordinates may be large (art can be drawn big and shrunk with `scale`); the real
@@ -148,7 +158,7 @@ const SHAPE: Spec = {
 };
 const TRACK = shape<Track>('Track', {
   part: req(str), period: req(num(0.1, 10)),
-  keys: req(arr(shape<Keyframe>('Keyframe', { t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
+  keys: req(arr(shape<Keyframe>('Keyframe', { t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), stretch: num(0.4, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
 });
 const clips = arr(TRACK, 0, ART_LIMITS.tracksPerAnim);
 const drawing = { parts: req(arr(SHAPE, 1, ART_LIMITS.parts)), anim: shape<Clips>('Clips', { idle: clips, move: clips, attack: clips, death: clips }) };
@@ -194,6 +204,7 @@ export const UNIT: Obj = shape<UnitDef>('UnitDef', {
   onDeath: EFFECT,
   invulnerable: bool,
   aura: AURA,
+  hero: bool, night: STATUS, openBack: num(0.25, 1),
   cargo: num(B.cargo[0], B.cargo[1], true), detector: bool, cloaked: bool, worker: bool,
   hangar: obj({ unit: req(ref('units')), max: req(num(1, 8, true)), build: req(num(1, 60)), range: req(num(3, 12)) }),
   gas: en('none', 'low', 'normal', 'high', 'only'), limit: num(B.limit[0], B.limit[1], true),
@@ -206,7 +217,7 @@ export const BUILDING: Obj = shape<BuildingDef>('BuildingDef', {
   footprint: req(en('small', 'medium', 'large')),
   techLevel: num(2, 3, true), upgradeOf: ref('buildings'), requires: arr(ref('buildings')), trains: arr(ref('units')),
   hp: req(num(1, 3000)), armor: req(bound(B.armor)), shields: bound(B.shields),
-  weapons: arr(WEAPON, 0, 2), aura: AURA, detector: bool, cargo: num(1, 8, true), field: num(2, 10), spread: num(2, 14),
+  weapons: arr(WEAPON, 0, 2), aura: AURA, detector: bool, cargo: num(1, 8, true), field: num(2, 10), spread: num(2, 14), uproot: ref('units'),
   gas: en('none', 'low', 'normal', 'high', 'only'),
   art: req(PICTURE), sound: SOUNDS,
 });
@@ -219,11 +230,13 @@ export const RESEARCH: Obj = shape<ResearchDef>('ResearchDef', {
 
 export const RACE: Obj = shape<RaceDef>('RaceDef', {
   id: req(str), name: req(str), desc: req(str), theme: req(str), emblem: req(PICTURE),
+  fx: shape<RaceFx>('RaceFx', { hit: FX, cast: FX, death: FX, ground: FX }),
   mechanics: req(shape<RaceMechanics>('RaceMechanics', {
-    build: req(en('construct', 'summon', 'morph')),
+    build: req(en('construct', 'crew', 'summon', 'morph')),
     production: req(en('queue', 'eggs')),
     placement: req(en('anywhere', 'field', 'ground')),
     sustain: req(en('repair', 'shields', 'regenerate')),
+    heroes: en('tech', 'free'),
   })),
   worker: req(ref('units')), townhall: req(ref('buildings')),
   // Members are validated individually (each has its own source location).
@@ -254,6 +267,8 @@ const COMPUTED: Record<string, string> = {
   time: 'build time is computed from the unit\'s price.',
 };
 
+/** A choice as it is written in code. */
+export const literal = (v: string | number): string => (typeof v === 'string' ? `'${v}'` : String(v));
 const show = (v: unknown): string => {
   if (typeof v === 'string') return `'${v}'`;
   if (Array.isArray(v)) return 'an array';
@@ -266,9 +281,10 @@ const expected = (s: Spec): string => {
     case 'string': return 'a string';
     case 'ref': return `the id of a ${REF_NOUN[s.to]}`;
     case 'boolean': return 'true or false';
-    case 'enum': return `one of ${s.values.map((v) => `'${v}'`).join(', ')}`;
+    case 'enum': return `one of ${s.values.map(literal).join(', ')}`;
     case 'array': case 'tuple': return 'an array';
     case 'numOrPair': return 'a number or [start, end]';
+    case 'color': return "a colour like '#a0522d'";
     case 'paint': return "a colour like '#a0522d' or 'team' / 'team-dark' / 'team-light'";
     case 'lazy': return expected(s.get());
     case 'object': case 'record': case 'tagged': return 'an object';
@@ -314,8 +330,8 @@ export function validate(value: unknown, spec: Spec, issues: Issues, owner: obje
       if (typeof value !== 'boolean') return issues.error('SW1002', owner, path, `${at} must be true or false, got ${show(value)}.`);
       return;
     case 'enum':
-      if (typeof value !== 'string' || !spec.values.includes(value)) {
-        return issues.error('SW1005', owner, path, `${at} is ${show(value)}, which isn't allowed.`, typeof value === 'string' ? suggest(value, [...spec.values], 'Allowed values') : `Use ${expected(spec)}.`);
+      if (!spec.values.some((v) => v === value)) {
+        return issues.error('SW1005', owner, path, `${at} is ${show(value)}, which isn't allowed.`, typeof value === 'string' ? suggest(value, spec.values.map(String), 'Allowed values') : `Use ${expected(spec)}.`);
       }
       return;
     case 'paint': {
@@ -346,6 +362,9 @@ export function validate(value: unknown, spec: Spec, issues: Issues, owner: obje
       }
       return issues.error('SW4003', owner, path, `${at} is ${show(value)}, not a colour or gradient.`, `Use ${expected(spec)}, or linearGradient / radialGradient.`);
     }
+    case 'color':
+      if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) return;
+      return issues.error('SW4003', owner, path, `${at} is ${show(value)}, not a colour.`, `Use ${expected(spec)}.`);
     case 'numOrPair':
       if (typeof value === 'number') return validate(value, num(spec.min, spec.max), issues, owner, path, label);
       if (Array.isArray(value) && value.length === 2) {

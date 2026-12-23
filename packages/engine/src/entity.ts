@@ -1,5 +1,5 @@
 import type { EntityDef } from './data/types.ts';
-import type { Status } from '@slopwar/api';
+import type { Fx, Status } from '@slopwar/api';
 import { TILE } from './constants.ts';
 
 /** A status effect on an entity (buff, debuff, stun, damage over time...). */
@@ -13,6 +13,7 @@ export interface StatusInst {
   src: number;
   /** ability that applied it (re-applying refreshes instead of stacking) */
   ab: string;
+  fx: Fx;
 }
 
 export type Order =
@@ -32,9 +33,13 @@ export type Order =
   /** transport: fly to unit `target` and pick it up */
   | { t: 'pickup'; target: number }
   /** transport: fly to (x,y) and drop all cargo */
-  | { t: 'unload'; x: number; y: number };
+  | { t: 'unload'; x: number; y: number }
+  /** walking building: stand up again with its top-left tile at (tx,ty) */
+  | { t: 'root'; tx: number; ty: number }
+  /** attack the tree on a tile until it falls */
+  | { t: 'fell'; tx: number; ty: number };
 
-export type QueueKind = 'unit' | 'research' | 'morph';
+export type QueueKind = 'unit' | 'research' | 'morph' | 'uproot';
 
 export interface QueueItem {
   kind: QueueKind;
@@ -81,6 +86,8 @@ export class Entity {
   built = true;
   progress = 0;
   builder = 0;
+  /** build 'crew': workers helping the builder */
+  crew: number[] = [];
   queue: QueueItem[] = [];
   rally: Rally | null = null;
   powered = true;
@@ -167,6 +174,8 @@ export class Entity {
   mAtk = 1;
   mDmg = 1;
   mArmor = 0;
+  /** share of dealt damage it heals */
+  mLeech = 0;
   rooted = false;
   stunned = false;
   /** ticks of status cloak left */
@@ -177,14 +186,21 @@ export class Entity {
   ctrlFrom = 0;
   /** timed life left (ticks); 0 = lives forever */
   lifeT = 0;
-  /** anchor zone centre (Hoverbear) */
-  zoneX = 0;
-  zoneY = 0;
+  /** creep guard: where it stands watch */
+  homeX = 0;
+  homeY = 0;
   /** ticks left blinded (range becomes melee) */
   blindT = 0;
   channelT = 0;
   wanderT = 0;
   kills = 0;
+  /** hero level (0: not a hero) */
+  level = 0;
+  xp = 0;
+  /** walking building: the building def it roots as again */
+  rootsAs: string | null = null;
+  /** guard of a creep camp (index into `Game.camps`), or -1 */
+  camp = -1;
   spawnTick = 0;
   /** ticks this entity has been idle (for UI idle-worker button and AI) */
   idleT = 0;

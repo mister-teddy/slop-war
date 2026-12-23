@@ -214,7 +214,7 @@ export function createStartScreen(app: App, notice?: { text: string; kind: 'ok' 
     h(
       'nav',
       { class: 'sc-links', 'aria-label': 'Utility' },
-      h('button', { type: 'button', class: 'sc-link', onmouseenter: () => app.audio.ui('hover'), onclick: () => { app.audio.ui('click'); app.settingsScreen(() => app.mainMenu()); } }, 'Settings'),
+      h('button', { type: 'button', class: 'sc-link', onmouseenter: () => app.audio.ui('hover'), onclick: () => { app.audio.ui('click'); app.settingsScreen(); } }, 'Settings'),
       h('button', { type: 'button', class: 'sc-link', onmouseenter: () => app.audio.ui('hover'), onclick: () => { app.audio.ui('click'); app.aboutScreen(); } }, 'Show Credits'),
     ),
     briefEl,

@@ -4,6 +4,7 @@ import { TICK_RATE } from '../src/constants.ts';
 import { ABILITY_DEFS, DEFS } from '../src/data/index.ts';
 import { measureUnit } from '../src/measure.ts';
 import { armorOf, maxHp } from '../src/stats.ts';
+import { raceFx } from '../src/data/adapter.ts';
 import { TILE, ability, arena, dist, run, spawn } from './helpers.ts';
 
 describe('modes', () => {
@@ -35,7 +36,7 @@ describe('modes', () => {
     expect(s.def.cloaked).toBe(true);
     const foe = spawn(g, 'birds:woodpecker', 1, 23, 20);
     run(g, 40);
-    expect(foe.hp).toBeLessThan(220);
+    expect(foe.hp).toBeLessThan(150);
     run(g, 2 * TICK_RATE, ability(s, 'dig-out'));
     expect(s.def.id).toBe('bears:snaptrap');
   });
@@ -85,7 +86,7 @@ describe('effect blocks', () => {
     const foe = spawn(g, 'birds:woodpecker', 1, 24, 20);
     run(g, 3.2 * TICK_RATE, ability(t, 'lock-on', foe.x, foe.y, foe));
     const after3 = foe.hp;
-    expect(220 - after3).toBeGreaterThanOrEqual(3 * 14);
+    expect(150 - after3).toBeGreaterThanOrEqual(3 * 14);
     foe.x = 60 * TILE; // beyond the leash
     run(g, 3 * TICK_RATE);
     expect(foe.hp).toBeGreaterThanOrEqual(after3); // (birds regenerate)
@@ -99,9 +100,9 @@ describe('effect blocks', () => {
     g.players[0]!.upgrades['bears:big-dipper'] = 1;
     const foe = spawn(g, 'bugs:rhino', 1, 26, 20);
     run(g, 1 * TICK_RATE, ability(m, 'big-dipper', foe.x, foe.y, foe));
-    expect(foe.hp).toBe(1120);
+    expect(foe.hp).toBe(1320);
     run(g, 1 * TICK_RATE);
-    expect(foe.hp).toBeLessThan(1120 - 200);
+    expect(foe.hp).toBeLessThan(1320 - 200);
   });
 
   it('sequence with push: Hammer Ram damages and knocks back', () => {
@@ -111,7 +112,7 @@ describe('effect blocks', () => {
     const foe = spawn(g, 'birds:woodpecker', 1, 21.5, 20);
     const d0 = dist(h, foe);
     run(g, 2, ability(h, 'ram', foe.x, foe.y, foe));
-    expect(foe.hp).toBeLessThan(220);
+    expect(foe.hp).toBeLessThan(150);
     expect(dist(h, foe) - d0).toBeGreaterThan(2 * TILE);
   });
 
@@ -132,7 +133,7 @@ describe('effect blocks', () => {
     const before = g.players[0]!.supplyUsed;
     run(g, 2, ability(w, 'shoal'));
     const minnows = g.entities.filter((e) => e.def.id === 'fish:minnow' && e.alive);
-    expect(minnows.length).toBe(4);
+    expect(minnows.length).toBe(6);
     expect(minnows.every((m) => m.summoned && m.lifeT > 0)).toBe(true);
     g.updateSupplyAndTech();
     expect(g.players[0]!.supplyUsed).toBe(before);
@@ -189,7 +190,7 @@ describe('effect blocks', () => {
     const foe = spawn(g, 'bears:slinger', 1, 21, 20);
     run(g, 3 * TICK_RATE);
     expect(b.alive).toBe(false);
-    expect(foe.alive).toBe(false);
+    expect(foe.hp).toBeLessThan(45);
   });
 });
 
@@ -227,6 +228,8 @@ describe('research and limits', () => {
   });
 });
 
+const FX = raceFx(undefined).hit;
+
 describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () => {
   it('cone, bounce, onHit, and fireWhileMoving execute deterministically', () => {
     const g = arena('bears', 'bugs');
@@ -235,7 +238,7 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
       ...rider.def,
       turret: true,
       weapons: [{
-        name: 'Chain Lance', dmg: 20, cd: 0.5, range: 6, targets: 'both', fx: 'beam',
+        name: 'Chain Lance', dmg: 20, cd: 0.5, range: 6, targets: 'both', fx: FX,
         bounce: { n: 2, falloff: 1 / 0.7, range: 4 },
         onHit: { status: { armor: -2 }, dur: 4 },
         fireWhileMoving: true,
@@ -255,16 +258,16 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     const coner = spawn(g, 'bears:bruin', 0, 20, 30);
     coner.def = {
       ...coner.def,
-      weapons: [{ name: 'Flame Cone', dmg: 30, cd: 1, range: 4, targets: 'ground', fx: 'flame', cone: { halfRad: 0.7 } }],
+      weapons: [{ name: 'Flame Cone', dmg: 30, cd: 1, range: 4, targets: 'ground', fx: FX, cone: { halfRad: 0.7 } }],
     };
     const frontA = spawn(g, 'bugs:spitter', 1, 22.5, 29.5);
     const frontB = spawn(g, 'bugs:spitter', 1, 22.5, 30.5);
     const behind = spawn(g, 'bugs:spitter', 1, 17, 30);
     coner.target = frontA.id;
     run(g, 15);
-    expect(frontA.hp).toBeLessThan(85);
-    expect(frontB.hp).toBeLessThan(85);
-    expect(behind.hp).toBe(85);
+    expect(frontA.hp).toBeLessThan(frontA.def.hp);
+    expect(frontB.hp).toBeLessThan(frontB.def.hp);
+    expect(behind.hp).toBe(behind.def.hp);
   });
 
   it('onDeath triggers on kill and continuous aura buffs nearby allies', () => {
@@ -275,10 +278,10 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     enemy.def = { ...enemy.def, weapons: undefined };
     run(g, 1); // rebuild spatial hash before triggering kill directly
     g.kill(martyr, enemy);
-    expect(enemy.hp).toBeLessThan(80 - 30);
+    expect(enemy.hp).toBeLessThan(50 - 30);
 
     const totem = spawn(g, 'bears:bruin', 0, 30, 20);
-    totem.def = { ...totem.def, weapons: undefined, aura: { radius: 4, affects: 'allies', status: { speed: 0.3, armor: 1 } } };
+    totem.def = { ...totem.def, weapons: undefined, aura: { radius: 4, affects: 'allies', status: { speed: 0.3, armor: 1 }, fx: FX } };
     const ally = spawn(g, 'bears:slinger', 0, 32, 20);
     run(g, 15);
     expect(ally.mSpeed).toBeCloseTo(1.3);
@@ -294,19 +297,19 @@ describe('weapons, passives, zones, force-field walls, and Layer 2 measure', () 
     caster.energy = 200;
     ABILITY_DEFS['test#storm'] = {
       id: 'test#storm', key: 'storm', name: 'Storm', desc: '', target: 'point', range: 9, cooldown: 5,
-      icon: 'storm', effect: zone(2.5, 2.5, 'enemies', damage(12), 0.5), race: 'fish',
+      icon: 'storm', effect: zone(2.5, 2.5, 'enemies', damage(12), 0.5), race: 'fish', fx: FX,
     };
     ABILITY_DEFS['test#ff'] = {
       id: 'test#ff', key: 'ff', name: 'Force Field', desc: '', target: 'point', range: 9, cooldown: 5,
-      icon: 'ff', effect: wall(2, 2), race: 'fish',
+      icon: 'ff', effect: wall(2, 2), race: 'fish', fx: FX,
     };
     ABILITY_DEFS['test#beam'] = {
       id: 'test#beam', key: 'beam', name: 'Line Beam', desc: '', target: 'point', range: 9, cooldown: 5,
-      icon: 'beam', effect: line(6, 1.2, 'enemies', status({ blind: true }, 3)), race: 'fish',
+      icon: 'beam', effect: line(6, 1.2, 'enemies', status({ blind: true }, 3)), race: 'fish', fx: FX,
     };
     ABILITY_DEFS['test#breath'] = {
       id: 'test#breath', key: 'breath', name: 'Breath', desc: '', target: 'point', range: 6, cooldown: 5,
-      icon: 'breath', effect: cone(4, 90, 'enemies', damage(20)), race: 'fish',
+      icon: 'breath', effect: cone(4, 90, 'enemies', damage(20)), race: 'fish', fx: FX,
     };
     caster.def = { ...caster.def, abilities: ['test#storm', 'test#ff', 'test#beam', 'test#breath'] };
 

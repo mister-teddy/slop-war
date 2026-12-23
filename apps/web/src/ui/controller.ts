@@ -332,11 +332,16 @@ export class Controller {
     this.view.placement = { def, tx, ty, ...this.placementMask(def, tx, ty) };
   }
 
+  /** Who would put `def` down: a walking building that roots as it, or a worker. */
+  private builder(def: EntityDef): Entity | undefined {
+    const own = this.ownSelected();
+    return own.find((e) => e.rootsAs === def.id) ?? own.find((e) => e.def.worker);
+  }
+
   placementMask(def: EntityDef, tx: number, ty: number): { ok: boolean; bad: boolean[] } {
     const g = this.g;
     const [w, h] = def.size!;
-    const builder = this.ownSelected().find((e) => e.def.worker);
-    const err = canPlace(g, this.player, def.id, tx, ty, builder?.id ?? 0);
+    const err = canPlace(g, this.player, def.id, tx, ty, this.builder(def)?.id ?? 0);
     const bad: boolean[] = [];
     const team = this.view.team;
     let anyBad = false;
@@ -346,7 +351,7 @@ export class Controller {
         const y = ty + j;
         let b = false;
         if (!def.refinery) {
-          if (!g.map.buildable(x, y)) b = true;
+          if (!g.buildable(x, y)) b = true;
           else {
             const ci = y * CELLS_PER_TILE * g.grid.cw + x * CELLS_PER_TILE;
             if (g.grid.occ[ci]) b = true;
@@ -368,7 +373,8 @@ export class Controller {
   confirmPlacement(queue: boolean): boolean {
     const def = this.placing;
     if (!def) return false;
-    const workers = this.ownSelected().filter((e) => e.def.worker);
+    const walker = this.builder(def);
+    const workers = walker?.rootsAs ? [walker] : this.ownSelected().filter((e) => e.def.worker);
     const { ok } = this.placementMask(def, this.placeTx, this.placeTy);
     if (!ok) {
       const err = canPlace(this.g, this.player, def.id, this.placeTx, this.placeTy, workers[0]?.id ?? 0);
@@ -377,6 +383,13 @@ export class Controller {
       return false;
     }
     const p = this.g.players[this.player];
+    if (walker?.rootsAs) {
+      this.issue({ c: 'root', id: walker.id, tx: this.placeTx, ty: this.placeTy, q: queue || undefined });
+      this.fb.ack('move', walker);
+      this.cancelModes();
+      this.bump();
+      return true;
+    }
     if (p.minerals < def.cost.m) {
       this.fb.message('Not enough minerals', 'error');
       this.fb.ack('error');

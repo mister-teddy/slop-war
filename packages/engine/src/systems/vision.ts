@@ -2,7 +2,7 @@
 // Ground units cannot see up cliffs: a tile is only visible if its elevation is not
 // higher than the viewer's. Air units, scans and detection ignore elevation.
 
-import { TILE } from '../constants.ts';
+import { BEACON, NIGHT_SIGHT, TILE } from '../constants.ts';
 import type { Game } from '../game.ts';
 import { sightOf } from '../stats.ts';
 
@@ -81,10 +81,11 @@ export class Vision {
     }
     const elev = g.map.elev;
     const w = this.w;
+    const light = g.night ? NIGHT_SIGHT : 1;
     for (const e of g.entities) {
       if (!e.alive || e.owner < 0 || e.inside) continue;
       const team = g.players[e.owner].team;
-      let sight = sightOf(e, g.players[e.owner]);
+      let sight = sightOf(e, g.players[e.owner]) * light;
       if (e.isBuilding && !e.built) sight = Math.min(sight, 5);
       const tx = Math.floor(e.x / TILE);
       const ty = Math.floor(e.y / TILE);
@@ -95,8 +96,9 @@ export class Vision {
     for (const fx of g.effects) {
       if (fx.kind === 'reveal') this.stamp(fx.team, fx.x, fx.y, fx.r / TILE, 0, true, true, fx.r / TILE, elev);
     }
+    for (const b of g.beacons) if (b.owner >= 0) this.stamp(g.players[b.owner]!.team, b.x, b.y, BEACON.sight, 0, true, false, 0, elev);
     // players without a town hall are revealed to all
-    for (const p of g.players) {
+    for (const p of g.seats) {
       if (!p.revealed || p.defeated) continue;
       for (const e of g.entities) {
         if (!e.alive || e.owner !== p.index || !e.isBuilding) continue;

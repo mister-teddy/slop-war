@@ -18,6 +18,6 @@ export function pageHead(app: App, title: string, back: () => void, ...right: (N
 }
 
 /** A full menu screen: the shared header over the screen's body. */
-export function screenShell(app: App, title: string, back: () => void, right: (Node | null)[], ...body: (Node | null)[]): HTMLElement {
-  return h('div', { class: 'screen arena-screen' }, pageHead(app, title, back, ...right), ...body);
+export function screenShell(app: App, title: string, right: (Node | null)[], ...body: (Node | null)[]): HTMLElement {
+  return h('div', { class: 'screen arena-screen' }, pageHead(app, title, () => app.leave(), ...right), ...body);
 }

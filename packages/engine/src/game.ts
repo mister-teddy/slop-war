@@ -1,27 +1,30 @@
 // The deterministic game simulation. Advance it with step(); feed it the same commands
 // on every client and every client stays in sync.
 
+import { HERO } from '@slopwar/api';
 import {
-  CELL, CUB_MAX, MAX_SUPPLY, STARTING_WORKERS, TICK_RATE, TILE, VISION_INTERVAL, COMB_INTERVAL,
+  CELL, CORPSE_TICKS, CUB_MAX, HALF_DAY, MAX_SUPPLY, STARTING_WORKERS, TICK_RATE, TILE, TREE_HP, VISION_INTERVAL, COMB_INTERVAL,
 } from './constants.ts';
-import { DEFS, MAX_STRUCT_REACH, MAX_UNIT_RADIUS, RACES, satisfies } from './data/index.ts';
+import { DEFS, MAX_STRUCT_REACH, MAX_UNIT_RADIUS, RACES, satisfies, worthOf } from './data/index.ts';
+import { BOUNTY } from './data/creeps.ts';
 import type { Cost, EntityDef } from './data/types.ts';
 import { Entity } from './entity.ts';
 import { PathGrid, clearanceFor } from './grid.ts';
-import type { GameMap } from './map/gamemap.ts';
-import { Player, type PlayerSetup } from './player.ts';
+import { F_TREE, type GameMap } from './map/gamemap.ts';
+import { Player, WILD, type PlayerSetup } from './player.ts';
 import { Rng } from './rng.ts';
 import { SpatialHash } from './spatial.ts';
-import { dist, hash32 } from './math.ts';
-import type { AreaEffect, Channel, GameEvent, PendingEffect, Projectile, TickCommand } from './types.ts';
+import { dcos, dist, dsin, hash32 } from './math.ts';
+import type { AreaEffect, Beacon, Camp, Channel, Corpse, GameEvent, PendingEffect, Projectile, TickCommand } from './types.ts';
 import { maxHp, maxShields } from './stats.ts';
 import { Vision } from './systems/vision.ts';
 import { Comb } from './systems/comb.ts';
-import { updateStructures, completeBuilding } from './systems/structures.ts';
+import { completeBuilding, rallyToMinerals, updateStructures } from './systems/structures.ts';
 import { updateUnits } from './systems/units.ts';
 import { moveUnits } from './systems/movement.ts';
 import { updateProjectiles } from './systems/combat.ts';
-import { updateEffects, triggerDeathEffect } from './systems/abilities.ts';
+import { updateBeacons } from './systems/beacons.ts';
+import { updateEffects, refreshStatus, triggerDeathEffect } from './systems/abilities.ts';
 import { applyCommand } from './commands.ts';
 import { releaseCargo } from './systems/cargo.ts';
 import { BotSeat, type BotDriver } from './bot-bridge.ts';
@@ -45,7 +48,10 @@ export class Game {
   /** the setup the game was created with (for replays) */
   setups: PlayerSetup[];
   tick = 0;
+  /** every side: the seats, then the creeps when the map has camps */
   players: Player[];
+  /** the sides that play to win */
+  seats: Player[];
   entities: Entity[] = [];
   byId = new Map<number, Entity>();
   nextId = 1;
@@ -62,6 +68,15 @@ export class Game {
   /** ability channels in progress */
   channels: Channel[] = [];
   projectiles: Projectile[] = [];
+  camps: Camp[] = [];
+  beacons: Beacon[] = [];
+  /** bodies that can be raised; stays empty when no race here can */
+  corpses: Corpse[] = [];
+  private keepsCorpses: boolean;
+  /** health left of the tree on each tile (0: none), or null on maps without trees */
+  trees: Uint8Array | null;
+  /** tiles whose tree fell, in order */
+  felled: number[] = [];
   events: GameEvent[] = [];
   over = false;
   winners: number[] = [];
@@ -92,14 +107,22 @@ export class Game {
       if (s.raceRef && RACES[s.race]!.ref !== s.raceRef) throw new Error(`Seat ${i + 1} plays ${s.raceRef} but ${RACES[s.race]!.ref ?? 'another version'} is registered`);
       if (s.bot && !init.bots[i]) throw new Error(`Seat ${i + 1} has bot ${s.bot} but no driver was started for it`);
     });
-    this.players = init.players.map((s, i) => new Player(i, s));
-    const teamIds = [...new Set(this.players.map((p) => p.team))].sort((a, b) => a - b);
+    this.seats = init.players.map((s, i) => new Player(i, s));
+    const teamIds = [...new Set(this.seats.map((p) => p.team))].sort((a, b) => a - b);
     // normalise team ids to 0..n-1
-    for (const p of this.players) p.team = teamIds.indexOf(p.team);
-    this.vision = new Vision(this.map.w, this.map.h, teamIds.length);
+    for (const p of this.seats) p.team = teamIds.indexOf(p.team);
+    this.players = [...this.seats];
+    if (this.map.camps.length) {
+      const wild = new Player(this.seats.length, WILD);
+      wild.team = teamIds.length;
+      this.players.push(wild);
+    }
+    this.vision = new Vision(this.map.w, this.map.h, teamIds.length + (this.map.camps.length ? 1 : 0));
     this.comb = new Comb(this.map.w, this.map.h);
+    this.keepsCorpses = this.seats.some((p) => RACES[p.race]!.raises);
+    this.trees = this.map.flags.some((f) => f & F_TREE) ? Uint8Array.from(this.map.flags, (f) => (f & F_TREE ? TREE_HP : 0)) : null;
     this.setup(init.players);
-    this.bots = this.players.filter((p) => p.bot).map((p) => new BotSeat(this, p.index, init.bots[p.index]!));
+    this.bots = this.seats.filter((p) => p.bot).map((p) => new BotSeat(this, p.index, init.bots[p.index]!));
   }
 
   // ------------------------------------------------------------------ setup
@@ -116,7 +139,7 @@ export class Game {
     // assign start locations
     const starts = this.map.starts;
     const free = starts.map((_, i) => i);
-    const assigned: number[] = new Array(this.players.length).fill(-1);
+    const assigned: number[] = new Array(this.seats.length).fill(-1);
     setups.forEach((s, i) => {
       if (s.start !== undefined && s.start >= 0 && free.includes(s.start)) {
         assigned[i] = s.start;
@@ -126,7 +149,7 @@ export class Game {
     this.rng.shuffle(free);
     for (let i = 0; i < assigned.length; i++) if (assigned[i] < 0) assigned[i] = free.shift() ?? 0;
 
-    for (const p of this.players) {
+    for (const p of this.seats) {
       const base = starts[assigned[p.index]];
       p.startBase = this.map.bases.indexOf(base);
       const race = RACES[p.race];
@@ -147,6 +170,21 @@ export class Game {
       }
       if (hall.def.spawnsCubs) for (let i = 0; i < CUB_MAX; i++) spawnCubFor(this, hall);
     }
+    this.map.camps.forEach((c, i) => {
+      const cx = c.x * TILE;
+      const cy = c.y * TILE;
+      this.camps.push({ x: cx, y: cy, awake: 0, target: 0 });
+      c.guards.forEach((id, k) => {
+        const a = (k / c.guards.length) * 6.283185307179586;
+        const far = c.guards.length > 1 ? 1.6 * TILE : 0;
+        const e = this.spawnUnit(id, this.players.length - 1, cx + dcos(a) * far, cy + dsin(a) * far);
+        e.camp = i;
+        e.homeX = e.x;
+        e.homeY = e.y;
+        e.angle = a;
+      });
+    });
+    this.beacons = this.map.beacons.map((b) => ({ x: b.x * TILE, y: b.y * TILE, owner: -1, taker: -1, taken: 0 }));
     this.comb.recomputeTarget(this);
     this.comb.fillToTarget();
     this.updateSupplyAndTech();
@@ -184,6 +222,13 @@ export class Game {
     }
     const e = this.addEntity(def, owner, x, y);
     const p = this.players[owner];
+    if (def.hero) {
+      const before = p?.fallen[def.id];
+      e.level = before?.level ?? 1;
+      e.xp = before?.xp ?? 0;
+      if (before) delete p!.fallen[def.id];
+      refreshStatus(e);
+    }
     e.hp = maxHp(e, p);
     e.lastProgressX = x;
     e.lastProgressY = y;
@@ -217,6 +262,55 @@ export class Game {
     return e;
   }
 
+  /** A building pulls up its roots: the same entity, now the unit it walks as. */
+  uproot(b: Entity): void {
+    const p = this.players[b.owner];
+    const home = b.def;
+    const health = b.hp / maxHp(b, p);
+    this.onRemoved(b);
+    this.reshape(b, DEFS[home.uproot!]!, health);
+    b.rootsAs = home.id;
+    b.rally = null;
+    b.r = b.def.radius!;
+    this.events.push({ k: 'root', id: b.id, owner: b.owner, up: true, x: b.x, y: b.y, r: b.r });
+  }
+
+  /** The walking building stands up again with its top-left tile at (tx, ty). */
+  root(e: Entity, tx: number, ty: number): void {
+    const home = DEFS[e.rootsAs!]!;
+    const [w, h] = home.size!;
+    const health = e.hp / maxHp(e, this.players[e.owner]);
+    this.reshape(e, home, health);
+    e.rootsAs = null;
+    e.st = [];
+    refreshStatus(e);
+    e.tx = tx;
+    e.ty = ty;
+    e.tw = w;
+    e.th = h;
+    e.r = (Math.min(w, h) * TILE) / 2;
+    e.x = e.px = (tx + w / 2) * TILE;
+    e.y = e.py = (ty + h / 2) * TILE;
+    this.grid.setFootprint(tx, ty, w, h, true);
+    this.bhashDirty = true;
+    this.powerDirty = true;
+    if (home.combRadius) this.comb.dirty = true;
+    rallyToMinerals(this, e);
+    this.events.push({ k: 'root', id: e.id, owner: e.owner, up: false, x: e.x, y: e.y, r: e.r });
+  }
+
+  private reshape(e: Entity, def: EntityDef, health: number): void {
+    e.def = def;
+    e.isBuilding = def.kind === 'building';
+    e.air = !!def.air;
+    e.hp = health * maxHp(e, this.players[e.owner]);
+    e.orders = [];
+    e.path = null;
+    e.target = 0;
+    e.cds = [0, 0];
+    e.ost = 0;
+  }
+
   /** Remove without death effects (forager growing, cub morph, etc.). */
   removeSilently(e: Entity): void {
     if (!e.alive) return;
@@ -233,11 +327,13 @@ export class Game {
     if (owner) {
       if (e.isBuilding) owner.stats.buildingsLost++;
       else if (e.def.kind === 'unit') owner.stats.unitsLost++;
+      if (e.level) owner.fallen[e.def.base ?? e.def.id] = { level: e.level, xp: e.xp };
+      if (e.def.kind === 'unit' && !e.summoned) this.spoils(e, killer);
     }
     if (killer) {
       killer.kills++;
       const kp = this.players[killer.owner];
-      if (kp && this.isEnemy(killer.owner, e.owner)) {
+      if (kp && !owner?.wild && this.isEnemy(killer.owner, e.owner)) {
         if (e.isBuilding) kp.stats.buildingsKilled++;
         else if (e.def.kind === 'unit') kp.stats.unitsKilled++;
       }
@@ -250,6 +346,35 @@ export class Game {
     if (e.cargo.length) releaseCargo(this, e, killer, true);
     this.onRemoved(e);
     this.deathEffect(e);
+  }
+
+  /** What a unit's death leaves: experience for enemy heroes nearby, a creep's bounty, and a body. */
+  private spoils(e: Entity, killer: Entity | undefined): void {
+    const worth = worthOf(DEFS[e.def.base ?? e.def.id]!);
+    const wild = this.players[e.owner]!.wild;
+    const heroes = this.unitsNear(e.x, e.y, HERO.reach * TILE).filter((h) => h.level && this.isEnemy(h.owner, e.owner));
+    for (const h of heroes) if (!wild || h.level < HERO.creepCap) this.learn(h, worth / Math.min(heroes.length, HERO.sharers));
+    const winner = wild && killer ? this.players[killer.owner] : undefined;
+    if (winner && !winner.wild) this.loot(winner, Math.round(worth * BOUNTY), e.x, e.y);
+    if (this.keepsCorpses && !e.air && e.def.attrs.includes('bio')) this.corpses.push({ x: e.x, y: e.y, until: this.tick + CORPSE_TICKS, r: e.r });
+  }
+
+  private learn(h: Entity, xp: number): void {
+    h.xp += xp;
+    const p = this.players[h.owner];
+    while (h.level < HERO.xp.length && h.xp >= HERO.xp[h.level]!) {
+      const before = maxHp(h, p);
+      h.level++;
+      h.hp += maxHp(h, p) - before;
+      refreshStatus(h);
+      this.events.push({ k: 'level', id: h.id, owner: h.owner, level: h.level, x: h.x, y: h.y });
+    }
+  }
+
+  loot(p: Player, amount: number, x: number, y: number): void {
+    p.minerals += amount;
+    p.stats.mineralsGathered += amount;
+    this.events.push({ k: 'loot', owner: p.index, amount, x, y });
   }
 
   /** A timed summon running out: gone without counting as a loss, but its `onDeath` still fires. */
@@ -316,6 +441,48 @@ export class Game {
     if (e.inside) {
       const r = this.byId.get(e.res);
       if (r && r.occupiedBy === e.id) r.occupiedBy = 0;
+    }
+  }
+
+  // ------------------------------------------------------------------ ground
+
+  get night(): boolean {
+    return this.map.nights && this.tick % (2 * HALF_DAY) >= HALF_DAY;
+  }
+
+  private cleared(tx: number, ty: number): boolean {
+    const i = ty * this.map.w + tx;
+    return !!this.trees && this.map.inBounds(tx, ty) && (this.map.flags[i]! & F_TREE) !== 0 && this.trees[i] === 0;
+  }
+  /** Like the map's, but where trees fell the ground is open. */
+  walkable(tx: number, ty: number): boolean {
+    return this.map.walkable(tx, ty) || this.cleared(tx, ty);
+  }
+  buildable(tx: number, ty: number): boolean {
+    return this.map.buildable(tx, ty) || this.cleared(tx, ty);
+  }
+  treeAt(tx: number, ty: number): boolean {
+    return !!this.trees && this.map.inBounds(tx, ty) && this.trees[ty * this.map.w + tx]! > 0;
+  }
+
+  /** Damage every tree whose tile centre lies within r px of (x,y), and the one on that very tile. */
+  hurtTrees(x: number, y: number, r: number, dmg: number): void {
+    if (!this.trees || dmg <= 0) return;
+    const { w, h } = this.map;
+    const hx = Math.floor(x / TILE);
+    const hy = Math.floor(y / TILE);
+    const R = Math.ceil(r / TILE);
+    for (let ty = Math.max(0, hy - R); ty <= Math.min(h - 1, hy + R); ty++) {
+      for (let tx = Math.max(0, hx - R); tx <= Math.min(w - 1, hx + R); tx++) {
+        const i = ty * w + tx;
+        if (!this.trees[i]) continue;
+        if ((tx !== hx || ty !== hy) && dist((tx + 0.5) * TILE, (ty + 0.5) * TILE, x, y) > r) continue;
+        this.trees[i] = Math.max(0, this.trees[i]! - dmg);
+        if (this.trees[i]) continue;
+        this.felled.push(i);
+        this.grid.openTile(tx, ty);
+        this.events.push({ k: 'tree', tx, ty });
+      }
     }
   }
 
@@ -413,6 +580,7 @@ export class Game {
     moveUnits(this);
     updateProjectiles(this);
     updateEffects(this);
+    updateBeacons(this);
     this.cleanup();
     if (this.tick % VISION_INTERVAL === 0) this.vision.update(this);
     if (this.tick % COMB_INTERVAL === 0) this.comb.update(this);
@@ -433,6 +601,7 @@ export class Game {
     let pw = 0;
     for (const pr of this.projectiles) if (pr.alive) this.projectiles[pw++] = pr;
     this.projectiles.length = pw;
+    if (this.corpses.length && this.corpses.some((c) => c.until <= this.tick)) this.corpses = this.corpses.filter((c) => c.until > this.tick);
   }
 
   updateSupplyAndTech(): void {
@@ -456,14 +625,19 @@ export class Game {
           p.supplyUsed += (ud.supply ?? 0) * (ud.count ?? 1);
         }
       } else {
-        p.supplyMax += d.provides ?? 0;
+        if (e.rootsAs) {
+          // a walking building still counts as the building it is
+          const home = DEFS[e.rootsAs]!;
+          p.supplyMax += home.provides ?? 0;
+          for (const s of satisfies(home)) p.tech[s] = (p.tech[s] ?? 0) + 1;
+        }
         if (d.kind === 'cocoon' && e.morphTo) {
           const ud = DEFS[e.morphTo];
           p.supplyUsed += (ud.supply ?? 0) * (ud.count ?? 1);
         } else if (!e.summoned) {
           // an evolving unit already holds the new supply
-          const md = e.morphTo && !e.def.base && DEFS[e.morphTo]?.morphFrom ? DEFS[e.morphTo] : d;
-          p.supplyUsed += Math.max(d.supply ?? 0, md.supply ?? 0);
+          const to = e.morphTo && !d.base ? DEFS[e.morphTo] : undefined;
+          p.supplyUsed += Math.max(d.supply ?? 0, to?.morphFrom || to?.mergeFrom ? to.supply ?? 0 : 0);
         }
       }
     }
@@ -499,14 +673,14 @@ export class Game {
 
   private checkVictory(): void {
     if (this.over) return;
-    for (const p of this.players) {
+    for (const p of this.seats) {
       if (p.defeated) continue;
       let alive = false;
       let hall = false;
       for (const e of this.entities) {
-        if (!e.alive || e.owner !== p.index || !e.isBuilding) continue;
+        if (!e.alive || e.owner !== p.index || !(e.isBuilding || e.rootsAs)) continue;
         alive = true;
-        if (e.def.townHall) {
+        if ((e.rootsAs ? DEFS[e.rootsAs]! : e.def).townHall) {
           hall = true;
           break;
         }
@@ -524,12 +698,12 @@ export class Game {
         this.events.push({ k: 'revealed', player: p.index });
       }
     }
-    const teams = new Set(this.players.filter((p) => !p.defeated).map((p) => p.team));
-    if (teams.size <= 1 && this.players.length > 1) {
+    const teams = new Set(this.seats.filter((p) => !p.defeated).map((p) => p.team));
+    if (teams.size <= 1 && this.seats.length > 1) {
       this.over = true;
-      this.winners = this.players.filter((p) => !p.defeated).map((p) => p.index);
+      this.winners = this.seats.filter((p) => !p.defeated).map((p) => p.index);
       this.events.push({ k: 'gameover', winners: this.winners });
-    } else if (this.players.length === 1 && this.players[0].defeated) {
+    } else if (this.seats.length === 1 && this.seats[0].defeated) {
       this.over = true;
       this.events.push({ k: 'gameover', winners: [] });
     }
@@ -626,6 +800,8 @@ export class Game {
       mix(e.shields);
       mix(e.energy);
     }
+    if (this.trees) mix(this.felled.length);
+    for (const b of this.beacons) mix(b.owner * 1000 + b.taken);
     for (const p of this.players) {
       mix(p.minerals);
       mix(p.gas);

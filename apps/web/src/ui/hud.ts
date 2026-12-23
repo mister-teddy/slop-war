@@ -1,12 +1,13 @@
 import { drawSprite } from '@slopwar/render';
 import { canCarry, cargoUsed } from '@slopwar/engine/systems/cargo.ts';
 import { DEFS, RACES, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
-import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import { HERO } from '@slopwar/api';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
+import type { ReplayMilestone } from '@slopwar/engine/replay.ts';
 import { armorOf, maxHp, maxShields, weaponRangePx } from '@slopwar/engine/stats.ts';
-import { TILE } from '@slopwar/engine/constants.ts';
+import { HALF_DAY, TEAM_COLORS, TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
 import { fitRadius, teamHex, type SpriteCache } from '../render/sprites.ts';
 import { GRID_CODES, buildCard, layout, watchGridLabels, type CmdButton } from './commandcard.ts';
 import type { Controller } from './controller.ts';
@@ -26,8 +27,8 @@ function fmtTime(sec: number): string {
 }
 
 export interface ReplayHudInfo {
-  totalTicks: number;
-  milestones: { tick: number; time: number; kind: string; text: string; x?: number; y?: number }[];
+  /** Read as it plays: a match watched for the first time learns its milestones and its length on the way. */
+  session: { readonly totalTicks: number; readonly milestones: readonly ReplayMilestone[] };
   seek(tick: number, focus?: { x?: number; y?: number }): void;
   onTakeControl(): void;
 }
@@ -59,6 +60,9 @@ export class Hud {
   private elSup: HTMLElement;
   private elSupWrap: HTMLElement;
   private elTime: HTMLElement;
+  private elSky: HTMLElement | null = null;
+  private elHeroes: HTMLElement;
+  private heroKey = '';
   private elSel: HTMLElement;
   private elCard: HTMLElement;
   private elMsgs: HTMLElement;
@@ -132,6 +136,7 @@ export class Hud {
       top.style.display = 'none';
       this.buildSpectatorBar(root);
     }
+    this.elHeroes = el('div', 'hud-heroes', root);
     this.elMsgs = el('div', 'hud-msgs', root);
     this.elStatus = el('div', 'hud-status panel rts-bezel', root);
     this.elTip = el('div', 'hud-tip panel rts-bezel', root);
@@ -159,6 +164,7 @@ export class Hud {
     const mm = el('div', 'hud-minimap panel rts-bezel', leftWing);
     const mmHead = el('div', 'rts-mm-head', mm);
     el('span', 'rts-mm-tag', mmHead).textContent = 'TACTICAL';
+    if (g.map.nights) this.elSky = el('div', 'sky-dial', mmHead);
     this.elTime = el('div', 'clock', mmHead);
     this.minimapCanvas = el('canvas', '', mm);
 
@@ -195,6 +201,8 @@ export class Hud {
   private scrubInput?: HTMLInputElement;
   private scrubTime?: HTMLElement;
   private scrubbing = false;
+  private pins?: HTMLElement;
+  private pinsKey = '';
   private calm = 0;
 
   private buildSpectatorBar(root: HTMLElement): void {
@@ -225,14 +233,12 @@ export class Hud {
       tc.addEventListener('click', () => rep.onTakeControl());
     }
 
-    if (rep && rep.totalTicks > 0) {
+    if (rep) {
       const scrubWrap = el('div', 'spec-scrub', bar);
       const trackWrap = el('div', 'spec-track-wrap', scrubWrap);
       const inp = (this.scrubInput = el('input', 'spec-range', trackWrap) as HTMLInputElement);
       inp.type = 'range';
       inp.min = '0';
-      inp.max = String(rep.totalTicks);
-      inp.value = String(this.g.tick);
       inp.addEventListener('pointerdown', () => (this.scrubbing = true));
       const commit = () => {
         this.scrubbing = false;
@@ -241,25 +247,11 @@ export class Hud {
       inp.addEventListener('change', commit);
       inp.addEventListener('pointerup', () => (this.scrubbing = false));
 
-      // Key turning-point pins on the timeline (battles & base losses prioritized, spaced cleanly)
-      const pins = el('div', 'spec-pins', trackWrap);
-      const major = rep.milestones.filter((m) => m.kind === 'battle' || m.kind === 'base_lost');
-      const shown = major.length ? major.slice(0, 8) : rep.milestones.filter((m) => m.kind !== 'gg').slice(0, 5);
-      for (const ms of shown) {
-        const pct = Math.max(3, Math.min(97, (ms.tick / rep.totalTicks) * 100));
-        const pin = el('button', `spec-pin ${ms.kind}`, pins);
-        pin.style.left = `${pct.toFixed(1)}%`;
-        pin.title = `${fmtTime(ms.time)} · ${ms.text}`;
-        pin.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          rep.seek(Math.max(0, ms.tick - 120), ms.x !== undefined && ms.y !== undefined ? { x: ms.x, y: ms.y } : undefined);
-        });
-      }
+      this.pins = el('div', 'spec-pins', trackWrap);
       this.scrubTime = el('div', 'spec-clock', scrubWrap);
-      this.scrubTime.textContent = `${fmtTime(this.g.time)} / ${fmtTime(rep.totalTicks / 20)}`;
     }
 
-    for (const p of this.g.players) {
+    for (const p of this.g.seats) {
       const row = el('button', 'spec-row', bar);
       row.title = 'See this team\'s vision (click again to see everything)';
       row.innerHTML = `<span class="swatch" style="background:${TEAM_COLORS[p.color].main}"></span><b></b><span class="m"></span><span class="gs"></span><span class="sp"></span>`;
@@ -270,6 +262,29 @@ export class Hud {
         this.specRows.forEach((r, i) => r.classList.toggle('on', this.g.players[i].team === team));
       });
       this.specRows.push(row);
+    }
+  }
+
+  /** Key turning-point pins on the timeline (battles & base losses prioritized, spaced cleanly). */
+  private renderPins(rep: ReplayHudInfo): void {
+    const { totalTicks, milestones } = rep.session;
+    const key = `${totalTicks}|${milestones.length}`;
+    if (key === this.pinsKey) return;
+    this.pinsKey = key;
+    this.scrubInput!.max = String(totalTicks);
+    const pins = this.pins!;
+    pins.replaceChildren();
+    const major = milestones.filter((m) => m.kind === 'battle' || m.kind === 'base_lost');
+    const shown = major.length ? major.slice(0, 8) : milestones.filter((m) => m.kind !== 'gg').slice(0, 5);
+    for (const ms of shown) {
+      const pct = Math.max(3, Math.min(97, (ms.tick / totalTicks) * 100));
+      const pin = el('button', `spec-pin ${ms.kind}`, pins);
+      pin.style.left = `${pct.toFixed(1)}%`;
+      pin.title = `${fmtTime(ms.time)} · ${ms.text}`;
+      pin.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        rep.seek(Math.max(0, ms.tick - 120), ms);
+      });
     }
   }
 
@@ -293,11 +308,13 @@ export class Hud {
         this.pauseBtn.innerHTML = iconSvg(glyph, 16);
       }
     }
-    if (this.scrubInput && this.cb.replayInfo && !this.scrubbing) {
-      this.scrubInput.value = String(this.g.tick);
-      if (this.scrubTime) setText(this.scrubTime, `${fmtTime(this.g.time)} / ${fmtTime(this.cb.replayInfo.totalTicks / 20)}`);
+    const rep = this.cb.replayInfo;
+    if (rep) {
+      this.renderPins(rep);
+      if (!this.scrubbing) this.scrubInput!.value = String(this.g.tick);
+      setText(this.scrubTime!, `${fmtTime(this.g.time)} / ${fmtTime(rep.session.totalTicks / TICK_RATE)}`);
     }
-    this.g.players.forEach((p, i) => {
+    this.g.seats.forEach((p, i) => {
       const row = this.specRows[i];
       if (!row) return;
       row.classList.toggle('dead', p.defeated);
@@ -599,6 +616,8 @@ export class Hud {
       this.elSupWrap.classList.toggle('blocked', p.supplyUsed >= p.supplyMax && p.supplyMax < 200);
     }
     setText(this.elTime, fmtTime(g.time));
+    this.elSky?.style.setProperty('--turn', `${((g.tick % (2 * HALF_DAY)) / (2 * HALF_DAY)) * 360 - 90}deg`);
+    this.updateHeroes();
     if (ctl.player < 0) this.updateSpectator(dt);
     // placement controls (touch)
     const placing = !!ctl.placing && this.cb.touch();
@@ -662,6 +681,36 @@ export class Hud {
     if (this.tipFor && !this.cb.touch()) {
       // keep tooltip text fresh (affordability), cheap enough
     }
+  }
+
+  /** One portrait per living hero: click to select it, again to go there. */
+  private updateHeroes(): void {
+    const { g, ctl } = this;
+    const heroes = g.entities.filter((e) => e.alive && e.level > 0 && e.owner === ctl.player);
+    const key = heroes.map((e) => `${e.id}|${e.def.id}`).join(',');
+    if (key !== this.heroKey) {
+      this.heroKey = key;
+      this.elHeroes.innerHTML = '';
+      for (const e of heroes) {
+        const b = el('button', 'hero-face rts-bezel', this.elHeroes);
+        b.title = e.def.name;
+        b.innerHTML = `<img src="${this.iconUrl(e.def, this.myColor(), 96)}" alt=""><span class="lv"></span><i class="hp"></i><i class="en"></i><i class="xp"></i>`;
+        b.addEventListener('click', () => {
+          const now = g.get(e.id);
+          if (!now) return;
+          if (ctl.sel.has(e.id) && ctl.selected().length === 1) ctl.centerOnSelection();
+          else ctl.select([now]);
+        });
+      }
+    }
+    heroes.forEach((e, i) => {
+      const b = this.elHeroes.children[i] as HTMLElement;
+      setText(b.querySelector('.lv') as HTMLElement, String(e.level));
+      b.style.setProperty('--hp', String(e.hp / maxHp(e, g.players[e.owner])));
+      b.style.setProperty('--en', String(e.def.energy ? e.energy / e.def.energy : 0));
+      b.style.setProperty('--xp', String(xpShare(e)));
+      b.classList.toggle('hurt', e.hp < maxHp(e, g.players[e.owner]) * 0.3);
+    });
   }
 
   private drawPortrait(dt: number): void {
@@ -793,6 +842,7 @@ export class Hud {
         if (e.def.shields) el('div', 'bar sh', bars).innerHTML = '<i></i><span></span>';
         el('div', 'bar hp', bars).innerHTML = '<i></i><span></span>';
         if (e.def.energy) el('div', 'bar en', bars).innerHTML = '<i></i><span></span>';
+        if (e.level) el('div', 'bar xp', bars).innerHTML = '<i></i><span></span>';
         if ((e.isBuilding && !e.built) || e.morphTo) el('div', 'bar pr', bars).innerHTML = '<i></i><span></span>';
       }
       el('div', 'sel-badges', info);
@@ -849,6 +899,7 @@ export class Hud {
         const wen = box.querySelector<HTMLElement>('.w-en');
         if (wen) setText(wen, `${Math.floor(e.energy)}/${e.def.energy}`);
       }
+      if (e.level) set('.bar.xp', xpShare(e), `★ ${e.level}`);
       if (e.isBuilding && !e.built) set('.bar.pr', e.progress, `Building ${Math.floor(e.progress * 100)}%`);
       else if (e.morphTo) set('.bar.pr', e.morphT / Math.max(1, e.morphTotal), `${DEFS[e.morphTo].name} ${Math.floor((e.morphT / Math.max(1, e.morphTotal)) * 100)}%`);
     }
@@ -898,7 +949,7 @@ export class Hud {
         s.dataset.want = want;
         if (!it) s.innerHTML = '';
         else if (it.kind === 'research') s.innerHTML = iconSvg(RESEARCH_DEFS[it.id]?.icon ?? 'up_weapon', 22) + '<div class="prog"></div>';
-        else s.innerHTML = `<img src="${this.iconUrl(DEFS[it.id], p?.color ?? 0, 48)}" alt=""><div class="prog"></div>`;
+        else s.innerHTML = `<img src="${this.iconUrl(DEFS[it.id]!, p?.color ?? 0, 48)}" alt=""><div class="prog"></div>`;
       }
       const prog = s.querySelector<HTMLElement>('.prog');
       if (prog && it) prog.style.width = `${(it.progress / it.total) * 100}%`;
@@ -913,6 +964,13 @@ export class Hud {
 
 function setText(e: HTMLElement, t: string): void {
   if (e.textContent !== t) e.textContent = t;
+}
+
+/** How far a hero is towards its next level, 0 to 1. */
+function xpShare(e: Entity): number {
+  const from = HERO.xp[e.level - 1]!;
+  const to = HERO.xp[e.level];
+  return to === undefined ? 1 : (e.xp - from) / (to - from);
 }
 
 function fmtSupply(v: number): string {

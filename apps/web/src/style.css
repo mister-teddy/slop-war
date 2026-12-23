@@ -303,6 +303,113 @@ canvas.world.targeting {
   text-shadow: 0 0 8px rgba(78, 203, 255, 0.35);
 }
 
+/* the sun and the moon ride a wheel behind a slot: whichever is up shows */
+.sky-dial {
+  position: relative;
+  width: 26px;
+  height: 13px;
+  margin-left: auto;
+  margin-right: 6px;
+  overflow: hidden;
+  border-radius: 13px 13px 0 0;
+  background: linear-gradient(180deg, #14233c, #2c4a6e);
+}
+
+.sky-dial::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transform: rotate(var(--turn, 0deg));
+  background:
+    radial-gradient(circle 4px at 13px 5px, #ffe27a 92%, transparent),
+    radial-gradient(circle 4px at 11px 20px, #2c4a6e 92%, transparent),
+    radial-gradient(circle 4px at 13px 21px, #dfe9ff 92%, transparent);
+}
+
+.hud-heroes {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 8px);
+  top: calc(env(safe-area-inset-top) + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hero-face {
+  --hp: 1;
+  --en: 0;
+  --xp: 0;
+  position: relative;
+  width: 58px;
+  padding: 3px 3px 14px;
+  background: rgba(8, 14, 22, 0.86);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hero-face img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, rgba(110, 160, 210, 0.35), transparent 70%);
+}
+
+.hero-face .lv {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #2a1c06;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hero-face i {
+  position: absolute;
+  left: 3px;
+  height: 3px;
+  max-width: calc(100% - 6px);
+}
+
+.hero-face .hp {
+  bottom: 9px;
+  width: calc((100% - 6px) * var(--hp));
+  background: var(--good);
+}
+
+.hero-face .en {
+  bottom: 5px;
+  width: calc((100% - 6px) * var(--en));
+  background: #b070f0;
+}
+
+.hero-face .xp {
+  bottom: 2px;
+  height: 2px;
+  width: calc((100% - 6px) * var(--xp));
+  background: var(--gold);
+}
+
+.hero-face.hurt {
+  animation: hero-hurt 0.7s infinite alternate;
+}
+
+@keyframes hero-hurt {
+  to {
+    box-shadow: 0 0 12px 2px rgba(255, 70, 50, 0.85);
+  }
+}
+
 .hud-minimap canvas {
   border-radius: 2px;
   border: 1px solid rgba(0, 0, 0, 0.75);
@@ -555,6 +662,10 @@ canvas.world.targeting {
 
 .bar.en > i {
   background: linear-gradient(180deg, #d094ff, #8a44d6);
+}
+
+.bar.xp > i {
+  background: linear-gradient(180deg, #fff0a0, #e0a020);
 }
 
 .bar.pr > i {
@@ -1796,6 +1907,7 @@ a {
 }
 
 .map-picker {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   align-content: start;
@@ -4023,59 +4135,6 @@ button.my-bot:hover {
 .duel-side > canvas {
   width: 64px;
   height: 64px;
-}
-
-.duel-name {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-.duel-name b {
-  font-size: 17px;
-}
-
-.duel-bots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-}
-
-.duel-bots {
-  justify-content: flex-start;
-}
-
-.duel-bot {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 5px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: rgba(10, 17, 28, 0.9);
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.duel-bot canvas {
-  width: 22px;
-  height: 22px;
-}
-
-.duel-bot:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  color: var(--text);
-}
-
-.duel-bot.on {
-  border-color: var(--accent);
-  background: rgba(42, 92, 136, 0.45);
-  color: #fff;
 }
 
 .setting-row {

@@ -17,6 +17,8 @@ import {
   type BotWireCommand,
   type BuildingDataView,
   type BuildingSnapshotBase,
+  type BeaconView,
+  type CampView,
   type Effect,
   type EffectKind,
   type EffectView,
@@ -33,20 +35,23 @@ import {
   type UnitDataView,
   type UnitOrderView,
   type UnitSnapshotBase,
+  type Vec2,
   type WeaponDataView,
 } from '@slopwar/api';
 import { applyCommand, applyCommandDetailed } from './commands.ts';
+import { K } from '../../check/src/pricing.ts';
 import { MATCH_MINUTES, TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
-import type { EntityDef, WeaponDef } from './data/types.ts';
+import type { WeaponDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
 import { Game, type SeatDrivers } from './game.ts';
-import { F_RAMP, F_WALK, type GameMap } from './map/gamemap.ts';
+import { F_RAMP, F_TREE, F_WALK, type GameMap } from './map/gamemap.ts';
 import { loadMap } from './map/maps.ts';
 import { dist } from './math.ts';
 import type { PlayerSetup } from './player.ts';
 import { ENGINE_VERSION, TranscriptRecorder, makeReplay, type ReplayFile, type SeatIdentity } from './replay.ts';
-import { isCloaked, maxHp, maxShields } from './stats.ts';
+import { Scout } from './scout.ts';
+import { isCloaked, maxHp, maxShields, techLevelOf } from './stats.ts';
 import type { Command, TickCommand } from './types.ts';
 
 export interface BotStaticInit {
@@ -64,6 +69,11 @@ export interface BotStaticInit {
     elevation: number[];
     ramp: number[];
     ramps: RampView[];
+    /** Tile indices of the trees */
+    trees: number[];
+    camps: Omit<CampView, 'cleared'>[];
+    beacons: Vec2[];
+    nights: boolean;
     bases: BaseLocation[];
     startLocations: BaseLocation[];
     enemyStarts: BaseLocation[];
@@ -86,9 +96,18 @@ export interface BotStepSnapshot {
   buildings: BuildingSnapshotBase[];
   eggs: EggView[];
   enemies: EnemyView[];
+  wild: EnemyView[];
+  corpses: Vec2[];
+  night: boolean;
   resources: ResourceView[];
   effects: EffectView[];
   dynamicMap: {
+    /** Tile indices whose fallen tree this seat found out about since the last step */
+    felled: number[];
+    /** Indices of the camps it saw empty */
+    cleared: number[];
+    /** Who holds each beacon */
+    holders: BeaconView['holder'][];
     /** Tile indices occupied by known structures/resources (flat x + y*w): own, visible, or remembered enemy ones */
     blocked: number[];
     /** Power field circles in tiles (only for field-placement races) */
@@ -152,6 +171,7 @@ function weaponView(w: WeaponDef): WeaponDataView {
     targets: w.targets,
     splashRadius: w.splash ? w.splash.r[w.splash.r.length - 1] ?? 0 : 0,
     suicide: !!w.suicide,
+    loot: w.loot ?? 0,
     bonus: { ...w.bonus },
   };
 }
@@ -289,9 +309,11 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
         else geysers++;
       }
     }
-    return { tx: b.tx, ty: b.ty, x: b.tx + 2.5, y: b.ty + 2.5, isStart: !!b.start, minerals, geysers };
+    return { tx: b.tx, ty: b.ty, x: b.tx + 2.5, y: b.ty + 2.5, isStart: b.start >= 0, minerals, geysers };
   });
   const startLocations = bases.filter((b) => b.isStart);
+  const trees: number[] = [];
+  m.flags.forEach((f, i) => f & F_TREE && trees.push(i));
   const enemyStarts = startLocations.filter((b) => dist(b.x, b.y, homeCenter.x, homeCenter.y) > 10);
 
   // Build full game data catalog for all registered races
@@ -387,6 +409,9 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
         trainable: d.trainable !== false,
         summonedBy: summonedBy[d.id] ?? [],
         ...(d.limit ? { limit: d.limit } : {}),
+        hero: !!d.hero,
+        nocturnal: !!d.night,
+        openBack: d.openBack ?? 0,
         weapons: (d.weapons ?? []).map(weaponView),
         modes: modesOf[d.id] ?? [],
         abilities: (d.abilities ?? []).map((aid) => ABILITY_DEFS[aid]?.key ?? aid),
@@ -422,6 +447,7 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
         detector: !!d.detector,
         weapons: (d.weapons ?? []).map(weaponView),
         cargo: d.cargo ?? 0,
+        ...(d.uproot ? { uproot: DEFS[d.uproot]?.key ?? d.uproot } : {}),
       };
     }
   }
@@ -448,6 +474,8 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
       duration: ab.duration ?? 0,
       ...(ab.mode ? { mode: modeTo?.base ? modeTo.id.slice(modeTo.id.indexOf('@') + 1) : 'base' } : {}),
       ...(summons ? { summons } : {}),
+      usesCorpses: eff?.kind === 'summon' && eff.uses === 'corpses',
+      level: ab.level ?? 1,
       ...(ab.only ? { only: ab.only } : {}),
       autocast: !!ab.autocast,
     };
@@ -486,6 +514,10 @@ export function buildStaticBotInit(g: Game, pi: number): BotStaticInit {
       elevation,
       ramp,
       ramps,
+      trees,
+      camps: m.camps.map((c) => ({ x: c.x, y: c.y, size: c.size })),
+      beacons: m.beacons,
+      nights: m.nights,
       bases,
       startLocations,
       enemyStarts,
@@ -502,8 +534,11 @@ export class BotEventTracker {
   /** enemy structures seen, by id: footprint where last seen (until seen gone) */
   readonly knownStructures = new Map<number, { x: number; y: number; tx: number; ty: number; tw: number; th: number }>();
 
-  constructor(pi: number) {
+  readonly scout: Scout;
+
+  constructor(pi: number, team: number) {
     this.pi = pi;
+    this.scout = new Scout(team);
   }
 
   observeTick(g: Game): void {
@@ -645,8 +680,11 @@ function summarizeOrder(e: Entity): UnitOrderView {
       return { kind: 'pickup', targetId: o.target };
     case 'unload':
       return { kind: 'unload', x: round2(o.x / TILE), y: round2(o.y / TILE) };
+    case 'root':
+    case 'fell':
+      return { kind: o.t, x: o.tx, y: o.ty };
     default:
-      return { kind: 'idle' };
+      return o satisfies never;
   }
 }
 
@@ -668,6 +706,7 @@ function unitSnapshot(g: Game, e: Entity, p: Game['players'][number], container?
     x: round2(at.x / TILE),
     y: round2(at.y / TILE),
     radius: round2(e.r / TILE),
+    facing: round2(e.angle),
     hp: round2(e.hp),
     maxHp: round2(maxHp(e, p)),
     shields: round2(e.shields),
@@ -697,6 +736,8 @@ function unitSnapshot(g: Game, e: Entity, p: Game['players'][number], container?
     rooted: e.rooted,
     autocast: e.autocast,
     inside: container ? container.id : 0,
+    ...(e.level ? { hero: { level: e.level, xp: Math.floor(e.xp) } } : {}),
+    ...(e.rootsAs ? { rootsAs: DEFS[e.rootsAs]?.key ?? e.rootsAs } : {}),
   };
 }
 
@@ -722,12 +763,9 @@ export function buildBotStepSnapshot(
   const base = g.map.bases[p.startBase] ?? g.map.starts[0]!;
 
   const tech: Record<string, number> = {};
-  let techLevel: Tier = 1;
   for (const [defId, count] of Object.entries(p.tech)) {
     const key = DEFS[defId]?.key ?? defId;
     tech[key] = (tech[key] ?? 0) + count;
-    const lvl = count > 0 ? DEFS[defId]?.techLevel : undefined;
-    if (lvl === 3 || (lvl === 2 && techLevel === 1)) techLevel = lvl;
   }
   const upgrades: string[] = [];
   for (const [rid, lvl] of Object.entries(p.upgrades)) {
@@ -738,6 +776,7 @@ export function buildBotStepSnapshot(
   const buildings: BuildingSnapshotBase[] = [];
   const eggs: EggView[] = [];
   const enemies: EnemyView[] = [];
+  const wild: EnemyView[] = [];
   const resources: ResourceView[] = [];
   const blocked: number[] = [];
   const power: { x: number; y: number; r: number }[] = [];
@@ -862,10 +901,10 @@ export function buildBotStepSnapshot(
       continue;
     }
 
-    if (g.isEnemy(pi, e.owner) && isEnemyVisibleTo(g, pi, e)) {
+    if (g.isEnemy(pi, e.owner) && !e.def.invulnerable && isEnemyVisibleTo(g, pi, e)) {
       const baseDef = e.def.base ? DEFS[e.def.base] : e.def;
       const ep = g.players[e.owner]!;
-      enemies.push({
+      (ep.wild ? wild : enemies).push({
         id: e.id,
         type: baseDef?.key ?? e.def.key,
         defId: e.def.id,
@@ -885,6 +924,7 @@ export function buildBotStepSnapshot(
         cloaked: isCloaked(e),
         built: e.isBuilding ? e.built : true,
         attributes: e.def.attrs.filter((a): a is Attribute => a !== 'structure'),
+        ...(e.level ? { level: e.level } : {}),
       });
     }
   }
@@ -906,6 +946,7 @@ export function buildBotStepSnapshot(
   }
 
   tracker.observeStructures(g, enemies);
+  tracker.scout.checkCamps(g);
   for (const k of tracker.knownStructures.values()) block(k);
 
   const explored = g.vision.explored[team]!;
@@ -929,16 +970,23 @@ export function buildBotStepSnapshot(
       mechanics: race.mechanics,
       tech,
       upgrades,
-      techLevel,
+      techLevel: techLevelOf(p),
+      fallen: Object.fromEntries(Object.entries(p.fallen).map(([id, f]) => [DEFS[id]?.key ?? id, f.level])),
       startPos: { x: base.tx + 2.5, y: base.ty + 2.5 },
     },
     units,
     buildings,
     eggs,
     enemies,
+    wild,
+    corpses: g.corpses.filter((c) => g.vision.visibleAt(team, c.x, c.y)).map((c) => ({ x: round2(c.x / TILE), y: round2(c.y / TILE) })),
+    night: g.night,
     resources,
     effects,
     dynamicMap: {
+      felled: tracker.scout.fallen(g),
+      cleared: [...tracker.scout.cleared],
+      holders: g.beacons.map((b) => (b.owner < 0 ? null : b.owner === pi ? 'me' : g.isAlly(pi, b.owner) ? 'ally' : 'enemy')),
       blocked,
       power,
       groundWords: packBits(ground),
@@ -1103,6 +1151,15 @@ export function translateAndApplyBotCommands(
           ...(wc.q ? { q: true } : {}),
         };
         break;
+      case 'uproot':
+        cmd = { c: 'uproot', ids: wc.ids };
+        break;
+      case 'root':
+        cmd = { c: 'root', id: wc.id, tx: Math.round(wc.tx), ty: Math.round(wc.ty), ...(wc.q ? { q: true } : {}) };
+        break;
+      case 'fell':
+        cmd = { c: 'fell', ids: wc.ids, tx: Math.floor(wc.tx), ty: Math.floor(wc.ty), ...(wc.q ? { q: true } : {}) };
+        break;
       case 'surrender':
         cmd = { c: 'surrender' };
         break;
@@ -1143,7 +1200,7 @@ export class BotSeat {
   constructor(g: Game, pi: number, driver: BotDriver) {
     this.pi = pi;
     this.driver = driver;
-    this.tracker = new BotEventTracker(pi);
+    this.tracker = new BotEventTracker(pi, g.players[pi]!.team);
     this.faults.push(...driver.init(buildStaticBotInit(g, pi)));
     if (this.faults.length >= BOT_MAX_FAULTS) {
       this.forfeited = true;
@@ -1182,7 +1239,7 @@ export interface BotMatchSeat {
 /** The last player standing, else at the time limit the bigger army and economy; -1 is a draw. */
 export function matchWinner(g: Game): number {
   if (g.winners.length === 1) return g.winners[0]!;
-  const [a, b] = g.players.map((p) => p.stats.unitsKilled * 60 + p.stats.buildingsKilled * 150 + p.stats.mineralsGathered + p.stats.gasGathered * 1.5) as [number, number];
+  const [a, b] = g.seats.map((p) => p.stats.unitsKilled * 60 + p.stats.buildingsKilled * 150 + p.stats.mineralsGathered + p.stats.gasGathered * K.gasWeight) as [number, number];
   return a === b ? -1 : a > b ? 0 : 1;
 }
 

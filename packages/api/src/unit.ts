@@ -16,7 +16,7 @@ export interface StandaloneUnitDef<
 > {
   /** Slug id for this unit (1-40 lowercase letters, digits or single hyphens). */
   id: string;
-  /** Race this unit attaches to (e.g. 'bears', 'fish', 'birds', 'bugs', 'plants', or a custom race id). */
+  /** Race this unit attaches to (a house race like 'bears', or a custom race id). */
   baseRace: string;
   /** Optional existing unit id in `baseRace` to replace. Omit to add alongside existing units. */
   replaces?: U;

@@ -9,14 +9,14 @@ import type { App } from './app.ts';
 import { h } from './ui.ts';
 import { mapPicker } from '../components/map-picker.ts';
 import { select } from '../components/select.ts';
-import { mpScreen, type MpNav } from './mp-shell.ts';
+import { mpScreen } from './mp-shell.ts';
 import { racePicker } from '../components/race-picker.ts';
 import { botOption } from '../components/bot-avatar.ts';
 import { loader } from '../components/loader.ts';
 import { icon } from '../components/icon.ts';
 
 export function openMultiplayer(app: App): void {
-  new Lobby(app).connectScreen();
+  new Lobby(app).open();
 }
 
 class Lobby {
@@ -28,6 +28,9 @@ class Lobby {
   error = '';
   private listTimer = 0;
   private unsub: (() => void) | null = null;
+  private root = h('div', { class: 'screen arena-screen' });
+  /** The game code of an invite link; it stays in the address, so a reload joins again. */
+  private invite = new URLSearchParams(location.search).get('join');
 
   constructor(app: App) {
     this.app = app;
@@ -37,8 +40,17 @@ class Lobby {
     return this.app.settings;
   }
 
+  open(): void {
+    this.app.show(this.root, this.invite ? `?join=${encodeURIComponent(this.invite)}` : '?live', () => this.leave());
+    this.connect();
+  }
+
+  private render(...body: (Node | null)[]): void {
+    this.root.replaceChildren(...mpScreen(this.app, 'live', (tab) => this.app.multiplayerMenu(tab), ...body).childNodes);
+  }
+
   /** Connects to the relay from Settings; a failure offers a retry and the way to Settings. */
-  connectScreen(msg = ''): void {
+  private connect(msg = ''): void {
     const body = h('div', { class: 'card empty-box' }, loader());
     const go = async () => {
       body.replaceChildren(loader());
@@ -54,10 +66,9 @@ class Lobby {
       c.onClose(() => {
         if (this.app.game) return;
         this.stopList();
-        this.connectScreen('Disconnected from server.');
+        this.connect('Disconnected from server.');
       });
-      const join = new URLSearchParams(location.search).get('join');
-      if (join) c.send({ t: 'join', code: join });
+      if (this.invite) c.send({ t: 'join', code: this.invite });
       else this.browse();
     };
     const failed = (why: string) =>
@@ -66,11 +77,11 @@ class Lobby {
         h(
           'div',
           { class: 'row' },
-          h('button', { type: 'button', class: 'mbtn compact', onclick: () => this.app.settingsScreen(() => this.connectScreen()) }, 'Settings'),
+          h('button', { type: 'button', class: 'mbtn compact', onclick: () => this.app.settingsScreen() }, 'Settings'),
           h('button', { type: 'button', class: 'mbtn primary compact', onclick: () => void go() }, icon('replay', 14), 'Retry'),
         ),
       );
-    this.app.show(mpScreen(this.app, 'live', this.go, body), undefined, () => this.go('bots'));
+    this.render(body);
     if (msg) failed(msg);
     else void go();
   }
@@ -149,28 +160,21 @@ class Lobby {
         ),
       );
     }
-    this.app.show(
-      mpScreen(
-        this.app,
-        'live',
-        this.go,
-        this.client?.motd ? h('div', { class: 'notice info' }, this.client.motd) : null,
-        this.error ? h('div', { class: 'notice err' }, this.error) : null,
-        h('div', { class: 'card' },
-          h('h3', {}, 'Create a game'),
-          mapPick,
-          h('label', { class: 'toggle', style: { justifyContent: 'flex-start', marginTop: '8px' } }, h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) }), 'Public'),
-          h('div', { style: { height: '8px' } }),
-          h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: MAPS.find((m) => m.id === map)?.players ?? 2, public: isPublic }) }, 'Create game'),
-        ),
-        h('div', { class: 'card' },
-          h('h3', {}, 'Join with a code'),
-          h('div', { class: 'row' }, codeIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: codeIn.value }) }, 'Join')),
-        ),
-        h('div', { class: 'card' }, h('h3', {}, 'Open games'), list),
+    this.render(
+      this.client?.motd ? h('div', { class: 'notice info' }, this.client.motd) : null,
+      this.error ? h('div', { class: 'notice err' }, this.error) : null,
+      h('div', { class: 'card' },
+        h('h3', {}, 'Create a game'),
+        mapPick,
+        h('label', { class: 'toggle', style: { justifyContent: 'flex-start', marginTop: '8px' } }, h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: true, onchange: (e: Event) => (isPublic = (e.target as HTMLInputElement).checked) }), 'Public'),
+        h('div', { style: { height: '8px' } }),
+        h('button', { class: 'mbtn primary compact', onclick: () => c.send({ t: 'create', name: `${this.s.name}'s game`, map, maxPlayers: MAPS.find((m) => m.id === map)?.players ?? 2, public: isPublic }) }, 'Create game'),
       ),
-      undefined,
-      () => this.go('bots'),
+      h('div', { class: 'card' },
+        h('h3', {}, 'Join with a code'),
+        h('div', { class: 'row' }, codeIn, h('button', { class: 'mbtn', style: { flex: '0 0 auto', width: 'auto' }, onclick: () => c.send({ t: 'join', code: codeIn.value }) }, 'Join')),
+      ),
+      h('div', { class: 'card' }, h('h3', {}, 'Open games'), list),
     );
   }
 
@@ -237,10 +241,7 @@ class Lobby {
       if (e.key === 'Enter') send();
     });
     const link = `${location.origin}${location.pathname}?join=${r.code}${this.s.server ? `&server=${encodeURIComponent(this.s.server)}` : ''}`;
-    const el = mpScreen(
-      this.app,
-      'live',
-      this.go,
+    this.render(
       h('div', { class: 'card live-room-head' }, h('h3', {}, r.name), h('b', { class: 'live-code' }, r.code)),
       this.error ? h('div', { class: 'notice err' }, this.error) : null,
       h('div', { class: 'bot-actions' },
@@ -263,7 +264,6 @@ class Lobby {
         h('button', { class: 'mbtn compact', onclick: () => c.send({ t: 'leaveRoom' }) }, 'Leave'),
       ),
     );
-    this.app.show(el, undefined, () => c.send({ t: 'leaveRoom' }));
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 
@@ -289,13 +289,10 @@ class Lobby {
     this.app.launch(session);
   }
 
-  private go = (to: MpNav): void => {
-    if (to === 'live') return;
+  private leave(): void {
     this.stopList();
     this.unsub?.();
     this.client?.close();
     this.client = null;
-    if (to === 'home') this.app.mainMenu();
-    else this.app.multiplayerMenu(to);
-  };
+  }
 }

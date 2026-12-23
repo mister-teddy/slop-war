@@ -4,6 +4,7 @@
 import type { App } from './app.ts';
 import { saveSettings } from './settings.ts';
 import { h } from './ui.ts';
+import { loader } from '../components/loader.ts';
 import { modalHead } from '../components/modal.ts';
 import { savePendingTakeover, type PendingTakeover } from '../net/arena-api.ts';
 
@@ -18,7 +19,7 @@ export interface AuthModalOptions {
 export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
   let tab: 'login' | 'register' = opts.initialTab ?? 'login';
   let error = '';
-  let busy = false;
+  let busy: 'form' | 'github' | null = null;
 
   const overlay = h('div', { class: 'screen overlay modal-backdrop' });
   const dismiss = app.modal(overlay, { canClose: () => !busy, onClose: () => opts.onCancel?.() });
@@ -64,7 +65,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         render();
         return;
       }
-      busy = true;
+      busy = 'form';
       error = '';
       render();
       try {
@@ -81,7 +82,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         close(false);
         opts.onSuccess?.();
       } catch (e) {
-        busy = false;
+        busy = null;
         error = (e as Error).message;
         app.audio.ui('error');
         render();
@@ -96,6 +97,10 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
         return;
       }
       if (opts.pendingTakeover) savePendingTakeover(opts.pendingTakeover);
+      busy = 'github';
+      render();
+      // Back from GitHub, the browser may restore this page as it was left: still busy.
+      addEventListener('pageshow', () => { busy = null; render(); }, { once: true });
       location.href = url;
     };
 
@@ -109,8 +114,8 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       h('label', { class: 'field' }, 'Password', passIn),
       h(
         'button',
-        { class: 'mbtn primary', type: 'submit', disabled: busy },
-        busy ? 'Connecting…' : tab === 'login' ? 'Sign In' : 'Create Account',
+        { class: 'mbtn primary', type: 'submit', disabled: !!busy },
+        busy === 'form' ? loader() : tab === 'login' ? 'Sign In' : 'Create Account',
       ),
     );
 
@@ -127,8 +132,8 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
       ),
       h(
         'button',
-        { class: 'mbtn gh-btn', type: 'button', disabled: busy, onclick: startGithub },
-        'Continue with GitHub',
+        { class: 'mbtn gh-btn', type: 'button', disabled: !!busy, onclick: startGithub },
+        busy === 'github' ? loader() : 'Continue with GitHub',
       ),
       h('div', { class: 'divider-or' }, h('span', {}, 'or')),
       error ? h('div', { class: 'notice err' }, error) : null,

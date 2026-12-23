@@ -1,29 +1,52 @@
-// Visual effects driven by simulation events: muzzle flashes, tracers, beams,
-// explosions, splats, sparks and scorch decals. Purely cosmetic.
+// Visual effects driven by simulation events. What a hit, a cast or a death throws comes from
+// the content's `Fx`; how that matter looks and moves comes from matter.ts. Purely cosmetic.
 
 import { drawSprite, pose } from '@slopwar/render';
-import type { ProjectileLook, Sprite as SpriteData } from '@slopwar/api';
-import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import type { Fx, Sprite as SpriteData } from '@slopwar/api';
+import { BEACON, TILE, teamColors } from '@slopwar/engine/constants.ts';
+import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
+import { F_WATER, type GameMap } from '@slopwar/engine/map/gamemap.ts';
 import type { GameEvent } from '@slopwar/engine/types.ts';
-import { DEFS, mechanicsOf } from '@slopwar/engine/data/index.ts';
+import { ABILITY_DEFS, DEFS, mechanicsOf, raceFxOf } from '@slopwar/engine/data/index.ts';
+import { STUFF, bit, flare, glow, mark, shard, sign, slash, type Mark, type Stamp } from './matter.ts';
+import { hash2, hex, rgb } from './noise.ts';
 
 interface Particle {
+  img: Stamp;
   x: number;
   y: number;
+  /** height above the ground, px */
+  z: number;
   vx: number;
   vy: number;
+  vz: number;
+  gravity: number;
+  drag: number;
+  rot: number;
+  spin: number;
+  sway: number;
+  phase: number;
   life: number;
   max: number;
   size: number;
   grow: number;
-  r: number;
-  g: number;
-  b: number;
   a: number;
-  /** 0 = soft dot (additive), 1 = smoke (normal), 2 = ring, 3 = spark streak, 4 = debris chunk, 5 = goo droplet */
-  kind: number;
-  drag: number;
+  lit: boolean;
+  aim: boolean;
+  bounce: number;
+  air: boolean;
+}
+
+interface Ring {
+  x: number;
+  y: number;
+  r0: number;
+  r1: number;
+  life: number;
+  max: number;
+  color: string;
+  width: number;
   air: boolean;
 }
 
@@ -32,89 +55,47 @@ interface Beam {
   y0: number;
   x1: number;
   y1: number;
-  color: string;
+  core: string;
   glow: string;
   width: number;
+  life: number;
+  max: number;
+  /** lightning: redrawn along a new broken line many times a second */
+  jag: boolean;
+  seed: number;
+  air: boolean;
+}
+
+/** A shape sweeping over the ground: the arc of a swing. */
+interface Sweep {
+  img: Stamp;
+  x: number;
+  y: number;
+  ang: number;
+  size: number;
   life: number;
   max: number;
   air: boolean;
 }
 
 interface Decal {
+  img: Stamp;
   x: number;
   y: number;
   r: number;
   life: number;
   max: number;
-  kind: number; // 0 scorch, 1 goo, 2 blood
-  rot: number;
+  a: number;
 }
 
-const MAX_PARTICLES = 1800;
-
-const glowCache = new Map<number, HTMLCanvasElement>();
-/** Soft radial glow sprite, cached per (quantised) colour. */
-export function glowSprite(r: number, g: number, b: number): HTMLCanvasElement {
-  const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-  let c = glowCache.get(key);
-  if (!c) {
-    c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const ctx = c.getContext('2d')!;
-    const gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
-    gr.addColorStop(0.35, `rgba(${r},${g},${b},0.55)`);
-    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, 64, 64);
-    glowCache.set(key, c);
-  }
-  return c;
+/** "+12" rising over a plundered building or a slain creep. */
+interface Gain {
+  x: number;
+  y: number;
+  amount: number;
+  life: number;
+  max: number;
 }
-
-type C3 = [number, number, number];
-/** Projectile looks and generic weapon kinds (race data) mapped to the effect styles below. */
-const FX_ALIAS: Record<string, string> = {
-  bullet: 'rifle', shot: 'rifle', melee: 'claw', shell: 'cannon', spit: 'sap', bubble: 'honey', feather: 'quill',
-  spike: 'quill', orb: 'moonorb', beam: 'sunlance', pea: 'sting', firepea: 'sap',
-} satisfies Record<ProjectileLook | 'shot' | 'melee', string>;
-
-const FX_COLORS: Record<string, C3> = {
-  rifle: [255, 220, 120],
-  sap: [255, 170, 80],
-  flame: [255, 140, 40],
-  cannon: [255, 200, 120],
-  boulder: [255, 180, 90],
-  autocannon: [255, 220, 140],
-  missile: [255, 190, 100],
-  guns: [255, 70, 60],
-  broadside: [120, 180, 255],
-  prism: [110, 240, 255],
-  torch: [140, 220, 255],
-  claw: [200, 255, 160],
-  starspark: [140, 230, 255],
-  blade: [130, 210, 255],
-  scythe: [170, 120, 255],
-  maul: [220, 255, 170],
-  quill: [190, 230, 90],
-  glaive: [200, 120, 255],
-  sting: [150, 255, 90],
-  burst: [140, 255, 70],
-  thorn: [210, 190, 150],
-  moonorb: [120, 170, 255],
-  eyebeam: [255, 120, 50],
-  lantern: [120, 230, 255],
-  starbolt: [255, 215, 120],
-  grandshot: [140, 200, 255],
-  keg: [255, 170, 80],
-  honey: [255, 190, 60],
-  eruption: [210, 180, 120],
-  frost: [170, 230, 255],
-  sunlance: [255, 240, 150],
-  tongue: [255, 130, 170],
-  lockon: [255, 90, 70],
-  snowball: [190, 235, 255],
-};
 
 interface DyingSprite {
   sprite: SpriteData;
@@ -128,491 +109,666 @@ interface DyingSprite {
   air: boolean;
 }
 
+interface Throw {
+  /** heading in radians; all around if omitted */
+  dir?: number;
+  /** half angle around `dir` */
+  spread?: number;
+  speed?: number;
+  up?: number;
+  size?: number;
+  life?: number;
+  z?: number;
+  /** starts this far out */
+  from?: number;
+  air?: boolean;
+}
+
+const MAX_PARTICLES = 1600;
+const TAU = Math.PI * 2;
+const EMBERS: Fx = { matter: 'embers', color: '#ff9a3c', glow: '#ff5a1e' };
+const SPARKS: Fx = { matter: 'sparks', color: '#ffd98a', glow: '#ff9a3c' };
+const SMOKE: Fx = { matter: 'dust', color: '#3a3430' };
+const DIRT: Fx = { matter: 'dust', color: '#9a8a72' };
+const HEAL = '#7bff96';
+const LEVEL: Fx = { matter: 'stars', color: '#fff2b0', glow: '#ffcf4a' };
+const rand = (a: number, b: number): number => a + Math.random() * (b - a);
+/** How high above its shadow a unit is hit and shoots from. */
+export const chest = (e: Entity | undefined): number => (!e || e.isBuilding || e.isResource ? 0 : e.r * 0.55);
+
 export class Effects {
-  parts: Particle[] = [];
-  beams: Beam[] = [];
-  decals: Decal[] = [];
-  dying: DyingSprite[] = [];
+  private parts: Particle[] = [];
+  private rings: Ring[] = [];
+  private beams: Beam[] = [];
+  private sweeps: Sweep[] = [];
+  private decals: Decal[] = [];
+  private dying: DyingSprite[] = [];
+  private gains: Gain[] = [];
+  private later: { t: number; run: () => void }[] = [];
+  private quakes: { x: number; y: number; power: number; life: number; max: number }[] = [];
   /** id -> seconds of white hit-flash remaining */
   flash = new Map<number, number>();
-  shieldHits: { x: number; y: number; r: number; life: number; ang: number }[] = [];
+  private shieldHits: { x: number; y: number; r: number; life: number; ang: number }[] = [];
   lowFx = false;
+  /** Marks need ground to stay on. */
+  map: GameMap | null = null;
+  private time = 0;
 
-  add(p: Partial<Particle> & { x: number; y: number }): void {
-    if (this.parts.length >= MAX_PARTICLES) {
-      if (this.lowFx) return;
-      this.parts.shift();
-    }
+  // ------------------------------------------------------------------ building blocks
+
+  add(p: Partial<Particle> & { img: Stamp; x: number; y: number }): void {
+    if (this.parts.length >= MAX_PARTICLES) return;
+    const life = p.life ?? 0.4;
     this.parts.push({
-      vx: 0, vy: 0, life: 0.4, max: 0.4, size: 3, grow: 0, r: 255, g: 255, b: 255, a: 1, kind: 0, drag: 0.9, air: false,
-      ...p,
-    } as Particle);
+      z: 0, vx: 0, vy: 0, vz: 0, gravity: 0, drag: 1, rot: 0, spin: 0, sway: 0, phase: Math.random() * TAU, size: 3, grow: 0, a: 1,
+      lit: false, aim: false, bounce: 0, air: false, ...p, life, max: life,
+    });
   }
 
-  burst(x: number, y: number, n: number, c: C3, speed: number, size: number, life: number, kind = 0, air = false): void {
+  /** Throw `n` pieces of an effect's matter. */
+  spray(fx: Fx, x: number, y: number, n: number, o: Throw = {}): void {
+    const s = STUFF[fx.matter];
+    const img = bit(fx);
     if (this.lowFx) n = Math.ceil(n / 2);
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const s = speed * (0.3 + Math.random() * 0.7);
-      const l = life * (0.6 + Math.random() * 0.6);
-      this.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: l, max: l, size: size * (0.6 + Math.random() * 0.8), r: c[0], g: c[1], b: c[2], kind, air });
+      const a = o.dir === undefined ? Math.random() * TAU : o.dir + rand(-1, 1) * (o.spread ?? 0.5);
+      const v = s.speed * (o.speed ?? 1) * rand(0.35, 1);
+      const from = o.from ? o.from * Math.sqrt(Math.random()) : 0;
+      this.add({
+        img, x: x + Math.cos(a) * from, y: y + Math.sin(a) * from * 0.8, z: o.z ?? 0,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8, vz: s.up * (o.up ?? 1) * rand(0.5, 1.2),
+        gravity: s.gravity, drag: s.drag, rot: Math.random() * TAU, spin: s.spin * rand(-1, 1), sway: s.sway, bounce: s.bounce ?? 0,
+        size: s.size * (o.size ?? 1) * rand(0.7, 1.2), grow: s.grow ?? 0, life: s.life * (o.life ?? 1) * rand(0.65, 1.15),
+        lit: !!s.lit, aim: !!s.aim, air: !!o.air,
+      });
     }
   }
 
-  explosion(x: number, y: number, scale: number, air = false, scorch = true): void {
-    this.add({ x, y, life: 0.35, max: 0.35, size: 6 * scale, grow: 70 * scale, r: 255, g: 230, b: 170, kind: 2, air });
-    this.burst(x, y, Math.round(10 * scale), [255, 190, 90], 90 * scale, 5 * scale, 0.45, 0, air);
-    this.burst(x, y, Math.round(6 * scale), [255, 120, 40], 60 * scale, 7 * scale, 0.6, 0, air);
-    for (let i = 0; i < Math.round(5 * scale); i++) {
-      const a = Math.random() * Math.PI * 2;
-      const l = 0.9 + Math.random() * 0.8;
-      this.add({ x: x + Math.cos(a) * 4 * scale, y: y + Math.sin(a) * 4 * scale, vx: Math.cos(a) * 15, vy: Math.sin(a) * 15 - 8, life: l, max: l, size: 6 * scale, grow: 10 * scale, r: 60, g: 55, b: 50, a: 0.55, kind: 1, drag: 0.95, air });
+  light(color: string, x: number, y: number, size: number, life: number, air = false, grow = 0): void {
+    this.add({ img: flare(color), x, y, size, life, lit: true, air, grow });
+  }
+
+  ring(color: string, x: number, y: number, r0: number, r1: number, life: number, width = 2.5, air = false): void {
+    this.rings.push({ x, y, r0, r1, life, max: life, color, width, air });
+  }
+
+  decal(kind: Mark, fx: Fx, x: number, y: number, r: number, life = 20): void {
+    const tx = Math.floor(x / TILE);
+    const ty = Math.floor(y / TILE);
+    if (this.map?.inBounds(tx, ty) && this.map.flags[this.map.idx(tx, ty)]! & F_WATER) return;
+    if (this.decals.length > 180) this.decals.shift();
+    this.decals.push({ img: mark(kind, fx, Math.floor(x + y * 3)), x, y, r, life, max: life, a: kind === 'litter' ? 0.9 : 0.75 });
+  }
+
+  quake(x: number, y: number, power: number): void {
+    if (power < 0.6) return;
+    this.quakes.push({ x, y, power: Math.min(7, power), life: 0.38, max: 0.38 });
+  }
+
+  /** Camera offset in CSS px for a view centred on (cx, cy), `reach` px wide. */
+  shake(cx: number, cy: number, reach: number): [number, number] {
+    let p = 0;
+    for (const q of this.quakes) p += q.power * (q.life / q.max) ** 2 * Math.max(0, 1 - Math.hypot(q.x - cx, q.y - cy) / reach);
+    p = Math.min(8, p);
+    return [Math.sin(this.time * 71) * p, Math.cos(this.time * 57) * p * 0.8];
+  }
+
+  /** Something bursts over radius `r`, the way its matter does. */
+  boom(fx: Fx, x: number, y: number, r: number, air = false, marks = true): void {
+    const s = STUFF[fx.matter];
+    const light = fx.glow ?? fx.color;
+    const n = Math.round(Math.min(20, 5 + r / 5));
+    const big = Math.min(2, 0.75 + r / 70);
+    this.light(light, x, y, r * 0.8 + 8, 0.22, air, r);
+    switch (s.family) {
+      case 'hot':
+        this.ring(light, x, y, r * 0.25, r * 1.05, 0.3, 3, air);
+        this.spray({ matter: 'embers', color: '#ffc25a', glow: light }, x, y, n, { size: 2.6 * big, life: 0.5, speed: big, air });
+        this.spray(fx, x, y, n, { speed: big, size: big, air });
+        this.spray(SMOKE, x, y, Math.ceil(n / 2.5), { size: big, speed: 0.6, life: 1.8, z: 4, air });
+        break;
+      case 'cold':
+        this.ring('#e6f6ff', x, y, r * 0.2, r, 0.35, 3, air);
+        this.spray({ matter: 'mist', color: '#dff1ff' }, x, y, Math.ceil(n / 2), { size: big, from: r * 0.4, air });
+        this.spray(fx, x, y, n * 1.4, { speed: 1.3 * big, size: big, air });
+        break;
+      case 'wet':
+        this.spray(fx, x, y, n * 1.3, { speed: 1.15 * big, up: 1.15, size: big, air });
+        this.ring(fx.color, x, y, r * 0.3, r * 0.95, 0.24, 4, air);
+        break;
+      case 'arcane':
+        this.ring(light, x, y, r * 0.15, r, 0.42, 2.5, air);
+        this.ring(fx.color, x, y, r * 0.05, r * 0.7, 0.5, 1.6, air);
+        this.spray(fx, x, y, n, { speed: 1.2 * big, size: big, from: r * 0.3, air });
+        break;
+      case 'solid':
+        this.ring('#cbb89a', x, y, r * 0.3, r, 0.26, 2, air);
+        this.spray(DIRT, x, y, Math.ceil(n * 0.7), { size: big, speed: 1.5 * big, from: r * 0.3, air });
+        this.spray(fx, x, y, n, { speed: 1.2 * big, up: 1.2, size: big, air });
+        break;
+      case 'light':
+        this.ring(light, x, y, r * 0.3, r, 0.3, 2, air);
+        this.spray(fx, x, y, n * 1.4, { speed: 1.4 * big, size: big, from: r * 0.3, air });
+        break;
     }
-    this.burst(x, y, Math.round(4 * scale), [80, 70, 60], 140 * scale, 2.2, 0.5, 4, air);
-    if (scorch && !air) this.decals.push({ x, y, r: 10 * scale + 6, life: 25, max: 25, kind: 0, rot: Math.random() * 6 });
+    if (marks && s.mark && !air) this.decal(s.mark, fx, x, y, r * 0.7 + 5);
   }
 
-  splat(x: number, y: number, scale: number, c: C3, decal: number): void {
-    this.burst(x, y, Math.round(10 * scale), c, 70 * scale, 3.5 * scale, 0.5, 5);
-    this.add({ x, y, life: 0.3, max: 0.3, size: 4 * scale, grow: 40 * scale, r: c[0], g: c[1], b: c[2], a: 0.6, kind: 2 });
-    this.decals.push({ x, y, r: 7 * scale + 4, life: 18, max: 18, kind: decal, rot: Math.random() * 6 });
+  /** A column of light with matter rising in it: something arrives or leaves. */
+  private column(fx: Fx, x: number, y: number, r: number, air = false): void {
+    const c = fx.glow ?? fx.color;
+    this.light(c, x, y, r * 1.8, 0.35, air);
+    for (let i = 0; i < 5; i++) this.add({ img: glow(c), x: x + rand(-r, r) * 0.6, y, z: rand(0, r), vz: rand(60, 130), size: r * 0.45, life: rand(0.25, 0.5), lit: true, air });
+    this.ring(c, x, y, r * 1.5, r * 0.4, 0.35, 2, air);
+    this.spray(fx, x, y, 7, { speed: 0.6, up: 1.6, from: r * 0.8, air });
   }
 
-  /** Feed simulation events. */
+  /** Matter pours along a cone out to `r`. */
+  private breath(fx: Fx, x: number, y: number, ang: number, half: number, r: number, air: boolean): void {
+    const s = STUFF[fx.matter];
+    const life = 0.42;
+    const img = bit(fx);
+    const n = Math.round(Math.min(34, 10 + r * half * 0.25) / (this.lowFx ? 2 : 1));
+    for (let i = 0; i < n; i++) {
+      const a = ang + rand(-half, half);
+      const v = (r / life) * rand(0.55, 1.05);
+      this.add({
+        img, x, y, z: 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rand(-4, 14), drag: 0.985, rot: Math.random() * TAU, spin: s.spin, sway: s.sway * 0.4,
+        size: s.size * rand(0.8, 1.5), grow: 7, life: life * rand(0.7, 1.05), lit: !!s.lit, aim: !!s.aim, air,
+      });
+      if (i % 3 === 0) this.add({ img: glow(fx.glow ?? fx.color), x, y, z: 3, vx: Math.cos(a) * v * 0.9, vy: Math.sin(a) * v * 0.9, size: 5, grow: r * 0.35, life: life * 0.8, a: 0.55, lit: true, air });
+    }
+  }
+
+  private bolt(fx: Fx, x0: number, y0: number, x1: number, y1: number, width: number, life: number, air: boolean): void {
+    const jag = fx.matter === 'lightning';
+    this.beams.push({ x0, y0, x1, y1, core: jag ? '#ffffff' : rgb(hex(fx.color)), glow: fx.glow ?? fx.color, width, life, max: life, jag, seed: Math.floor(Math.random() * 999), air });
+  }
+
+  // ------------------------------------------------------------------ events
+
   onEvents(events: GameEvent[], g: Game): void {
-    for (const ev of events) this.onEvent('fx' in ev && FX_ALIAS[ev.fx] ? { ...ev, fx: FX_ALIAS[ev.fx] } as GameEvent : ev, g);
+    for (const ev of events) this.onEvent(ev, g);
   }
 
   private onEvent(ev: GameEvent, g: Game): void {
     switch (ev.k) {
       case 'fire': {
-        const c = FX_COLORS[ev.fx] ?? [255, 255, 255];
-        const dx = ev.tx - ev.x;
-        const dy = ev.ty - ev.y;
-        const d = Math.sqrt(dx * dx + dy * dy) || 1;
+        const { w } = ev;
         const src = g.get(ev.id);
-        const r = src ? src.r : 8;
-        const mx = ev.x + (dx / d) * r * 0.9;
-        const my = ev.y + (dy / d) * r * 0.9;
+        const r = src?.r ?? 8;
+        const ang = Math.atan2(ev.ty - ev.y, ev.tx - ev.x);
         const air = !!src?.air;
-        switch (ev.fx) {
-          case 'rifle':
-          case 'autocannon':
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx + (Math.random() - 0.5) * 6, y1: ev.ty + (Math.random() - 0.5) * 6, color: 'rgba(255,240,180,0.95)', glow: 'rgba(255,200,90,0.35)', width: ev.fx === 'autocannon' ? 1.8 : 1.1, life: 0.06, max: 0.06, air: air || ev.air });
-            this.add({ x: mx, y: my, life: 0.06, max: 0.06, size: ev.fx === 'autocannon' ? 6 : 4, r: c[0], g: c[1], b: c[2], air });
-            break;
-          case 'cannon':
-          case 'boulder':
-            this.add({ x: mx, y: my, life: 0.12, max: 0.12, size: ev.fx === 'boulder' ? 14 : 9, r: 255, g: 220, b: 150, air });
-            this.burst(mx, my, 5, [120, 110, 100], 40, 4, 0.5, 1, air);
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx, y1: ev.ty, color: 'rgba(255,230,170,0.8)', glow: 'rgba(255,170,80,0.3)', width: ev.fx === 'boulder' ? 2.5 : 1.6, life: 0.07, max: 0.07, air });
-            break;
-          case 'flame': {
-            for (let i = 0; i < (this.lowFx ? 6 : 14); i++) {
-              const t = Math.random();
-              const l = 0.25 + Math.random() * 0.25;
-              this.add({ x: mx + dx * t * 0.9, y: my + dy * t * 0.9, vx: (Math.random() - 0.5) * 30 + (dx / d) * 40, vy: (Math.random() - 0.5) * 30 + (dy / d) * 40, life: l, max: l, size: 4 + t * 7, grow: 8, r: 255, g: 120 + Math.random() * 80, b: 30, air });
-            }
-            break;
-          }
-          case 'guns':
-          case 'broadside':
-          case 'prism': {
-            const col = ev.fx === 'guns' ? ['rgba(255,120,110,1)', 'rgba(255,40,30,0.4)'] : ev.fx === 'broadside' ? ['rgba(200,225,255,1)', 'rgba(80,140,255,0.45)'] : ['rgba(200,255,255,1)', 'rgba(60,220,255,0.45)'];
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx, y1: ev.ty, color: col[0], glow: col[1], width: 1.6, life: 0.1, max: 0.1, air: air || ev.air });
-            break;
-          }
-          case 'sunlance':
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx, y1: ev.ty, color: 'rgba(255,250,210,1)', glow: 'rgba(255,200,80,0.5)', width: 2.2, life: 0.12, max: 0.12, air: ev.air });
-            break;
-          case 'tongue':
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx, y1: ev.ty, color: 'rgba(255,150,185,1)', glow: 'rgba(200,60,110,0.4)', width: 3, life: 0.35, max: 0.35, air: true });
-            break;
-          case 'lockon':
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx, y1: ev.ty, color: 'rgba(255,140,110,0.9)', glow: 'rgba(255,60,40,0.3)', width: 1, life: 0.3, max: 0.3, air: ev.air });
-            this.add({ x: ev.tx, y: ev.ty, life: 0.2, max: 0.2, size: 6, r: c[0], g: c[1], b: c[2], air: ev.air });
-            break;
-          case 'eruption':
-            for (let i = 1; i <= 8; i++) {
-              const t = i / 8;
-              this.add({ x: ev.x + dx * t, y: ev.y + dy * t, vy: -12, life: 0.35 + t * 0.15, max: 0.5, size: 3, r: c[0], g: c[1], b: c[2], kind: 4 });
-            }
-            break;
-          case 'eyebeam':
-            this.beams.push({ x0: mx, y0: my, x1: ev.tx, y1: ev.ty, color: 'rgba(255,230,180,1)', glow: 'rgba(255,100,30,0.5)', width: 3, life: 0.18, max: 0.18, air });
-            break;
-          case 'grandshot':
-            this.beams.push({ x0: ev.x, y0: ev.y, x1: ev.tx, y1: ev.ty, color: 'rgba(230,245,255,1)', glow: 'rgba(90,160,255,0.6)', width: 6, life: 0.5, max: 0.5, air: true });
-            break;
-          case 'torch':
-          case 'starspark':
-            this.burst(ev.tx, ev.ty, 4, c, 50, 2, 0.2, 3);
-            break;
-          default:
-            break;
+        const mx = ev.x + Math.cos(ang) * r * 0.9;
+        const my = ev.y + Math.sin(ang) * r * 0.9 - chest(src);
+        const light = w.fx.glow ?? w.fx.color;
+        if (w.cone) {
+          const reach = Math.hypot(ev.tx - ev.x, ev.ty - ev.y);
+          if (w.melee || w.range <= 2) {
+            this.sweeps.push({ img: slash(light), x: ev.x, y: ev.y - chest(src), ang, size: reach, life: 0.2, max: 0.2, air });
+            this.spray(w.fx, ev.x + Math.cos(ang) * reach * 0.7, ev.y + Math.sin(ang) * reach * 0.7, 6, { dir: ang, spread: w.cone.halfRad, z: 5, air });
+          } else this.breath(w.fx, mx, my, ang, w.cone.halfRad, reach, air);
+          break;
         }
+        if (w.line) {
+          this.erupt(w.fx, ev.x, ev.y, ev.tx, ev.ty, air);
+          break;
+        }
+        if (w.melee) break;
+        this.light(light, mx, my, 5 + Math.min(12, w.dmg * 0.22), 0.09, air);
+        if (w.proj) {
+          this.spray(w.fx, mx, my, 2, { dir: ang, spread: 0.6, speed: 0.6, size: 0.7, life: 0.5, air });
+          if (w.proj === 'shell' || w.proj === 'stone') this.spray(SMOKE, mx, my, 3, { dir: ang, spread: 0.5, size: 0.7, speed: 0.7, air });
+          break;
+        }
+        const t = g.get(ev.tid);
+        const s = STUFF[w.fx.matter];
+        const heavy = Math.min(3, 1 + w.dmg / 30);
+        const ty = ev.ty - chest(t);
+        if (s.family === 'arcane' || s.family === 'cold') this.bolt(w.fx, mx, my, ev.tx, ty, 1.5 * heavy, w.fx.matter === 'lightning' ? 0.2 : 0.14, air || ev.air);
+        else this.bolt(w.fx, mx, my, ev.tx + rand(-3, 3), ty + rand(-3, 3), 0.9 * heavy, 0.07, air || ev.air);
+        break;
+      }
+      case 'beam': {
+        const src = g.get(ev.id);
+        const z = chest(src);
+        this.bolt(ev.fx, ev.x, ev.y - z, ev.tx, ev.ty - z * 0.6, Math.max(2, ev.r * 0.55), ev.r ? 0.34 : 0.22, ev.air);
+        if (!ev.r) break;
+        const n = Math.ceil(Math.hypot(ev.tx - ev.x, ev.ty - ev.y) / 16);
+        for (let i = 1; i <= n; i++) this.spray(ev.fx, ev.x + ((ev.tx - ev.x) * i) / n, ev.y + ((ev.ty - ev.y) * i) / n, 2, { speed: 0.6, from: ev.r });
+        this.light(ev.fx.glow ?? ev.fx.color, ev.tx, ev.ty, ev.r * 2 + 8, 0.25);
         break;
       }
       case 'hit': {
-        const c = FX_COLORS[ev.fx] ?? [255, 255, 255];
         const t = g.get(ev.tid);
+        const src = g.byId.get(ev.id);
         const air = !!t?.air;
+        const dir = src ? Math.atan2(ev.y - src.y, ev.x - src.x) : undefined;
+        const y = ev.y - chest(t);
+        const force = Math.min(1.7, 0.75 + ev.dmg / 45);
         if (t) this.flash.set(t.id, 0.08);
+        if (ev.back && t) {
+          this.spray({ matter: 'stars', color: '#fff3c4', glow: '#ff5a3c' }, ev.x, y, 6, { ...(dir !== undefined && { dir, spread: 1.4 }), size: 1.1, speed: 1.8, life: 0.5, air });
+          this.ring('#ff5a3c', ev.x, y, t.r * 0.4, t.r * 1.5, 0.22, 3);
+        }
         if (ev.shield && t) {
-          this.shieldHits.push({ x: t.x, y: t.y, r: t.isBuilding ? Math.max(t.tw, t.th) * 18 : t.r + 4, life: 0.25, ang: Math.random() * 6 });
+          this.shieldHits.push({ x: t.x, y, r: t.isBuilding ? Math.max(t.tw, t.th) * 18 : t.r + 5, life: 0.3, ang: (dir ?? 0) + Math.PI });
         }
-        switch (ev.fx) {
-          case 'claw':
-          case 'maul':
-          case 'blade':
-          case 'scythe':
-            this.burst(ev.x, ev.y, ev.fx === 'maul' ? 8 : 4, c, 60, 2.5, 0.22, 3, air);
-            break;
-          case 'keg':
-            this.explosion(ev.x, ev.y, 0.9, air, true);
-            break;
-          case 'honey':
-          case 'eruption':
-            this.burst(ev.x, ev.y, 6, c, 50, 2.5, 0.35, ev.fx === 'honey' ? 5 : 4, air);
-            break;
-          case 'frost':
-            this.add({ x: ev.x, y: ev.y, life: 0.2, max: 0.2, size: 8, r: c[0], g: c[1], b: c[2], air });
-            this.burst(ev.x, ev.y, 5, c, 50, 2, 0.3, 3, air);
-            break;
-          case 'sap':
-          case 'missile':
-            this.explosion(ev.x, ev.y, 0.6, air, false);
-            break;
-          case 'boulder':
-            this.explosion(ev.x, ev.y, 1.0, air, true);
-            break;
-          case 'quill':
-          case 'sting':
-          case 'glaive':
-            this.burst(ev.x, ev.y, 6, c, 50, 2.5, 0.3, 0, air);
-            break;
-          case 'moonorb':
-          case 'lantern':
-            this.add({ x: ev.x, y: ev.y, life: 0.2, max: 0.2, size: 10, r: c[0], g: c[1], b: c[2], air });
-            this.burst(ev.x, ev.y, 5, c, 60, 2, 0.25, 0, air);
-            break;
-          case 'starbolt':
-            this.add({ x: ev.x, y: ev.y, life: 0.3, max: 0.3, size: 20, r: 255, g: 220, b: 140, air });
-            this.add({ x: ev.x, y: ev.y, life: 0.3, max: 0.3, size: 6, grow: 60, r: 255, g: 220, b: 140, kind: 2, air });
-            break;
-          case 'thorn':
-            this.burst(ev.x, ev.y, 8, [150, 130, 100], 50, 3, 0.4, 4);
-            break;
-          case 'grandshot':
-            this.explosion(ev.x, ev.y, 1.6, air, false);
-            break;
-          case 'rifle':
-          case 'autocannon':
-            this.burst(ev.x, ev.y, 2, c, 40, 1.5, 0.15, 3, air);
-            break;
-          default:
-            this.add({ x: ev.x, y: ev.y, life: 0.12, max: 0.12, size: 5, r: c[0], g: c[1], b: c[2], air });
+        if (ev.w?.splash) break;
+        if (ev.w?.melee && !ev.w.cone && dir !== undefined) {
+          this.sweeps.push({ img: slash(ev.fx.glow ?? ev.fx.color), x: ev.x - Math.cos(dir) * 3, y: y - Math.sin(dir) * 3, ang: dir + rand(-0.4, 0.4), size: 8 + (src?.r ?? 8) * 0.6, life: 0.15, max: 0.15, air });
         }
+        this.light(ev.fx.glow ?? ev.fx.color, ev.x, y, 4 * force, 0.08, air);
+        this.spray(ev.fx, ev.x, y, 1 + Math.min(7, ev.dmg / 8), { ...(dir !== undefined && { dir, spread: 0.9 }), size: force * 0.75, speed: force * 1.1, life: 0.6, air });
+        if (ev.dmg > 60) this.quake(ev.x, ev.y, ev.dmg / 60);
         break;
       }
-      case 'splash': {
-        const c = FX_COLORS[ev.fx] ?? [255, 255, 255];
-        if (ev.fx === 'burst') {
-          this.splat(ev.x, ev.y, 2.2, [240, 190, 60], 1);
-          this.add({ x: ev.x, y: ev.y, life: 0.45, max: 0.45, size: 10, grow: ev.r * 2.5, r: 255, g: 220, b: 110, a: 0.8, kind: 2 });
-        } else if (ev.fx === 'honey') {
-          this.splat(ev.x, ev.y, 1.6, [240, 170, 40], 1);
-        } else if (ev.fx === 'snowball') {
-          this.add({ x: ev.x, y: ev.y, life: 0.5, max: 0.5, size: 10, grow: ev.r * 3, r: 200, g: 240, b: 255, a: 0.9, kind: 2 });
-          this.burst(ev.x, ev.y, 24, [210, 240, 255], 110, 3.5, 0.7);
-        } else if (ev.fx === 'eyebeam') {
-          this.burst(ev.x, ev.y, 10, c, 50, 4, 0.45, 0);
-        } else if (ev.fx === 'flame') {
-          this.burst(ev.x, ev.y, 6, c, 40, 5, 0.35, 0);
-        }
+      case 'splash':
+        this.boom(ev.w.fx, ev.x, ev.y, ev.r);
+        this.quake(ev.x, ev.y, (ev.r / 40) * Math.min(3, ev.w.dmg / 25));
+        break;
+      case 'death':
+        this.onDeath(ev, g);
+        break;
+      case 'level': {
+        const e = g.byId.get(ev.id);
+        const r = e?.r ?? 14;
+        this.column(LEVEL, ev.x, ev.y, r * 1.6, e?.air);
+        this.ring(LEVEL.glow!, ev.x, ev.y, r, r * 5, 0.7, 4);
         break;
       }
-      case 'death': {
-        const def = DEFS[ev.def];
-        const ent = g.byId.get(ev.id);
-        const death = def?.sprite && pose(def.sprite, ev.building ? 0 : ent?.angle).drawing.anim?.death;
-        if (def?.sprite && death?.length) {
-          const max = Math.max(0.25, ...death.map((tr) => tr.period));
-          const color = ev.owner >= 0 ? (TEAM_COLORS[g.players[ev.owner]?.color ?? 0]?.main ?? '#9aa4ad') : '#9aa4ad';
-          this.dying.push({
-            sprite: def.sprite, x: ev.x, y: ev.y, r: ev.r,
-            facing: ev.building ? 0 : (ent?.angle ?? 0),
-            team: color, age: 0, max, air: ev.air,
-          });
-        }
-        const mech = mechanicsOf(def?.race);
-        const scale = Math.max(0.6, ev.r / 12);
-        if (ev.building) {
-          const n = Math.max(2, Math.round(ev.r / 14));
-          for (let i = 0; i < n; i++) {
-            const ox = (Math.random() - 0.5) * ev.r * 1.6;
-            const oy = (Math.random() - 0.5) * ev.r * 1.6;
-            this.explosion(ev.x + ox, ev.y + oy, 1.2 + Math.random(), false, true);
-          }
-          if (mech?.build === 'morph') this.splat(ev.x, ev.y, 3, [200, 140, 50], 1);
-        } else if (def?.kind === 'mineral' || def?.kind === 'geyser') {
-          this.burst(ev.x, ev.y, 10, [120, 200, 255], 50, 3, 0.6, 4);
-        } else if (mech?.sustain === 'regenerate') {
-          this.splat(ev.x, ev.y, scale, [230, 170, 50], 1);
-          this.burst(ev.x, ev.y, 5, [200, 140, 50], 50 * scale, 3, 0.5, 5, ev.air);
-        } else if (mech?.sustain === 'shields') {
-          this.add({ x: ev.x, y: ev.y, life: 0.4, max: 0.4, size: 14 * scale, r: 150, g: 220, b: 255, air: ev.air });
-          this.add({ x: ev.x, y: ev.y, life: 0.4, max: 0.4, size: 4, grow: 60 * scale, r: 140, g: 210, b: 255, kind: 2, air: ev.air });
-          this.burst(ev.x, ev.y, 12, [150, 220, 255], 70 * scale, 2.5, 0.7, 0, ev.air);
-          if (def?.attrs.includes('mech')) this.explosion(ev.x, ev.y, scale * 0.8, ev.air, !ev.air);
-        } else if (def?.attrs.includes('mech')) {
-          this.explosion(ev.x, ev.y, scale, ev.air, !ev.air);
-        } else {
-          this.splat(ev.x, ev.y, scale * 0.8, [150, 30, 30], 2);
-        }
+      case 'loot':
+        this.gains.push({ x: ev.x, y: ev.y, amount: ev.amount, life: 1.2, max: 1.2 });
+        this.spray({ matter: 'stars', color: '#9fe6ff', glow: '#4fb4e0' }, ev.x, ev.y, 5, { up: 1.3 });
+        break;
+      case 'beacon': {
+        const color = teamColors(g.players[ev.owner]!.color).light as Fx['color'];
+        this.column({ matter: 'stars', color, glow: color }, ev.x, ev.y, 26);
+        this.ring(color, ev.x, ev.y, 20, BEACON.reach * TILE * 1.3, 0.8, 6);
         break;
       }
-      case 'blink':
-        this.burst(ev.x0, ev.y0, 12, [140, 200, 255], 60, 3, 0.4);
-        this.burst(ev.x1, ev.y1, 12, [140, 200, 255], 60, 3, 0.4);
-        this.beams.push({ x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, color: 'rgba(170,220,255,0.6)', glow: 'rgba(100,160,255,0.3)', width: 3, life: 0.2, max: 0.2, air: false });
+      case 'root':
+        this.spray(DIRT, ev.x, ev.y, 22, { from: ev.r, size: 1.8, speed: 1.6, up: ev.up ? 1.6 : 0.9, life: 1.6 });
+        this.ring('#cbb89a', ev.x, ev.y, ev.r * (ev.up ? 0.5 : 1.6), ev.r * (ev.up ? 1.7 : 0.8), 0.45, 4);
+        this.decal('crack', DIRT, ev.x, ev.y, ev.r * 1.1, 30);
+        this.quake(ev.x, ev.y, 4);
         break;
-      case 'heal':
-        this.beams.push({ x0: ev.x, y0: ev.y, x1: ev.tx, y1: ev.ty, color: 'rgba(160,255,170,0.8)', glow: 'rgba(80,255,120,0.35)', width: 1.4, life: 0.2, max: 0.2, air: false });
-        this.burst(ev.tx, ev.ty, 2, [120, 255, 140], 20, 2, 0.4);
+      case 'blink': {
+        const fx = raceFxOf(g.byId.get(ev.id)?.def.race).cast;
+        const r = g.byId.get(ev.id)?.r ?? 10;
+        this.column(fx, ev.x0, ev.y0, r);
+        this.column(fx, ev.x1, ev.y1, r);
+        this.bolt(fx, ev.x0, ev.y0, ev.x1, ev.y1, 2.5, 0.22, false);
         break;
+      }
+      case 'heal': {
+        const t = g.get(ev.tid);
+        const y = ev.ty - chest(t);
+        if (ev.id !== ev.tid) this.bolt({ matter: 'stars', color: '#c8ffd2', glow: HEAL }, ev.x, ev.y - chest(g.get(ev.id)), ev.tx, y, 1.4, 0.22, !!t?.air);
+        const r = t?.r ?? 8;
+        for (let i = 0; i < 2; i++) this.add({ img: sign('heal'), x: ev.tx + rand(-r, r) * 0.8, y: y + rand(-2, 4), vz: rand(22, 38), size: 3, life: 0.65, air: !!t?.air });
+        break;
+      }
       case 'spark':
-        this.burst(ev.x, ev.y, 3, [255, 220, 120], 70, 1.5, 0.25, 3);
+        this.spray(SPARKS, ev.x, ev.y, 3, { size: 0.7 });
         break;
       case 'built': {
         const e = g.get(ev.id);
-        if (e) this.add({ x: e.x, y: e.y, life: 0.6, max: 0.6, size: 10, grow: e.r * 3, r: 200, g: 255, b: 220, a: 0.6, kind: 2 });
+        if (!e) break;
+        const fx = raceFxOf(e.def.race).cast;
+        this.ring(fx.glow ?? fx.color, e.x, e.y, e.r * 0.8, e.r * 1.9, 0.5, 3);
+        this.spray(DIRT, e.x, e.y, 8, { from: e.r, size: 1.2 });
+        this.spray(fx, e.x, e.y, 10, { from: e.r, up: 1.5 });
         break;
       }
       case 'placed': {
         const def = DEFS[ev.def];
+        const fx = raceFxOf(def?.race);
         const b = mechanicsOf(def?.race)?.build;
-        if (b === 'summon') {
-          this.add({ x: ev.x, y: ev.y, life: 0.6, max: 0.6, size: 30, r: 140, g: 210, b: 255 });
-          this.burst(ev.x, ev.y, 16, [140, 210, 255], 80, 3, 0.6);
-        } else if (b === 'morph') {
-          this.splat(ev.x, ev.y, 1.5, [200, 140, 50], 1);
-        } else {
-          this.burst(ev.x, ev.y, 8, [180, 170, 150], 40, 3, 0.6, 1);
-        }
+        if (b === 'summon') this.column(fx.cast, ev.x, ev.y, 26);
+        else if (b === 'morph') this.boom(fx.ground, ev.x, ev.y, 30, false, false);
+        else this.spray(DIRT, ev.x, ev.y, 9, { from: 24 });
         break;
       }
       case 'trained': {
         const def = DEFS[ev.def];
         const m = mechanicsOf(def?.race);
-        if (m?.build === 'summon') this.add({ x: ev.x, y: ev.y, life: 0.45, max: 0.45, size: 18, r: 150, g: 220, b: 255 });
-        else if (m?.production === 'eggs') this.burst(ev.x, ev.y, 8, [240, 190, 80], 50, 2.5, 0.4, 5);
+        const fx = raceFxOf(def?.race);
+        const r = def?.radius ?? 10;
+        if (m?.build === 'summon') this.column(fx.cast, ev.x, ev.y, r, !!def?.air);
+        else if (m?.production === 'eggs') this.spray(fx.ground, ev.x, ev.y, 8, { size: 0.9 });
+        else this.spray(DIRT, ev.x, ev.y, 4, { size: 0.7 });
         break;
       }
-      case 'ability':
-        this.burst(ev.x, ev.y, 6, [255, 230, 140], 30, 2, 0.4);
-        break;
-      case 'effect': {
-        // generic visuals for ability effect blocks: red for harm, green for help
-        const col: [number, number, number] = ev.harm ? [255, 110, 70] : [110, 255, 150];
-        switch (ev.kind) {
-          case 'area':
-            this.add({ x: ev.x, y: ev.y, life: 0.45, max: 0.45, size: 10, grow: ev.r * 2.5, r: col[0], g: col[1], b: col[2], a: 0.7, kind: 2 });
-            this.burst(ev.x, ev.y, Math.min(24, 6 + Math.round(ev.r / 6)), col, 40 + ev.r, 3, 0.5);
-            break;
-          case 'barrier':
-            this.add({ x: ev.x, y: ev.y, life: 0.5, max: 0.5, size: 6, grow: 50, r: 120, g: 200, b: 255, kind: 2 });
-            break;
-          case 'status':
-            this.burst(ev.x, ev.y, 4, ev.harm ? [190, 110, 255] : [255, 90, 60], 25, 2, 0.4);
-            break;
-          case 'dispel':
-            this.add({ x: ev.x, y: ev.y, life: 0.5, max: 0.5, size: ev.r * 3, grow: -ev.r * 4, r: 235, g: 245, b: 255, a: 0.8, kind: 2 });
-            this.burst(ev.x, ev.y, 8, [235, 245, 255], 45, 2, 0.4);
-            break;
-          case 'summon':
-            this.add({ x: ev.x, y: ev.y, life: 0.6, max: 0.6, size: 20, grow: ev.r, r: 200, g: 240, b: 255, a: 0.7, kind: 2 });
-            break;
-          case 'pull':
-          case 'push':
-            this.burst(ev.x, ev.y, 6, [170, 220, 255], 60, 2.5, 0.35);
-            break;
-          case 'reveal':
-            this.add({ x: ev.x, y: ev.y, life: 0.8, max: 0.8, size: 10, grow: ev.r * 1.5, r: 110, g: 200, b: 255, a: 0.4, kind: 2 });
-            break;
-          case 'zone':
-            this.add({ x: ev.x, y: ev.y, life: 0.5, max: 0.5, size: ev.r * 0.4, grow: ev.r * 1.2, r: col[0], g: col[1], b: col[2], a: 0.65, kind: 2 });
-            this.burst(ev.x, ev.y, 10, col, 35, 2.5, 0.5);
-            break;
-          case 'wall':
-            this.add({ x: ev.x, y: ev.y, life: 0.45, max: 0.45, size: ev.r * 0.8, grow: ev.r * 0.4, r: 100, g: 225, b: 255, a: 0.85, kind: 2 });
-            this.burst(ev.x, ev.y, 10, [130, 235, 255], 45, 2.5, 0.4);
-            break;
-        }
+      case 'ability': {
+        const ab = ABILITY_DEFS[ev.ab];
+        const e = g.get(ev.id);
+        if (!ab || !e) break;
+        const light = ab.fx.glow ?? ab.fx.color;
+        const y = e.y - chest(e);
+        this.ring(light, e.x, y, e.r * 2.4, e.r * 0.5, 0.24, 2, e.air);
+        this.light(light, e.x, y, e.r * 1.5, 0.26, e.air);
+        this.spray(ab.fx, e.x, y, 5, { from: e.r, up: 1.5, speed: 0.6, size: 0.9, air: e.air });
         break;
       }
+      case 'effect':
+        this.onEffect(ev, g);
+        break;
     }
   }
 
+  /** Something breaks out of the ground along a line, one spot after the next. */
+  private erupt(fx: Fx, x0: number, y0: number, x1: number, y1: number, air: boolean): void {
+    if (STUFF[fx.matter].family === 'arcane') {
+      this.bolt(fx, x0, y0, x1, y1, 4, 0.25, air);
+      return;
+    }
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 18);
+    for (let i = 1; i <= n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n;
+      const y = y0 + ((y1 - y0) * i) / n;
+      this.later.push({
+        t: i * 0.028,
+        run: () => {
+          this.spray(fx, x, y, 3, { speed: 0.5, up: 1.5, size: 1.1, air });
+          if (!air) this.spray(DIRT, x, y, 1, { size: 0.7 });
+        },
+      });
+    }
+  }
+
+  private onEffect(ev: Extract<GameEvent, { k: 'effect' }>, g: Game): void {
+    const { fx } = ev;
+    const light = fx.glow ?? fx.color;
+    const t = g.get(ev.tid);
+    const air = !!t?.air;
+    const y = ev.y - chest(t);
+    switch (ev.kind) {
+      case 'area':
+        if (ev.harm) {
+          this.boom(fx, ev.x, ev.y, ev.r);
+          this.quake(ev.x, ev.y, ev.r / 45);
+        } else {
+          this.ring(light, ev.x, ev.y, ev.r * 0.2, ev.r, 0.5, 3);
+          this.light(light, ev.x, ev.y, ev.r * 0.8, 0.4);
+          this.spray(fx, ev.x, ev.y, 8 + ev.r / 8, { from: ev.r * 0.9, speed: 0.25, up: 1.6 });
+        }
+        break;
+      case 'cone':
+        if (ev.cone) this.breath(fx, ev.x, ev.y, ev.cone.ang, ev.cone.half, ev.r, false);
+        break;
+      case 'barrier':
+        this.ring('#bfeaff', ev.x, y, ev.r * 2.2, ev.r + 4, 0.3, 2.5, air);
+        this.light('#7fd0ff', ev.x, y, ev.r * 1.8, 0.3, air);
+        break;
+      case 'status':
+        this.spray(fx, ev.x, y, 4, { from: ev.r, speed: 0.35, up: ev.harm ? 0.4 : 1.4, size: 0.8, air });
+        break;
+      case 'dispel':
+        this.ring('#eef6ff', ev.x, y, ev.r * 2.6, ev.r * 0.4, 0.4, 3, air);
+        this.spray({ matter: 'stars', color: '#ffffff', glow: '#cfe4ff' }, ev.x, y, 7, { from: ev.r, up: 1.5, speed: 0.5, air });
+        break;
+      case 'summon':
+        this.column(fx, ev.x, ev.y, ev.r * 0.5);
+        break;
+      case 'pull':
+      case 'push':
+        this.spray(DIRT, ev.x, ev.y, 5, { size: 0.8, air });
+        this.spray(fx, ev.x, y, 5, { speed: 1.2, air });
+        break;
+      case 'reveal':
+        this.ring(light, ev.x, ev.y, 10, ev.r, 0.9, 2);
+        break;
+      case 'zone':
+        this.ring(light, ev.x, ev.y, ev.r * 0.3, ev.r, 0.4, 3);
+        this.spray(fx, ev.x, ev.y, 12, { from: ev.r * 0.8 });
+        break;
+      case 'wall':
+        this.spray(DIRT, ev.x, ev.y, 8, { from: ev.r });
+        this.spray(fx, ev.x, ev.y, 10, { from: ev.r, up: 1.4 });
+        break;
+    }
+  }
+
+  private onDeath(ev: Extract<GameEvent, { k: 'death' }>, g: Game): void {
+    const def = DEFS[ev.def];
+    if (!def) return;
+    const ent = g.byId.get(ev.id);
+    const fall = def.sprite && pose(def.sprite, ev.building ? 0 : ent?.angle).drawing.anim?.death;
+    if (def.sprite && fall?.length) {
+      this.dying.push({
+        sprite: def.sprite, x: ev.x, y: ev.y, r: ev.r, facing: ev.building ? 0 : (ent?.angle ?? 0),
+        team: teamColors(g.players[ev.owner]?.color ?? -1).main,
+        age: 0, max: Math.max(0.25, ...fall.map((tr) => tr.period)), air: ev.air,
+      });
+    }
+    const fx = raceFxOf(def.race).death;
+    if (def.kind === 'mineral' || def.kind === 'geyser') {
+      this.spray({ matter: 'stars', color: '#9fe6ff', glow: '#4fb4e0' }, ev.x, ev.y, 10, { from: 12 });
+      return;
+    }
+    const mech = def.attrs.includes('mech');
+    const s = Math.min(2.2, Math.max(0.8, ev.r / 12));
+    if (ev.building) {
+      const n = Math.max(3, Math.round(ev.r / 11));
+      for (let i = 0; i < n; i++) {
+        const x = ev.x + rand(-0.8, 0.8) * ev.r;
+        const y = ev.y + rand(-0.8, 0.8) * ev.r;
+        this.later.push({
+          t: (i / n) * 0.75,
+          run: () => {
+            this.boom(mech ? EMBERS : fx, x, y, ev.r * 0.45, false, i % 2 === 0);
+            this.spray(DIRT, x, y, 6, { size: 1.6, speed: 1.3, life: 1.6 });
+            this.quake(x, y, 1.8);
+          },
+        });
+      }
+      this.later.push({
+        t: 0.8,
+        run: () => {
+          this.ring('#e8d9bd', ev.x, ev.y, ev.r * 0.4, ev.r * 2, 0.5, 4);
+          this.spray(DIRT, ev.x, ev.y, 18, { from: ev.r, size: 2, speed: 1.8, life: 2 });
+          this.spray(fx, ev.x, ev.y, 18, { from: ev.r, speed: 1.4, up: 1.4, size: 1.3 });
+          this.decal(mech ? 'scorch' : (STUFF[fx.matter].mark ?? 'crack'), fx, ev.x, ev.y, ev.r * 1.1, 40);
+          this.quake(ev.x, ev.y, 5);
+        },
+      });
+      return;
+    }
+    if (mech) this.boom(EMBERS, ev.x, ev.y - chest(ent), ev.r * 1.5, ev.air, true);
+    this.spray(fx, ev.x, ev.y, 6 + ev.r * 0.6, { from: ev.r * 0.5, size: s, speed: s, up: 1.1, z: ev.air ? 0 : ev.r * 0.4, air: ev.air });
+    const m = STUFF[fx.matter].mark;
+    if (m && !ev.air) this.decal(m, fx, ev.x, ev.y, 6 + ev.r * 0.8, 18);
+    if (ev.r > 14) this.quake(ev.x, ev.y, ev.r / 9);
+  }
+
+  /** A burning (or bleeding) building; `rate` pieces per second. */
+  wound(e: Entity, dt: number, rate: number): void {
+    if (Math.random() > rate * dt) return;
+    const x = e.x + rand(-0.35, 0.35) * (e.x1 - e.x0);
+    const y = e.y + rand(-0.35, 0.35) * (e.y1 - e.y0);
+    if (mechanicsOf(e.def.race)?.sustain !== 'repair') {
+      this.spray(raceFxOf(e.def.race).death, x, y, 1, { up: 0.8, z: 8 });
+      return;
+    }
+    this.spray(EMBERS, x, y, 2, { size: 2.2, speed: 0.3, z: 6 });
+    this.spray(SMOKE, x, y, 1, { size: 1.1, speed: 0.3, up: 3, life: 2.2, z: 12 });
+  }
+
+  // ------------------------------------------------------------------ time
+
   update(dt: number): void {
+    this.time += dt;
+    const due = this.later;
+    this.later = [];
+    for (const l of due) {
+      l.t -= dt;
+      if (l.t <= 0) l.run();
+      else this.later.push(l);
+    }
     const parts = this.parts;
     let w = 0;
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i];
+    for (const p of parts) {
       p.life -= dt;
       if (p.life <= 0) continue;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
       const d = Math.pow(p.drag, dt * 60);
       p.vx *= d;
       p.vy *= d;
+      p.x += (p.vx + (p.sway ? Math.sin(this.time * 3.2 + p.phase) * p.sway : 0)) * dt;
+      p.y += p.vy * dt;
+      p.vz -= p.gravity * dt;
+      p.z += p.vz * dt;
+      if (p.z < 0 && p.gravity > 0 && !p.air) {
+        p.z = 0;
+        if (p.bounce && p.vz < -25) p.vz *= -p.bounce;
+        else {
+          p.vx = p.vy = p.vz = 0;
+          p.spin = p.sway = 0;
+        }
+      }
+      p.rot += p.spin * dt;
       p.size += p.grow * dt;
       parts[w++] = p;
     }
     parts.length = w;
-    let bw = 0;
-    for (const b of this.beams) {
-      b.life -= dt;
-      if (b.life > 0) this.beams[bw++] = b;
-    }
-    this.beams.length = bw;
-    let dw = 0;
-    for (const d of this.decals) {
-      d.life -= dt;
-      if (d.life > 0) this.decals[dw++] = d;
-    }
-    this.decals.length = dw;
-    if (this.decals.length > 200) this.decals.splice(0, this.decals.length - 200);
+    const age = <T extends { life: number }>(list: T[]): void => {
+      let n = 0;
+      for (const x of list) {
+        x.life -= dt;
+        if (x.life > 0) list[n++] = x;
+      }
+      list.length = n;
+    };
+    age(this.rings);
+    age(this.beams);
+    age(this.sweeps);
+    age(this.decals);
+    age(this.quakes);
+    age(this.gains);
+    age(this.shieldHits);
     for (const [id, t] of this.flash) {
       if (t - dt <= 0) this.flash.delete(id);
       else this.flash.set(id, t - dt);
     }
-    let sw = 0;
-    for (const s of this.shieldHits) {
-      s.life -= dt;
-      if (s.life > 0) this.shieldHits[sw++] = s;
-    }
-    this.shieldHits.length = sw;
-    let yw = 0;
-    for (const y of this.dying) {
-      y.age += dt;
-      if (y.age < y.max) this.dying[yw++] = y;
-    }
-    this.dying.length = yw;
+    for (const y of this.dying) y.age += dt;
+    this.dying = this.dying.filter((y) => y.age < y.max);
   }
+
+  // ------------------------------------------------------------------ drawing
 
   drawDecals(ctx: CanvasRenderingContext2D): void {
     for (const d of this.decals) {
-      const a = Math.min(1, d.life / (d.max * 0.3)) * (d.kind === 0 ? 0.55 : 0.5);
-      if (d.kind === 0) {
-        const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
-        g.addColorStop(0, `rgba(15,10,6,${a})`);
-        g.addColorStop(0.6, `rgba(25,18,10,${a * 0.6})`);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-      } else if (d.kind === 1) {
-        ctx.fillStyle = `rgba(150,100,30,${a})`;
-      } else {
-        ctx.fillStyle = `rgba(90,15,15,${a})`;
-      }
-      ctx.beginPath();
-      if (d.kind === 0) ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      else {
-        for (let i = 0; i < 5; i++) {
-          const a2 = d.rot + i * 1.3;
-          const rr = d.r * (0.35 + ((i * 37) % 10) / 20);
-          ctx.moveTo(d.x + Math.cos(a2) * d.r * 0.5 + rr, d.y + Math.sin(a2) * d.r * 0.5);
-          ctx.arc(d.x + Math.cos(a2) * d.r * 0.5, d.y + Math.sin(a2) * d.r * 0.5, rr, 0, Math.PI * 2);
-        }
-      }
-      ctx.fill();
-    }
-  }
-
-  /** Draw particles & beams for one layer (ground or air). */
-  draw(ctx: CanvasRenderingContext2D, air: boolean): void {
-    // dying sprites playing one-shot 'death' tracks
-    for (const d of this.dying) {
-      if (d.air !== air) continue;
-      const fade = Math.min(1, (1 - d.age / d.max) * 2.5);
-      drawSprite(ctx, d.sprite, { x: d.x, y: d.y, radius: d.r, facing: d.facing, team: d.team, anim: 'death', time: d.age, alpha: fade });
-    }
-    // beams
-    ctx.lineCap = 'round';
-    for (const b of this.beams) {
-      if (b.air !== air) continue;
-      const a = b.life / b.max;
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = b.glow;
-      ctx.lineWidth = b.width * 3.5;
-      ctx.beginPath();
-      ctx.moveTo(b.x0, b.y0);
-      ctx.lineTo(b.x1, b.y1);
-      ctx.stroke();
-      ctx.strokeStyle = b.color;
-      ctx.lineWidth = b.width;
-      ctx.stroke();
+      ctx.globalAlpha = d.a * Math.min(1, d.life / (d.max * 0.35));
+      ctx.drawImage(d.img, d.x - d.r, d.y - d.r * 0.8, d.r * 2, d.r * 1.6);
     }
     ctx.globalAlpha = 1;
-    // smoke & chunks (normal blending)
-    for (const p of this.parts) {
-      if (p.air !== air || (p.kind !== 1 && p.kind !== 4 && p.kind !== 5)) continue;
-      const t = p.life / p.max;
-      if (p.kind === 1) {
-        ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${p.a * t})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.kind === 5) {
-        ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${Math.min(1, t * 2)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${Math.min(1, t * 2)})`;
-        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-      }
+  }
+
+  drawGains(ctx: CanvasRenderingContext2D): void {
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(4,16,24,0.85)';
+    for (const t of this.gains) {
+      const k = t.life / t.max;
+      const y = t.y - 18 - (1 - k * k) * 26;
+      ctx.globalAlpha = Math.min(1, k * 2.5);
+      ctx.drawImage(shard('#7fe3ff'), t.x - 20, y - 13, 16, 16);
+      ctx.strokeText(`+${t.amount}`, t.x - 4, y);
+      ctx.fillStyle = '#d5f7ff';
+      ctx.fillText(`+${t.amount}`, t.x - 4, y);
     }
-    // glowing particles (additive)
+    ctx.globalAlpha = 1;
+  }
+
+  /** Draw one layer (ground or air). */
+  draw(ctx: CanvasRenderingContext2D, air: boolean): void {
+    for (const d of this.dying) {
+      if (d.air !== air) continue;
+      drawSprite(ctx, d.sprite, { x: d.x, y: d.y, radius: d.r, facing: d.facing, team: d.team, anim: 'death', time: d.age, alpha: Math.min(1, (1 - d.age / d.max) * 2.5) });
+    }
+    const m = ctx.getTransform();
+    const place = (x: number, y: number, rot: number, sx: number, sy = sx): void => {
+      const c = Math.cos(rot) * m.a;
+      const s = Math.sin(rot) * m.a;
+      ctx.setTransform(c * sx, s * sx, -s * sy, c * sy, m.e + x * m.a, m.f + y * m.a);
+    };
+    const stampAll = (lit: boolean): void => {
+      for (const p of this.parts) {
+        if (p.air !== air || p.lit !== lit) continue;
+        const t = p.life / p.max;
+        ctx.globalAlpha = p.a * Math.min(1, t * 2.4);
+        if (p.aim) place(p.x, p.y - p.z, Math.atan2(p.vy - p.vz, p.vx), p.size, p.size * 0.8);
+        else place(p.x, p.y - p.z, p.rot, p.size);
+        ctx.drawImage(p.img, -1, -1, 2, 2);
+      }
+    };
+    stampAll(false);
+    ctx.setTransform(m);
     ctx.globalCompositeOperation = 'lighter';
-    for (const p of this.parts) {
-      if (p.air !== air || p.kind === 1 || p.kind === 4 || p.kind === 5) continue;
-      const t = p.life / p.max;
-      if (p.kind === 2) {
-        ctx.strokeStyle = `rgba(${p.r},${p.g},${p.b},${p.a * t * 0.8})`;
-        ctx.lineWidth = 2 + 3 * t;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (p.kind === 3) {
-        ctx.strokeStyle = `rgba(${p.r},${p.g},${p.b},${t})`;
-        ctx.lineWidth = p.size * 0.6;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04);
-        ctx.stroke();
-      } else {
-        const s = p.size * (0.5 + t * 0.5);
-        ctx.globalAlpha = p.a * t;
-        ctx.drawImage(glowSprite(p.r, p.g, p.b), p.x - s, p.y - s, s * 2, s * 2);
-        ctx.globalAlpha = 1;
-      }
+    for (const s of this.sweeps) {
+      if (s.air !== air) continue;
+      const t = s.life / s.max;
+      ctx.globalAlpha = Math.min(0.8, t * 1.3);
+      place(s.x, s.y, s.ang - 0.5 + (1 - t) * 0.9, s.size * (1.15 - t * 0.25));
+      ctx.drawImage(s.img, -1, -1, 2, 2);
     }
-    // shield hits
+    stampAll(true);
+    ctx.setTransform(m);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const b of this.beams) {
+      if (b.air !== air) continue;
+      const t = b.life / b.max;
+      ctx.beginPath();
+      ctx.moveTo(b.x0, b.y0);
+      if (b.jag) {
+        const seed = b.seed + Math.floor(b.life * 26);
+        const len = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) || 1;
+        const n = Math.max(3, Math.round(len / 14));
+        for (let i = 1; i < n; i++) {
+          const off = (hash2(i, seed, 5) - 0.5) * Math.min(20, len * 0.22);
+          ctx.lineTo(b.x0 + ((b.x1 - b.x0) * i) / n - ((b.y1 - b.y0) / len) * off, b.y0 + ((b.y1 - b.y0) * i) / n + ((b.x1 - b.x0) / len) * off);
+        }
+      }
+      ctx.lineTo(b.x1, b.y1);
+      ctx.globalAlpha = t * 0.28;
+      ctx.strokeStyle = b.glow;
+      ctx.lineWidth = b.width * 5;
+      ctx.stroke();
+      ctx.globalAlpha = t * 0.6;
+      ctx.lineWidth = b.width * 2.2;
+      ctx.stroke();
+      ctx.globalAlpha = t;
+      ctx.strokeStyle = b.core;
+      ctx.lineWidth = b.width * (0.5 + t * 0.5);
+      ctx.stroke();
+    }
+    for (const r of this.rings) {
+      if (r.air !== air) continue;
+      const t = r.life / r.max;
+      ctx.globalAlpha = t * 0.85;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = r.width * (0.4 + t * 0.8);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r1 + (r.r0 - r.r1) * t * t, 0, TAU);
+      ctx.stroke();
+    }
     if (!air) {
       for (const s of this.shieldHits) {
-        const t = s.life / 0.25;
-        ctx.strokeStyle = `rgba(120,200,255,${t * 0.7})`;
-        ctx.lineWidth = 2;
+        const t = s.life / 0.3;
+        ctx.globalAlpha = t * 0.35;
+        ctx.drawImage(glow('#58a8ff'), s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+        ctx.globalAlpha = t * 0.9;
+        ctx.strokeStyle = '#a8dcff';
+        ctx.lineWidth = 1 + t * 2;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, s.ang, s.ang + 2.2);
+        ctx.arc(s.x, s.y, s.r * (1.1 - t * 0.1), s.ang - 1, s.ang + 1);
         ctx.stroke();
-        ctx.fillStyle = `rgba(80,160,255,${t * 0.12})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
       }
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 }

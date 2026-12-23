@@ -1,4 +1,4 @@
-// The Plants raid both raid bots share: Shellnut Rollers (no attack) walk ahead and taunt
+// The Plants raid both raid bots share: Chestnuts (no attack) walk ahead and taunt
 // whatever reaches the shooters, which focus fire and step back between shots. Everyone pulls
 // back when hurt or outnumbered, regrows (plants regenerate) and comes back.
 //
@@ -19,7 +19,7 @@ interface Mem {
   /** where the raid is headed, and since when */
   goal?: Vec2;
   goalAt?: number;
-  /** the Sproutling sent to the next base */
+  /** the Daisy sent to the next base */
   walker?: number;
   /** the base we last ordered a hall at */
   tried?: { tx: number; ty: number; x: number; y: number };
@@ -37,7 +37,7 @@ type Place = 'sunbulb' | 'nectar-well' | 'potting-grove' | 'podspitter';
 type Shooter = 'tumblepea' | 'cinderpod';
 
 export interface Raid {
-  /** what the raid is built around; until its tech is up, Volley Sprouts fill in */
+  /** what the raid is built around; Pipsqueaks fill in, and merge into Firepips where that is the shooter */
   shooter: Shooter;
   /** hall upgrade the shooter needs */
   tech?: 'elder-sunbloom';
@@ -287,13 +287,29 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       }
     }
 
-    // ---- research and production: a Shellnut for every three sprouts
+    // ---- research and production: a Chestnut for every three supply of shooters
     const shooterSupply = (u: { type: string }): number => ctx.data.unit(u.type)?.supply ?? 1;
     let sprouts = 0;
     for (const u of army) if (isShooter(u.type)) sprouts += shooterSupply(u);
     const nuts = army.filter((u) => u.type === 'shellnut').length;
     const learned = (r: string): boolean => me.upgrades.includes(r) || ctx.buildings.some((b) => b.queue.some((q) => q.kind === 'research' && q.id === r));
-    let queuedNuts = ctx.buildings.reduce((n, b) => n + b.queue.filter((q) => q.id === 'shellnut').length, 0);
+    const queued = (id: string): number => ctx.buildings.reduce((n, b) => n + b.queue.filter((q) => q.id === id).length, 0);
+    let queuedNuts = queued('shellnut');
+
+    // ---- merging: a lantern flies to the nearest Pipsqueak, and the two become one Firepip
+    const merges = p.shooter === 'cinderpod' && teched;
+    const peas = merges ? ctx.units.filter((u) => u.type === 'tumblepea' && !u.morphingTo) : [];
+    const free = [...peas];
+    let lanterns = queued('glowgourd');
+    for (const u of ctx.units) {
+      if (!merges || u.type !== 'glowgourd') continue;
+      lanterns++;
+      const mate = ctx.math.nearest(u, free);
+      if (!mate) continue;
+      free.splice(free.indexOf(mate), 1);
+      if (dist(u, mate) < 3.5) mate.morph('cinderpod');
+      else if (!heading(u, 'move', mate, 1)) u.move(mate);
+    }
     for (const b of ctx.buildings) {
       if (b.type !== 'potting-grove' || !b.built || b.queue.length > 0) continue;
       if (p.shooter === 'tumblepea' && !learned('rapid-volley') && sprouts >= 6 && minerals - reserve >= 100 && gas >= 100) {
@@ -309,14 +325,16 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
         continue;
       }
       const nut = ctx.data.unit('shellnut');
-      const sprout = ctx.data.unit(teched ? p.shooter : 'tumblepea');
+      const next = lanterns < peas.length ? 'glowgourd' : 'tumblepea';
+      const sprout = ctx.data.unit(next);
       if (nut && sprouts >= 3 && (nuts + queuedNuts) * 3 < sprouts + 3 && nuts + queuedNuts < 10 && minerals - reserve >= nut.minerals && gas >= nut.gas && sup + nut.supply <= me.supplyMax) {
         b.train('shellnut');
         queuedNuts++;
         minerals -= nut.minerals;
         gas -= nut.gas;
       } else if (sprout && minerals - reserve >= sprout.minerals && gas >= sprout.gas && sup + sprout.supply <= me.supplyMax) {
-        b.train(teched ? p.shooter : 'tumblepea');
+        b.train(next);
+        if (next === 'glowgourd') lanterns++;
         minerals -= sprout.minerals;
         gas -= sprout.gas;
       }
@@ -432,7 +450,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       else unseen.push({ x: p.x, y: p.y, t: ctx.tick });
     };
     const explained = (p: Vec2): boolean => fighters.some((e) => dist(p, e) <= range(e, false) + 2);
-    // only sprout hits count: a Shellnut soaking a cloaked biter is doing its job
+    // only sprout hits count: a Chestnut soaking a cloaked biter is doing its job
     for (const u of shooters) {
       const was = lastHp[String(u.id)];
       if (was !== undefined && u.hp < was - 1 && !explained(u)) mark(u);
@@ -485,7 +503,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       return null;
     };
 
-    // Shellnuts: stand between the sprouts and the nearest danger, taunt what gets close
+    // Chestnuts: stand between the sprouts and the nearest danger, taunt what gets close
     const shells = army.filter((u) => u.type === 'shellnut');
     const danger = ctx.math.nearest(center, fightersUnits.filter((e) => dist(center, e) < 15));
     shells.forEach((u, i) => {
@@ -513,7 +531,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       if (to && dist(u, to) > 1.5 && !heading(u, 'move', to, 1.5)) u.move(to);
     });
 
-    // Volley Sprouts: focus the weakest fighter in range, step back between shots from what shoots
+    // Shooters: focus the weakest fighter in range, step back between shots from what shoots
     // shorter. A cloaked enemy in the list is detected, so fair game
     const hitList = ctx.enemies;
     const marching: (typeof shooters)[number][] = [];

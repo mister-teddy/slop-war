@@ -11,17 +11,21 @@ function smooth(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export function vnoise(x: number, y: number, seed: number): number {
+/** Value noise. With `period` it repeats every so many cells, for textures laid side by side. */
+export function vnoise(x: number, y: number, seed: number, period = 0): number {
+  const wrap = (v: number) => (period ? ((v % period) + period) % period : v);
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const xf = smooth(x - xi);
   const yf = smooth(y - yi);
-  const a = hash2(xi, yi, seed);
-  const b = hash2(xi + 1, yi, seed);
-  const c = hash2(xi, yi + 1, seed);
-  const d = hash2(xi + 1, yi + 1, seed);
+  const a = hash2(wrap(xi), wrap(yi), seed);
+  const b = hash2(wrap(xi + 1), wrap(yi), seed);
+  const c = hash2(wrap(xi), wrap(yi + 1), seed);
+  const d = hash2(wrap(xi + 1), wrap(yi + 1), seed);
   return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
 }
+
+export const ramp = (v: number, lo: number, hi: number): number => smooth(Math.max(0, Math.min(1, (v - lo) / (hi - lo))));
 
 export function fbm(x: number, y: number, seed: number, oct = 3): number {
   let s = 0;
@@ -65,8 +69,8 @@ export function mix(a: RGB, b: RGB, t: number): RGB {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-export function shade(c: string, amt: number): string {
+export function shade(c: string, amt: number): `#${string}` {
   const [r, g, b] = hex(c);
   const f = (v: number) => Math.max(0, Math.min(255, amt >= 0 ? v + (255 - v) * amt : v * (1 + amt)));
-  return rgb([f(r), f(g), f(b)]);
+  return `#${((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1)}`;
 }

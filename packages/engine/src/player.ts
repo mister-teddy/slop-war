@@ -14,6 +14,9 @@ export interface PlayerSetup {
   start?: number;
 }
 
+/** The side of the creeps, after the last seat: no economy, no bot, and it can't win or lose. */
+export const WILD: PlayerSetup = { name: 'Creeps', race: 'neutral', color: -1, team: -1 };
+
 export interface PlayerStats {
   mineralsGathered: number;
   gasGathered: number;
@@ -35,6 +38,8 @@ export class Player {
   color: number;
   team: number;
   bot: string | null;
+  /** the creeps' side */
+  readonly wild: boolean;
   minerals = STARTING_MINERALS;
   gas = STARTING_GAS;
   supplyUsed = 0;
@@ -45,6 +50,8 @@ export class Player {
   researching: Record<string, number> = {};
   /** completed buildings per tech id (includes `counts` aliases) */
   tech: Record<string, number> = {};
+  /** fallen heroes, by unit id: they come back as strong as they left */
+  fallen: Record<string, { level: number; xp: number }> = {};
   /** stat bonuses from completed research, per unit family id */
   bonus: Record<string, { hp: number; armor: number; shields: number; speed: number; sight: number; range: number }> = {};
   defeated = false;
@@ -77,6 +84,7 @@ export class Player {
     this.color = setup.color;
     this.team = setup.team;
     this.bot = setup.bot ?? null;
+    this.wild = setup === WILD;
   }
 
   level(upgrade: string): number {

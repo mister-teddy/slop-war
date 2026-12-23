@@ -2,16 +2,16 @@
 // energy, status, area, delay, projectile, channel, sequence, summon, pull, push, blink,
 // reveal, mode). Nothing here knows any particular ability: everything comes from data.
 
-import type { Effect, Status } from '@slopwar/api';
+import { heroGrowth, type Effect, type Status } from '@slopwar/api';
 import { TICK_RATE, TILE } from '../constants.ts';
-import { ABILITY_DEFS, DEFS } from '../data/index.ts';
+import { ABILITY_DEFS, DEFS, raceFxOf } from '../data/index.ts';
 import type { AbilityDef, Attr } from '../data/types.ts';
 import type { Entity, StatusInst } from '../entity.ts';
 import type { Game } from '../game.ts';
 import { clearanceFor } from '../grid.ts';
 import { PI, datan2, dcos, dist, dsin, wrapAngle } from '../math.ts';
 import { bonusVs, maxHp, maxShields } from '../stats.ts';
-import type { AreaEffect, Cast, Projectile } from '../types.ts';
+import type { AreaEffect, Cast, Corpse, Projectile } from '../types.ts';
 import { dealDamage } from './combat.ts';
 import { finishMorph } from './structures.ts';
 
@@ -23,6 +23,9 @@ export interface Target {
   /** aimed at the ground (no entity) */
   point: boolean;
 }
+
+/** Tiles around a raising spell from which bodies get up. */
+const RAISE_REACH = 4;
 
 const ticks = (s: number | undefined) => Math.max(1, Math.round((s ?? 0) * TICK_RATE));
 
@@ -82,6 +85,22 @@ export function isHarmful(e: Effect<string>, depth = 0): boolean {
   }
 }
 
+/** Damage an effect deals to whoever stands in it, for trees. */
+function directDamage(e: Effect<string>): number {
+  if (e.kind === 'damage') return e.amount;
+  return e.kind === 'sequence' ? e.effects.reduce((a, x) => a + directDamage(x), 0) : 0;
+}
+
+/** Bodies a raising spell at (x, y) can use, nearest first. */
+function corpsesNear(g: Game, x: number, y: number): Corpse[] {
+  const d = (c: Corpse) => dist(c.x, c.y, x, y);
+  return g.corpses.filter((c) => d(c) <= RAISE_REACH * TILE).sort((a, b) => d(a) - d(b) || a.x - b.x || a.y - b.y);
+}
+
+/** Would ability ab do nothing at (x, y) for want of bodies? */
+export const lacksCorpses = (g: Game, ab: AbilityDef, x: number, y: number): boolean =>
+  ab.effect?.kind === 'summon' && ab.effect.uses === 'corpses' && !corpsesNear(g, x, y).length;
+
 /** Does an entity pass an ability's `only` filter? */
 export function passesOnly(ab: AbilityDef, v: Entity): boolean {
   const o = ab.only;
@@ -99,6 +118,7 @@ export function abilityError(g: Game, e: Entity, ab: AbilityDef): string | null 
   const p = g.players[e.owner];
   if (!p) return 'No owner';
   if (ab.requires && !p.has(ab.requires)) return `Requires research`;
+  if (ab.level && e.level < ab.level) return `Opens at level ${ab.level}`;
   if (!g.techMet(p, ab.needs)) return `Requires ${g.missingTech(p, ab.needs)}`;
   if (e.stunned) return 'Stunned';
   if (ab.energy && e.energy < ab.energy) return 'Not enough energy';
@@ -177,7 +197,7 @@ function pay(g: Game, e: Entity, ab: AbilityDef): void {
  * Returns an error message (also reported to the player unless `quiet`), or null on success.
  */
 export function castAbility(g: Game, e: Entity, ab: AbilityDef, tx: number, ty: number, t: Entity | undefined, quiet = false): string | null {
-  const err = abilityError(g, e, ab) ?? (ab.target === 'none' ? null : targetError(g, e, ab, t));
+  const err = abilityError(g, e, ab) ?? (ab.target === 'none' ? null : targetError(g, e, ab, t)) ?? (lacksCorpses(g, ab, tx, ty) ? 'No bodies nearby' : null);
   if (err) {
     if (!quiet) g.error(e.owner, err);
     return err;
@@ -202,12 +222,12 @@ export function castAbility(g: Game, e: Entity, ab: AbilityDef, tx: number, ty: 
 // ------------------------------------------------------------------ effects
 
 function emit(g: Game, cast: Cast, kind: Effect<string>['kind'], x: number, y: number, r: number, harm: boolean, tid = 0): void {
-  g.events.push({ k: 'effect', kind, owner: cast.owner, ab: cast.ab.id, x, y, r, harm, tid });
+  g.events.push({ k: 'effect', kind, owner: cast.owner, fx: cast.ab.fx, x, y, r, harm, tid });
 }
 
 function addArea(g: Game, cast: Cast, kind: AreaEffect['kind'], x: number, y: number, r: number, t: number, harm: boolean, target = 0): AreaEffect {
   const a: AreaEffect = {
-    id: g.nextFxId++, kind, x, y, r, owner: cast.owner, team: cast.team, t, total: t, src: cast.src, target, harm, ab: cast.ab.id,
+    id: g.nextFxId++, kind, x, y, r, owner: cast.owner, team: cast.team, t, total: t, src: cast.src, target, harm, ab: cast.ab.id, fx: cast.ab.fx,
   };
   g.effects.push(a);
   return a;
@@ -225,7 +245,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       let amt = eff.amount + bonusVs(eff.bonus, t);
       if (caster) amt *= caster.mDmg;
       dealDamage(g, t, amt, 1, caster, cast.owner, false);
-      g.events.push({ k: 'hit', fx: cast.ab.key, x: t.x, y: t.y, tid: t.id, shield: t.shields > 0 });
+      g.events.push({ k: 'hit', id: cast.src, fx: cast.ab.fx, dmg: amt, x: t.x, y: t.y, tid: t.id, shield: t.shields > 0 });
       return;
     }
     case 'heal': {
@@ -287,6 +307,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
         if (!passesOnly(cast.ab, v)) continue;
         runEffect(g, sub, eff.effect, { e: v, x: v.x, y: v.y, point: false }, depth + 1);
       }
+      g.hurtTrees(cx, cy, r, directDamage(eff.effect));
       return;
     }
     case 'cone': {
@@ -296,7 +317,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       const halfRad = ((eff.arc / 2) * PI) / 180;
       const r = eff.radius * TILE;
       const harm = eff.affects !== 'allies' && isHarmful(eff.effect);
-      emit(g, cast, 'cone', ox + dcos(ang) * r * 0.5, oy + dsin(ang) * r * 0.5, r * 0.6, harm);
+      g.events.push({ k: 'effect', kind: 'cone', owner: cast.owner, fx: cast.ab.fx, x: ox, y: oy, r, harm, tid: 0, cone: { ang, half: halfRad } });
       const victims: Entity[] = [];
       for (const v of g.unitsNear(ox, oy, r, [])) victims.push(v);
       if (eff.affects !== 'allies' && hasKind(eff.effect, 'damage')) for (const v of g.structuresNear(ox, oy, r, [])) victims.push(v);
@@ -323,9 +344,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       const dy = dsin(ang);
       const ex = ox + dx * len;
       const ey = oy + dy * len;
-      const harm = eff.affects !== 'allies' && isHarmful(eff.effect);
-      g.events.push({ k: 'fire', id: cast.src, tid: 0, fx: 'beam', x: ox, y: oy, tx: ex, ty: ey, owner: cast.owner, air: false });
-      emit(g, cast, 'line', (ox + ex) / 2, (oy + ey) / 2, hw, harm);
+      g.events.push({ k: 'beam', id: cast.src, fx: cast.ab.fx, x: ox, y: oy, tx: ex, ty: ey, r: hw, air: false });
       const mx = (ox + ex) / 2;
       const my = (oy + ey) / 2;
       const victims: Entity[] = [];
@@ -391,12 +410,12 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       const pr: Projectile = {
         id: g.nextFxId++, x: sx, y: sy, px: sx, py: sy, tx, ty, target: t ? t.id : 0,
         speed: (eff.speed * TILE) / TICK_RATE, owner: cast.owner, src: cast.src,
-        w: { name: cast.ab.name, dmg: 0, cd: 1, range: 0, targets: 'both', proj: eff.look, projSpeed: eff.speed, fx: eff.look },
+        w: { name: cast.ab.name, dmg: 0, cd: 1, range: 0, targets: 'both', proj: eff.look, projSpeed: eff.speed, fx: cast.ab.fx },
         mult: 1, bounces: 0, hit: [], air: t ? t.air : false, alive: true, age: 0,
         eff: { effect: eff.effect, cast, point: !t },
       };
       g.projectiles.push(pr);
-      g.events.push({ k: 'fire', id: cast.src, tid: t ? t.id : 0, fx: eff.look, x: sx, y: sy, tx, ty, owner: cast.owner, air: pr.air });
+      g.events.push({ k: 'fire', id: cast.src, tid: t ? t.id : 0, w: pr.w, x: sx, y: sy, tx, ty, owner: cast.owner, air: pr.air });
       return;
     }
     case 'channel': {
@@ -419,7 +438,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
       }
       return;
     case 'summon':
-      summon(g, cast, eff.unit, eff.count, eff.duration, tgt);
+      summon(g, cast, eff, tgt);
       return;
     case 'pull':
     case 'push': {
@@ -482,7 +501,7 @@ export function runEffect(g: Game, cast: Cast, eff: Effect<string>, tgt: Target,
   }
 }
 
-function summon(g: Game, cast: Cast, unit: string, count: number, duration: number | undefined, tgt: Target): void {
+function summon(g: Game, cast: Cast, { unit, count, duration, uses }: Extract<Effect<string>, { kind: 'summon' }>, tgt: Target): void {
   const caster = g.get(cast.src);
   const race = cast.ab.race ?? (caster ? caster.def.race : '');
   const id = DEFS[unit] ? unit : `${race}:${unit}`;
@@ -491,11 +510,16 @@ function summon(g: Game, cast: Cast, unit: string, count: number, duration: numb
   const atPoint = tgt.point && (!caster || dist(caster.x, caster.y, tgt.x, tgt.y) <= ((cast.ab.range ?? 0) + 1) * TILE);
   const cx = atPoint ? tgt.x : caster ? caster.x : tgt.x;
   const cy = atPoint ? tgt.y : caster ? caster.y : tgt.y;
-  const n = Math.max(1, Math.min(24, Math.round(count)));
+  let n = Math.max(1, Math.min(24, Math.round(count)));
+  const bodies = uses === 'corpses' ? corpsesNear(g, cx, cy).slice(0, n) : undefined;
+  if (bodies) {
+    n = bodies.length;
+    g.corpses = g.corpses.filter((c) => !bodies.includes(c));
+  }
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.283185307179586;
     const rr = (caster?.r ?? 8) + (d.radius ?? 8) + 4;
-    const u = g.spawnUnit(id, cast.owner, cx + dcos(a) * rr, cy + dsin(a) * rr);
+    const u = g.spawnUnit(id, cast.owner, bodies?.[i]!.x ?? cx + dcos(a) * rr, bodies?.[i]!.y ?? cy + dsin(a) * rr);
     u.summoned = true;
     if (duration) u.lifeT = ticks(duration);
     const goal = caster && caster.target ? g.get(caster.target) : undefined;
@@ -546,14 +570,16 @@ export function teleport(g: Game, e: Entity, x: number, y: number): void {
 // ------------------------------------------------------------------ statuses
 
 export function applyStatus(g: Game, t: Entity, s: Status, dur: number, cast: Cast): void {
-  const existing = t.st.find((x) => x.src === cast.src && x.ab === cast.ab.id);
+  const aura = cast.ab.key === 'aura';
+  const existing = t.st.find((x) => x.ab === cast.ab.id && (aura || x.src === cast.src));
   if (existing) {
     existing.t = Math.max(existing.t, dur);
     existing.s = s;
+    existing.src = cast.src;
   } else {
-    t.st.push({ s, t: dur, owner: cast.owner, src: cast.src, ab: cast.ab.id });
+    t.st.push({ s, t: dur, owner: cast.owner, src: cast.src, ab: cast.ab.id, fx: cast.ab.fx });
   }
-  if (s.control && g.isEnemy(cast.owner, t.owner) && !t.ctrlFrom) {
+  if (s.control && g.isEnemy(cast.owner, t.owner) && !t.ctrlFrom && !t.def.hero) {
     t.ctrlFrom = t.owner + 1;
     t.owner = cast.owner;
     t.orders = [];
@@ -573,6 +599,7 @@ export function refreshStatus(e: Entity): void {
   let atk = 0;
   let dmg = 0;
   let arm = 0;
+  let leech = 0;
   let root = false;
   let stun = false;
   for (const x of e.st) {
@@ -581,6 +608,7 @@ export function refreshStatus(e: Entity): void {
     atk += s.attackSpeed ?? 0;
     dmg += s.damage ?? 0;
     arm += s.armor ?? 0;
+    leech += s.leech ?? 0;
     if (s.root) root = true;
     if (s.stun) stun = true;
     if (s.blind) e.blindT = Math.max(e.blindT, 2);
@@ -588,8 +616,9 @@ export function refreshStatus(e: Entity): void {
   }
   e.mSpeed = Math.max(0.2, Math.min(3, 1 + spd));
   e.mAtk = Math.max(0.2, Math.min(3, 1 + atk));
-  e.mDmg = Math.max(0, Math.min(3, 1 + dmg));
+  e.mDmg = heroGrowth(e.level) * Math.max(0, Math.min(3, 1 + dmg));
   e.mArmor = arm;
+  e.mLeech = leech;
   e.rooted = root;
   e.stunned = stun;
 }
@@ -607,6 +636,7 @@ export function tickStatuses(g: Game, e: Entity): void {
       const mh = maxHp(e, g.players[e.owner]);
       if (e.hp < mh) e.hp = Math.min(mh, e.hp + x.s.hot / TICK_RATE);
     }
+    if (x.s.energy && e.def.energy) e.energy = Math.min(e.def.energy, e.energy + x.s.energy / TICK_RATE);
     if (x.s.blind) e.blindT = Math.max(e.blindT, 2);
     if (x.s.cloak) e.cloakT = Math.max(e.cloakT, 2);
     if (x.t > 0) list[w++] = x;
@@ -649,6 +679,7 @@ function pulseZone(g: Game, fx: AreaEffect): void {
     if (!passesOnly(z.cast.ab, v)) continue;
     runEffect(g, z.cast, z.effect, { e: v, x: v.x, y: v.y, point: false }, 1);
   }
+  g.hurtTrees(fx.x, fx.y, fx.r, directDamage(z.effect));
 }
 
 /** Trigger a unit's `onDeath` effect at its death location. */
@@ -657,7 +688,7 @@ export function triggerDeathEffect(g: Game, e: Entity): void {
   if (!eff || e.owner < 0) return;
   const ab: AbilityDef = {
     id: `${e.def.id}#ondeath`, key: 'ondeath', name: e.def.name, desc: '',
-    target: 'point', icon: 'ondeath', effect: eff, race: e.def.race === 'neutral' ? undefined : e.def.race,
+    target: 'point', icon: 'ondeath', effect: eff, race: e.def.race === 'neutral' ? undefined : e.def.race, fx: raceFxOf(e.def.race).death,
   };
   const cast: Cast = { src: e.id, owner: e.owner, team: g.players[e.owner]!.team, ab, ox: e.x, oy: e.y };
   runEffect(g, cast, eff, { x: e.x, y: e.y, point: true }, 0);
@@ -666,12 +697,12 @@ export function triggerDeathEffect(g: Game, e: Entity): void {
 /** Refresh a unit or building's continuous `aura` on nearby units. */
 export function tickAura(g: Game, e: Entity): void {
   const aura = e.def.aura;
-  if (!aura || e.owner < 0 || e.inside || e.stunned) return;
+  if (!aura || e.owner < 0 || e.inside || e.stunned || (aura.level && e.level < aura.level)) return;
   if (e.isBuilding && (!e.built || (e.def.needsPower && !e.powered))) return;
   const r = aura.radius * TILE;
   const ab: AbilityDef = {
     id: `${e.def.id}#aura`, key: 'aura', name: e.def.name, desc: '',
-    target: 'none', icon: 'aura', only: aura.only,
+    target: 'none', icon: 'aura', only: aura.only, fx: aura.fx,
   };
   const cast: Cast = { src: e.id, owner: e.owner, team: g.players[e.owner]!.team, ab, ox: e.x, oy: e.y };
   for (const v of g.unitsNear(e.x, e.y, r, [])) {
@@ -681,6 +712,12 @@ export function tickAura(g: Game, e: Entity): void {
     if (!passesOnly(ab, v)) continue;
     applyStatus(g, v, aura.status, 15, cast);
   }
+}
+
+/** Refresh the status a unit only has after dark. */
+export function tickNight(g: Game, e: Entity): void {
+  const ab: AbilityDef = { id: `${e.def.id}#night`, key: 'aura', name: e.def.name, desc: '', target: 'none', icon: 'aura', fx: raceFxOf(e.def.race).cast };
+  applyStatus(g, e, e.def.night!, 15, { src: e.id, owner: e.owner, team: g.players[e.owner]!.team, ab, ox: e.x, oy: e.y });
 }
 
 export function updateEffects(g: Game): void {
@@ -742,7 +779,7 @@ export function updateEffects(g: Game): void {
       if (--c.next <= 0) {
         c.next = c.every;
         if (caster) {
-          g.events.push({ k: 'fire', id: caster.id, tid: t ? t.id : 0, fx: 'beam', x: caster.x, y: caster.y, tx, ty, owner: caster.owner, air: t ? t.air : false });
+          g.events.push({ k: 'beam', id: caster.id, fx: c.cast.ab.fx, x: caster.x, y: caster.y, tx, ty, r: 0, air: t ? t.air : false });
           caster.turret = datan2(ty - caster.y, tx - caster.x);
         }
         runEffect(g, { ...c.cast, ox: caster ? caster.x : c.cast.ox, oy: caster ? caster.y : c.cast.oy }, c.effect, { e: t, x: tx, y: ty, point: c.point }, 1);
@@ -753,12 +790,6 @@ export function updateEffects(g: Game): void {
   }
 }
 
-/** Is e channeling something right now? */
-export function isChanneling(g: Game, e: Entity): boolean {
-  for (const c of g.channels) if (c.cast.src === e.id) return true;
-  return false;
-}
-
 /** Drain energy while in a draining mode; drop back to the base form at zero. */
 export function drainUpdate(g: Game, e: Entity): void {
   e.energy -= e.def.drain! / TICK_RATE;
@@ -766,12 +797,6 @@ export function drainUpdate(g: Game, e: Entity): void {
   e.energy = 0;
   e.morphTo = e.def.base!;
   finishMorph(g, e, g.players[e.owner]);
-}
-
-/** Shields of an entity, clamped to its current maximum (used after research). */
-export function clampShields(g: Game, e: Entity): void {
-  const ms = maxShields(e, g.players[e.owner]);
-  if (e.shields > ms) e.shields = ms;
 }
 
 export type { StatusInst };

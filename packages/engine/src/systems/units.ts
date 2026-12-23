@@ -1,19 +1,26 @@
-import { ACQUIRE_INTERVAL, COMB_SPEED_BONUS, GAS_TICKS, GAS_TRIP, MINE_TICKS, MINERAL_TRIP, TICK_RATE, TILE } from '../constants.ts';
-import { ABILITY_DEFS, DEFS, mechanicsOf } from '../data/index.ts';
+import { ACQUIRE_INTERVAL, COMB_SPEED_BONUS, CREW_MAX, CREW_SPEED, GAS_TICKS, GAS_TRIP, MINE_TICKS, MINERAL_TRIP, TICK_RATE, TILE, UPROOT_TIME } from '../constants.ts';
+import { ABILITY_DEFS, DEFS, mechanicsOf, staysToBuild } from '../data/index.ts';
 import type { Entity } from '../entity.ts';
 import type { Game } from '../game.ts';
 import { clearanceFor } from '../grid.ts';
 import { datan2, dcos, dist, distToRect, dsin } from '../math.ts';
 import type { Player } from '../player.ts';
-import { baseSpeed, edgeDist, maxHp } from '../stats.ts';
+import { baseSpeed, edgeDist, maxHp, weaponRangePx } from '../stats.ts';
 import {
-  acquireRadius, findTarget, fireWeapon, inWeaponRange, isValidTarget, weaponFor, canSee,
+  acquireRadius, fellingWeapon, findTarget, fireAtTree, fireWeapon, inWeaponRange, isValidTarget, weaponFor, canSee,
 } from './combat.ts';
 import { advanceConstruction } from './structures.ts';
 import { canPlace } from './placement.ts';
 import { castAbility, targetError } from './abilities.ts';
 import { planCast } from './spells.ts';
 import { cargoUpdate, doLoad, doPickup, doUnload } from './cargo.ts';
+
+/** Tiles: how near a camp's guards let anyone come, and how far they follow. */
+const CAMP_SIGHT = 6;
+const CAMP_LEASH = 9;
+/** Seconds a woken camp stays alert, and that a guard needs to heal up at its post. */
+const CAMP_ALERT = 10;
+const CAMP_REST = 20;
 
 export function updateUnits(g: Game): void {
   const ents = g.entities;
@@ -358,6 +365,7 @@ function unitUpdate(g: Game, e: Entity): void {
   }
   if (!o) {
     e.idleT++;
+    if (e.camp >= 0) return guard(g, e, p);
     idle(g, e, p);
     return;
   }
@@ -393,7 +401,71 @@ function unitUpdate(g: Game, e: Entity): void {
       return doPickup(g, e, o.target);
     case 'unload':
       return doUnload(g, e, o);
+    case 'root':
+      return doRoot(g, e, o);
+    case 'fell':
+      return doFell(g, e, o);
   }
+}
+
+/** Creep: fight whoever comes near the camp, follow them a little way, then walk home and heal. */
+function guard(g: Game, e: Entity, p: Player): void {
+  const c = g.camps[e.camp]!;
+  if (g.tick - e.lastHit < 2) c.awake = g.tick + CAMP_ALERT * TICK_RATE;
+  if (dist(e.x, e.y, c.x, c.y) > CAMP_LEASH * TILE) e.ost = 1;
+  if (e.ost) {
+    e.target = 0;
+    if (moveTo(g, e, e.homeX, e.homeY, e.r)) e.ost = 0;
+    return;
+  }
+  const reachable = (x: Entity | undefined): x is Entity => isValidTarget(g, e, x) && dist(x.x, x.y, c.x, c.y) <= CAMP_LEASH * TILE;
+  const alert = c.awake > g.tick;
+  let t = g.get(e.target);
+  if (!reachable(t)) {
+    t = undefined;
+    if ((g.tick + e.id) % ACQUIRE_INTERVAL === 0 && (alert || !g.night)) {
+      const near = findTarget(g, e, CAMP_SIGHT * TILE);
+      const shared = g.get(c.target);
+      t = reachable(near) ? near : alert && reachable(shared) ? shared : undefined;
+    }
+    e.target = t?.id ?? 0;
+  }
+  if (t) {
+    c.awake = g.tick + CAMP_ALERT * TICK_RATE;
+    c.target = t.id;
+    if (!autocast(g, e, true)) engage(g, e, t, true);
+    return;
+  }
+  if (alert || !moveTo(g, e, e.homeX, e.homeY, e.r)) return;
+  const mh = maxHp(e, p);
+  if (e.hp < mh) e.hp = Math.min(mh, e.hp + mh / (CAMP_REST * TICK_RATE));
+}
+
+/** Walk to the spot, then take root there. */
+function doRoot(g: Game, e: Entity, o: { tx: number; ty: number }): void {
+  const [w, h] = DEFS[e.rootsAs!]!.size!;
+  if (e.ost === 0 && !moveTo(g, e, (o.tx + w / 2) * TILE, (o.ty + h / 2) * TILE, 8)) return;
+  const err = canPlace(g, e.owner, e.rootsAs!, o.tx, o.ty, e.id) ??
+    (distToRect(e.x, e.y, o.tx * TILE, o.ty * TILE, (o.tx + w) * TILE, (o.ty + h) * TILE) > TILE ? "Can't reach that spot" : null);
+  if (err) {
+    g.error(e.owner, err);
+    done(e);
+  } else if (++e.ost > UPROOT_TIME * TICK_RATE) g.root(e, o.tx, o.ty);
+}
+
+function doFell(g: Game, e: Entity, o: { tx: number; ty: number }): void {
+  const wi = fellingWeapon(e);
+  if (wi < 0 || !g.treeAt(o.tx, o.ty)) return done(e);
+  const x = (o.tx + 0.5) * TILE;
+  const y = (o.ty + 0.5) * TILE;
+  const w = e.def.weapons![wi]!;
+  const gap = distToRect(e.x, e.y, o.tx * TILE, o.ty * TILE, (o.tx + 1) * TILE, (o.ty + 1) * TILE) - e.r;
+  if (gap > weaponRangePx(e, w, g.players[e.owner]) + (w.melee ? TILE : 2)) {
+    if (!canMove(g, e) || moveTo(g, e, x, y, 0)) done(e);
+    return;
+  }
+  e.path = null;
+  if (e.cds[wi]! <= 0) fireAtTree(g, e, wi, x, y);
 }
 
 /** The latest taunting enemy this unit can still hit; orders resume once it is gone. */
@@ -729,7 +801,7 @@ function doBuild(g: Game, e: Entity, p: Player, o: { def: string; tx: number; ty
   g.spend(p, d.cost);
   const b = g.placeBuilding(d.id, e.owner, o.tx, o.ty, false);
   g.events.push({ k: 'placed', id: b.id, owner: e.owner, def: d.id, x: b.x, y: b.y });
-  if (build === 'construct') {
+  if (staysToBuild(d.race)) {
     e.orders[0] = { t: 'construct', target: b.id };
     e.ost = 0;
     e.path = null;
@@ -750,19 +822,27 @@ function doConstruct(g: Game, e: Entity, targetId: number): void {
     resumeGather(g, e);
     return;
   }
-  const other = g.get(b.builder);
-  if (other && other !== e && other.orders[0]?.t === 'construct' && (other.orders[0] as { target: number }).target === b.id) {
-    done(e);
-    return;
+  const worksHere = (id: number): boolean => {
+    const o = g.get(id)?.orders[0];
+    return o?.t === 'construct' && o.target === b.id;
+  };
+  const helping = b.builder !== e.id && worksHere(b.builder);
+  b.crew = b.crew.filter((id) => (id !== e.id || helping) && worksHere(id));
+  if (helping && !b.crew.includes(e.id)) {
+    if (mechanicsOf(b.def.race)?.build !== 'crew' || b.crew.length >= CREW_MAX - 1) {
+      done(e);
+      return;
+    }
+    b.crew.push(e.id);
   }
   if (edgeDist(e, b) > 6) {
     moveTo(g, e, b.x, b.y, 0);
     return;
   }
   e.path = null;
-  b.builder = e.id;
+  if (!helping) b.builder = e.id;
   face(e, b);
-  advanceConstruction(g, b, 1);
+  advanceConstruction(g, b, helping ? CREW_SPEED : 1);
   if ((g.tick + e.id) % 5 === 0) g.events.push({ k: 'spark', x: e.x + (b.x - e.x) * 0.25, y: e.y + (b.y - e.y) * 0.25, id: e.id });
   if (b.built) {
     done(e);

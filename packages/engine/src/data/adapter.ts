@@ -5,12 +5,19 @@
 
 import { BUILDING_COST, RESEARCH_COST, TECH_COST } from '@slopwar/api';
 import type {
-  Ability, BuildingDef, Effect, Footprint, Mode, RaceDef as SlopRace, Size, Sprite, UnitDef, Weapon,
+  Ability, BuildingDef, Effect, Footprint, Fx, Mode, RaceFx, RaceDef as SlopRace, Size, Sprite, UnitDef, Weapon,
 } from '@slopwar/api';
 // Imported by path: the checker's index pulls in the TypeScript compiler, pricing doesn't.
-import { priceDefense, priceRace } from '../../../check/src/pricing.ts';
+import { K, priceDefense, priceRace, type Price } from '../../../check/src/pricing.ts';
 import { PI } from '../math.ts';
 import type { AbilityDef, Attr, EntityDef, RaceDef, ResearchDef, WeaponDef } from './types.ts';
+
+/** What a building takes from its worker comes off the price: the mining it misses, or itself and the mining until the next one is trained. */
+function workerShare(build: SlopRace['mechanics']['build'], time: number): number {
+  if (build === 'summon') return 0;
+  const morph = build === 'morph';
+  return Math.round(((morph ? K.workerTime : time) * K.workerMining) / 5) * 5 + (morph ? K.workerValue : 0);
+}
 
 export interface AdaptedRace {
   race: RaceDef;
@@ -31,7 +38,15 @@ export const unitId = (race: string, key: string) => `${race}:${key}`;
 export const modeId = (race: string, key: string, mode: string) => `${race}:${key}@${mode}`;
 export const abilityId = (defId: string, key: string) => `${defId}#${key}`;
 
-export function convertWeapon(w: Weapon): WeaponDef {
+const FX: Required<RaceFx> = {
+  hit: { matter: 'sparks', color: '#ffdc78', glow: '#ff9a3c' },
+  cast: { matter: 'stars', color: '#bfe4ff', glow: '#6fb4ff' },
+  death: { matter: 'dust', color: '#8a7a68' },
+  ground: { matter: 'goo', color: '#a8731d', glow: '#e9b545' },
+};
+export const raceFx = (fx: RaceFx | undefined): Required<RaceFx> => ({ ...FX, ...fx });
+
+function convertWeapon(w: Weapon, fx: Fx): WeaponDef {
   const melee = w.range <= 1 && !w.projectile;
   const out: WeaponDef = {
     name: w.name,
@@ -39,7 +54,7 @@ export function convertWeapon(w: Weapon): WeaponDef {
     cd: w.cooldown,
     range: w.range,
     targets: w.targets,
-    fx: w.projectile?.look ?? (melee ? 'melee' : 'shot'),
+    fx: w.fx ?? fx,
   };
   if (w.hits && w.hits > 1) out.hits = w.hits;
   if (w.bonus) out.bonus = { ...w.bonus } as Partial<Record<Attr, number>>;
@@ -61,6 +76,7 @@ export function convertWeapon(w: Weapon): WeaponDef {
   if (w.onHit) out.onHit = { status: w.onHit.status, dur: w.onHit.duration };
   if (w.fireWhileMoving) out.fireWhileMoving = true;
   if (w.suicide) out.suicide = true;
+  if (w.loot) out.loot = w.loot;
   return out;
 }
 
@@ -116,14 +132,16 @@ export function effectExtent(e: Effect<string>, depth = 0): { radius: number; du
   }
 }
 
-/** Every unit id a race's abilities can summon. */
-function summonTargets(race: SlopRace): Set<string> {
+/** Every unit id a race's abilities can summon, and whether any of them needs bodies. */
+function summonTargets(race: SlopRace): { summoned: Set<string>; raises: boolean } {
   const out = new Set<string>();
+  let raises = false;
   const walk = (e: Effect<string>, depth = 0): void => {
     if (depth > 8) return;
     switch (e.kind) {
       case 'summon':
         out.add(e.unit);
+        if (e.uses === 'corpses') raises = true;
         break;
       case 'area':
       case 'cone':
@@ -143,7 +161,7 @@ function summonTargets(race: SlopRace): Set<string> {
     for (const a of Object.values(u.abilities ?? {})) walk(a.effect as Effect<string>);
     if (u.onDeath) walk(u.onDeath as Effect<string>);
   }
-  return out;
+  return { summoned: out, raises };
 }
 
 const modeChanges = (m: Mode) =>
@@ -178,6 +196,139 @@ function cocoonSprite(): Sprite {
   };
 }
 
+/** Turn unit data into engine defs and abilities. `trainable`: can a building make this one? */
+function adaptUnits(R: string, units: Record<string, UnitDef>, prices: Map<string, Price>, fx: Required<RaceFx>, shields: boolean, trainable: (k: string, u: UnitDef) => boolean): { defs: EntityDef[]; abilities: AbilityDef[] } {
+  const defs: EntityDef[] = [];
+  const abilities: AbilityDef[] = [];
+  const uid = (k: string) => unitId(R, k);
+  const weapon = (w: Weapon) => convertWeapon(w, fx.hit);
+  const uDefs = new Map<string, EntityDef>();
+  Object.entries(units).forEach(([k, u], idx) => {
+    const price = prices.get(k);
+    const id = uid(k);
+    const canTrain = trainable(k, u);
+    const summonOnly = !canTrain && !u.morphFrom && !u.mergeFrom;
+    const d: EntityDef = {
+      id, key: k, name: u.name, race: R, kind: 'unit', desc: u.desc,
+      cost: { m: price?.minerals ?? 50, g: price?.gas ?? 0 },
+      time: price?.time ?? 20,
+      supply: summonOnly ? 0 : u.supply,
+      hp: u.hp, armor: u.armor, speed: u.speed, radius: SIZE_RADIUS[u.size] ?? 10,
+      sight: u.sight, attrs: [...u.attributes] as Attr[],
+      tier: u.tier, trainable: canTrain, order: idx,
+      sprite: u.art,
+    };
+    if (u.sound) d.sound = u.sound;
+    if (u.air) d.air = true;
+    if (u.shields && shields) d.shields = u.shields;
+    if (u.energy) {
+      d.energy = u.energy.max;
+      d.startEnergy = u.energy.start;
+    }
+    if (u.weapons?.length) {
+      d.weapons = u.weapons.map(weapon);
+      if (d.weapons.some((w) => w.fireWhileMoving)) d.turret = true;
+    }
+    if (u.onDeath) d.onDeath = u.onDeath as Effect<string>;
+    if (u.aura) d.aura = { fx: fx.cast, ...u.aura };
+    if (u.requires?.length) d.requires = u.requires.map(uid);
+    if (u.worker) d.worker = true;
+    if (u.detector) d.detector = u.sight;
+    if (u.cloaked) d.cloaked = true;
+    if (u.limit) d.limit = u.limit;
+    if (u.hero) d.hero = true;
+    if (u.night) d.night = u.night;
+    if (u.openBack) d.openBack = u.openBack;
+    if (u.cargo && u.air) d.cargo = u.cargo;
+    if (!u.air && SIZE_CARGO[u.size]) d.cargoSize = SIZE_CARGO[u.size];
+    if (u.morphFrom) d.morphFrom = uid(u.morphFrom);
+    if (u.mergeFrom) d.mergeFrom = u.mergeFrom.map(uid);
+    if (u.invulnerable) d.invulnerable = true;
+    const drone = u.hangar && units[u.hangar.unit];
+    if (u.hangar && drone?.weapons?.length) {
+      d.hangar = { unit: uid(u.hangar.unit), max: u.hangar.max, build: u.hangar.build, range: u.hangar.range };
+      const reach = new Set(drone.weapons.map((w) => w.targets));
+      const targets = reach.has('both') || (reach.has('air') && reach.has('ground')) ? 'both' : reach.has('air') ? 'air' : 'ground';
+      d.weapons = [{ ...weapon(drone.weapons[0]!), range: u.hangar.range, targets, cd: 0.5, launch: true }];
+    }
+    uDefs.set(k, d);
+  });
+  // evolutions
+  for (const [k, u] of Object.entries(units)) {
+    for (const from of new Set(u.mergeFrom ?? (u.morphFrom ? [u.morphFrom] : []))) {
+      const src = uDefs.get(from);
+      if (src) (src.unitMorphs ??= []).push(uid(k));
+    }
+  }
+  // abilities and modes
+  for (const [k, u] of Object.entries(units)) {
+    const base = uDefs.get(k)!;
+    const modeDefs = new Map<string, EntityDef>();
+    for (const [mk, m] of Object.entries(u.modes ?? {})) {
+      if (!modeChanges(m)) continue; // a mode that changes nothing is the base form
+      const md: EntityDef = {
+        ...base,
+        id: modeId(R, k, mk), name: `${u.name} (${m.name})`, base: base.id, modeName: m.name,
+        speed: m.speed ?? base.speed, armor: m.armor ?? base.armor,
+        trainable: false, order: (base.order ?? 0) + 0.5,
+      };
+      delete md.unitMorphs;
+      if (m.air !== undefined) md.air = m.air;
+      if (m.art) md.sprite = m.art;
+      if (m.weapons) {
+        md.weapons = m.weapons.map(weapon);
+        if (md.weapons.some((w) => w.fireWhileMoving)) md.turret = true;
+      }
+      if (m.hidden) {
+        md.cloaked = true;
+        if (!md.air) md.burrowed = true;
+      }
+      if (md.air) delete md.cargoSize;
+      modeDefs.set(mk, md);
+    }
+    const abIds: string[] = [];
+    for (const [ak, a] of Object.entries(u.abilities ?? {}) as [string, Ability<string, string>][]) {
+      const eff = a.effect as Effect<string>;
+      const ext = effectExtent(eff);
+      const ab: AbilityDef = {
+        id: abilityId(base.id, ak), key: ak, name: a.name, desc: a.desc,
+        target: a.target === 'self' ? 'none' : a.target,
+        icon: ak, effect: eff, race: R, fx: a.fx ?? fx.cast,
+      };
+      if (a.energy) ab.energy = a.energy;
+      if (a.cooldown) ab.cooldown = a.cooldown;
+      if (a.hp) ab.hpCost = a.hp;
+      if (a.range !== undefined) ab.range = a.range;
+      if (ext.radius) ab.radius = ext.radius;
+      if (ext.duration) ab.duration = ext.duration;
+      if (a.research) ab.requires = unitId(R, a.research);
+      if (a.level) ab.level = a.level;
+      if (a.autocast) ab.autocast = true;
+      if (a.only) ab.only = a.only;
+      if (eff.kind === 'mode') {
+        const target = eff.to === 'base' ? undefined : modeDefs.get(eff.to);
+        const m = eff.to === 'base' ? undefined : u.modes?.[eff.to];
+        const longest = Math.max(1, ...Object.values(u.modes ?? {}).map((x) => x.switchTime));
+        ab.mode = { to: target ? target.id : base.id, time: m?.switchTime ?? longest };
+      }
+      abilities.push(ab);
+      abIds.push(ab.id);
+    }
+    if (abIds.length) {
+      base.abilities = abIds;
+      for (const md of modeDefs.values()) md.abilities = abIds;
+    }
+    defs.push(base);
+    for (const md of modeDefs.values()) defs.push(md);
+  }
+  return { defs, abilities };
+}
+
+/** Creeps: units no race owns and nothing trains. */
+export function adaptCreeps(units: Record<string, UnitDef>): { defs: EntityDef[]; abilities: AbilityDef[] } {
+  return adaptUnits('neutral', units, priceRace({ units }), raceFx(undefined), false, () => false);
+}
+
 export function adaptRace(data: SlopRace): AdaptedRace {
   const R = data.id;
   const mech = data.mechanics;
@@ -186,10 +337,11 @@ export function adaptRace(data: SlopRace): AdaptedRace {
   const units = data.units as Record<string, UnitDef>;
   const buildings = data.buildings as Record<string, BuildingDef>;
   const research = data.research as Record<string, NonNullable<SlopRace['research'][string]>>;
-  const summoned = summonTargets(data);
+  const { summoned, raises } = summonTargets(data);
   const uid = (k: string) => unitId(R, k);
+  const fx = raceFx(data.fx);
+  const weapon = (w: Weapon) => convertWeapon(w, fx.hit);
   const defs: EntityDef[] = [];
-  const abilities: AbilityDef[] = [];
   const researchDefs: ResearchDef[] = [];
 
   // ------------------------------------------------------------------ buildings
@@ -257,6 +409,7 @@ export function adaptRace(data: SlopRace): AdaptedRace {
       cost = { m: c.minerals, g: c.gas };
       time = c.time;
     }
+    if (!b.upgradeOf) cost.m = Math.max(0, cost.m - workerShare(mech.build, time));
     const isGas = b.role === 'gas';
     const isHall = b.role === 'townhall';
     const attrs: Attr[] = ['armored', 'structure'];
@@ -273,8 +426,8 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     };
     if (b.sound) d.sound = b.sound;
     if (b.shields && mech.sustain === 'shields') d.shields = b.shields;
-    if (b.weapons?.length) d.weapons = b.weapons.map(convertWeapon);
-    if (b.aura) d.aura = b.aura;
+    if (b.weapons?.length) d.weapons = b.weapons.map(weapon);
+    if (b.aura) d.aura = { fx: fx.cast, ...b.aura };
     if (b.detector) d.detector = 11;
     if (b.cargo) {
       d.cargo = b.cargo;
@@ -290,6 +443,7 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     if (b.role === 'supply') d.provides = BUILDING_COST.supply.supply ?? 8;
     if (isGas) d.refinery = true;
     if (b.requires?.length) d.requires = b.requires.map(uid);
+    if (b.uproot) d.uproot = uid(b.uproot);
     const prod = producesOf(k);
     if (prod.length) d.produces = prod;
     if (mech.placement === 'field' && b.field) d.powerRadius = b.field;
@@ -309,6 +463,7 @@ export function adaptRace(data: SlopRace): AdaptedRace {
       if (old.detector && !d.detector) d.detector = old.detector;
       if (old.weapons && !d.weapons) d.weapons = old.weapons;
       if (old.aura && !d.aura) d.aura = old.aura;
+      if (old.uproot && !d.uproot) d.uproot = old.uproot;
       if (old.cargo && !d.cargo) {
         d.cargo = old.cargo;
         d.bunker = old.bunker;
@@ -334,123 +489,8 @@ export function adaptRace(data: SlopRace): AdaptedRace {
   }
   for (const k of bKeys) defs.push(bDefs.get(k)!);
 
-  // ------------------------------------------------------------------ units
-  const uDefs = new Map<string, EntityDef>();
-  uKeys.forEach((k, idx) => {
-    const u = units[k]!;
-    const price = prices.get(k);
-    const id = uid(k);
-    const canTrain = trainable(k, u);
-    const summonOnly = !canTrain && !u.morphFrom && !u.mergeFrom;
-    const d: EntityDef = {
-      id, key: k, name: u.name, race: R, kind: 'unit', desc: u.desc,
-      cost: { m: price?.minerals ?? 50, g: price?.gas ?? 0 },
-      time: price?.time ?? 20,
-      supply: summonOnly ? 0 : u.supply,
-      hp: u.hp, armor: u.armor, speed: u.speed, radius: SIZE_RADIUS[u.size] ?? 10,
-      sight: u.sight, attrs: [...u.attributes] as Attr[],
-      tier: u.tier, trainable: canTrain, order: idx,
-      sprite: u.art,
-    };
-    if (u.sound) d.sound = u.sound;
-    if (u.air) d.air = true;
-    if (u.shields && mech.sustain === 'shields') d.shields = u.shields;
-    if (u.energy) {
-      d.energy = u.energy.max;
-      d.startEnergy = u.energy.start;
-    }
-    if (u.weapons?.length) {
-      d.weapons = u.weapons.map(convertWeapon);
-      if (d.weapons.some((w) => w.fireWhileMoving)) d.turret = true;
-    }
-    if (u.onDeath) d.onDeath = u.onDeath as Effect<string>;
-    if (u.aura) d.aura = u.aura;
-    if (u.requires?.length) d.requires = u.requires.map(uid);
-    if (u.worker) d.worker = true;
-    if (u.detector) d.detector = u.sight;
-    if (u.cloaked) d.cloaked = true;
-    if (u.limit) d.limit = u.limit;
-    if (u.cargo && u.air) d.cargo = u.cargo;
-    if (!u.air && SIZE_CARGO[u.size]) d.cargoSize = SIZE_CARGO[u.size];
-    if (u.morphFrom) d.morphFrom = uid(u.morphFrom);
-    if (u.mergeFrom) d.mergeFrom = u.mergeFrom.map(uid);
-    if (u.invulnerable) d.invulnerable = true;
-    const drone = u.hangar && units[u.hangar.unit];
-    if (u.hangar && drone?.weapons?.length) {
-      d.hangar = { unit: uid(u.hangar.unit), max: u.hangar.max, build: u.hangar.build, range: u.hangar.range };
-      const reach = new Set(drone.weapons.map((w) => w.targets));
-      const targets = reach.has('both') || (reach.has('air') && reach.has('ground')) ? 'both' : reach.has('air') ? 'air' : 'ground';
-      d.weapons = [{ ...convertWeapon(drone.weapons[0]!), range: u.hangar.range, targets, cd: 0.5, launch: true, fx: 'launch' }];
-    }
-    uDefs.set(k, d);
-  });
-  // evolutions
-  for (const [k, u] of Object.entries(units)) {
-    for (const from of new Set(u.mergeFrom ?? (u.morphFrom ? [u.morphFrom] : []))) {
-      const src = uDefs.get(from);
-      if (src) (src.unitMorphs ??= []).push(uid(k));
-    }
-  }
-  // abilities and modes
-  for (const [k, u] of Object.entries(units)) {
-    const base = uDefs.get(k)!;
-    const modeDefs = new Map<string, EntityDef>();
-    for (const [mk, m] of Object.entries(u.modes ?? {})) {
-      if (!modeChanges(m)) continue; // a mode that changes nothing is the base form
-      const md: EntityDef = {
-        ...base,
-        id: modeId(R, k, mk), name: `${u.name} (${m.name})`, base: base.id, modeName: m.name,
-        speed: m.speed ?? base.speed, armor: m.armor ?? base.armor,
-        trainable: false, order: (base.order ?? 0) + 0.5,
-      };
-      delete md.unitMorphs;
-      if (m.air !== undefined) md.air = m.air;
-      if (m.art) md.sprite = m.art;
-      if (m.weapons) {
-        md.weapons = m.weapons.map(convertWeapon);
-        if (md.weapons.some((w) => w.fireWhileMoving)) md.turret = true;
-      }
-      if (m.hidden) {
-        md.cloaked = true;
-        if (!md.air) md.burrowed = true;
-      }
-      if (md.air) delete md.cargoSize;
-      modeDefs.set(mk, md);
-    }
-    const abIds: string[] = [];
-    for (const [ak, a] of Object.entries(u.abilities ?? {}) as [string, Ability<string, string>][]) {
-      const eff = a.effect as Effect<string>;
-      const ext = effectExtent(eff);
-      const ab: AbilityDef = {
-        id: abilityId(base.id, ak), key: ak, name: a.name, desc: a.desc,
-        target: a.target === 'self' ? 'none' : a.target,
-        icon: ak, effect: eff, race: R,
-      };
-      if (a.energy) ab.energy = a.energy;
-      if (a.cooldown) ab.cooldown = a.cooldown;
-      if (a.hp) ab.hpCost = a.hp;
-      if (a.range !== undefined) ab.range = a.range;
-      if (ext.radius) ab.radius = ext.radius;
-      if (ext.duration) ab.duration = ext.duration;
-      if (a.research) ab.requires = unitId(R, a.research);
-      if (a.autocast) ab.autocast = true;
-      if (a.only) ab.only = a.only;
-      if (eff.kind === 'mode') {
-        const target = eff.to === 'base' ? undefined : modeDefs.get(eff.to);
-        const m = eff.to === 'base' ? undefined : u.modes?.[eff.to];
-        const longest = Math.max(1, ...Object.values(u.modes ?? {}).map((x) => x.switchTime));
-        ab.mode = { to: target ? target.id : base.id, time: m?.switchTime ?? longest };
-      }
-      abilities.push(ab);
-      abIds.push(ab.id);
-    }
-    if (abIds.length) {
-      base.abilities = abIds;
-      for (const md of modeDefs.values()) md.abilities = abIds;
-    }
-    defs.push(base);
-    for (const md of modeDefs.values()) defs.push(md);
-  }
+  const u = adaptUnits(R, units, prices, fx, mech.sustain === 'shields', trainable);
+  defs.push(...u.defs);
 
   // ------------------------------------------------------------------ research
   for (const [rk, r] of Object.entries(research)) {
@@ -488,12 +528,12 @@ export function adaptRace(data: SlopRace): AdaptedRace {
     bKeys.find((k) => buildings[k]!.role === 'supply');
   const gas = bKeys.find((k) => buildings[k]!.role === 'gas');
   const race: RaceDef = {
-    id: R, name: data.name, desc: data.desc, mechanics: { ...mech },
+    id: R, name: data.name, desc: data.desc, mechanics: { ...mech }, fx,
     worker: uid(data.worker as string), townHall: uid(townhallKey),
     supplyUnit: supply ? uid(supply) : '', refinery: gas ? uid(gas) : '',
-    color: colorFor(R), data,
+    color: colorFor(R), raises, data,
   };
   if (egg) race.egg = egg;
   if (cocoon) race.cocoon = cocoon;
-  return { race, defs, research: researchDefs, abilities };
+  return { race, defs, research: researchDefs, abilities: u.abilities };
 }

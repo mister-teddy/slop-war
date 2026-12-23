@@ -63,6 +63,9 @@ export function kit<U extends string, B extends string, R extends string = never
     /** Type-safe `summon` for this race's units. */
     summon: (unit: U, count: number, duration?: number): Effect<U> =>
       duration === undefined ? { kind: 'summon', unit, count } : { kind: 'summon', unit, count, duration },
+    /** Type-safe `summon` that raises nearby bodies. */
+    raise: (unit: U, count: number, duration?: number): Effect<U> =>
+      ({ kind: 'summon', unit, count, uses: 'corpses', ...(duration === undefined ? {} : { duration }) }),
     ability: <const D extends Ability<U, R>>(def: D): D => def,
   };
 }

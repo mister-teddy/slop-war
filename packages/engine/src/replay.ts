@@ -157,7 +157,7 @@ export function simulateReplay(r: ReplayFile, bots: SeatDrivers, ticks = r.ticks
 
 /** Living seats other than `seat` that no bot drives (human seats of a replay). */
 export function seatsNeedingBots(game: Game, seat: number): number[] {
-  return game.players.filter((p) => p.index !== seat && !p.defeated && !game.bots.some((b) => b.pi === p.index)).map((p) => p.index);
+  return game.seats.filter((p) => p.index !== seat && !p.defeated && !game.bots.some((b) => b.pi === p.index)).map((p) => p.index);
 }
 
 /**

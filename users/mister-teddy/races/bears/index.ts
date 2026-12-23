@@ -8,6 +8,7 @@ import {
   aerie, armory, cellar, den, fortress, foundry, hiveTower, lodge, observatory, sapTap, stockade, workshop,
 } from './buildings.ts';
 import { emblem } from './emblem.ts';
+import { FX } from './art.ts';
 
 export default b.race({
   id: 'bears',
@@ -15,6 +16,7 @@ export default b.race({
   desc: 'Industrious timber-country bears. Hardhats build and repair; slingers, hatchet throwers and wild bears hold the line, steam machines siege, balloons heal and carry, a shaman calls lightning and a cloaked agent calls down the stars.',
   theme: 'industrious, mechanical, defensive; siege, drops and repair',
   emblem,
+  fx: { hit: FX.steel, cast: FX.honey, death: FX.fur },
   mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
   worker: 'hardhat',
   townhall: 'lodge',

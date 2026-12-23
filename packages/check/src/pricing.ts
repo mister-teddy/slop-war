@@ -6,7 +6,7 @@
 // or additions on top. Constants are provisional: layer 2 (measured prices from headless
 // battles) will calibrate them against real fights.
 
-import { TIER_LIMITS } from '@slopwar/api';
+import { HERO, TIER_LIMITS, heroGrowth } from '@slopwar/api';
 import type { Aura, Effect, Mode, RaceDef, Status, UnitDef, Weapon, BuildingDef } from '@slopwar/api';
 
 export const K = {
@@ -15,8 +15,16 @@ export const K = {
   valuePerSupply: 115,
   gasWeight: 1.5,
   fightSeconds: 30,
+  /** Share of the casts a fight has room for that really happen and hit (from bot games). */
+  castShare: 0.35,
   energyRegen: 0.7875,
+  /** Share of the hits on a unit that land on its back. */
+  backShare: 0.15,
   workerValue: 50,
+  /** Seconds to train a worker. */
+  workerTime: 12,
+  /** Minerals a second a worker brings in, less what being able to repair is worth. */
+  workerMining: 0.6,
 } as const;
 
 export interface Price {
@@ -77,7 +85,8 @@ function burstValue(w: Weapon): number {
 function rangeFactor(weapons: Weapon[]): number {
   if (!weapons.length) return 1;
   const r = Math.max(...weapons.map((w) => w.range));
-  return r <= 1 ? 0.85 : 1 + 0.07 * (r - 1);
+  // bot games: melee arrives late and trades about half of what range 5 does, siege range even more
+  return 0.75 + 0.195 * (clamp(r, 1, 3) - 1) + 0.07 * Math.max(0, r - 3) + 0.05 * Math.max(0, r - 6);
 }
 
 function mobility(speed: number, air: boolean): number {
@@ -91,7 +100,8 @@ function statusValue(s: Status, duration: number, buffScale = 1): number {
   const perSec =
     Math.abs(s.speed ?? 0) * 6 + buff(s.attackSpeed) * 8 + buff(s.damage) * 8 +
     Math.abs(s.armor ?? 0) * 1.5 + (s.root ? 4 : 0) + (s.stun ? 9 : 0) + (s.blind ? 5 : 0) +
-    (s.cloak ? 3 : 0) + (s.dot ?? 0) * 1 + (s.hot ?? 0) * 0.8 + (s.control ? 25 : 0) + (s.taunt ? 3 : 0);
+    (s.cloak ? 3 : 0) + (s.dot ?? 0) * 1 + (s.hot ?? 0) * 0.8 + (s.control ? 25 : 0) + (s.taunt ? 3 : 0) +
+    buff(s.leech) * 8 + (s.energy ?? 0) * 1.5;
   return perSec * duration;
 }
 
@@ -127,7 +137,7 @@ export function effectValue(e: Effect<string>, priceOf: (unit: string) => number
     case 'summon': {
       const each = priceOf(e.unit);
       const burst = e.duration ? Math.min(each, burstOf(e.unit)) : 0;
-      return e.count * (burst + (each - burst) * (e.duration ? clamp(e.duration / 30, 0.15, 1) : 1));
+      return e.count * (burst + (each - burst) * (e.duration ? clamp(e.duration / 30, 0.15, 1) : 1)) * (e.uses === 'corpses' ? 0.6 : 1);
     }
     case 'pull':
     case 'push': return e.distance * 4;
@@ -144,10 +154,11 @@ interface Stats {
   speed: number;
   air: boolean;
   weapons: readonly Weapon[];
+  openBack?: number;
 }
 
 function combatValue(s: Stats): number {
-  const ehp = (s.hp + s.shields * 1.15) * (1 + 0.1 * s.armor) * (s.air ? 1.1 : 1);
+  const ehp = (s.hp + s.shields * 1.15) * (1 + 0.1 * s.armor) * (s.air ? 1.1 : 1) / (1 + K.backShare * (s.openBack ?? 0));
   const dps = s.weapons.reduce((a, w) => a + weaponDps(w), 0);
   const burst = s.weapons.reduce((a, w) => a + (w.suicide ? burstValue(w) : 0), 0);
   // A unit with no attack still has value as a meat shield / spell platform.
@@ -169,14 +180,43 @@ function auraValue(a: Aura, buffScale = 1): number {
   return statusValue(a.status, K.fightSeconds * 0.45, buffScale) * (1 + a.radius * 0.35) * (a.only ? 0.75 : 1) * 0.5;
 }
 
+/** A status a unit only has at night, on maps that have one: half of what it would be worth all the time. */
+function nightValue({ cloak, ...rest }: Status, combat: number, buffScale: number): number {
+  return ((cloak ? cloakValue(combat) : 0) + statusValue(rest, K.fightSeconds * 0.2, buffScale)) * 0.5;
+}
+const cloakValue = (combat: number) => combat * 0.4 + 20;
+
+/** A hero as the plain unit it is worth at `level`. */
+function atLevel(u: UnitDef, level: number): UnitDef {
+  const grow = heroGrowth(level);
+  const open = (x: { level?: number }) => (x.level ?? 1) <= level;
+  const stronger = (ws: readonly Weapon[]) => ws.map((w) => ({ ...w, damage: w.damage * grow }));
+  return {
+    ...u,
+    hero: undefined,
+    hp: u.hp * grow,
+    weapons: stronger(u.weapons ?? []),
+    modes: Object.fromEntries(Object.entries(u.modes ?? {}).map(([k, m]) => [k, m.weapons ? { ...m, weapons: stronger(m.weapons) } : m])),
+    abilities: Object.fromEntries(Object.entries(u.abilities ?? {}).filter(([, a]) => open(a))),
+    aura: u.aura && open(u.aura) ? u.aura : undefined,
+  };
+}
+
 /** Price a unit. `priceOf` prices other units of the race (for summons and morphs). */
 export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf: (unit: string) => number = priceOf, burstOf?: (unit: string) => number): Price {
   if (u.worker) {
-    return { value: K.workerValue, full: K.workerValue, minerals: K.workerValue, gas: 0, time: 12, parts: { worker: K.workerValue } };
+    return { value: K.workerValue, full: K.workerValue, minerals: K.workerValue, gas: 0, time: K.workerTime, parts: { worker: K.workerValue } };
+  }
+  if (u.hero) {
+    const at = HERO.pricedAt.map((level) => priceUnit(atLevel(u, level), priceOf, fullOf, burstOf));
+    const mean = (of: (p: Price) => number) => at.reduce((a, p) => a + of(p), 0) / at.length;
+    const value = mean((p) => p.value);
+    const price = split(value, u.gas ?? 'normal', u.tier);
+    return { value, full: value, ...price, time: Math.min(price.time, HERO.trainTime), parts: Object.fromEntries(at.flatMap((p) => Object.keys(p.parts)).map((k) => [k, mean((p) => p.parts[k] ?? 0)])) };
   }
   const parts: Record<string, number> = {};
   const base: Stats = {
-    hp: u.hp, armor: u.armor, shields: u.shields ?? 0, speed: u.speed, air: !!u.air, weapons: u.weapons ?? [],
+    hp: u.hp, armor: u.armor, shields: u.shields ?? 0, speed: u.speed, air: !!u.air, weapons: u.weapons ?? [], openBack: u.openBack,
   };
   // The best mode sets the combat price; switching between modes adds a little on top.
   const modes = Object.values(u.modes ?? {});
@@ -195,12 +235,15 @@ export function priceUnit(u: UnitDef, priceOf: (unit: string) => number, fullOf:
     let v = effectValue(a.effect as Effect<string>, priceOf, 0, a.target === 'self' || a.target === 'ally' ? buffScale : 1, burstOf);
     if (a.only) v *= 0.75;
     v = Math.max(v * 0.25, v - (a.hp ?? 0) * 0.5);
-    parts[`ability ${id}`] = v * uses * 0.5;
+    parts[`ability ${id}`] = v * uses * K.castShare;
   }
   if (u.onDeath) parts.onDeath = effectValue(u.onDeath as Effect<string>, priceOf, 0, 1, burstOf) * 0.75;
   if (u.aura) parts.aura = auraValue(u.aura, u.aura.affects !== 'enemies' ? buffScale : 1);
   if (u.detector) parts.detector = 25;
-  if (u.cloaked) parts.cloak = combat * 0.4 + 20;
+  if (u.cloaked) parts.cloak = cloakValue(combat);
+  if (u.night) parts.night = nightValue(u.night, combat, buffScale);
+  const loot = Math.max(0, ...(u.weapons ?? []).map((w) => (w.loot ?? 0) / w.cooldown));
+  if (loot) parts.loot = loot * 10;
   if (u.invulnerable) parts.invulnerable = 15;
   if (u.cargo) parts.cargo = u.cargo * 10;
   // Drones soak fire while their carrier stays out of reach, and regrow for free: fast regrowth is worth a lot.
@@ -241,7 +284,7 @@ function split(value: number, gas: NonNullable<UnitDef['gas']>, tier: number): O
 }
 
 /** Price every unit of a race, resolving summons and morphs (cycles price as 0). */
-export function priceRace(race: RaceDef): Map<string, Price> {
+export function priceRace(race: Pick<RaceDef, 'units'>): Map<string, Price> {
   const prices = new Map<string, Price>();
   const visiting = new Set<string>();
   const get = (id: string): Price | undefined => {

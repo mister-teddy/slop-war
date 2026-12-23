@@ -8,8 +8,9 @@ export const F_WATER = 16;
 export const F_ROCK = 32;
 export const F_EDGE = 64;
 export const F_ROUGH = 128; // walkable, not buildable (decorative rubble)
+export const F_TREE = 256; // blocks walking and building until it is felled (see Game.trees)
 
-export type Tileset = 'badlands' | 'frost' | 'ash' | 'verdant' | 'jungle' | 'lava' | 'tropic' | 'desert' | 'salt' | 'savanna';
+export type Tileset = 'badlands' | 'frost' | 'ash' | 'verdant' | 'jungle' | 'lava' | 'tropic' | 'desert' | 'salt' | 'savanna' | 'autumn' | 'pine' | 'highland' | 'moor' | 'sky' | 'tallwood';
 
 export interface ResourceSpawn {
   kind: 'mineral' | 'geyser';
@@ -26,6 +27,17 @@ export interface BaseSpot {
   start: number;
 }
 
+export type CampSize = 'small' | 'medium' | 'large';
+/** Creeps guarding a spot. */
+export interface CampSpot {
+  /** centre in tiles */
+  x: number;
+  y: number;
+  size: CampSize;
+  /** def ids of its guards */
+  guards: readonly string[];
+}
+
 export class GameMap {
   id: string;
   name: string;
@@ -35,9 +47,14 @@ export class GameMap {
   tileset: Tileset;
   maxPlayers: number;
   elev: Uint8Array;
-  flags: Uint8Array;
+  flags: Uint16Array;
   bases: BaseSpot[] = [];
   resources: ResourceSpawn[] = [];
+  camps: CampSpot[] = [];
+  /** centres in tiles */
+  beacons: { x: number; y: number }[] = [];
+  /** day and night take turns */
+  nights = false;
   /** seed for purely visual variation */
   seed: number;
 
@@ -51,7 +68,7 @@ export class GameMap {
     this.maxPlayers = 2;
     this.seed = seed;
     this.elev = new Uint8Array(w * h);
-    this.flags = new Uint8Array(w * h);
+    this.flags = new Uint16Array(w * h);
   }
 
   inBounds(tx: number, ty: number): boolean {

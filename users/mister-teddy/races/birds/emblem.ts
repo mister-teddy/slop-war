@@ -1,14 +1,16 @@
-// Birds flag: spread wings on a dusk-violet badge.
-import type { TopSprite } from '@slopwar/api';
+// Birds flag: a circus tent under a gold star.
+import type { Picture } from '@slopwar/api';
 
-export const emblem: TopSprite = {
+export const emblem: Picture = {
   parts: [
-    { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#2a1f4a', stroke: '#c58cff', width: 0.1 },
-    {
-      shape: 'poly',
-      points: [[-0.68, -0.22], [-0.3, -0.02], [0, 0.18], [0.3, -0.02], [0.68, -0.22], [0.5, 0.12], [0, 0.48], [-0.5, 0.12]],
-      fill: '#c58cff',
-    },
-    { shape: 'circle', x: 0, y: -0.02, r: 0.13, fill: '#efd9ff' },
+    { shape: 'circle', x: 0, y: 0, r: 0.95, fill: '#5b2a5e', stroke: '#ffcf4a', width: 0.1 },
+    { shape: 'poly', points: [[-0.46, 0.2], [-0.4, 0.6], [0.4, 0.6], [0.46, 0.2]], fill: '#fff1d2' },
+    { shape: 'poly', points: [[-0.27, 0.2], [-0.24, 0.6], [-0.08, 0.6], [-0.09, 0.2]], fill: '#e0483f' },
+    { shape: 'poly', points: [[0.09, 0.2], [0.08, 0.6], [0.24, 0.6], [0.27, 0.2]], fill: '#e0483f' },
+    { shape: 'poly', points: [[0, -0.42], [-0.16, -0.08], [-0.62, 0.22], [0.62, 0.22], [0.16, -0.08]], fill: '#fff1d2' },
+    { shape: 'poly', points: [[0, -0.42], [-0.16, -0.08], [-0.62, 0.22], [-0.36, 0.22], [-0.08, -0.08]], fill: '#e0483f' },
+    { shape: 'poly', points: [[0, -0.42], [-0.04, -0.08], [-0.12, 0.22], [0.12, 0.22], [0.04, -0.08]], fill: '#e0483f' },
+    { shape: 'poly', points: [[0, -0.42], [0.16, -0.08], [0.62, 0.22], [0.36, 0.22], [0.08, -0.08]], fill: '#e0483f' },
+    { shape: 'poly', points: [[0, -0.78], [0.05, -0.64], [0.19, -0.64], [0.08, -0.55], [0.12, -0.41], [0, -0.49], [-0.12, -0.41], [-0.08, -0.55], [-0.19, -0.64], [-0.05, -0.64]], fill: '#ffcf4a' },
   ],
 };

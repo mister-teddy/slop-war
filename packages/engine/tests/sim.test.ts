@@ -16,9 +16,6 @@ describe('data', () => {
   it('validates all cross references', () => {
     expect(() => validateData()).not.toThrow();
   });
-  it('registers the house races', () => {
-    expect(RACE_IDS).toEqual(['bears', 'birds', 'bugs', 'fish', 'plants']);
-  });
   it('every race has worker, town hall, supply and gas building', () => {
     for (const r of RACE_IDS) {
       const race = RACES[r]!;

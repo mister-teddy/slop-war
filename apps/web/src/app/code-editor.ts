@@ -278,7 +278,7 @@ const complete = (root: CodexRoot) => (ctx: CompletionContext): CompletionResult
   }
   const s = resolve(at.spec);
   const tagged = resolve(at.parent);
-  const values = s.t === 'enum' ? s.values : s.t === 'ref' ? root.ids(s.to) : s.t === 'boolean' ? ['true', 'false'] : [];
+  const values = s.t === 'enum' ? s.values.map(String) : s.t === 'ref' ? root.ids(s.to) : s.t === 'boolean' ? ['true', 'false'] : [];
   if (!values.length) return null;
   const str = at.node?.name === 'String' ? at.node : null;
   // CodeMirror would match the quotes too, so an empty '' finds nothing: match the text inside them instead.
@@ -290,7 +290,7 @@ const complete = (root: CodexRoot) => (ctx: CompletionContext): CompletionResult
     to: str ? str.to : undefined,
     filter: false,
     options: values.filter((v) => v.includes(typed)).map((v) => ({
-      label: s.t === 'boolean' ? v : `'${v}'`,
+      label: s.t === 'boolean' || (s.t === 'enum' && typeof s.values[0] === 'number') ? v : `'${v}'`,
       type: 'enum',
       info: info(tagged.t === 'tagged' && at.key === tagged.tag ? variantDoc(tagged, v, docs) : undefined),
     })),

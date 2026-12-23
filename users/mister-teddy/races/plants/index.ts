@@ -1,5 +1,4 @@
-// Plants: a living turret-garden race. Rooted defenders (Podspitter, Frostpod, Ironnut Bastion,
-// Frostmelon Catapult, Emberstump) planted on turf spread by Sunbulbs, plus a mobile potted army.
+// Plants: a cheerful garden with a mind of its own. Moss spreads from its Glow Bulbs, turrets take root in it and the rest gets up and walks.
 import { b } from './ids.ts';
 import { blastberry, shellnut, sproutling, tumblepea } from './units/tier1.ts';
 import { cinderpod, dreamcap, glowgourd, puffseed, reedpaw, snapmaw } from './units/tier2.ts';
@@ -10,13 +9,15 @@ import {
 } from './buildings.ts';
 import { research } from './research.ts';
 import { emblem } from './emblem.ts';
+import { FX } from './art.ts';
 
 export default b.race({
   id: 'plants',
   name: 'Plants',
-  desc: 'A living turret-garden: Sunbulbs spread turf where Podspitters, Frostpods, Ironnut Bastions, Frostmelons and Emberstumps take root, backed by a mobile potted army.',
-  theme: 'turret-garden defenders, spreading sunbulb turf, flaming aura, garrison bastions, mobile potted finishers',
+  desc: 'A cheerful garden that has had enough. Glow Bulbs spread moss, turrets take root in it, and the rest gets up and walks.',
+  theme: 'bright cartoon garden, big eyes and bigger leaves, fat petals, springy steps, turrets that hold ground, a treehouse on roots',
   emblem,
+  fx: { hit: FX.leaf, cast: FX.petal, death: FX.leaf, ground: FX.meadow },
   mechanics: { build: 'summon', production: 'queue', placement: 'ground', sustain: 'regenerate' },
   worker: 'sproutling',
   townhall: 'sunbloom-heart',

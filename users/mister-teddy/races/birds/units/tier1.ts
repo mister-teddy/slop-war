@@ -1,79 +1,111 @@
-// Tier 1: the flying gleaner worker and the airborne early flock.
+// The opening acts: the rigger who builds the show, tumblers, cannon doves and knife throwers.
+import { type Clips, type Track } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { bird, burst, caw, chirp, flyerAnim, squawkDeath, voice } from '../art.ts';
+import { add, flicker, spin, swing3, throb, type View } from '@slopwar/api/kit';
+import { C, FX, S, T } from '../art.ts';
+import { bird, flyClips, model, ruff, star } from '../model.ts';
+
+// --- Rigger ------------------------------------------------------------------------
+
+function gleanerArt(v: View): Clips {
+  const f = bird(v, { coat: T.finch, face: T.finch, skull: 1.1, wings: { span: 0.85 }, tail: { len: 0.42 } });
+  const belt = v.onto(f.body, [0, 0, 1], 4);
+  v.lathe(f.P(-0.02, 0, 0), [0.16, 0, 0.02], [[0, 0.33], [1, 0.36]], T.wood, { part: 'body', near: belt, sharp: true, width: 0.02 });
+  for (const y of [1, -1]) v.box(f.P(0.06, 0.36 * y, -0.05), [0.08, 0.05, 0.1], T.wood, { part: 'body', near: v.onto(f.body, [0, y, -0.1], 6) });
+  for (const [r, c] of [[0.23, C.rope], [0.15, C.wood], [0.1, C.rope]] as const) v.disc(f.P(-0.16, 0, 0.33), [-0.25, 0, 1], r, c, { part: 'body', near: belt + r * -1e-3 + 1e-3, stroke: C.ink, width: 0.016 });
+  const top = v.onto(f.skull, [0, 0, 1], 8);
+  v.lathe(add(f.head, [-0.03, 0, 0.1]), [-0.03, 0, 0.24], [[0, 0.27], [0.5, 0.26], [1, 0.05]], T.team, { part: 'head', near: top });
+  v.blade(add(f.head, [0.12, 0, 0.13]), add(f.head, [0.46, 0, 0.09]), 0.16, [0, 0, 1], 'team-dark', { part: 'head', near: top + 1e-4 });
+  v.limb(f.P(0.02, 0.02, -0.52), f.P(0.44, 0.02, -0.5), 0.03, T.wood, { part: 'mallet' });
+  v.box(f.P(0.48, 0.02, -0.5), [0.09, 0.15, 0.09], T.gold, { part: 'mallet' });
+  return flyClips(v, f, { beat: 0.34, parts: ['mallet'], attack: [swing3(v, 'mallet', 0.6, 40, -50)] });
+}
 
 export const gleaner = b.unit({
-  name: 'Gleaner',
-  desc: 'A swift little finch that flutters between mineral patches and sap wells, starting new nests on the wing.',
+  name: 'Rigger',
+  desc: 'A finch with a tool belt, a rope coil and a mallet. Hauls the takings and raises every tent.',
   tier: 1, from: 'nest', worker: true,
-  supply: 1, hp: 40, armor: 0, speed: 3.2, sight: 8, size: 'small', air: true, attributes: ['light', 'bio'],
-  weapons: [{ name: 'Seed Peck', damage: 5, cooldown: 1.5, range: 0.5, targets: 'ground' }],
-  art: {
-    parts: bird({
-      len: 0.5, wid: 0.34, wings: 'spread', span: 1.05, headR: 0.25, beakLen: 0.16, beakW: 0.12, beak: '#c9a227', tailLen: 0.25,
-      over: [{ part: 'body', shape: 'circle', x: -0.12, y: 0, r: 0.12, fill: '#d9c39a' }],
-    }),
-    anim: flyerAnim(0.32, 0.18),
-  },
-  sound: voice(chirp(2600), squawkDeath(2200), chirp(3200)),
+  supply: 1, hp: 40, armor: 0, speed: 2.5, sight: 8, size: 'small', air: true, attributes: ['light', 'bio'],
+  weapons: [{ name: 'Tent Mallet', fx: FX.wood, damage: 5, cooldown: 1.5, range: 0.5, targets: 'ground' }],
+  art: model(gleanerArt),
+  sound: { attack: S.peck, death: S.fall, ready: S.chirp },
 });
+
+// --- Tumbler -----------------------------------------------------------------------
+
+function flitterlingArt(v: View): Clips {
+  const f = bird(v, { coat: T.sparrow, suit: T.team, skull: 1.05, wings: { span: 0.8, n: 3, cover: T.sparrow, tips: T.sparrow }, tail: { n: 2, len: 0.45, fan: 0.3 }, beak: { len: 0.2 } });
+  star(v, f.P(0.02, 0, 0.345), [0, 0, 1], 0.17, C.cream, { part: 'body', near: v.onto(f.body, [0, 0, 1], 3) });
+  ruff(v, f.P(0.32, 0, 0.17), [0.75, 0, 0.66], 0.36, 'body', v.onto(f.body, [0.75, 0, 0.66], 5), 10);
+  v.lathe(add(f.head, [-0.04, 0, 0.17]), [-0.1, 0, 0.4], [[0, 0.16], [1, 0.01]], T.cream, { part: 'head', near: v.onto(f.skull, [0, 0, 1], 8), sharp: true });
+  v.mass([{ at: add(f.head, [-0.14, 0, 0.57]), r: 0.07 }], T.gold, { part: 'head', near: v.onto(f.skull, [0, 0, 1], 9) });
+  const roll = (part: string): Track => ({ part, period: 0.7, keys: [{ t: 0, rotate: 0 }, { t: 0.5, rotate: 360 }, { t: 1, rotate: 360 }] });
+  return flyClips(v, f, { beat: 0.26, dive: 0.2, attack: [roll('body')] });
+}
 
 export const flitterling = b.unit({
-  name: 'Flitterling',
-  desc: 'A darting starling that wheels in tight murmurations and swoops down to mob ground targets.',
+  name: 'Tumbler',
+  desc: 'An acrobat sparrow in a ruff. Troupes of them somersault into ground targets.',
   tier: 1, from: 'roost',
-  supply: 0.5, hp: 35, armor: 0, speed: 4.0, sight: 8, size: 'small', air: true, attributes: ['light', 'bio'],
-  weapons: [{ name: 'Swoop Peck', damage: 5, cooldown: 0.7, range: 0.5, targets: 'ground' }],
-  art: {
-    parts: bird({
-      len: 0.46, wid: 0.28, wings: 'spread', span: 1.0, headR: 0.22, beakLen: 0.18, beakW: 0.08, beak: '#f0d040', tailLen: 0.22, head: 'team-dark',
-      over: [
-        { part: 'body', shape: 'circle', x: 0.08, y: 0.1, r: 0.05, fill: '#ffffffaa' },
-        { part: 'body', shape: 'circle', x: -0.14, y: -0.08, r: 0.05, fill: '#ffffffaa' },
-      ],
-    }),
-    anim: flyerAnim(0.24, 0.22),
-  },
-  sound: voice(chirp(3400), squawkDeath(3000), chirp(3800)),
+  supply: 0.5, hp: 22, armor: 0, speed: 4, sight: 8, size: 'small', air: true, attributes: ['light', 'bio'],
+  weapons: [{ name: 'Somersault', damage: 2, cooldown: 0.6, range: 0.5, targets: 'ground' }],
+  art: model(flitterlingArt),
+  sound: { attack: S.peck, death: S.fall, ready: S.chirp },
 });
+
+// --- Cannon Dove -------------------------------------------------------------------
+
+function blastdoveArt(v: View): Clips {
+  const f = bird(v, { coat: T.dove, suit: T.iron, neck: [0.4, 0, 0.44], wings: { span: 0.8, n: 3, cover: T.dove }, tail: { len: 0.4 }, feet: false });
+  const shell = v.lathe(f.P(-0.1, 0, -0.52), [0, 0, 1], [[0, 0.02], [0.12, 0.34], [0.5, 0.53], [0.88, 0.34], [1, 0.02]], T.iron, { part: 'body', near: f.body + 1e-3 });
+  v.hoop(f.P(-0.1, 0, -0.02), [0, 0, 1], 0.535, C.gold, 0.075, { part: 'body', near: shell + 1e-4 });
+  for (const y of [1, -1]) star(v, f.P(-0.06, 0.5 * y, 0.18), [0, y, 0.45], 0.17, T.team, { part: 'body', near: v.onto(shell, [0, y, 0.45], 3) });
+  star(v, f.P(0.36, 0, 0.12), [1, 0, 0.35], 0.17, T.team, { part: 'body', near: v.onto(shell, [1, 0, 0.35], 3) });
+  v.curve([f.P(-0.34, 0, 0.4), f.P(-0.5, 0, 0.58), f.P(-0.62, 0, 0.52)], C.rope, 0.05, { part: 'body' });
+  v.glow(f.P(-0.64, 0, 0.52), 0.26, C.spark, { part: 'spark' });
+  star(v, f.P(-0.64, 0, 0.52), [v.s, v.c, 0.7], 0.13, C.spark, { part: 'spark' });
+  const top = v.onto(f.skull, [0, 0, 1], 8);
+  v.lathe(add(f.head, [-0.04, 0, 0.02]), [-0.02, 0, 0.3], [[0, 0.3], [0.5, 0.27], [1, 0.06]], T.team, { part: 'head', near: top });
+  v.curve([add(f.head, [0.24, 0, 0.1]), add(f.head, [-0.02, 0, 0.34]), add(f.head, [-0.3, 0, 0.14])], C.cream, 0.08, { part: 'head', near: top + 1e-4 });
+  return flyClips(v, f, { beat: 0.24, parts: ['spark'], idle: [flicker('spark', 0.18), spin('spark', 1.2)], attack: [flicker('spark', 0.1), throb('body', 0.2, 1.12)] });
+}
 
 export const blastdove = b.unit({
-  name: 'Blastdove',
-  desc: 'A flitterling gorged on volatile sap until it barely stays aloft. It dives and bursts on impact; it does not survive the burst.',
+  name: 'Cannon Dove',
+  desc: 'A dove riding a lit cannonball. It dives on ground targets and goes off with a bang, itself included.',
   tier: 1, morphFrom: 'flitterling', requires: ['dovecote'],
-  supply: 0.5, hp: 35, armor: 0, speed: 3.5, sight: 8, size: 'small', air: true, attributes: ['bio'],
-  weapons: [{
-    name: 'Sap Dive', damage: 28, cooldown: 2, range: 0.5, targets: 'ground', suicide: true,
-    bonus: { light: 18, structure: 18 }, splash: { radius: 1.4, falloff: 'linear' },
-  }],
-  art: {
-    parts: bird({
-      len: 0.58, wid: 0.48, wings: 'spread', span: 1.15, headR: 0.24, beakLen: 0.12, beakW: 0.08, beak: '#e0a0a0', head: '#8c93a8', tailLen: 0.22,
-      over: [
-        { part: 'body', shape: 'ellipse', x: 0.08, y: 0, rx: 0.28, ry: 0.36, fill: '#9de05a', stroke: '#4f8a1f', width: 0.04 },
-      ],
-    }),
-    anim: {
-      ...flyerAnim(0.35, 0.25),
-      attack: [{ part: 'body', period: 0.3, keys: [{ t: 0, scale: 1 }, { t: 0.7, scale: 1.35 }, { t: 1, scale: 1.55 }] }],
-    },
-  },
-  sound: voice(burst(220), burst(160), [{ wave: 'sine', freq: [500, 420], duration: 0.3, gain: 0.4 }, { wave: 'sine', freq: [420, 500], duration: 0.3, delay: 0.3, gain: 0.35 }]),
+  supply: 0.5, hp: 30, armor: 0, speed: 3.5, sight: 8, size: 'small', air: true, attributes: ['bio'],
+  weapons: [{ name: 'Grand Finale', fx: FX.firework, damage: 16, cooldown: 2, range: 0.5, targets: 'ground', suicide: true, bonus: { light: 8, structure: 10 }, splash: { radius: 1.2, falloff: 'linear' } }],
+  art: model(blastdoveArt),
+  sound: { attack: S.boom, death: S.boom, ready: S.drumroll },
 });
 
+// --- Knife Thrower -----------------------------------------------------------------
+
+function magpieArt(v: View): Clips {
+  const f = bird(v, { coat: T.crow, suit: T.dove, wings: { span: 0.95, tips: T.crow, cover: 'team' }, tail: { n: 3, len: 0.86, fan: 0.12, fill: T.crow }, beak: { len: 0.26, fill: T.iron } });
+  v.lathe(f.P(-0.12, 0, 0), [0.34, 0, 0.04], [[0, 0.33], [0.6, 0.37], [1, 0.36]], T.team, { part: 'body', near: v.onto(f.body, [0, 0, 1], 3), width: 0.022 });
+  v.hoop(f.P(-0.08, 0, 0), [1, 0, 0.1], 0.35, C.gold, 0.06, { part: 'body', near: v.onto(f.body, [0, 0, 1], 5) });
+  const mask = v.onto(f.skull, [1, 0, 0.3], 0.5);
+  v.hoop(add(f.head, [0, 0, 0.09]), [0, 0, 1], 0.275, C.gold, 0.075, { part: 'head', near: mask });
+  for (const y of [1, -1]) v.disc(add(f.head, [0.6 * f.hr, 0.58 * f.hr * y, 0.32 * f.hr]), [0.7, 0.62 * y, 0.3], 0.125, C.gold, { part: 'head', near: v.onto(f.skull, [0.7, 0.62 * y, 0.3], 0.6), stroke: v.ink, width: 0.018 });
+  v.tube([add(f.head, [-0.22, 0, 0.08]), add(f.head, [-0.42, 0.05, 0.12]), add(f.head, [-0.6, 0.02, 0.02])], [0.05, 0.05, 0.02], T.gold, { part: 'head' });
+  const grip = f.P(0.34, 0.5, -0.14);
+  [-0.5, -0.17, 0.17, 0.5].forEach((a) => v.blade(grip, add(grip, [0.44 * Math.cos(a), 0.1, 0.44 * Math.sin(a) + 0.1]), 0.055, [0, 1, 0.3], T.steel, { part: 'fan', at: 0.35, near: v.near(grip) + 0.2 }));
+  v.mass([{ at: grip, r: 0.07 }], T.wood, { part: 'fan', near: v.near(grip) + 0.21 });
+  v.blade(f.P(0.75, 0.2, 0.05), f.P(1.2, 0.2, 0.05), 0.07, [0, 0.6, 1], T.steel, { part: 'knife', at: 0.35 });
+  return flyClips(v, f, {
+    beat: 0.4, parts: ['fan'], hidden: ['knife'],
+    attack: [swing3(v, 'fan', 1.15, 25, -30), v.track('knife', 1.15, [{ t: 0, move: [-0.3, 0, 0], alpha: 0 }, { t: 0.45, move: [-0.3, 0, 0], alpha: 1 }, { t: 0.62, move: [0.5, 0, 0], alpha: 1 }, { t: 0.66, alpha: 0 }, { t: 1, alpha: 0 }])],
+  });
+}
+
 export const magpie = b.unit({
-  name: 'Glint Magpie',
-  desc: 'A sharp-eyed sky-skirmisher that flicks stolen shards at anything on the ground or in the air.',
+  name: 'Knife Thrower',
+  desc: 'A masked magpie with a fan of blades. Each throw glances off the first target into a second, on the ground or in the air.',
   tier: 1, from: 'roost',
-  supply: 1, hp: 70, armor: 0, speed: 3.3, sight: 9, size: 'small', air: true, attributes: ['light', 'bio'],
-  weapons: [{ name: 'Shard Flick', damage: 9, cooldown: 1.15, range: 5, targets: 'both', projectile: { speed: 14, look: 'spike' } }],
-  art: {
-    parts: bird({
-      len: 0.56, wid: 0.32, wings: 'spread', span: 1.25, head: '#1b1b22', headR: 0.23, beak: '#2a2a2a', beakLen: 0.22, tail: '#1d2a48', tailLen: 0.6, tailW: 0.18,
-      wing: '#f2f2f2',
-      over: [{ part: 'wingL', shape: 'ellipse', x: -0.15, y: 0.65, rx: 0.22, ry: 0.12, fill: '#2b4a8f' }, { part: 'wingR', shape: 'ellipse', x: -0.15, y: -0.65, rx: 0.22, ry: 0.12, fill: '#2b4a8f' }],
-    }),
-    anim: flyerAnim(0.36, 0.18),
-  },
-  sound: voice(caw(1400, 3), squawkDeath(1200), caw(1600, 2)),
+  supply: 1, hp: 50, armor: 0, speed: 2.8, sight: 9, size: 'small', air: true, attributes: ['light', 'bio'],
+  weapons: [{ name: 'Glancing Knife', fx: FX.steel, damage: 4, cooldown: 0.7, range: 3, targets: 'both', projectile: { speed: 14, look: 'spike' }, bounce: { count: 1, range: 1.5, decay: 0.4 } }],
+  art: model(magpieArt),
+  sound: { attack: S.knife, death: S.fall, ready: S.squawk },
 });

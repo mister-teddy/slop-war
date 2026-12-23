@@ -50,16 +50,16 @@ async function play(r1: string, r2: string): Promise<Result> {
     while (g.tick < maxTicks && !g.over) {
       g.step([]);
       for (const ev of g.events) {
-        if (ev.k === 'trained' && ev.owner >= 0) {
+        if (ev.k === 'trained' && ev.owner in produced) {
           const k = DEFS[ev.def]!.key;
           produced[ev.owner]![k] = (produced[ev.owner]![k] ?? 0) + 1;
-        } else if (ev.k === 'ability' && ev.owner >= 0) {
+        } else if (ev.k === 'ability' && ev.owner in casts) {
           const k = ABILITY_DEFS[ev.ab]?.key ?? ev.ab;
           casts[ev.owner]![k] = (casts[ev.owner]![k] ?? 0) + 1;
         }
       }
       if (verbose && g.tick % (TICK_RATE * 120) === 0) {
-        for (const p of g.players) {
+        for (const p of g.seats) {
           const mine = g.entities.filter((e) => e.owner === p.index);
           const blds: Record<string, number> = {};
           const units: Record<string, number> = {};

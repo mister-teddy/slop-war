@@ -301,7 +301,7 @@ export async function checkBotFile(
               line: 1,
               column: 1,
               message: `Bot 'race' must be a valid race slug (got ${JSON.stringify(def.race)}).`,
-              fix: `Set race to a valid race id (e.g. 'bears', 'fish', 'birds', 'bugs', 'plants') or omit it for a race-agnostic bot.`,
+              fix: `Set race to a valid race id (e.g. 'bears') or omit it for a race-agnostic bot.`,
             });
           } else if (opts.knownRaces?.length && !opts.knownRaces.includes(def.race)) {
             issues.push({

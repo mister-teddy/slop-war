@@ -1,10 +1,10 @@
 // Derived unit statistics: research bonuses and status effects modify the base data.
 
-import type { Bonus } from '@slopwar/api';
+import { HERO, heroGrowth, type Bonus, type Tier } from '@slopwar/api';
 import type { Entity } from './entity.ts';
 import type { Player } from './player.ts';
-import type { EntityDef, WeaponDef } from './data/types.ts';
-import { family } from './data/index.ts';
+import type { Cost, EntityDef, WeaponDef } from './data/types.ts';
+import { DEFS, family } from './data/index.ts';
 import { TICK_RATE, TILE } from './constants.ts';
 
 const NO_BONUS = { hp: 0, armor: 0, shields: 0, speed: 0, sight: 0, range: 0 };
@@ -15,7 +15,24 @@ export function bonusOf(p: Player | undefined, d: EntityDef): typeof NO_BONUS {
 }
 
 export function maxHp(e: Entity, p: Player | undefined): number {
-  return e.def.hp + bonusOf(p, e.def).hp;
+  return (e.def.hp + bonusOf(p, e.def).hp) * heroGrowth(e.level);
+}
+
+/** What unit `d` costs player p now: a fallen hero comes back cheaper and faster. */
+export function priceFor(p: Player | undefined, d: EntityDef): { cost: Cost; time: number } {
+  if (!p?.fallen[d.id]) return d;
+  const k = HERO.revive;
+  return { cost: { m: Math.round(d.cost.m * k), g: Math.round(d.cost.g * k) }, time: d.time * k };
+}
+
+/** Highest tech level p has standing (1 to 3). */
+export function techLevelOf(p: Player): Tier {
+  let level: Tier = 1;
+  for (const id in p.tech) {
+    const l = p.tech[id]! > 0 ? DEFS[id]?.techLevel : undefined;
+    if (l === 3 || (l === 2 && level === 1)) level = l;
+  }
+  return level;
 }
 
 export function maxShields(e: Entity, p?: Player): number {

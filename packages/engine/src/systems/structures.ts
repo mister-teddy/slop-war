@@ -1,19 +1,22 @@
+import { HERO } from '@slopwar/api';
 import {
-  BURN_RATE, ENERGY_REGEN, HORDE_REGEN, CUB_INTERVAL, CUB_MAX, SHIELD_DELAY, SHIELD_REGEN, TICK_RATE, TILE, CELL,
+  BURN_RATE, ENERGY_REGEN, HORDE_REGEN, CUB_INTERVAL, CUB_MAX, SHIELD_DELAY, SHIELD_REGEN, TICK_RATE, TILE, CELL, UPROOT_TIME,
 } from '../constants.ts';
-import { DEFS, RACES, RESEARCH_DEFS, mechanicsOf } from '../data/index.ts';
+import { DEFS, RACES, RESEARCH_DEFS, mechanicsOf, staysToBuild } from '../data/index.ts';
+import type { EntityDef } from '../data/types.ts';
 import type { Entity, QueueItem } from '../entity.ts';
 import { spawnCubFor, type Game } from '../game.ts';
 import { clearanceFor } from '../grid.ts';
 import type { Player } from '../player.ts';
-import { maxHp, maxShields } from '../stats.ts';
+import { maxHp, maxShields, priceFor, techLevelOf } from '../stats.ts';
 import { dist } from '../math.ts';
-import { drainUpdate, tickAura, tickStatuses } from './abilities.ts';
+import { drainUpdate, tickAura, tickNight, tickStatuses } from './abilities.ts';
 
 const SUPPLY_ALERT_COOLDOWN = 10 * TICK_RATE;
 
 export function updateStructures(g: Game): void {
   const ents = g.entities;
+  const night = g.night;
   // iterate by index: spawning appends to the array; new entities start next tick
   const n = ents.length;
   for (let i = 0; i < n; i++) {
@@ -22,6 +25,7 @@ export function updateStructures(g: Game): void {
     const p = g.players[e.owner];
     regen(g, e, p);
     if (e.def.aura && (g.tick + e.id) % 10 === 0) tickAura(g, e);
+    if (night && e.def.night && (g.tick + e.id) % 10 === 0) tickNight(g, e);
     if (e.isBuilding) updateBuilding(g, e, p);
     else updateUnitTimers(g, e, p);
   }
@@ -40,9 +44,10 @@ function regen(g: Game, e: Entity, p: Player | undefined): void {
       if (e.shields > ms) e.shields = ms;
     }
   }
-  if (mechanicsOf(d.race)?.sustain === 'regenerate' && (e.built || !e.isBuilding)) {
+  const heals = mechanicsOf(d.race)?.sustain === 'regenerate' && (e.built || !e.isBuilding);
+  if (heals || e.level) {
     const mh = maxHp(e, p);
-    if (e.hp < mh) e.hp = Math.min(mh, e.hp + HORDE_REGEN);
+    if (e.hp < mh) e.hp = Math.min(mh, e.hp + (heals ? HORDE_REGEN : 0) + (e.level ? (mh * HERO.regen) / TICK_RATE : 0));
   }
 }
 
@@ -63,6 +68,7 @@ export function completeBuilding(g: Game, e: Entity, silent: boolean): void {
   e.built = true;
   e.progress = 1;
   e.builder = 0;
+  e.crew = [];
   const p = g.players[e.owner];
   if (p) {
     p.stats.buildingsBuilt += silent ? 0 : 1;
@@ -70,29 +76,31 @@ export function completeBuilding(g: Game, e: Entity, silent: boolean): void {
   }
   if (e.def.combRadius) g.comb.dirty = true;
   g.powerDirty = true;
-  if (e.def.townHall && !e.rally) {
-    // default rally: nearest mineral, so new workers mine automatically
-    let best: Entity | undefined;
-    let bd = 12 * TILE;
-    for (const m of g.entities) {
-      if (!m.alive || m.def.kind !== 'mineral') continue;
-      const d = dist(m.x, m.y, e.x, e.y);
-      if (d < bd) {
-        bd = d;
-        best = m;
-      }
-    }
-    if (best) e.rally = { x: best.x, y: best.y, target: best.id };
-  }
+  rallyToMinerals(g, e);
   if (!silent) g.events.push({ k: 'built', id: e.id, owner: e.owner, def: e.def.id, x: e.x, y: e.y });
+}
+
+/** A townhall's default rally: the nearest mineral, so new workers mine automatically. */
+export function rallyToMinerals(g: Game, e: Entity): void {
+  if (!e.def.townHall || e.rally) return;
+  let best: Entity | undefined;
+  let bd = 12 * TILE;
+  for (const m of g.entities) {
+    if (!m.alive || m.def.kind !== 'mineral') continue;
+    const d = dist(m.x, m.y, e.x, e.y);
+    if (d < bd) {
+      bd = d;
+      best = m;
+    }
+  }
+  if (best) e.rally = { x: best.x, y: best.y, target: best.id };
 }
 
 function updateBuilding(g: Game, e: Entity, p: Player | undefined): void {
   if (!p) return;
   const mech = mechanicsOf(e.def.race);
   if (!e.built) {
-    // 'construct' races: structures only progress while a worker works on them
-    if (mech?.build !== 'construct') advanceConstruction(g, e, 1);
+    if (!staysToBuild(e.def.race)) advanceConstruction(g, e, 1);
     return;
   }
   // 'repair' races: buildings in the red burn down unless repaired
@@ -158,6 +166,8 @@ function finishItem(g: Game, e: Entity, item: QueueItem, p: Player): void {
     p.researching[item.id] = Math.max(0, (p.researching[item.id] ?? 1) - 1);
     applyResearch(g, p, item.id);
     g.events.push({ k: 'researched', owner: p.index, id: item.id, level: item.level });
+  } else if (item.kind === 'uproot') {
+    g.uproot(e);
   } else if (item.kind === 'morph') {
     const oldMax = maxHp(e, p);
     e.def = DEFS[item.id];
@@ -302,8 +312,7 @@ export function enqueue(g: Game, b: Entity, kind: QueueItem['kind'], id: string)
     if (!g.techMet(p, d.requires)) return `Requires ${g.missingTech(p, d.requires)}`;
     const lim = limitError(g, p.index, id);
     if (lim) return lim;
-    cost = d.cost;
-    time = d.time;
+    ({ cost, time } = priceFor(p, d));
     const sup = (d.supply ?? 0) * (d.count ?? 1);
     if (b.queue.length === 0 && sup > 0 && p.supplyUsed + sup > p.supplyMax) {
       return supplyError(g, p);
@@ -319,6 +328,10 @@ export function enqueue(g: Game, b: Entity, kind: QueueItem['kind'], id: string)
     if (reqs && !g.techMet(p, reqs)) return `Requires ${g.missingTech(p, reqs)}`;
     cost = r.costs[level - 1];
     time = r.times[level - 1];
+  } else if (kind === 'uproot') {
+    if (b.queue.length) return 'Busy';
+    cost = { m: 0, g: 0 };
+    time = UPROOT_TIME;
   } else {
     const d = DEFS[id];
     if (!g.techMet(p, d.requires)) return `Requires ${g.missingTech(p, d.requires)}`;
@@ -340,17 +353,25 @@ export function supplyError(g: Game, p: Player): string {
   return `Not enough supply: build more ${sup ? sup.name + 's' : 'supply'}`;
 }
 
-/** Units alive or in production of def `id` for player pi, against the def's `limit`. */
+/** Why player pi can't have one more of unit `id`: its `limit`, or the hero slots. */
 export function limitError(g: Game, pi: number, id: string): string | null {
   const d = DEFS[id];
-  if (!d?.limit) return null;
+  const limit = d?.hero ? 1 : d?.limit;
+  if (!limit) return null;
   let n = 0;
+  let heroes = 0;
+  const count = (d2: EntityDef) => {
+    if ((d2.base ?? d2.id) === id) n++;
+    if (d2.hero) heroes++;
+  };
   for (const e of g.entities) {
     if (!e.alive || e.owner !== pi) continue;
-    if ((e.def.base ?? e.def.id) === id || e.morphTo === id) n++;
-    for (const q of e.queue) if (q.kind === 'unit' && q.id === id) n++;
+    count(e.morphTo ? DEFS[e.morphTo]! : e.def);
+    for (const q of e.queue) if (q.kind === 'unit') count(DEFS[q.id]!);
   }
-  return n >= d.limit ? `Only ${d.limit} ${d.name} at a time` : null;
+  if (n >= limit) return `Only ${limit} ${d!.name} at a time`;
+  const p = g.players[pi]!;
+  return d!.hero && mechanicsOf(p.race)?.heroes !== 'free' && heroes >= techLevelOf(p) ? 'Another hero needs the next tech level' : null;
 }
 
 /** Cancel a queue slot (refund). slot -1 cancels construction / morph in progress. */

@@ -2,7 +2,7 @@
 // checker's own schema (types, ranges, choices, required) plus the JSDoc in @slopwar/api's
 // types.ts (meaning). Browser-safe: the caller passes the types.ts source text.
 
-import { ABILITY, AURA, BUILDING, DRAWING, EFFECT, MODE, PICTURE, RACE, REF_NOUN, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, variantOf, type Obj, type Spec } from './schema.ts';
+import { ABILITY, AURA, BUILDING, DRAWING, EFFECT, FX, MODE, PICTURE, RACE, REF_NOUN, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, literal, variantOf, type Obj, type Spec } from './schema.ts';
 
 /** Interface name -> field (or Effect kind) -> doc text. */
 export type Docs = Record<string, Record<string, string>>;
@@ -105,7 +105,7 @@ export function typeLabel(spec: Spec, depth = 0): string {
     case 'boolean':
       return 'boolean';
     case 'enum':
-      return s.values.map((v) => `'${v}'`).join(' | ');
+      return s.values.map(literal).join(' | ');
     case 'array': {
       const lim = s.max !== undefined ? ` (${s.min ? `${s.min}..` : 'max '}${s.max})` : '';
       const item = typeLabel(s.of, depth + 1);
@@ -117,6 +117,8 @@ export function typeLabel(spec: Spec, depth = 0): string {
       return `{ [id]: ${typeLabel(s.of, depth + 1)} }`;
     case 'numOrPair':
       return `number ${fmt(s.min)}..${fmt(s.max)} or [start, end]`;
+    case 'color':
+      return "'#rrggbb'";
     case 'paint':
       return "'#rrggbb' | 'team' | 'team-dark' | 'team-light' | gradient";
     case 'tagged':
@@ -136,23 +138,6 @@ export function fieldsOf(spec: Spec, docs: Docs, tag?: unknown): FieldInfo[] {
   const o = objectOf(spec, tag);
   if (!o) return [];
   return Object.entries(o.fields).map(([key, f]) => ({ key, spec: f.spec, required: !!f.required, type: typeLabel(f.spec), doc: (o.name && docs[o.name]?.[key]) || undefined }));
-}
-
-/** Type and doc of the field at `path` inside `value` (which picks Effect kinds and Shapes). */
-export function infoAt(root: Spec, path: (string | number)[], value: unknown, docs: Docs): { spec: Spec; type: string; doc?: string } | undefined {
-  let spec: Spec | undefined = root;
-  let doc: string | undefined;
-  let v = value as Record<string | number, unknown> | undefined;
-  for (const k of path) {
-    if (!spec) return undefined;
-    const s = resolve(spec);
-    const tag = s.t === 'tagged' ? v?.[s.tag] : undefined;
-    const o = objectOf(s, tag);
-    doc = (o?.name && docs[o.name]?.[k]) || undefined;
-    spec = step(s, k, tag);
-    v = v && typeof v === 'object' ? (v[k] as typeof v) : undefined;
-  }
-  return spec && { spec, type: typeLabel(spec), doc };
 }
 
 /** Doc for one choice of a tagged spec (an Effect kind, a Shape), else the doc of its tag field (a Sprite view). */
@@ -185,6 +170,8 @@ export function defaultFor(spec: Spec): unknown {
       return {};
     case 'numOrPair':
       return s.min;
+    case 'color':
+      return '#ffdc78';
     case 'paint':
       return 'team';
     case 'tagged': {
@@ -208,6 +195,7 @@ export const CODEX: { title: string; spec: Spec }[] = [
   { title: 'Effect', spec: EFFECT },
   { title: 'Status', spec: STATUS },
   { title: 'Aura', spec: AURA },
+  { title: 'Fx', spec: FX },
   { title: 'Mode', spec: MODE },
   { title: 'Sprite', spec: SPRITE },
   { title: 'Drawing', spec: DRAWING },

@@ -2,8 +2,9 @@
 // fours, a pile of cubs, a bear-taur, a werebear, a bear-headed giant, a walking forest and a bear of stars.
 import { area, blink as leap, damage, delay, dispel, sequence, status, zone } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { add, armClips, bear, bearClips, biped, flash3, lunge3, model, mul, quad, recoil3, swing3, upper, type V3 } from '../model.ts';
-import { C, FUR, S, bob, bolt, drift, flash, pulse, sway, throb, type Fur } from '../art.ts';
+import { add, bob, bolt, drift, flash, flash3, lunge3, model, mul, pulse, recoil3, sway, swing3, throb, type V3 } from '@slopwar/api/kit';
+import { armClips, bear, bearClips, biped, quad, upper } from '../model.ts';
+import { C, FUR, FX, S, type Fur } from '../art.ts';
 
 // --- Hardhat -----------------------------------------------------------------------
 
@@ -11,8 +12,8 @@ export const hardhat = b.unit({
   name: 'Hardhat',
   desc: 'Builder bear. Gathers, stays on site until a building is done and repairs machines and buildings.',
   tier: 1, from: 'lodge', worker: true,
-  supply: 1, hp: 45, armor: 0, speed: 3.9, sight: 8, size: 'small', attributes: ['light', 'bio', 'mech'],
-  weapons: [{ name: 'Big Wrench', damage: 5, cooldown: 1.07, range: 0.5, targets: 'ground' }],
+  supply: 1, hp: 45, armor: 0, speed: 4.3, sight: 8, size: 'small', attributes: ['light', 'bio', 'mech'],
+  weapons: [{ name: 'Big Wrench', fx: FX.steel, damage: 5, cooldown: 1.07, range: 0.5, targets: 'ground' }],
   art: model((v) => {
     const f = bear(v, { fur: FUR.brown, s: 0.84, hat: 'hardhat' });
     const k = f.s;
@@ -34,10 +35,10 @@ export const slinger = b.unit({
   desc: 'Three cubs stacked on each other\'s backs; the one on top has a slingshot and the one below hands up river stones. Hits ground and air. Honey Rush (researched): a sugar burst of speed and fire rate.',
   tier: 1, from: 'den',
   supply: 1, hp: 45, armor: 0, speed: 3.15, sight: 9, size: 'small', attributes: ['light', 'bio'],
-  weapons: [{ name: 'River Stone', damage: 6, cooldown: 0.61, range: 5, targets: 'both', projectile: { speed: 20, look: 'shell' } }],
+  weapons: [{ name: 'River Stone', fx: FX.stone, damage: 6, cooldown: 0.61, range: 5, targets: 'both', projectile: { speed: 20, look: 'stone' } }],
   abilities: {
     'honey-rush': {
-      name: 'Honey Rush', desc: 'Gulps a honey flask: +40 % attack speed and +40 % movement speed for 6 seconds. Costs 10 hp.',
+      name: 'Honey Rush', fx: FX.honey, desc: 'Gulps a honey flask: +40 % attack speed and +40 % movement speed for 6 seconds. Costs 10 hp.',
       target: 'self', cooldown: 30, hp: 10, research: 'honey-rush',
       effect: status({ attackSpeed: 0.4, speed: 0.4 }, 6),
     },
@@ -75,8 +76,8 @@ export const timberjack = b.unit({
   tier: 1, from: 'den', requires: ['workshop'], gas: 'low',
   supply: 2, hp: 125, armor: 1, speed: 3.15, sight: 10, size: 'medium', attributes: ['armored', 'bio'],
   weapons: [{
-    name: 'Hatchet Throw', damage: 10, cooldown: 1.07, range: 6, targets: 'ground', bonus: { armored: 10 },
-    slow: { amount: 0.5, duration: 1.07 }, projectile: { speed: 18, look: 'spike' },
+    name: 'Hatchet Throw', fx: FX.wood, damage: 10, cooldown: 1.07, range: 6, targets: 'ground', bonus: { armored: 10 },
+    slow: { amount: 0.5, duration: 1.07 }, projectile: { speed: 18, look: 'axe' },
   }],
   art: model((v) => {
     const q = quad(v, { fur: FUR.grizzly, s: 0.95 });
@@ -102,10 +103,10 @@ export const prowler = b.unit({
   name: 'Prowler',
   desc: 'A werebear: a lean sun bear hunched on two legs with steel claws to its knees. Fast; Pounce leaps 6 tiles, over cliffs too. Hunts workers.',
   tier: 1, from: 'den', gas: 'low',
-  supply: 1, hp: 60, armor: 0, speed: 4.7, sight: 9, size: 'small', attributes: ['light', 'bio'],
-  weapons: [{ name: 'Steel Claws', damage: 4, hits: 2, cooldown: 0.75, range: 0.5, targets: 'ground', bonus: { light: 2 } }],
+  supply: 1, hp: 70, armor: 0, speed: 4.2, sight: 9, size: 'small', attributes: ['light', 'bio'],
+  weapons: [{ name: 'Steel Claws', fx: FX.steel, damage: 4, hits: 2, cooldown: 0.75, range: 0.5, targets: 'ground', bonus: { light: 2 } }],
   abilities: {
-    pounce: { name: 'Pounce', desc: 'Leaps up to 6 tiles to a point, over cliffs and walls.', target: 'point', range: 6, cooldown: 10, effect: leap(6) },
+    pounce: { name: 'Pounce', fx: FX.fur, desc: 'Leaps up to 6 tiles to a point, over cliffs and walls.', target: 'point', range: 6, cooldown: 10, effect: leap(6) },
   },
   art: model((v) => {
     const f = biped(v, { fur: FUR.sun, s: 0.72, hunch: 1, arms: 1.35, bulk: 0.9, paws: FUR.steel, claws: true, hat: 'bandana', pants: FUR.team });
@@ -127,11 +128,11 @@ export const bruin = b.unit({
   name: 'Bruin',
   desc: 'A bear-headed giant with a log maul. Tough and hungry; its Roar frightens nearby enemies into slowing down. Usually chased by the bees of its last raid.',
   tier: 1, from: 'den', requires: ['workshop'], gas: 'none',
-  supply: 2, hp: 200, armor: 1, speed: 3.6, sight: 8, size: 'medium', attributes: ['armored', 'bio'],
-  weapons: [{ name: 'Maul', damage: 14, cooldown: 1.1, range: 0.5, targets: 'ground' }],
+  supply: 2, hp: 220, armor: 1, speed: 3.5, sight: 8, size: 'medium', attributes: ['armored', 'bio'],
+  weapons: [{ name: 'Maul', fx: FX.fur, damage: 14, cooldown: 1.1, range: 0.5, targets: 'ground' }],
   abilities: {
     roar: {
-      name: 'Roar', desc: 'Enemies within 3 tiles are slowed by 40 % for 3 seconds.',
+      name: 'Roar', fx: FX.steam, desc: 'Enemies within 3 tiles are slowed by 40 % for 3 seconds.',
       target: 'self', cooldown: 25, effect: area(3, 'enemies', status({ speed: -0.4 }, 3)),
     },
   },
@@ -172,20 +173,20 @@ export const shaman = b.unit({
   name: 'Shaman',
   desc: 'An ancient bear with a forest growing on its back. Lightning from its branches jumps between enemies. Lightning Shield wraps an ally in sparks; Purge strips spells off an enemy.',
   tier: 2, from: 'den', requires: ['armory'], gas: 'high',
-  supply: 2, hp: 80, armor: 0, speed: 3.15, sight: 10, size: 'small', attributes: ['light', 'bio', 'psionic'],
+  supply: 2, hp: 95, armor: 0, speed: 2.9, sight: 8, size: 'small', attributes: ['light', 'bio', 'psionic'],
   energy: { max: 200, start: 50 },
   weapons: [{
-    name: 'Chain Lightning', damage: 8, cooldown: 1.4, range: 5, targets: 'both',
+    name: 'Chain Lightning', fx: FX.storm, damage: 8, cooldown: 1.4, range: 5, targets: 'both',
     bounce: { count: 2, range: 3 }, projectile: { speed: 22, look: 'orb' },
   }],
   abilities: {
     purge: {
-      name: 'Purge', desc: 'Strips an enemy of its spells and slows it by 70 % for 3 seconds. Summoned units take 200 damage.',
+      name: 'Purge', fx: FX.storm, desc: 'Strips an enemy of its spells and slows it by 70 % for 3 seconds. Summoned units take 200 damage.',
       target: 'enemy', range: 7, energy: 75, only: { units: true },
       effect: sequence(dispel(), status({ speed: -0.7 }, 3), damage(0, { summoned: 200 })),
     },
     lightningShield: {
-      name: 'Lightning Shield', desc: 'Sparks circle an ally for 20 seconds, dealing 20 damage per second to enemies around it.',
+      name: 'Lightning Shield', fx: FX.storm, desc: 'Sparks circle an ally for 20 seconds, dealing 20 damage per second to enemies around it.',
       target: 'ally', range: 7, energy: 100, only: { units: true },
       effect: zone(1.5, 20, 'enemies', damage(10), 0.5, 'sparks'),
     },
@@ -247,19 +248,19 @@ export const shadeAgent = b.unit({
   tier: 3, from: 'den', requires: ['observatory'], gas: 'high',
   supply: 3, hp: 100, armor: 0, speed: 3.94, sight: 11, size: 'medium', attributes: ['bio', 'psionic'],
   energy: { max: 200, start: 75 },
-  weapons: [{ name: 'Star Shard', damage: 10, cooldown: 1.07, range: 6, targets: 'both', bonus: { light: 10 }, projectile: { speed: 30, look: 'feather' } }],
+  weapons: [{ name: 'Star Shard', fx: FX.star, damage: 10, cooldown: 1.07, range: 6, targets: 'both', bonus: { light: 10 }, projectile: { speed: 30, look: 'feather' } }],
   abilities: {
     vanish: {
-      name: 'Vanish', desc: 'Cloaks for 15 seconds: unseen without a detector.',
+      name: 'Vanish', fx: FX.star, desc: 'Cloaks for 15 seconds: unseen without a detector.',
       target: 'self', energy: 50, effect: status({ cloak: true }, 15),
     },
     snipe: {
-      name: 'Snipe', desc: 'Aims for 1.2 seconds, then deals 150 damage to a living (bio) target.',
+      name: 'Snipe', fx: FX.star, desc: 'Aims for 1.2 seconds, then deals 150 damage to a living (bio) target.',
       target: 'enemy', range: 10, energy: 50, only: { attributes: ['bio'] },
       effect: delay(1.2, damage(150)),
     },
     moonfall: {
-      name: 'Moonfall', desc: 'Marks a spot; 10 seconds later a falling star deals 120 damage (+150 to buildings) within 2.5 tiles.',
+      name: 'Moonfall', fx: FX.star, desc: 'Marks a spot; 10 seconds later a falling star deals 120 damage (+150 to buildings) within 2.5 tiles.',
       target: 'point', range: 12, energy: 125,
       effect: delay(10, area(2.5, 'enemies', damage(120, { structure: 150 }))),
     },

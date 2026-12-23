@@ -2,10 +2,12 @@
 // @slopwar/api) and the engine derives units, buildings, research and abilities from it.
 // Every client must register the same races in the same order (lockstep determinism).
 
-import type { RaceDef as SlopRace, RaceMechanics, StandaloneUnitDef } from '@slopwar/api';
+import type { RaceDef as SlopRace, RaceFx, RaceMechanics, StandaloneUnitDef } from '@slopwar/api';
 import type { AbilityDef, EntityDef, RaceDef, RaceId, ResearchDef } from './types.ts';
+import { K } from '../../../check/src/pricing.ts';
 import { NEUTRAL } from './neutral.ts';
-import { adaptRace } from './adapter.ts';
+import { CREEP_UNITS } from './creeps.ts';
+import { adaptCreeps, adaptRace, raceFx } from './adapter.ts';
 
 export * from './types.ts';
 
@@ -25,7 +27,7 @@ export let MAX_UNIT_RADIUS = 8;
 export let MAX_STRUCT_REACH = 0;
 
 /** Generic commands shown on command cards. */
-const GENERIC: AbilityDef[] = [
+const GENERIC: Omit<AbilityDef, 'fx'>[] = [
   { id: 'gather', key: 'gather', name: 'Gather', target: 'unit', icon: 'gather', desc: 'Harvest minerals or gas.' },
   { id: 'return', key: 'return', name: 'Return Cargo', target: 'none', icon: 'return', desc: 'Return carried resources.' },
   { id: 'repair', key: 'repair', name: 'Repair', target: 'unit', icon: 'repair', desc: 'Repair a mechanical unit or structure. Costs resources.' },
@@ -38,7 +40,11 @@ function addDef(d: EntityDef): void {
   DEFS[d.id] = d;
 }
 for (const d of NEUTRAL) addDef(d);
-for (const a of GENERIC) ABILITY_DEFS[a.id] = a;
+const creeps = adaptCreeps(CREEP_UNITS);
+for (const d of creeps.defs) addDef(d);
+const NEUTRAL_FX = raceFx(undefined);
+for (const a of GENERIC) ABILITY_DEFS[a.id] = { ...a, fx: NEUTRAL_FX.cast };
+for (const a of creeps.abilities) ABILITY_DEFS[a.id] = a;
 
 function recomputeLimits(): void {
   MAX_UNIT_RADIUS = Math.max(8, ...Object.values(DEFS).map((d) => d.radius ?? 0));
@@ -128,6 +134,8 @@ export function registerStandaloneUnit(def: StandaloneUnitDef): RaceDef {
   });
 }
 
+export const raceFxOf = (race: RaceId | 'neutral' | undefined): Required<RaceFx> => (race && RACES[race]?.fx) || NEUTRAL_FX;
+
 /** Mechanics of a race (or of a def's race). Neutral things have none. */
 export function mechanicsOf(race: RaceId | 'neutral' | undefined): RaceMechanics | undefined {
   return race && race !== 'neutral' ? RACES[race]?.mechanics : undefined;
@@ -141,6 +149,18 @@ export function family(d: EntityDef): string {
 /** Is e switching modes (as opposed to growing into something else)? */
 export function switchingMode(morphTo: string | null, d: EntityDef): boolean {
   return !!morphTo && family(DEFS[morphTo]!) === family(d);
+}
+
+/** Minerals plus weighted gas a unit or building took, with everything it grew from. */
+export function worthOf(d: EntityDef): number {
+  const from = d.mergeFrom ?? (d.morphFrom ? [d.morphFrom] : []);
+  return d.cost.m + d.cost.g * K.gasWeight + from.reduce((a, id) => a + worthOf(DEFS[id]!), 0);
+}
+
+/** Do this race's workers have to stay at a building until it stands? */
+export function staysToBuild(race: RaceId | 'neutral'): boolean {
+  const build = mechanicsOf(race)?.build;
+  return build === 'construct' || build === 'crew';
 }
 
 /** ids a building satisfies for tech requirements (itself + `counts`). */
@@ -175,6 +195,7 @@ export function validateData(): void {
     if (d.morphFrom && !has(d.morphFrom)) errors.push(`${d.id}.morphFrom -> ${d.morphFrom}`);
     for (const m of d.mergeFrom ?? []) if (!has(m)) errors.push(`${d.id}.mergeFrom -> ${m}`);
     if (d.base && !has(d.base)) errors.push(`${d.id}.base -> ${d.base}`);
+    if (d.uproot && !has(d.uproot)) errors.push(`${d.id}.uproot -> ${d.uproot}`);
     if ((d.kind === 'unit' || d.kind === 'cub' || d.kind === 'cocoon') && !d.radius) errors.push(`${d.id} missing radius`);
     if ((d.kind === 'building' || d.kind === 'mineral' || d.kind === 'geyser') && !d.size) errors.push(`${d.id} missing size`);
     if (d.cargoReq && !RESEARCH_DEFS[d.cargoReq]) errors.push(`${d.id}.cargoReq -> ${d.cargoReq}`);

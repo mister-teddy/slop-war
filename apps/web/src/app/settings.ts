@@ -8,6 +8,7 @@ export interface Settings {
   edgeScroll: boolean;
   allBars: boolean;
   lowFx: boolean;
+  shake: boolean;
   maxDpr: number;
   server: string;
   apiUrl: string;
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   edgeScroll: true,
   allBars: false,
   lowFx: false,
+  shake: true,
   maxDpr: 2,
   server: '',
   apiUrl: '',

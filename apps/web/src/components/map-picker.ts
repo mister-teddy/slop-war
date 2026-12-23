@@ -1,6 +1,6 @@
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { h } from '../app/ui.ts';
-import { TerrainRenderer } from '../render/terrain.ts';
+import { minimapImage } from '../render/terrain.ts';
 import { icon } from './icon.ts';
 
 const previewCache = new Map<string, HTMLCanvasElement>();
@@ -18,8 +18,7 @@ export function mapPreview(mapId: string, size = 150): HTMLCanvasElement {
     return c;
   }
   const map = loadMap(mapId);
-  const terr = new TerrainRenderer(map);
-  const img = terr.minimapImage(2);
+  const img = minimapImage(map);
   const k = size / Math.max(map.w, map.h);
   const c = document.createElement('canvas');
   c.width = Math.round(map.w * k);
@@ -47,8 +46,12 @@ export function mapPreview(mapId: string, size = 150): HTMLCanvasElement {
   return mapPreview(mapId, size);
 }
 
+/** The list on screen. Screens rebuild it on every change, and the new one takes over its scroll position. */
+let shown: HTMLElement | null = null;
+
 /** Maps as picture tiles: thumbnail, name and player count; the chosen one lit. */
 export function mapPicker(current: string, onPick: (id: string) => void, opts: { disabled?: boolean } = {}): HTMLElement {
+  const at = shown?.isConnected ? { left: shown.scrollLeft, top: shown.scrollTop } : null;
   const el = h(
     'div',
     { class: 'map-picker', role: 'radiogroup', 'aria-label': 'Map' },
@@ -72,9 +75,10 @@ export function mapPicker(current: string, onPick: (id: string) => void, opts: {
     ),
   );
   // The list scrolls once there are more maps than fit, so bring the chosen one into it.
-  requestAnimationFrame(() => {
+  queueMicrotask(() => {
+    if (at) return el.scrollTo(at);
     const on = el.querySelector<HTMLElement>('.map-tile.on');
-    if (on) el.scrollTop = on.offsetTop - el.clientHeight / 2 + on.offsetHeight / 2;
+    if (on) el.scrollTo({ left: on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2, top: on.offsetTop - el.clientHeight / 2 + on.offsetHeight / 2 });
   });
-  return el;
+  return (shown = el);
 }

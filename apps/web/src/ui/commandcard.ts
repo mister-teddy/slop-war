@@ -4,6 +4,8 @@ import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import type { Command } from '@slopwar/engine/types.ts';
 import { canCarry } from '@slopwar/engine/systems/cargo.ts';
+import { limitError } from '@slopwar/engine/systems/structures.ts';
+import { priceFor } from '@slopwar/engine/stats.ts';
 import { abilityIcon } from './icons.ts';
 
 export type TargetMode =
@@ -112,6 +114,10 @@ export function buildCard(g: Game, player: number, all: Entity[], active: Entity
       });
     }
     let slot = 5;
+    if (lead.rootsAs) {
+      const home = DEFS[lead.rootsAs]!;
+      out.push({ key: 'build:' + home.id, label: 'Take root', def: home, enabled: true, desc: 'Settle on free ground.', action: { kind: 'place', def: home.id }, slot: 8 });
+    }
     if (d.worker) {
       out.push({ key: 'gather', label: 'Gather', svg: 'gather', enabled: true, desc: 'Harvest minerals or gas.', action: { kind: 'target', mode: { t: 'gather' } }, slot: 5 });
       out.push({ key: 'return', label: 'Return', svg: 'return', enabled: act.some((e) => e.carry > 0), desc: 'Return carried resources.', action: { kind: 'cmd', cmd: { c: 'return', ids: actIds } }, slot: 6 });
@@ -132,16 +138,18 @@ export function buildCard(g: Game, player: number, all: Entity[], active: Entity
       }
       const missing = g.missingTech(p, ab.needs);
       const researched = (!ab.requires || p.has(ab.requires)) && !missing;
+      const opens = Math.min(...act.map((e) => (ab.level ?? 0) > e.level ? ab.level! : 0));
       let why: string | undefined;
-      if (missing) why = `Requires ${missing}`;
+      if (opens) why = `Opens at level ${opens}`;
+      else if (missing) why = `Requires ${missing}`;
       else if (!researched) why = `Requires ${RESEARCH_DEFS[ab.requires!]?.name ?? ab.requires} research`;
       const energyOk = !ab.energy || act.some((e) => e.energy >= ab.energy!);
       if (researched && !energyOk) why = 'Not enough energy';
-      const enabled = researched && energyOk;
+      const enabled = researched && energyOk && !opens;
       const action: Action = ab.target === 'none'
         ? { kind: 'cmd', cmd: { c: 'ability', ids: actIds, a: ab.id } }
         : { kind: 'target', mode: { t: 'ability', ab: ab.id } };
-      out.push({ key: 'ab:' + ab.id, label: ab.name, svg: abilityIcon(ab, ab.mode?.to === (d.base ?? d.id)), enabled, why, energy: ab.energy, desc: abilityDesc(ab), action, slot: slot++ });
+      out.push({ key: 'ab:' + ab.id, label: ab.name, svg: abilityIcon(ab, ab.mode?.to === (d.base ?? d.id)), enabled, why, badge: opens ? String(opens) : undefined, energy: ab.energy, desc: abilityDesc(ab), action, slot: slot++ });
     }
     for (const m of d.unitMorphs ?? []) {
       const md = DEFS[m];
@@ -159,14 +167,17 @@ export function buildCard(g: Game, player: number, all: Entity[], active: Entity
   let slot = 0;
   const cubs = act.reduce((s, e) => s + e.cubs.length, 0);
   for (const u of d.produces ?? []) {
-    const ud = DEFS[u];
+    const ud = DEFS[u]!;
+    const price = priceFor(p, ud);
+    const back = p.fallen[ud.id];
+    const full = limitError(g, player, ud.id);
     const missing = g.missingTech(p, ud.requires);
     const unpowered = d.needsPower && !act.some((e) => e.powered);
     out.push({
       key: 'train:' + u, label: (ud.count ?? 1) > 1 ? `${ud.name} ×${ud.count}` : ud.name, def: ud,
-      enabled: !missing && !unpowered && (!d.spawnsCubs || cubs > 0),
-      why: missing ? `Requires ${missing}` : unpowered ? 'Unpowered: needs a power field' : d.spawnsCubs && cubs === 0 ? 'No eggs available' : undefined,
-      cost: ud.cost, supply: (ud.supply ?? 0) * (ud.count ?? 1), time: ud.time, desc: ud.desc,
+      enabled: !missing && !unpowered && !full && (!d.spawnsCubs || cubs > 0),
+      why: missing ? `Requires ${missing}` : unpowered ? 'Unpowered: needs a power field' : d.spawnsCubs && cubs === 0 ? 'No eggs available' : full ?? undefined,
+      cost: price.cost, supply: (ud.supply ?? 0) * (ud.count ?? 1), time: price.time, desc: ud.desc, badge: back ? `★${back.level}` : undefined,
       action: { kind: 'cmd', cmd: { c: 'train', ids: actIds, d: u } }, slot: slot++,
     });
   }
@@ -201,6 +212,11 @@ export function buildCard(g: Game, player: number, all: Entity[], active: Entity
       ? { kind: 'cmd', cmd: { c: 'ability', ids: actIds, a: ab.id } }
       : { kind: 'target', mode: { t: 'ability', ab: ab.id } };
     out.push({ key: 'ab:' + ab.id, label: ab.name, svg: abilityIcon(ab), enabled: energyOk, why: energyOk ? undefined : 'Not enough energy', energy: ab.energy, desc: ab.desc, action, slot: slot++ });
+  }
+  if (d.uproot) {
+    const walker = DEFS[d.uproot]!;
+    const busy = act.every((e) => e.queue.length > 0);
+    fixed.push({ key: 'uproot', label: 'Get up', def: walker, enabled: !busy, why: busy ? 'Busy' : undefined, desc: walker.desc, action: { kind: 'cmd', cmd: { c: 'uproot', ids: actIds } }, slot: 10 });
   }
   if ((d.weapons && !d.produces) || d.bunker) {
     fixed.push({ key: 'stop', label: 'Stop', svg: 'stop', enabled: true, desc: 'Stop attacking.', action: { kind: 'cmd', cmd: { c: 'stop', ids: allIds } }, slot: 0 });

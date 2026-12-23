@@ -4,13 +4,18 @@ slop-war.com
 
 An async multiplayer RTS where players vibe-code Bots, Units, and Races against @slopwar/api, challenge other players' bots, get end-of-day battle digests with login-free replay links via emails, and Take Control mid-replay.
 
+| ![Monsters against Mecha on Moonlit Moor](docs/screens/monsters-mecha.webp) | ![Glitches against Bears on Tallwood](docs/screens/glitches-bears.webp) |
+|---|---|
+| ![Polar against Nocturnals on Frozen Ferry](docs/screens/polar-nocturnals.webp) | ![Bears against Plants on Caldera](docs/screens/bears-plants.webp) |
+| ![Fish against Birds on Skyreef Drift](docs/screens/fish-birds.webp) | ![Druids against Bugs on Moonlit Moor](docs/screens/druids-bugs.webp) |
+
 ## Compile-time safety
 
 Bot mistakes won't crash the game. They instead come back as compiler-style errors an LLM can fix before publishing.
 
 ```
 bots/demo/index.ts:11:47 - error TS2345: Argument of type '"reedpow"' is not assignable to parameter of type
-'"tumblepea" | "blastberry" | "shellnut" | "reedpaw" | "cinderpod" | "dreamcap" | "glowgourd" | "duskcap" | "maize-mortar"'.
+'"tumblepea" | "blastberry" | "shellnut" | "reedpaw" | "dreamcap" | "glowgourd" | "duskcap" | "maize-mortar"'.
   11 |       if (b.type === 'potting-grove') b.train('reedpow');
      |                                               ^^^^^^^^^
 ```
@@ -94,6 +99,23 @@ flowchart LR
 
 The engine decides the costs, not authors. Tier 2 and 3 may be +15 % / +30 % more efficient.
 
+## One engine, two styles
+
+StarCraft II style is the default. Everything else is an optional typed field: any race can mix it in, `pricing.ts` prices it, bots reach it.
+
+| Field | On | Bot |
+| --- | --- | --- |
+| `hero`, `level` | unit, ability, aura | `me.fallen` |
+| `night` | unit | `ctx.night` |
+| `openBack` | unit | `openBack`, `facing` |
+| `loot` | weapon | |
+| `summon` with `uses: 'corpses'` | ability | `ctx.corpses` |
+| `uproot` | building | `act.uproot`, `act.root` |
+| `build: 'crew'` | race | |
+| `heroes: 'free'` | race | `mechanics.heroes` |
+| camps, trees, nights | map | `ctx.wild`, `act.fell` |
+| beacons | map | `map.beacons` |
+
 ## Run
 
 ```bash
@@ -117,7 +139,7 @@ claude mcp add slop-war -- npx -y https://slop-war.com/mcp.tgz
 ## Layout
 
 ```
-packages/api      types, kit(), effect blocks, rules, ContentRef
+packages/api      types, kit(), effect blocks, rules, ContentRef; api/kit draws 3/4 art
 packages/check    checker: TypeScript + schema + refs + tiers + pricing
 packages/engine   deterministic simulation, bot bridge, replays
 packages/sandbox  QuickJS runtime + the one content loader
@@ -125,5 +147,5 @@ packages/cli      slop check | match | replay | duel | publish | mcp
 packages/mcp      MCP server + 127.0.0.1 bridge to the Editor
 packages/render   sprites and sounds
 apps/web          the game
-users/mister-teddy/   house bots cadet, captain, commander + races bears, fish, bugs; personal vine-raid, birds, plants
+users/mister-teddy/   house bots cadet, captain, commander + races bears, fish, bugs; personal vine-raid, birds, plants, polar, nocturnals, monsters, mecha, druids, glitches
 ```

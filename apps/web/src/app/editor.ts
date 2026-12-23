@@ -35,6 +35,7 @@ import { publishButton } from '../components/publish-button.ts';
 import { unitSourceUrl } from './source-link.ts';
 import { replayReport } from './test-match.ts';
 import { h } from './ui.ts';
+import { editorAddress } from './address.ts';
 import { pageHead } from '../components/shell.ts';
 import { renderSpec } from './spec.ts';
 import { renderBotSpec } from './bot-spec.ts';
@@ -346,7 +347,7 @@ function emptyRace(base: RaceDef): RaceDef {
   };
 }
 
-export type EditorStart = { race?: string; unit?: string; newRace?: boolean; newBot?: boolean };
+export type EditorStart = { race?: string; unit?: string; newRace?: boolean; newBot?: boolean; bot?: string };
 
 export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLElement; dispose: () => void } {
   // Your races only: forks kept in this browser, then your published races once they load.
@@ -368,8 +369,10 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const raceItems = (ids: readonly string[]): DropItem<string>[] => ids.map((r) => ({ key: r, face: (px: number) => pickFace(emblem(r, px), raceName(r)) }));
   let raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
   /** The race opens first unless a unit was asked for. */
-  const startFile = (): Open => (start?.unit && races.get(raceId)?.units[start.unit] ? { kind: 'unit', id: start.unit } : raceFile(raceId));
-  let open: Open = startFile();
+  const startFile = (): Open => (start?.unit && (races.get(raceId)?.units[start.unit] || drafts.has(key(start.unit))) ? { kind: 'unit', id: start.unit } : raceFile(raceId));
+  let open: Open = raceFile(raceId);
+  /** The race asked for is a published one that has not loaded yet. */
+  let awaited = !!start?.race && start.race !== raceId;
   const owner = () => app.arena.session?.handle ?? null;
   let mineBots: BotCatalogEntry[] = [];
   let disposed = false;
@@ -413,6 +416,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const replacesOf = (u: string, r = raceId): string | undefined => (drafts.has(key(u, r)) ? drafts.get(key(u, r))!.replaces : u);
   /** The race's own unit this file stands in for; undefined for a new unit. */
   const baseDef = (u: string, r = raceId) => raceUnit(r, replacesOf(u, r));
+  open = startFile();
   const cur = (u: string, r = raceId): Def => drafts.get(key(u, r))?.unit ?? (races.get(r)!.units[u] as Def);
   const isEdited = (u: string, r = raceId) => drafts.has(key(u, r));
   const isNew = (u: string, r = raceId) => isEdited(u, r) && !replacesOf(u, r);
@@ -543,14 +547,14 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     version++;
   };
 
-  const newUnit = (cur?: string) => {
+  const newUnit = () => {
     if (!races.has(raceId)) return newRace();
     const all = allRaces().flatMap((r) => Object.entries(r.units).sort((a, b) => a[1].tier - b[1].tier).map(([id, u]) => ({ key: `${r.id}:${id}`, id, def: u as Def, race: r.name })));
     openCreate(app, {
       title: 'New unit',
       icon: 'unit',
       name: 'New Unit',
-      from: { items: all.map((u) => ({ key: u.key, face: (px: number) => pickFace(thumb(u.def.art, px), String(u.def.name), u.race) })), cur: cur && all.some((u) => u.key === cur) ? cur : open.kind === 'unit' ? `${raceId}:${open.id}` : all[0]!.key },
+      from: { items: all.map((u) => ({ key: u.key, face: (px: number) => pickFace(thumb(u.def.art, px), String(u.def.name), u.race) })), cur: open.kind === 'unit' ? `${raceId}:${open.id}` : all[0]!.key },
       emptyFrom: true,
       create: (m) => {
         const src = all.find((u) => u.key === m.from)!;
@@ -727,7 +731,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
           ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), link.code, status === 'unreachable' ? uiIcon('warn', 14) : loader())
           : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, 'Connect', agentStack(18));
     const spec = h('button', { type: 'button', class: 'mbtn compact', onclick: openSpec }, uiIcon('book', 14), 'Spec');
-    const next = pageHead(app, 'Editor', () => app.back(), team, wiki, spec, chip);
+    const next = pageHead(app, 'Editor', () => app.leave(), team, wiki, spec, chip);
     head.replaceWith(next);
     head = next;
   };
@@ -805,7 +809,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const r = botMode ? bots.testRace() : forks.get(raceId)?.from ?? raceId;
     return (RACES[r] ? r : baseRaceIds()[0]!) as RaceId;
   };
-  const wiki = h('button', { type: 'button', class: 'mbtn compact', onclick: () => { app.audio.ui('click'); app.manualScreen(true, () => {}, wikiRace()); } });
+  const wiki = h('button', { type: 'button', class: 'mbtn compact', onclick: () => { app.audio.ui('click'); app.wikiOverlay(wikiRace()); } });
   const syncWiki = () => wiki.replaceChildren(emblemCanvas(wikiRace(), 16), 'Wiki');
 
   function openSpec(): void {
@@ -1102,7 +1106,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
             const on = open.kind === 'unit' && open.id === id;
             return edRow(app, { on, badge: tierBadge(u.tier), art: thumb(u.art, 24), name: String(u.name ?? id), edited: isEdited(id), bad: bad(id), data: { 'data-unit': id }, pick: toggle(on, () => (open = { kind: 'unit', id })), menu: resetItems(isEdited(id), isNew(id), () => { resetUnit(id); renderAll(); }) });
           }),
-        newButton(app, 'New unit', () => newUnit()),
+        newButton(app, 'New unit', newUnit),
       ),
       edSection('Buildings', 'building', Object.entries(race.buildings).map(([id, b]) => partRow('building', id, String(b.name ?? id), thumb(b.art, 24))), newButton(app, 'New building', () => newPart('building'))),
       edSection('Research', 'research', Object.entries(race.research).map(([id, r]) => partRow('research', id, String(r.name ?? id), uiIcon('research', 18))), newButton(app, 'New research', () => newPart('research'))),
@@ -1590,7 +1594,8 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     restoreDrafts();
     restoreParts();
     version++;
-    if (!races.has(raceId)) {
+    if (awaited || !races.has(raceId)) {
+      awaited = false;
       raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
       open = startFile();
     }
@@ -1604,6 +1609,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     renderMain();
     renderRight();
     syncWiki();
+    if (root.isConnected && !awaited) app.locate(editorAddress(botMode ? { bot: bots.slot() } : { race: raceId, ...(open.kind === 'unit' ? { unit: open.id } : {}) }));
   };
 
   renderHead();
@@ -1612,8 +1618,10 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     botMode = true;
     renderAll();
     bots.create();
+  } else if (start?.bot) {
+    botMode = true;
+    bots.openSlot(start.bot);
   } else if (start?.newRace) newRace();
-  else if (start?.race && !races.has(start.race)) newUnit(start.unit && `${start.race}:${start.unit}`);
 
   return {
     el: root,

@@ -4,7 +4,7 @@ import type { Entity } from '../entity.ts';
 import type { Game } from '../game.ts';
 import { datan2, dcos, dist, dsin, wrapAngle } from '../math.ts';
 import {
-  armorOf, canTarget, cooldownTicks, edgeDist, isCloaked, shieldArmorOf, weaponDamage, weaponRangePx,
+  armorOf, canTarget, cooldownTicks, edgeDist, isCloaked, maxHp, shieldArmorOf, weaponDamage, weaponRangePx,
 } from '../stats.ts';
 import { applyStatus, runEffect } from './abilities.ts';
 import type { Projectile } from '../types.ts';
@@ -71,7 +71,6 @@ export function findTarget(g: Game, e: Entity, radius: number): Entity | undefin
     if (d > radius) return;
     const w = e.def.weapons![wi];
     if (w.minRange && d < w.minRange * TILE) return;
-    if (!inZone(e, w, t)) return;
     if (!canSee(g, team, t)) return;
     const inRange = d <= weaponRangePx(e, w, p) ? 1 : 0;
     const score = priorityOf(t) * 100000 + inRange * 50000 - d * 10 - (t.hp + t.shields) * 0.01;
@@ -96,15 +95,9 @@ export function acquireRadius(e: Entity, g: Game): number {
   return Math.max(maxR + 1.5 * TILE, e.def.sight * TILE * 0.8);
 }
 
-/** Anchored weapons only reach targets inside the anchor zone. */
-function inZone(e: Entity, w: WeaponDef, t: Entity): boolean {
-  return !w.zone || dist(e.zoneX, e.zoneY, t.x, t.y) <= w.zone * TILE + t.r * 0.5;
-}
-
 /** Is target within range of weapon wi? */
 export function inWeaponRange(g: Game, e: Entity, t: Entity, wi: number): boolean {
   const w = e.def.weapons![wi];
-  if (w.zone) return inZone(e, w, t);
   const d = edgeDist(e, t);
   const range = weaponRangePx(e, w, g.players[e.owner]) + (w.melee ? 6 : 2);
   if (w.minRange && d < w.minRange * TILE) return false;
@@ -128,19 +121,56 @@ export function fireWeapon(g: Game, e: Entity, wi: number, t: Entity): void {
   } else if (w.cone) {
     coneHit(g, e, w, ang);
   } else if (w.proj) {
-    const speed = ((w.projSpeed ?? 15) * TILE) / TICK_RATE;
-    const pr: Projectile = {
-      id: g.nextFxId++, x: e.x, y: e.y, px: e.x, py: e.y, tx: t.x, ty: t.y, target: t.id, speed,
-      owner: e.owner, src: e.id, w, mult: e.mDmg, bounces: w.bounce?.n ?? 0, hit: [], air: t.air, alive: true, age: 0,
-    };
-    g.projectiles.push(pr);
-    g.events.push({ k: 'fire', id: e.id, tid: t.id, fx: w.fx, x: e.x, y: e.y, tx: t.x, ty: t.y, owner: e.owner, air: t.air });
+    launch(g, e, w, t.x, t.y, t);
   } else {
-    g.events.push({ k: 'fire', id: e.id, tid: t.id, fx: w.fx, x: e.x, y: e.y, tx: t.x, ty: t.y, owner: e.owner, air: t.air });
+    g.events.push({ k: 'fire', id: e.id, tid: t.id, w, x: e.x, y: e.y, tx: t.x, ty: t.y, owner: e.owner, air: t.air });
     applyHit(g, e.owner, w, t, e, t.x, t.y, e.mDmg);
     if (w.bounce) chainInstantBounce(g, e.owner, w, t, e, e.mDmg);
   }
   if (w.suicide) g.kill(e);
+}
+
+function launch(g: Game, e: Entity, w: WeaponDef, tx: number, ty: number, t?: Entity): void {
+  const speed = ((w.projSpeed ?? 15) * TILE) / TICK_RATE;
+  const pr: Projectile = {
+    id: g.nextFxId++, x: e.x, y: e.y, px: e.x, py: e.y, tx, ty, target: t?.id ?? 0, speed,
+    owner: e.owner, src: e.id, w, mult: e.mDmg, bounces: w.bounce?.n ?? 0, hit: [], air: !!t?.air, alive: true, age: 0,
+  };
+  g.projectiles.push(pr);
+  g.events.push({ k: 'fire', id: e.id, tid: pr.target, w, x: e.x, y: e.y, tx, ty, owner: e.owner, air: pr.air });
+}
+
+/** Index of the first weapon that can knock down a tree, or -1. */
+export const fellingWeapon = (e: Entity): number =>
+  e.def.weapons?.findIndex((w) => w.targets !== 'air' && !w.launch && !w.suicide && !w.unitsOnly) ?? -1;
+
+/** Fire weapon wi at the tree standing at (x,y) (assumes in range and ready). */
+export function fireAtTree(g: Game, e: Entity, wi: number, x: number, y: number): void {
+  const w = e.def.weapons![wi];
+  e.cds[wi] = cooldownTicks(e, w);
+  e.lastAttackTick = g.tick;
+  e.angle = e.turret = datan2(y - e.y, x - e.x);
+  if (w.proj) return launch(g, e, w, x, y);
+  g.events.push({ k: 'fire', id: e.id, tid: 0, w, x: e.x, y: e.y, tx: x, ty: y, owner: e.owner, air: false });
+  applyHit(g, e.owner, w, undefined, e, x, y, e.mDmg);
+}
+
+/** Does a hit from `a` land in the rear third of `v`? */
+function fromBehind(v: Entity, a: Entity): boolean {
+  const dx = a.x - v.x;
+  const dy = a.y - v.y;
+  return dx * dcos(v.angle) + dy * dsin(v.angle) < -0.5 * Math.sqrt(dx * dx + dy * dy);
+}
+
+/** v takes a weapon's full hit. An attack plunders one building, however many it sweeps: `looted` if it already has. */
+function strike(g: Game, owner: number, w: WeaponDef, v: Entity, attacker: Entity | undefined, mult: number, looted = false): void {
+  const back = !!v.def.openBack && !!attacker && fromBehind(v, attacker);
+  const dmg = weaponDamage(g.players[owner], w, v) * mult * (back ? 1 + v.def.openBack! : 1);
+  const hits = w.hits ?? 1;
+  if (w.loot && !looted && v.isBuilding && g.isEnemy(owner, v.owner)) g.loot(g.players[owner]!, w.loot, v.x, v.y);
+  dealDamage(g, v, dmg, hits, attacker, owner, false);
+  applyWeaponStatuses(g, owner, attacker, w, v);
+  g.events.push({ k: 'hit', id: attacker?.id ?? 0, w, fx: w.fx, dmg: dmg * hits, x: v.x, y: v.y, tid: v.id, shield: v.shields > 0, back });
 }
 
 /** Carrier: send every docked drone out at t, and point idle launched ones at it. */
@@ -170,7 +200,7 @@ function applyWeaponStatuses(g: Game, owner: number, attacker: Entity | undefine
     const team = owner >= 0 ? g.players[owner]!.team : -1;
     applyStatus(g, v, w.onHit.status, Math.max(1, Math.round(w.onHit.dur * TICK_RATE)), {
       src: attacker?.id ?? 0, owner, team,
-      ab: { id: `${attacker?.def.id ?? 'w'}#onhit:${w.name}`, key: w.name, name: w.name, desc: '', target: 'enemy', icon: w.fx },
+      ab: { id: `${attacker?.def.id ?? 'w'}#onhit:${w.name}`, key: w.name, name: w.name, desc: '', target: 'enemy', icon: 'onhit', fx: w.fx },
       ox: attacker?.x ?? v.x, oy: attacker?.y ?? v.y,
     });
   }
@@ -183,18 +213,18 @@ function lineHit(g: Game, e: Entity, w: WeaponDef, ang: number): void {
   const dy = dsin(ang);
   const ex = e.x + dx * len;
   const ey = e.y + dy * len;
-  g.events.push({ k: 'fire', id: e.id, tid: 0, fx: w.fx, x: e.x, y: e.y, tx: ex, ty: ey, owner: e.owner, air: false });
+  g.events.push({ k: 'fire', id: e.id, tid: 0, w, x: e.x, y: e.y, tx: ex, ty: ey, owner: e.owner, air: false });
   const mx = (e.x + ex) / 2;
   const my = (e.y + ey) / 2;
   const victims = [...g.unitsNear(mx, my, len / 2, g.tmp2), ...g.structuresNear(mx, my, len / 2, [])];
+  let looted = false;
   for (const v of victims) {
     if (!v.alive || v.inside || v.isResource || !(g.isEnemy(e.owner, v.owner) || v.id === e.target) || !canTarget(w, v)) continue;
     const along = Math.max(0, Math.min(len, (v.x - e.x) * dx + (v.y - e.y) * dy));
     const off = dist(e.x + dx * along, e.y + dy * along, v.x, v.y) - (v.isBuilding ? Math.min(v.tw, v.th) * TILE * 0.5 : v.r);
     if (off > w.line! * TILE) continue;
-    dealDamage(g, v, weaponDamage(g.players[e.owner], w, v) * e.mDmg, w.hits ?? 1, e, e.owner, false);
-    applyWeaponStatuses(g, e.owner, e, w, v);
-    g.events.push({ k: 'hit', fx: w.fx, x: v.x, y: v.y, tid: v.id, shield: v.shields > 0 });
+    strike(g, e.owner, w, v, e, e.mDmg, looted);
+    looted ||= v.isBuilding;
   }
 }
 
@@ -204,8 +234,9 @@ function coneHit(g: Game, e: Entity, w: WeaponDef, ang: number): void {
   const maxR = weaponRangePx(e, w, p) + e.r;
   const ex = e.x + dcos(ang) * maxR;
   const ey = e.y + dsin(ang) * maxR;
-  g.events.push({ k: 'fire', id: e.id, tid: 0, fx: w.fx, x: e.x, y: e.y, tx: ex, ty: ey, owner: e.owner, air: w.targets === 'air' });
+  g.events.push({ k: 'fire', id: e.id, tid: 0, w, x: e.x, y: e.y, tx: ex, ty: ey, owner: e.owner, air: w.targets === 'air' });
   const victims = [...g.unitsNear(e.x, e.y, maxR, g.tmp2), ...g.structuresNear(e.x, e.y, maxR, [])];
+  let looted = false;
   for (const v of victims) {
     if (v === e || !v.alive || v.inside || v.isResource || !canTarget(w, v)) continue;
     const enemy = g.isEnemy(e.owner, v.owner);
@@ -216,9 +247,8 @@ function coneHit(g: Game, e: Entity, w: WeaponDef, ang: number): void {
     const slack = datan2(v.r, dCenter);
     const diff = Math.abs(wrapAngle(datan2(v.y - e.y, v.x - e.x) - ang));
     if (diff > w.cone!.halfRad + slack) continue;
-    dealDamage(g, v, weaponDamage(p, w, v) * e.mDmg, w.hits ?? 1, e, e.owner, false);
-    applyWeaponStatuses(g, e.owner, e, w, v);
-    g.events.push({ k: 'hit', fx: w.fx, x: v.x, y: v.y, tid: v.id, shield: v.shields > 0 });
+    strike(g, e.owner, w, v, e, e.mDmg, looted);
+    looted ||= v.isBuilding;
   }
 }
 
@@ -242,7 +272,7 @@ function chainInstantBounce(g: Game, owner: number, w: WeaponDef, first: Entity,
       }
     }
     if (!next) break;
-    g.events.push({ k: 'fire', id: cur.id, tid: next.id, fx: w.fx, x: cur.x, y: cur.y, tx: next.x, ty: next.y, owner, air: next.air });
+    g.events.push({ k: 'fire', id: cur.id, tid: next.id, w, x: cur.x, y: cur.y, tx: next.x, ty: next.y, owner, air: next.air });
     applyHit(g, owner, w, next, attacker, next.x, next.y, mult);
     hit.push(next.id);
     cur = next;
@@ -252,15 +282,10 @@ function chainInstantBounce(g: Game, owner: number, w: WeaponDef, first: Entity,
 /** Apply a weapon hit on t at (ix,iy), including splash. */
 export function applyHit(g: Game, owner: number, w: WeaponDef, t: Entity | undefined, attacker: Entity | undefined, ix: number, iy: number, mult: number): void {
   const p = g.players[owner];
-  if (t && t.alive) {
-    const dmg = weaponDamage(p, w, t) * mult;
-    dealDamage(g, t, dmg, w.hits ?? 1, attacker, owner, false);
-    applyWeaponStatuses(g, owner, attacker, w, t);
-    g.events.push({ k: 'hit', fx: w.fx, x: t.x, y: t.y, tid: t.id, shield: t.shields > 0 });
-  }
+  if (t?.alive) strike(g, owner, w, t, attacker, mult);
   if (w.splash) {
     const maxR = w.splash.r[w.splash.r.length - 1] * TILE;
-    g.events.push({ k: 'splash', fx: w.fx, x: ix, y: iy, r: maxR });
+    g.events.push({ k: 'splash', w, x: ix, y: iy, r: maxR });
     const victims: Entity[] = [];
     for (const v of g.unitsNear(ix, iy, maxR, g.tmp2)) victims.push(v);
     for (const v of g.structuresNear(ix, iy, maxR, g.tmp2)) victims.push(v);
@@ -291,6 +316,7 @@ export function applyHit(g: Game, owner: number, w: WeaponDef, t: Entity | undef
       dealDamage(g, v, weaponDamage(p, w, v) * pct * mult, w.hits ?? 1, attacker, owner, false);
     }
   }
+  if ((w.splash || !t) && w.targets !== 'air' && !t?.air) g.hurtTrees(ix, iy, w.splash ? w.splash.r[w.splash.r.length - 1]! * TILE : 0, w.dmg * (w.hits ?? 1) * mult);
 }
 
 /**
@@ -302,6 +328,7 @@ export function dealDamage(g: Game, t: Entity, dmg: number, hits: number, attack
   const tp = g.players[t.owner];
   const armor = pure ? 0 : armorOf(t, tp);
   const sArmor = pure ? 0 : shieldArmorOf(t, tp);
+  const before = t.hp + t.shields;
   for (let h = 0; h < hits; h++) {
     let d = dmg;
     if (t.bubble > 0) {
@@ -324,6 +351,7 @@ export function dealDamage(g: Game, t: Entity, dmg: number, hits: number, attack
     }
   }
   t.lastHit = g.tick;
+  if (attacker?.mLeech && !pure && !t.isBuilding) attacker.hp = Math.min(maxHp(attacker, g.players[attacker.owner]), attacker.hp + (before - Math.max(0, t.hp) - t.shields) * attacker.mLeech);
   if (t.owner >= 0 && owner >= 0 && g.isEnemy(owner, t.owner)) {
     const tp2 = g.players[t.owner];
     if (g.tick - tp2.lastAttackAlert > ALERT_COOLDOWN) {

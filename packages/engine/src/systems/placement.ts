@@ -32,7 +32,7 @@ export function canPlace(g: Game, owner: number, defId: string, tx: number, ty: 
   let allComb = true;
   for (let y = ty; y < ty + h; y++) {
     for (let x = tx; x < tx + w; x++) {
-      if (!map.buildable(x, y)) return "Can't build there";
+      if (!g.buildable(x, y)) return "Can't build there";
       const i = y * map.w + x;
       if (!explored[i]) return 'Location not explored';
       // structures/resources occupying the tile

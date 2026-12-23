@@ -1,21 +1,23 @@
-// The Sea: ancient, elegant, high-tech sea life. Few but strong units with regenerating
-// shields; buildings grow themselves from a pearl inside a Pearl Beacon's field.
+// Fish: creatures of a cosmic ocean that swim between the stars. Few but strong units with
+// regenerating shields; buildings grow by themselves inside the light of a Little Star.
 import { b } from './ids.ts';
-import { archer, crab, minnow, shrimp } from './units/tier1.ts';
+import { archer, crab, minnow, pearl, shrimp } from './units/tier1.ts';
 import { eel, flyingfish, jelly, manta, octopus, puffer, siphonophore, torpedoRay } from './units/tier2.ts';
-import { hammerhead, oarfish, oyster, pearl, turtle, whale } from './units/tier3.ts';
+import { hammerhead, oarfish, oyster, turtle, whale } from './units/tier3.ts';
 import {
-  abyssForge, beacon, coralSpire, grotto, nacreForge, sanctum, skyreef, sonarPolyp, throne, tideArchive, vent,
+  abyssForge, beacon, coralSpire, grotto, leviathanSanctum, nacreForge, skyreef, sonarPolyp, throne, tideArchive, vent,
 } from './buildings.ts';
 import { research } from './research.ts';
 import { emblem } from './emblem.ts';
+import { FX } from './art.ts';
 
 export default b.race({
   id: 'fish',
   name: 'Fish',
-  desc: 'An ancient civilisation of the deep. Few, costly, long-lived creatures shielded by shimmering nacre; their reef-buildings grow themselves inside the light of pearl beacons.',
-  theme: 'ancient, elegant, high-tech sea life; shields, power fields, few but strong units',
+  desc: 'Creatures of a cosmic ocean, swimming between the stars. Few, costly and shielded, they build in the light of Little Stars and command the strongest flyer in the sky.',
+  theme: 'cosmic ocean, nebula skin, star dots, planet rings, comets, moons, crystal coral, floating rocks, a black hole',
   emblem,
+  fx: { hit: FX.star, cast: FX.nebula, death: FX.nebula },
   mechanics: { build: 'summon', production: 'queue', placement: 'field', sustain: 'shields' },
   worker: 'shrimp',
   townhall: 'throne',
@@ -27,7 +29,7 @@ export default b.race({
     throne, beacon, vent, grotto, skyreef,
     'abyss-forge': abyssForge,
     'tide-archive': tideArchive,
-    'leviathan-sanctum': sanctum,
+    'leviathan-sanctum': leviathanSanctum,
     'nacre-forge': nacreForge,
     'coral-spire': coralSpire,
     'sonar-polyp': sonarPolyp,

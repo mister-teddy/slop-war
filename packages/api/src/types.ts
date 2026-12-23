@@ -28,9 +28,11 @@ export type Footprint = 'small' | 'medium' | 'large';
 export interface RaceMechanics {
   /** How workers make buildings.
    *  'construct': the worker stays until the building is finished (can repair).
+   *  'crew': like 'construct', but up to 3 workers share a site; each one after the first adds 40 % speed.
    *  'summon': the worker starts it and is free immediately; it builds itself.
-   *  'morph': the worker is consumed and becomes the building. */
-  build: 'construct' | 'summon' | 'morph';
+   *  'morph': the worker is consumed and becomes the building.
+   *  What the worker gives up (its mining time, or itself) comes off the building's price. */
+  build: 'construct' | 'crew' | 'summon' | 'morph';
   /** How units are produced.
    *  'queue': buildings train units one after another from a queue.
    *  'eggs': the townhall lays eggs over time; any egg can hatch into any unlocked unit. */
@@ -45,6 +47,10 @@ export interface RaceMechanics {
    *  'shields': units and buildings may have regenerating shields.
    *  'regenerate': everything slowly heals over time. */
   sustain: 'repair' | 'shields' | 'regenerate';
+  /** How many heroes may be out at once (always one of each).
+   *  'tech' (default): one per tech level.
+   *  'free': all of them. */
+  heroes?: 'tech' | 'free';
 }
 
 // ---------------------------------------------------------------------------
@@ -82,11 +88,37 @@ export interface Weapon {
   onHit?: { status: Status; duration: number };
   /** Fires while moving without stopping to turn and plant. */
   fireWhileMoving?: boolean;
+  /** Minerals its owner gains for each attack that hits an enemy building. */
+  loot?: number;
   /** Drawn projectile; omitted = instant hit (beam, bite, bullet). */
   projectile?: { speed: number; look: ProjectileLook };
+  /** What its hits throw. Default: the race's `fx.hit`. */
+  fx?: Fx;
 }
 
-export type ProjectileLook = 'bullet' | 'shell' | 'spit' | 'feather' | 'bubble' | 'spike' | 'orb' | 'beam' | 'pea' | 'firepea';
+/** `shell`, `spit`, `stone`, `axe` and `firepot` fly in an arc; the others fly straight. */
+export type ProjectileLook =
+  | 'bullet' | 'shell' | 'spit' | 'feather' | 'bubble' | 'spike' | 'orb' | 'beam' | 'pea' | 'firepea'
+  | 'axe' | 'stone' | 'icicle' | 'leaf' | 'firepot' | 'spirit';
+
+/** What an effect is made of: it decides the particles, how they move, and the mark they leave. */
+export type FxMatter =
+  | 'sparks' | 'splinters' | 'goo' | 'petals' | 'leaves' | 'feathers' | 'stars'
+  | 'snow' | 'embers' | 'bones' | 'dust' | 'wax' | 'mist' | 'lightning' | 'pixels';
+export interface Fx {
+  matter: FxMatter;
+  color: Color;
+  /** Colour of its light. Default: `color`. */
+  glow?: Color;
+}
+/** A race's effects. A weapon, ability or aura with its own `fx` wins over these. */
+export interface RaceFx {
+  hit?: Fx;
+  cast?: Fx;
+  death?: Fx;
+  /** What its ground is made of (placement: 'ground'). */
+  ground?: Fx;
+}
 /** How a zone looks: a glowing field on the ground, or balls of lightning circling its centre (best on a zone that follows a unit). */
 export type ZoneLook = 'field' | 'sparks';
 
@@ -120,6 +152,10 @@ export interface Status {
   control?: boolean;
   /** Must attack the caster, ignoring orders. */
   taunt?: boolean;
+  /** Heals for this share of the damage it deals. */
+  leech?: number;
+  /** Extra energy per second. */
+  energy?: number;
 }
 
 export type Effect<U extends string = never> =
@@ -144,7 +180,8 @@ export type Effect<U extends string = never> =
   | { kind: 'projectile'; speed: number; look: ProjectileLook; effect: Effect<U> }
   | { kind: 'channel'; duration: number; every: number; effect: Effect<U>; /** Breaks if the target gets farther than this. */ leash?: number }
   | { kind: 'sequence'; effects: readonly Effect<U>[] }
-  | { kind: 'summon'; unit: U; count: number; duration?: number }
+  /** `uses: 'corpses'` raises fresh bodies within 4 tiles instead: one unit per body, up to `count`. */
+  | { kind: 'summon'; unit: U; count: number; duration?: number; uses?: 'corpses' }
   | { kind: 'pull'; distance: number }
   | { kind: 'push'; distance: number }
   | { kind: 'blink'; distance: number }
@@ -153,6 +190,9 @@ export type Effect<U extends string = never> =
   | { kind: 'mode'; to: string };
 
 export type AbilityTarget = 'self' | 'point' | 'unit' | 'ally' | 'enemy';
+
+/** The hero levels that open something new. Effects follow the tiers: level 1 like tier 1, 3 like tier 2, 5 like tier 3. */
+export type HeroStep = 1 | 3 | 5;
 
 export interface Ability<U extends string = never, R extends string = never> {
   name: string;
@@ -169,17 +209,25 @@ export interface Ability<U extends string = never, R extends string = never> {
   effect: Effect<U>;
   /** Research that unlocks this ability. */
   research?: R;
+  /** Hero level that opens it (heroes only). Default 1. */
+  level?: HeroStep;
   /** Cast automatically when useful (heals, auras). */
   autocast?: boolean;
+  /** What its cast, zone and hits are made of. Default: the race's `fx.cast`. */
+  fx?: Fx;
 }
 
-/** Continuous status aura emitted around a unit or defense/utility building. */
+/** Continuous status aura emitted around a unit or defense/utility building. Several sources of the same aura count once. */
 export interface Aura {
   /** Radius in tiles. */
   radius: number;
   affects: 'allies' | 'enemies' | 'all';
   status: Status;
   only?: Ability['only'];
+  /** Hero level that opens it (heroes only). Default 1. */
+  level?: HeroStep;
+  /** What it is made of. Default: the race's `fx.cast`. */
+  fx?: Fx;
 }
 
 /** An alternate stat block the unit switches to with a `mode` effect (siege, burrow, land...).
@@ -246,9 +294,12 @@ export interface Keyframe {
   /** Degrees. */
   rotate?: number;
   scale?: number;
+  /** Squash and stretch: 1.2 is taller and thinner, 0.8 is flat and wide. */
+  stretch?: number;
   /** Opacity multiplier 0..1. */
   alpha?: number;
 }
+/** Motion eases smoothly through its keys; two keys alone move at an even pace. */
 export interface Track {
   part: string;
   /** Seconds per loop (for 'death', total duration of this track). */
@@ -351,10 +402,19 @@ export interface UnitDef<U extends string = string, B extends string = string, R
   modes?: Readonly<Record<string, Mode>>;
   /** Effect triggered at the unit's position when it dies. */
   onDeath?: Effect<U>;
-  /** Can't be targeted, damaged or affected. Summon-only units with a `duration` (e.g. a steerable blast whose `onDeath` fires when its time runs out). */
+  /** Can't be targeted, damaged or affected. Either a summon with a `duration` (e.g. a steerable blast whose `onDeath` fires when its
+   * time runs out), or a flyer that only watches: no weapons, abilities, modes, aura, hangar or cargo. */
   invulnerable?: boolean;
   /** Continuous status aura around this unit. */
   aura?: Aura;
+  /** Gains levels 1 to 6 from enemies that die near it: +10 % health and damage a level, and what `level` opens.
+   * One of each at a time, 1 hero per tech level (see `RaceMechanics.heroes`). A fallen hero is trained again for 60 % of the price and keeps its level.
+   * Heroes slowly heal by themselves. */
+  hero?: boolean;
+  /** Status it has while it is night (maps with a day and night cycle). Priced at half. */
+  night?: Status;
+  /** Its back is open: weapons that hit it from the rear third deal this much more (0.5 = +50 %). Lowers its price. */
+  openBack?: number;
   /** Transport capacity in slots (small 1, medium 2, large 4). */
   cargo?: number;
   /** Carrier: grows up to `max` drones of the summon-only air unit `unit`, one every `build` seconds, for free.
@@ -406,6 +466,9 @@ export interface BuildingDef<U extends string = string, B extends string = strin
   field?: number;
   /** Radius of the race's ground this building spreads (placement: 'ground'). */
   spread?: number;
+  /** The unit it becomes when it pulls up its roots, to walk and root again anywhere it fits. That unit has no
+   * `from`, uses 0 supply and may be worth at most 1.25 times the building's cost. */
+  uproot?: U;
   /** Share of a defense building's price paid in gas (role 'defense' only). Default 'none'. */
   gas?: GasShare;
   art: Picture;
@@ -436,6 +499,8 @@ export interface RaceDef<U extends string = string, B extends string = string, R
   theme: string;
   /** The race's flag, drawn wherever the race is named (radius-1 space, centred). */
   emblem: Picture;
+  /** Default look of its hits, casts, deaths and ground. */
+  fx?: RaceFx;
   mechanics: RaceMechanics;
   worker: U;
   townhall: B;

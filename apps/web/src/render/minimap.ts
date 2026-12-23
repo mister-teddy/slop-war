@@ -1,7 +1,9 @@
-import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
+import { TILE, teamColors } from '@slopwar/engine/constants.ts';
+import { raceFxOf } from '@slopwar/engine/data/index.ts';
 import type { Game } from '@slopwar/engine/game.ts';
+import { Scout } from '@slopwar/engine/scout.ts';
 import type { Camera } from './camera.ts';
-import type { TerrainRenderer } from './terrain.ts';
+import { clearTree, minimapImage } from './terrain.ts';
 
 export interface Ping {
   x: number;
@@ -21,14 +23,16 @@ export class Minimap {
   private worldW = 1;
   private worldH = 1;
   private fogVer = -1;
+  private scout = new Scout(-1);
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
   }
 
-  setGame(g: Game, terrain: TerrainRenderer): void {
-    this.base = terrain.minimapImage(2);
+  setGame(g: Game, player: number): void {
+    this.scout = new Scout(g.players[player]?.team ?? -1);
+    this.base = minimapImage(g.map);
     this.worldW = g.map.w * TILE;
     this.worldH = g.map.h * TILE;
     this.fog.width = g.map.w;
@@ -70,15 +74,23 @@ export class Minimap {
     ctx.translate(offX, offY);
     ctx.scale(s, s);
     ctx.imageSmoothingEnabled = true;
-    if (this.base) ctx.drawImage(this.base, 0, 0, this.worldW, this.worldH);
+    if (this.base) {
+      for (const i of this.scout.fallen(g)) clearTree(this.base, g.map, i);
+      ctx.drawImage(this.base, 0, 0, this.worldW, this.worldH);
+    }
     // comb
     const cr = g.comb;
-    ctx.fillStyle = 'rgba(205,145,40,0.75)';
+    const grounds = cr.races.map((r) => raceFxOf(r).ground.color);
+    ctx.globalAlpha = 0.75;
     for (let ty = 0; ty < cr.h; ty++) {
       for (let tx = 0; tx < cr.w; tx++) {
-        if (cr.grid[ty * cr.w + tx] && (team < 0 || g.vision.explored[team][ty * cr.w + tx])) ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+        const i = ty * cr.w + tx;
+        if (!cr.grid[i] || (team >= 0 && !g.vision.explored[team][i])) continue;
+        ctx.fillStyle = grounds[cr.look[i]!]!;
+        ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
       }
     }
+    ctx.globalAlpha = 1;
     const minDot = 2.2 / s;
     for (const e of g.entities) {
       if (!e.alive || e.inside || e.def.kind === 'cub') continue;
@@ -98,7 +110,7 @@ export class Minimap {
         ctx.fillRect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
         continue;
       }
-      const col = e.owner === player ? '#3dff5a' : (TEAM_COLORS[g.players[e.owner]?.color ?? 0] ?? TEAM_COLORS[0]).main;
+      const col = e.owner === player ? '#3dff5a' : teamColors(g.players[e.owner]!.color).main;
       ctx.fillStyle = col;
       if (e.isBuilding) {
         ctx.fillRect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
@@ -120,6 +132,29 @@ export class Minimap {
         fctx.putImageData(img, 0, 0);
       }
       ctx.drawImage(this.fog, 0, 0, this.worldW, this.worldH);
+    }
+    // camps not yet seen empty
+    this.scout.checkCamps(g);
+    g.map.camps.forEach((c, i) => {
+      if (this.scout.cleared.has(i)) return;
+      const r = { small: 2.6, medium: 3.4, large: 4.4 }[c.size] / s;
+      ctx.fillStyle = teamColors(-1).light;
+      ctx.strokeStyle = '#1a140a';
+      ctx.lineWidth = 1 / s;
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) ctx.lineTo(c.x * TILE + Math.cos((k * Math.PI) / 2) * r, c.y * TILE + Math.sin((k * Math.PI) / 2) * r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+    for (const b of g.beacons) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 3.6 / s, 0, Math.PI * 2);
+      ctx.fillStyle = b.owner < 0 ? '#1a1420' : teamColors(g.players[b.owner]!.color).main;
+      ctx.fill();
+      ctx.strokeStyle = '#fff6e4';
+      ctx.lineWidth = 1.4 / s;
+      ctx.stroke();
     }
     // camera rect
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';

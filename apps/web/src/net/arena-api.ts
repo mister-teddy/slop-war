@@ -4,11 +4,12 @@
 import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
-import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
+import { MAPS } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
 import { BOT_COLORS, HOUSE_OWNER, START_ELO, catalogRef, formatRef, type BotCatalogEntry, type BotColor } from '@slopwar/api';
-import { houseBots, setPublishedBots, startGame } from './content.ts';
-import { TranscriptRecorder, makeReplay, matchSeed, parseReplay, type MatchKind, type QueuedMatch, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
+import { BUILD } from './builds.ts';
+import { houseBots, setPublishedBots } from './content.ts';
+import { REPLAY_VERSION, matchSeed, parseReplay, type MatchKind, type QueuedMatch, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
 
 const AUTH_KEY = 'slop-war:auth';
 const PENDING_KEY = 'slop-war:pending-takeover';
@@ -513,20 +514,17 @@ function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
   };
 }
 
-/** Plays a ranked match here as the daily job will: seeded from its id, so this is the result History gets. */
-export async function playRanked(id: string, map: string, players: PlayerSetup[], gameVersion: string, onProgress: (fraction: number) => void): Promise<ReplayFile> {
-  const maxTicks = MATCH_MINUTES * 60 * TICK_RATE;
-  const g = await startGame({ map: loadMap(map), players, seed: matchSeed(id) });
-  const rec = new TranscriptRecorder();
-  while (g.tick < maxTicks && !g.over) {
-    const end = Math.min(maxTicks, g.tick + 240);
-    while (g.tick < end && !g.over) {
-      g.step([]);
-      rec.observe(g);
-    }
-    onProgress(g.over ? 1 : g.tick / maxTicks);
-    await new Promise<void>((r) => setTimeout(r, 0));
-  }
-  for (const b of g.bots) b.driver.dispose();
-  return makeReplay(g, g.setups, [], gameVersion, { meta: { matchId: id, turningPointTick: rec.turningPointTick(g.tick), summary: rec.summary(g) }, milestones: rec.milestones });
-}
+/** A ranked match nobody has played yet, as a replay of its longest length. Seeded from its id, so watching it shows the result History gets. */
+export const rankedReplay = (id: string, map: string, players: PlayerSetup[]): ReplayFile => ({
+  format: 'slop-wars-replay',
+  version: REPLAY_VERSION,
+  gameVersion: BUILD,
+  date: new Date().toISOString(),
+  map,
+  seed: matchSeed(id),
+  players,
+  log: [],
+  ticks: MATCH_MINUTES * 60 * TICK_RATE,
+  winners: [],
+  meta: { matchId: id },
+});
