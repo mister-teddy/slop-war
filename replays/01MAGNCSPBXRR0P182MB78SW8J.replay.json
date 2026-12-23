@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:31:00.905Z",
+  "map": "red-idol-pass",
+  "seed": 1693952932,
+  "players": [
+    {
+      "bot": "copper-moth/timber-blitz@2",
+      "color": 1,
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@3",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 14951,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPBXRR0P182MB78SW8J",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 17,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "monsters",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 426455147,
+    "turningPointTick": 14345,
+    "summary": "Captain won in 12:27. Turning point at 9:45: Timber Blitz lost a Grand Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 2008,
+      "time": 100,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Bunkhouse",
+      "x": 656,
+      "y": 1328
+    },
+    {
+      "tick": 2526,
+      "time": 126,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Workshop",
+      "x": 688,
+      "y": 1456
+    },
+    {
+      "tick": 3346,
+      "time": 167,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Armory",
+      "x": 688,
+      "y": 1584
+    },
+    {
+      "tick": 4433,
+      "time": 221,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Steamworks",
+      "x": 592,
+      "y": 1168
+    },
+    {
+      "tick": 4696,
+      "time": 234,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Broken Quarter)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 7170,
+      "time": 358,
+      "kind": "expand",
+      "player": 0,
+      "text": "Timber Blitz expanded (Grand Lodge)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 7236,
+      "time": 361,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~520 value",
+      "x": 2440.07695891578,
+      "y": 1400.4292310301307
+    },
+    {
+      "tick": 7936,
+      "time": 396,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Timber Blitz lost ~328 value",
+      "x": 835.0905807039753,
+      "y": 1414.2696204835584
+    },
+    {
+      "tick": 9102,
+      "time": 455,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to Demolition Site",
+      "x": 4208,
+      "y": 1872
+    },
+    {
+      "tick": 10566,
+      "time": 528,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Timber Blitz lost ~288 value",
+      "x": 1350.422045239015,
+      "y": 960.86424730432
+    },
+    {
+      "tick": 11397,
+      "time": 569,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~208 value",
+      "x": 928.9624801996672,
+      "y": 479.0055893305414
+    },
+    {
+      "tick": 11712,
+      "time": 585,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Timber Blitz lost a Grand Lodge",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 12097,
+      "time": 604,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~435 value",
+      "x": 928.5686688890057,
+      "y": 1295.9315211681549
+    },
+    {
+      "tick": 13185,
+      "time": 659,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~355 value",
+      "x": 707.3845503500412,
+      "y": 1429.6795845889867
+    },
+    {
+      "tick": 13885,
+      "time": 694,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Timber Blitz lost ~535 value",
+      "x": 605.2399652730592,
+      "y": 1485.1048844605707
+    },
+    {
+      "tick": 14428,
+      "time": 721,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Beached Hull)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 14585,
+      "time": 729,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Timber Blitz lost ~1325 value",
+      "x": 314.9042621254417,
+      "y": 1442.2354333286978
+    },
+    {
+      "tick": 14654,
+      "time": 732,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Timber Blitz lost a Grand Lodge",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 14951,
+      "time": 747,
+      "kind": "gg",
+      "player": 0,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

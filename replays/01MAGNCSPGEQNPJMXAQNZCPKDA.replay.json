@@ -1,0 +1,294 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:32:25.188Z",
+  "map": "four-shrines",
+  "seed": 238743019,
+  "players": [
+    {
+      "bot": "amber-wren/sky-talon@3",
+      "color": 1,
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 0,
+      "name": "Cadet",
+      "race": "nocturnals",
+      "raceRef": "mister-teddy/nocturnals@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 19971,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPGEQNPJMXAQNZCPKDA",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 370,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet",
+        "race": "nocturnals",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 61,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3544683093,
+    "turningPointTick": 13090,
+    "summary": "Cadet won in 16:38. Turning point at 3:28: Sky Talon lost a Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 3792,
+      "time": 189,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 432,
+      "y": 4432
+    },
+    {
+      "tick": 4165,
+      "time": 208,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 464,
+      "y": 3408
+    },
+    {
+      "tick": 4431,
+      "time": 221,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 368,
+      "y": 4080
+    },
+    {
+      "tick": 4776,
+      "time": 238,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Moon Mausoleum)",
+      "x": 432,
+      "y": 432
+    },
+    {
+      "tick": 5564,
+      "time": 278,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 720,
+      "y": 4592
+    },
+    {
+      "tick": 6037,
+      "time": 301,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet teched to Moth Parlour",
+      "x": 720,
+      "y": 240
+    },
+    {
+      "tick": 7563,
+      "time": 378,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~430 value",
+      "x": 589.7820101826253,
+      "y": 1124.5698306713962
+    },
+    {
+      "tick": 8793,
+      "time": 439,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~380 value",
+      "x": 487.6259059493186,
+      "y": 1054.6861623236198
+    },
+    {
+      "tick": 9428,
+      "time": 471,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 432,
+      "y": 4432
+    },
+    {
+      "tick": 10415,
+      "time": 520,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~288 value",
+      "x": 1390.9700130585427,
+      "y": 1783.0524371232782
+    },
+    {
+      "tick": 11115,
+      "time": 555,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~800 value",
+      "x": 2074.6532134528675,
+      "y": 1784.0334655851743
+    },
+    {
+      "tick": 11930,
+      "time": 596,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~505 value",
+      "x": 1801.5587291615263,
+      "y": 1641.9848198666868
+    },
+    {
+      "tick": 12022,
+      "time": 601,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Old Crypt)",
+      "x": 1456,
+      "y": 464
+    },
+    {
+      "tick": 12232,
+      "time": 611,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet lost a Old Crypt",
+      "x": 1456,
+      "y": 464
+    },
+    {
+      "tick": 12630,
+      "time": 631,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~643 value",
+      "x": 579.9658290802109,
+      "y": 555.6406690814193
+    },
+    {
+      "tick": 13136,
+      "time": 656,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Midnight Court)",
+      "x": 432,
+      "y": 432
+    },
+    {
+      "tick": 13330,
+      "time": 666,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~610 value",
+      "x": 505.1933007036468,
+      "y": 731.9518142958356
+    },
+    {
+      "tick": 15161,
+      "time": 758,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~358 value",
+      "x": 423.7442938419413,
+      "y": 738.8090025125506
+    },
+    {
+      "tick": 15926,
+      "time": 796,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~475 value",
+      "x": 378.70015106833193,
+      "y": 422.77038989722473
+    },
+    {
+      "tick": 16626,
+      "time": 831,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~840 value",
+      "x": 547.207619978851,
+      "y": 600.5160081143981
+    },
+    {
+      "tick": 17697,
+      "time": 884,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet lost a Midnight Court",
+      "x": 432,
+      "y": 432
+    },
+    {
+      "tick": 18071,
+      "time": 903,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~358 value",
+      "x": 655.2375124741623,
+      "y": 3295.3082337808737
+    },
+    {
+      "tick": 18771,
+      "time": 938,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~633 value",
+      "x": 735.2766663495978,
+      "y": 3701.612160267403
+    },
+    {
+      "tick": 19471,
+      "time": 973,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~758 value",
+      "x": 487.64223615026475,
+      "y": 4183.073594520526
+    },
+    {
+      "tick": 19589,
+      "time": 979,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 432,
+      "y": 4432
+    },
+    {
+      "tick": 19971,
+      "time": 998,
+      "kind": "gg",
+      "player": 0,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:26:54.060Z",
+  "map": "skyreef-drift",
+  "seed": 203332266,
+  "players": [
+    {
+      "bot": "amber-wren/sky-talon@3",
+      "color": 1,
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 11601,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGN4G82T1JNHJ0YVJZSC1X7",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 220,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "druids",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 22,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1087037929,
+    "turningPointTick": 8890,
+    "summary": "Sky Talon won in 9:40. Turning point at 6:29: Captain lost a Old Hollow."
+  },
+  "milestones": [
+    {
+      "tick": 2723,
+      "time": 136,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Old Hollow)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 3628,
+      "time": 181,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 4235,
+      "time": 211,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 1040,
+      "y": 1616
+    },
+    {
+      "tick": 4276,
+      "time": 213,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Moon Hollow)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 4593,
+      "time": 229,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 656,
+      "y": 1456
+    },
+    {
+      "tick": 5294,
+      "time": 264,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to Rune Ring",
+      "x": 3792,
+      "y": 1584
+    },
+    {
+      "tick": 7790,
+      "time": 389,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Old Hollow",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 7968,
+      "time": 398,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~430 value",
+      "x": 3834.0028777781026,
+      "y": 1708.4310374306197
+    },
+    {
+      "tick": 8576,
+      "time": 428,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Star Hollow)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 8668,
+      "time": 433,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~755 value",
+      "x": 4024.26130876701,
+      "y": 1773.2717036248077
+    },
+    {
+      "tick": 9130,
+      "time": 456,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Star Hollow",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 9643,
+      "time": 482,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Old Hollow",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 10356,
+      "time": 517,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Moon Hollow)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 10716,
+      "time": 535,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 10945,
+      "time": 547,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Old Hollow",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 11227,
+      "time": 561,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~510 value",
+      "x": 3952.1934656255066,
+      "y": 1116.477245622486
+    },
+    {
+      "tick": 11466,
+      "time": 573,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Moon Hollow",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 11601,
+      "time": 580,
+      "kind": "gg",
+      "player": 1,
+      "text": "Captain was defeated"
+    }
+  ]
+}

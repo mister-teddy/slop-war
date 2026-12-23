@@ -1,0 +1,285 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:28:15.699Z",
+  "map": "frozen-ferry",
+  "seed": 1116118678,
+  "players": [
+    {
+      "bot": "moss-badger/moss-vanguard@2",
+      "color": 1,
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 0,
+      "name": "Cadet",
+      "race": "polar",
+      "raceRef": "mister-teddy/polar@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 18101,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8MEGJDRC7MGJABSGWE",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 7299,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet",
+        "race": "polar",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3121845889,
+    "turningPointTick": 11199,
+    "summary": "Cadet won in 15:05. Turning point at 8:59: Moss Vanguard lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3852,
+      "time": 192,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 4336,
+      "time": 216,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Great Hearth)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 4682,
+      "time": 234,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 5731,
+      "time": 286,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet teched to Sled Works",
+      "x": 560,
+      "y": 1840
+    },
+    {
+      "tick": 8812,
+      "time": 440,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 9618,
+      "time": 480,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 10039,
+      "time": 501,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~495 value",
+      "x": 1192.5493756818405,
+      "y": 1529.0656343078533
+    },
+    {
+      "tick": 10739,
+      "time": 536,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~560 value",
+      "x": 2573.3797266304746,
+      "y": 1338.3791953555228
+    },
+    {
+      "tick": 10780,
+      "time": 539,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 11439,
+      "time": 571,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~1610 value",
+      "x": 3307.456231280813,
+      "y": 1618.2219207586272
+    },
+    {
+      "tick": 12102,
+      "time": 605,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 12139,
+      "time": 606,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~485 value",
+      "x": 3282.444334349011,
+      "y": 1404.6544839167516
+    },
+    {
+      "tick": 12154,
+      "time": 607,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Hearth Hall)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 12839,
+      "time": 641,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~640 value",
+      "x": 2208.2661142643196,
+      "y": 1516.4200525305064
+    },
+    {
+      "tick": 12972,
+      "time": 648,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Hearth Hall)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 14251,
+      "time": 712,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Hearth Hall)",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 15278,
+      "time": 763,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 15390,
+      "time": 769,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 3369.075031912567,
+      "y": 330.5019291759886
+    },
+    {
+      "tick": 16090,
+      "time": 804,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~450 value",
+      "x": 3630.41868017654,
+      "y": 1288.5939436336553
+    },
+    {
+      "tick": 16456,
+      "time": 822,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Aurora Court)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 16790,
+      "time": 839,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~1880 value",
+      "x": 3632.762181094291,
+      "y": 1542.6128632122281
+    },
+    {
+      "tick": 17346,
+      "time": 867,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 17490,
+      "time": 874,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~1450 value",
+      "x": 4003.7606791990706,
+      "y": 1560.1387326432134
+    },
+    {
+      "tick": 18098,
+      "time": 904,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 18101,
+      "time": 905,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

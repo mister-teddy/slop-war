@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:31:58.657Z",
+  "map": "moonlit-moor",
+  "seed": 1348656821,
+  "players": [
+    {
+      "bot": "cobalt-lynx/reef-surge@2",
+      "color": 1,
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "nocturnals",
+      "raceRef": "mister-teddy/nocturnals@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 14111,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPFYZFPKCTX6DJS8K6W",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "nocturnals",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1126992845,
+    "turningPointTick": 12846,
+    "summary": "Captain won in 11:45. Turning point at 9:07: Reef Surge lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1858,
+      "time": 92,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 3888,
+      "y": 656
+    },
+    {
+      "tick": 3457,
+      "time": 172,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 3856,
+      "y": 368
+    },
+    {
+      "tick": 3616,
+      "time": 180,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 4256,
+      "y": 608
+    },
+    {
+      "tick": 4516,
+      "time": 225,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Moon Mausoleum)",
+      "x": 4176,
+      "y": 4176
+    },
+    {
+      "tick": 5779,
+      "time": 288,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 4208,
+      "y": 752
+    },
+    {
+      "tick": 6119,
+      "time": 305,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to Moth Parlour",
+      "x": 4368,
+      "y": 3888
+    },
+    {
+      "tick": 7176,
+      "time": 358,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2800,
+      "y": 1360
+    },
+    {
+      "tick": 10830,
+      "time": 541,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 3856,
+      "y": 208
+    },
+    {
+      "tick": 10926,
+      "time": 546,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 4240,
+      "y": 1552
+    },
+    {
+      "tick": 10959,
+      "time": 547,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 4240,
+      "y": 1552
+    },
+    {
+      "tick": 11076,
+      "time": 553,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2800,
+      "y": 1360
+    },
+    {
+      "tick": 11686,
+      "time": 584,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~360 value",
+      "x": 2277.948679664158,
+      "y": 1581.2313210428233
+    },
+    {
+      "tick": 12199,
+      "time": 609,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 4496,
+      "y": 720
+    },
+    {
+      "tick": 12386,
+      "time": 619,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1100 value",
+      "x": 3337.4352048526534,
+      "y": 1345.5765220224193
+    },
+    {
+      "tick": 13086,
+      "time": 654,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1585 value",
+      "x": 3956.5423852700565,
+      "y": 536.6567837958979
+    },
+    {
+      "tick": 13122,
+      "time": 656,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 4176,
+      "y": 432
+    },
+    {
+      "tick": 13736,
+      "time": 686,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Midnight Court)",
+      "x": 4176,
+      "y": 4176
+    },
+    {
+      "tick": 13786,
+      "time": 689,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~700 value",
+      "x": 4047.2919138448883,
+      "y": 847.2181660246096
+    },
+    {
+      "tick": 14111,
+      "time": 705,
+      "kind": "gg",
+      "player": 0,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:26:40.938Z",
+  "map": "mistwood",
+  "seed": 1665228269,
+  "players": [
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 1,
+      "name": "Captain",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@1",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/mass-disruptor@5",
+      "color": 0,
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@4",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "01MAGDBAP8QTW0RN4ZHHP8BJW7",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain",
+        "race": "mecha",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 73,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@5",
+        "botHash": "dd4c9c54ee336f4f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3781662571,
+    "turningPointTick": 11326,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 2415,
+      "time": 120,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 3536,
+      "y": 3312
+    },
+    {
+      "tick": 3632,
+      "time": 181,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 3216,
+      "y": 3536
+    },
+    {
+      "tick": 4162,
+      "time": 208,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Mouse Hole)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 4806,
+      "time": 240,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 5477,
+      "time": 273,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 3216,
+      "y": 3696
+    },
+    {
+      "tick": 5800,
+      "time": 290,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Machine Hall)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 5869,
+      "time": 293,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 3824,
+      "y": 3216
+    },
+    {
+      "tick": 7642,
+      "time": 382,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Mouse Hole)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 7703,
+      "time": 385,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 3280,
+      "y": 3920
+    },
+    {
+      "tick": 9238,
+      "time": 461,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 9560,
+      "time": 478,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Mission Control)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10866,
+      "time": 543,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~523 value",
+      "x": 2717.202671489254,
+      "y": 3422.169811220104
+    },
+    {
+      "tick": 11566,
+      "time": 578,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~2250 value",
+      "x": 2473.1312328583494,
+      "y": 3595.483647801905
+    },
+    {
+      "tick": 11918,
+      "time": 595,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 12266,
+      "time": 613,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1900 value",
+      "x": 2309.570334277201,
+      "y": 3544.101195212629
+    },
+    {
+      "tick": 12642,
+      "time": 632,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Mouse Hole)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 12966,
+      "time": 648,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1140 value",
+      "x": 2638.8477479803446,
+      "y": 3445.8840991009783
+    },
+    {
+      "tick": 13357,
+      "time": 667,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 3632,
+      "y": 2480
+    },
+    {
+      "tick": 13666,
+      "time": 683,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1490 value",
+      "x": 2023.8843771548975,
+      "y": 2312.1974448920637
+    },
+    {
+      "tick": 14410,
+      "time": 720,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~710 value",
+      "x": 2608.23613744301,
+      "y": 3450.623376809102
+    },
+    {
+      "tick": 15110,
+      "time": 755,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1490 value",
+      "x": 2249.6012259310473,
+      "y": 3260.372026011354
+    },
+    {
+      "tick": 15810,
+      "time": 790,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1700 value",
+      "x": 1766.5406401992927,
+      "y": 3623.8659732911915
+    },
+    {
+      "tick": 16198,
+      "time": 809,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 16510,
+      "time": 825,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~800 value",
+      "x": 1562.3462402615544,
+      "y": 3636.2041078037964
+    },
+    {
+      "tick": 16899,
+      "time": 844,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Mouse Hole)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 17210,
+      "time": 860,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1110 value",
+      "x": 1203.2228238856273,
+      "y": 2266.864122881358
+    },
+    {
+      "tick": 17910,
+      "time": 895,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1480 value",
+      "x": 1668.6196406108832,
+      "y": 2033.1924026440322
+    },
+    {
+      "tick": 18610,
+      "time": 930,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1630 value",
+      "x": 998.0619956528814,
+      "y": 1860.4739026314037
+    },
+    {
+      "tick": 19310,
+      "time": 965,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1370 value",
+      "x": 1807.922054765413,
+      "y": 2482.3142602684543
+    },
+    {
+      "tick": 19777,
+      "time": 988,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 20022,
+      "time": 1001,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~660 value",
+      "x": 2592.0072731842447,
+      "y": 2924.263322591589
+    },
+    {
+      "tick": 20722,
+      "time": 1036,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1250 value",
+      "x": 2350.308030074406,
+      "y": 3340.200794871949
+    },
+    {
+      "tick": 21422,
+      "time": 1071,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~850 value",
+      "x": 2702.5491592088556,
+      "y": 3500.081885126418
+    },
+    {
+      "tick": 21954,
+      "time": 1097,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 3472,
+      "y": 3024
+    },
+    {
+      "tick": 22122,
+      "time": 1106,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1230 value",
+      "x": 2874.4979778678135,
+      "y": 3345.5649600330507
+    },
+    {
+      "tick": 22822,
+      "time": 1141,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1860 value",
+      "x": 3037.7761777505584,
+      "y": 3215.543232256554
+    },
+    {
+      "tick": 23522,
+      "time": 1176,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1275 value",
+      "x": 3585.500578515245,
+      "y": 2878.445851534165
+    }
+  ]
+}

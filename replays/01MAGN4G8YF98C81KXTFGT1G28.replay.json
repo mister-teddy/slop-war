@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:30:03.638Z",
+  "map": "frozen-ferry",
+  "seed": 595739473,
+  "players": [
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 1,
+      "name": "Commander",
+      "race": "glitches",
+      "raceRef": "mister-teddy/glitches@2",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 0,
+      "name": "Commander",
+      "race": "polar",
+      "raceRef": "mister-teddy/polar@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 12041,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8YF98C81KXTFGT1G28",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander",
+        "race": "glitches",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander",
+        "race": "polar",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1794277899,
+    "turningPointTick": 7558,
+    "summary": "Commander won in 10:02. Turning point at 8:37: Commander lost a Home (final)."
+  },
+  "milestones": [
+    {
+      "tick": 4084,
+      "time": 204,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Great Hearth)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 4100,
+      "time": 205,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Home (2))",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 5948,
+      "time": 297,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander teched to Sled Works",
+      "x": 3792,
+      "y": 1808
+    },
+    {
+      "tick": 6398,
+      "time": 319,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~415 value",
+      "x": 2160.9369611066295,
+      "y": 1501.9230138199696
+    },
+    {
+      "tick": 7098,
+      "time": 354,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~500 value",
+      "x": 2100.350842361452,
+      "y": 1677.5013073502482
+    },
+    {
+      "tick": 7798,
+      "time": 389,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~1183 value",
+      "x": 2727.218775042675,
+      "y": 1701.3675898456443
+    },
+    {
+      "tick": 8252,
+      "time": 412,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Home (final))",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 8498,
+      "time": 424,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~375 value",
+      "x": 830.6653175218271,
+      "y": 1395.5444327205294
+    },
+    {
+      "tick": 8612,
+      "time": 430,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Aurora Court)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 8694,
+      "time": 434,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Hearth Hall)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 8782,
+      "time": 439,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Home)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 9198,
+      "time": 459,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~338 value",
+      "x": 711.2487966051173,
+      "y": 1495.874565982842
+    },
+    {
+      "tick": 9614,
+      "time": 480,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Home)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 9734,
+      "time": 486,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Hearth Hall)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 9898,
+      "time": 494,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~470 value",
+      "x": 581.9347777407158,
+      "y": 1429.8529846214308
+    },
+    {
+      "tick": 10352,
+      "time": 517,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander lost a Home (final)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 10601,
+      "time": 530,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~508 value",
+      "x": 639.0524980212601,
+      "y": 1608.0327204888913
+    },
+    {
+      "tick": 11337,
+      "time": 566,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander lost a Home",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 11352,
+      "time": 567,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~500 value",
+      "x": 901.2609831667639,
+      "y": 2672.0326493380608
+    },
+    {
+      "tick": 12037,
+      "time": 601,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Commander lost a Home",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 12041,
+      "time": 602,
+      "kind": "gg",
+      "player": 0,
+      "text": "Commander was defeated"
+    }
+  ]
+}

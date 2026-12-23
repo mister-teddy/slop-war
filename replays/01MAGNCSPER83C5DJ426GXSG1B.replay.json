@@ -1,0 +1,294 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:31:39.547Z",
+  "map": "moonlit-moor",
+  "seed": 38900114,
+  "players": [
+    {
+      "bot": "iron-beagle/forge-pack@1",
+      "color": 1,
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@3",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 0,
+      "name": "Cadet",
+      "race": "nocturnals",
+      "raceRef": "mister-teddy/nocturnals@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 18431,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPER83C5DJ426GXSG1B",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet",
+        "race": "nocturnals",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4104527481,
+    "turningPointTick": 11554,
+    "summary": "Cadet won in 15:21. Turning point at 11:33: Cadet lost a Old Crypt."
+  },
+  "milestones": [
+    {
+      "tick": 1833,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Bunkhouse",
+      "x": 3984,
+      "y": 368
+    },
+    {
+      "tick": 2382,
+      "time": 119,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Workshop",
+      "x": 3888,
+      "y": 144
+    },
+    {
+      "tick": 2770,
+      "time": 138,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Steamworks",
+      "x": 4208,
+      "y": 656
+    },
+    {
+      "tick": 4776,
+      "time": 238,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Moon Mausoleum)",
+      "x": 4176,
+      "y": 4176
+    },
+    {
+      "tick": 5425,
+      "time": 271,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Armory",
+      "x": 4208,
+      "y": 112
+    },
+    {
+      "tick": 6123,
+      "time": 306,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet teched to Moth Parlour",
+      "x": 3792,
+      "y": 4048
+    },
+    {
+      "tick": 7145,
+      "time": 357,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~495 value",
+      "x": 2518.920769535942,
+      "y": 1662.706587555709
+    },
+    {
+      "tick": 7845,
+      "time": 392,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~815 value",
+      "x": 3503.494019640409,
+      "y": 3370.0832713060636
+    },
+    {
+      "tick": 8545,
+      "time": 427,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~893 value",
+      "x": 3548.2159552397316,
+      "y": 3458.674967395291
+    },
+    {
+      "tick": 10394,
+      "time": 519,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~325 value",
+      "x": 2750.607490676872,
+      "y": 2741.94555976366
+    },
+    {
+      "tick": 11094,
+      "time": 554,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~595 value",
+      "x": 3565.5983919545793,
+      "y": 3593.204725233128
+    },
+    {
+      "tick": 11794,
+      "time": 589,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~1495 value",
+      "x": 3976.4663923273188,
+      "y": 3830.0933909184723
+    },
+    {
+      "tick": 12168,
+      "time": 608,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Old Crypt)",
+      "x": 3248,
+      "y": 2800
+    },
+    {
+      "tick": 12805,
+      "time": 640,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~520 value",
+      "x": 2260.738087638088,
+      "y": 2257.9883080830396
+    },
+    {
+      "tick": 13651,
+      "time": 682,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~308 value",
+      "x": 3429.9265843776757,
+      "y": 1309.6330147858725
+    },
+    {
+      "tick": 13872,
+      "time": 693,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet lost a Old Crypt",
+      "x": 4240,
+      "y": 1552
+    },
+    {
+      "tick": 13960,
+      "time": 698,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Old Crypt)",
+      "x": 3056,
+      "y": 4240
+    },
+    {
+      "tick": 14372,
+      "time": 718,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~388 value",
+      "x": 3586.2777461711994,
+      "y": 3623.8065150693774
+    },
+    {
+      "tick": 14856,
+      "time": 742,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Midnight Court)",
+      "x": 4176,
+      "y": 4176
+    },
+    {
+      "tick": 15072,
+      "time": 753,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~755 value",
+      "x": 4041.7421695125604,
+      "y": 3972.6823035730645
+    },
+    {
+      "tick": 16159,
+      "time": 807,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~265 value",
+      "x": 3782.377910732004,
+      "y": 1064.2835784108222
+    },
+    {
+      "tick": 16859,
+      "time": 842,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~630 value",
+      "x": 4168.484010222493,
+      "y": 477.21597268016916
+    },
+    {
+      "tick": 17075,
+      "time": 853,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack lost a Grand Lodge",
+      "x": 4176,
+      "y": 432
+    },
+    {
+      "tick": 17559,
+      "time": 877,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~520 value",
+      "x": 4163.1520769438785,
+      "y": 190.70757470819674
+    },
+    {
+      "tick": 18116,
+      "time": 905,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Old Crypt)",
+      "x": 4240,
+      "y": 1552
+    },
+    {
+      "tick": 18431,
+      "time": 921,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

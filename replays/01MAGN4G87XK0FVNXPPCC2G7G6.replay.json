@@ -1,0 +1,222 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:27:30.778Z",
+  "map": "red-idol-pass",
+  "seed": 1993730774,
+  "players": [
+    {
+      "bot": "cobalt-lynx/reef-surge@2",
+      "color": 1,
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 0,
+      "name": "Cadet",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 12541,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G87XK0FVNXPPCC2G7G6",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet",
+        "race": "monsters",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3086675545,
+    "turningPointTick": 10343,
+    "summary": "Cadet won in 10:27. Turning point at 9:13: Reef Surge lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1634,
+      "time": 81,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 720,
+      "y": 1520
+    },
+    {
+      "tick": 2416,
+      "time": 120,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 720,
+      "y": 1296
+    },
+    {
+      "tick": 4416,
+      "time": 220,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Broken Quarter)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 4585,
+      "time": 229,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 640,
+      "y": 1152
+    },
+    {
+      "tick": 5709,
+      "time": 285,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 496,
+      "y": 1168
+    },
+    {
+      "tick": 5747,
+      "time": 287,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet teched to Demolition Site",
+      "x": 4112,
+      "y": 1680
+    },
+    {
+      "tick": 7154,
+      "time": 357,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 8989,
+      "time": 449,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 496,
+      "y": 1776
+    },
+    {
+      "tick": 9883,
+      "time": 494,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~408 value",
+      "x": 2621.638462336166,
+      "y": 1509.2499737285782
+    },
+    {
+      "tick": 10502,
+      "time": 525,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 10583,
+      "time": 529,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1163 value",
+      "x": 1707.1568648282403,
+      "y": 1620.9875376617304
+    },
+    {
+      "tick": 11065,
+      "time": 553,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 11283,
+      "time": 564,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1600 value",
+      "x": 370.4634615779616,
+      "y": 1376.006749062781
+    },
+    {
+      "tick": 11740,
+      "time": 587,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 11888,
+      "time": 594,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Beached Hull)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 11983,
+      "time": 599,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1000 value",
+      "x": 694.8606495612248,
+      "y": 1216.2922305581071
+    },
+    {
+      "tick": 12480,
+      "time": 624,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 12541,
+      "time": 627,
+      "kind": "gg",
+      "player": 0,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

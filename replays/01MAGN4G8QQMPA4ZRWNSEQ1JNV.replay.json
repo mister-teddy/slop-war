@@ -1,0 +1,195 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:28:31.279Z",
+  "map": "four-shrines",
+  "seed": 1266194549,
+  "players": [
+    {
+      "bot": "pixel-fox/prism-reef@1",
+      "color": 1,
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 13051,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8QQMPA4ZRWNSEQ1JNV",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "monsters",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 5,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 205096482,
+    "turningPointTick": 9723,
+    "summary": "Captain won in 10:52. Turning point at 8:18: Prism Reef lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2586,
+      "time": 129,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 752,
+      "y": 400
+    },
+    {
+      "tick": 3147,
+      "time": 157,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 752,
+      "y": 560
+    },
+    {
+      "tick": 3855,
+      "time": 192,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 400,
+      "y": 752
+    },
+    {
+      "tick": 4436,
+      "time": 221,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Broken Quarter)",
+      "x": 4432,
+      "y": 4432
+    },
+    {
+      "tick": 5957,
+      "time": 297,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 720,
+      "y": 240
+    },
+    {
+      "tick": 6100,
+      "time": 305,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to Demolition Site",
+      "x": 4144,
+      "y": 4688
+    },
+    {
+      "tick": 7457,
+      "time": 372,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~525 value",
+      "x": 3904.1631074680977,
+      "y": 3879.1798259749594
+    },
+    {
+      "tick": 7634,
+      "time": 381,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 496,
+      "y": 1584
+    },
+    {
+      "tick": 8852,
+      "time": 442,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~325 value",
+      "x": 701.8743521734365,
+      "y": 677.374429520749
+    },
+    {
+      "tick": 9552,
+      "time": 477,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~385 value",
+      "x": 507.42944874821046,
+      "y": 515.1260251144139
+    },
+    {
+      "tick": 9963,
+      "time": 498,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 432,
+      "y": 432
+    },
+    {
+      "tick": 10403,
+      "time": 520,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~500 value",
+      "x": 545.5202005574396,
+      "y": 413.62591256979243
+    },
+    {
+      "tick": 11954,
+      "time": 597,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 496,
+      "y": 1584
+    },
+    {
+      "tick": 12880,
+      "time": 644,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~550 value",
+      "x": 517.4364109774232,
+      "y": 1508.910282100361
+    },
+    {
+      "tick": 13051,
+      "time": 652,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:33:43.295Z",
+  "map": "skyreef-drift",
+  "seed": 1239639026,
+  "players": [
+    {
+      "bot": "amber-wren/sky-talon@3",
+      "color": 1,
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "glitches",
+      "raceRef": "mister-teddy/glitches@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 15501,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPMT8Q5693BFRA8MMQ7",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 152,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "glitches",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 58,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2666576458,
+    "turningPointTick": 15053,
+    "summary": "Sky Talon won in 12:55. Turning point at 6:38: Captain lost a Home."
+  },
+  "milestones": [
+    {
+      "tick": 3338,
+      "time": 166,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 3856,
+      "time": 192,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home (2))",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 4184,
+      "time": 209,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 4952,
+      "time": 247,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to Uplink",
+      "x": 976,
+      "y": 1488
+    },
+    {
+      "tick": 5366,
+      "time": 268,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3856,
+      "y": 1616
+    },
+    {
+      "tick": 5430,
+      "time": 271,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 4144,
+      "y": 2128
+    },
+    {
+      "tick": 5485,
+      "time": 274,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 7203,
+      "time": 360,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~333 value",
+      "x": 2338.1977806746704,
+      "y": 1781.3479908411718
+    },
+    {
+      "tick": 7398,
+      "time": 369,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home)",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 7436,
+      "time": 371,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home (final))",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 7969,
+      "time": 398,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 8267,
+      "time": 413,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~440 value",
+      "x": 970.6262529471737,
+      "y": 1758.9090351946697
+    },
+    {
+      "tick": 8562,
+      "time": 428,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 8948,
+      "time": 447,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 9405,
+      "time": 470,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 9620,
+      "time": 481,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~288 value",
+      "x": 832.4308296232504,
+      "y": 1771.8740946541793
+    },
+    {
+      "tick": 9820,
+      "time": 491,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 10320,
+      "time": 516,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~320 value",
+      "x": 1026.6286356093192,
+      "y": 1761.001582571906
+    },
+    {
+      "tick": 10692,
+      "time": 534,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 11612,
+      "time": 580,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~350 value",
+      "x": 1705.344845470827,
+      "y": 1808.3540423339862
+    },
+    {
+      "tick": 11731,
+      "time": 586,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 11849,
+      "time": 592,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 3408,
+      "y": 1520
+    },
+    {
+      "tick": 12237,
+      "time": 611,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 12818,
+      "time": 640,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 13071,
+      "time": 653,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 13193,
+      "time": 659,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~305 value",
+      "x": 1031.6001247761521,
+      "y": 1723.2304799647566
+    },
+    {
+      "tick": 13893,
+      "time": 694,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~980 value",
+      "x": 866.9939892751285,
+      "y": 1771.7660354194538
+    },
+    {
+      "tick": 14208,
+      "time": 710,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 14531,
+      "time": 726,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home (final)",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 14593,
+      "time": 729,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~515 value",
+      "x": 738.1757631137469,
+      "y": 1633.6625405338923
+    },
+    {
+      "tick": 14740,
+      "time": 737,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 15293,
+      "time": 764,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~995 value",
+      "x": 706.8743807286664,
+      "y": 2584.7094098288144
+    },
+    {
+      "tick": 15356,
+      "time": 767,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Home",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 15501,
+      "time": 775,
+      "kind": "gg",
+      "player": 1,
+      "text": "Captain was defeated"
+    }
+  ]
+}

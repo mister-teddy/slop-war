@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:27:50.033Z",
+  "map": "tallwood",
+  "seed": 1910695744,
+  "players": [
+    {
+      "bot": "fern-viper/viper-brood@1",
+      "color": 1,
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "glitches",
+      "raceRef": "mister-teddy/glitches@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 14091,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8DBTX63CJ2008X43P0",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "glitches",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4094619287,
+    "turningPointTick": 12932,
+    "summary": "Captain won in 11:44. Turning point at 9:54: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 3298,
+      "time": 164,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 4669,
+      "time": 233,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3248,
+      "y": 1040
+    },
+    {
+      "tick": 4696,
+      "time": 234,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home (2))",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 4749,
+      "time": 237,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3312,
+      "y": 496
+    },
+    {
+      "tick": 4873,
+      "time": 243,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3344,
+      "y": 1264
+    },
+    {
+      "tick": 7580,
+      "time": 379,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~293 value",
+      "x": 1641.9705795393847,
+      "y": 1873.570289754446
+    },
+    {
+      "tick": 7656,
+      "time": 382,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home (final))",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 8280,
+      "time": 414,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 3028.7451124698314,
+      "y": 2007.1062994852568
+    },
+    {
+      "tick": 8638,
+      "time": 431,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 8821,
+      "time": 441,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to New Folder",
+      "x": 304,
+      "y": 528
+    },
+    {
+      "tick": 9796,
+      "time": 489,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~420 value",
+      "x": 3473.830537776784,
+      "y": 1412.9873370780003
+    },
+    {
+      "tick": 10847,
+      "time": 542,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~363 value",
+      "x": 1569.598693763271,
+      "y": 1843.6101935866195
+    },
+    {
+      "tick": 11757,
+      "time": 587,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~435 value",
+      "x": 3344.338311342543,
+      "y": 1243.3119761673604
+    },
+    {
+      "tick": 11891,
+      "time": 594,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3344,
+      "y": 1264
+    },
+    {
+      "tick": 12458,
+      "time": 622,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3248,
+      "y": 1040
+    },
+    {
+      "tick": 12472,
+      "time": 623,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~390 value",
+      "x": 3537.8847586842376,
+      "y": 972.3096131472149
+    },
+    {
+      "tick": 12731,
+      "time": 636,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Home)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 13172,
+      "time": 658,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~1295 value",
+      "x": 3671.3057424214185,
+      "y": 899.2135859907005
+    },
+    {
+      "tick": 13481,
+      "time": 674,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 14088,
+      "time": 704,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3312,
+      "y": 496
+    },
+    {
+      "tick": 14091,
+      "time": 704,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

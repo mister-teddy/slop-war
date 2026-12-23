@@ -1,0 +1,375 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:25:10.190Z",
+  "map": "mistwood",
+  "seed": 513934438,
+  "players": [
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 1,
+      "name": "Captain",
+      "race": "glitches",
+      "raceRef": "mister-teddy/glitches@1",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 0,
+      "name": "Commander",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@1",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 21151,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGCTEZSMFR3MYE2K872YJZ7",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain",
+        "race": "glitches",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 21,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander",
+        "race": "mecha",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 11,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4089396056,
+    "turningPointTick": 19920,
+    "summary": "Captain won in 17:37. Turning point at 8:05: Commander lost a Mouse Hole."
+  },
+  "milestones": [
+    {
+      "tick": 3722,
+      "time": 186,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 4190,
+      "time": 209,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mouse Hole)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 4892,
+      "time": 244,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Machine Hall)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6200,
+      "time": 310,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home (2))",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 7742,
+      "time": 387,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 8078,
+      "time": 403,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mouse Hole)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 8468,
+      "time": 423,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain teched to New Folder",
+      "x": 3504,
+      "y": 4016
+    },
+    {
+      "tick": 8739,
+      "time": 436,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~480 value",
+      "x": 1631.467973059265,
+      "y": 869.826736108406
+    },
+    {
+      "tick": 8800,
+      "time": 440,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home (final))",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 9172,
+      "time": 458,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mission Control)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9439,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~573 value",
+      "x": 1173.7985807822308,
+      "y": 634.0832556392456
+    },
+    {
+      "tick": 9709,
+      "time": 485,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Mouse Hole",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 10139,
+      "time": 506,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~728 value",
+      "x": 1345.2266265682827,
+      "y": 591.558694647186
+    },
+    {
+      "tick": 11574,
+      "time": 578,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~723 value",
+      "x": 3116.706312221586,
+      "y": 3224.976552767969
+    },
+    {
+      "tick": 12247,
+      "time": 612,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mouse Hole)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 12523,
+      "time": 626,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home)",
+      "x": 3632,
+      "y": 2480
+    },
+    {
+      "tick": 12998,
+      "time": 649,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mouse Hole)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 15660,
+      "time": 783,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~490 value",
+      "x": 2489.8073323568638,
+      "y": 2867.403604695434
+    },
+    {
+      "tick": 16015,
+      "time": 800,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain lost a Home",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 16360,
+      "time": 818,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~440 value",
+      "x": 2597.787691746436,
+      "y": 3343.368172412041
+    },
+    {
+      "tick": 18060,
+      "time": 903,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 18248,
+      "time": 912,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 18760,
+      "time": 938,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~490 value",
+      "x": 999.7749814538338,
+      "y": 867.7225131772153
+    },
+    {
+      "tick": 19460,
+      "time": 973,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~1100 value",
+      "x": 624.1264080668002,
+      "y": 641.5074183834188
+    },
+    {
+      "tick": 19590,
+      "time": 979,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Mouse Hole",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 19800,
+      "time": 990,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Mission Control",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 20083,
+      "time": 1004,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Mouse Hole",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 20094,
+      "time": 1004,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Home)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 20160,
+      "time": 1008,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~1250 value",
+      "x": 1254.8190525594935,
+      "y": 454.4294088918431
+    },
+    {
+      "tick": 20375,
+      "time": 1018,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 20495,
+      "time": 1024,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Mouse Hole",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 20654,
+      "time": 1032,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain lost a Home",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 20860,
+      "time": 1043,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~400 value",
+      "x": 2219.4478448642117,
+      "y": 1854.0020214784904
+    },
+    {
+      "tick": 21144,
+      "time": 1057,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Mouse Hole",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 21151,
+      "time": 1057,
+      "kind": "gg",
+      "player": 1,
+      "text": "Commander was defeated"
+    }
+  ]
+}

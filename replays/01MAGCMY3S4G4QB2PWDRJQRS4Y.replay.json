@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:24:32.476Z",
+  "map": "tallwood",
+  "seed": 2001242983,
+  "players": [
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 1,
+      "name": "Commander",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@1",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/mass-disruptor@5",
+      "color": 0,
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@4",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 11951,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGCMY3S4G4QB2PWDRJQRS4Y",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander",
+        "race": "druids",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@5",
+        "botHash": "dd4c9c54ee336f4f",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 675598359,
+    "turningPointTick": 9119,
+    "summary": "Commander won in 9:57. Turning point at 8:08: Mass Disruptor lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2004,
+      "time": 100,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 880,
+      "y": 784
+    },
+    {
+      "tick": 2559,
+      "time": 127,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Old Hollow)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 3181,
+      "time": 159,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 720,
+      "y": 1040
+    },
+    {
+      "tick": 4102,
+      "time": 205,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 4420,
+      "time": 221,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Moon Hollow)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 5424,
+      "time": 271,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander teched to Rune Ring",
+      "x": 3280,
+      "y": 592
+    },
+    {
+      "tick": 5435,
+      "time": 271,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander teched to Root Cradle",
+      "x": 3120,
+      "y": 592
+    },
+    {
+      "tick": 5458,
+      "time": 272,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 880,
+      "y": 1104
+    },
+    {
+      "tick": 6066,
+      "time": 303,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 1008,
+      "y": 944
+    },
+    {
+      "tick": 7090,
+      "time": 354,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Old Hollow)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 8659,
+      "time": 432,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~518 value",
+      "x": 705.9343845894375,
+      "y": 1222.3345760492125
+    },
+    {
+      "tick": 9359,
+      "time": 467,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~1075 value",
+      "x": 483.56019366158216,
+      "y": 1142.8721837787896
+    },
+    {
+      "tick": 9773,
+      "time": 488,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 10059,
+      "time": 502,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~975 value",
+      "x": 727.7438439046282,
+      "y": 1289.2123148246098
+    },
+    {
+      "tick": 10759,
+      "time": 537,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~450 value",
+      "x": 577.9418366689232,
+      "y": 640.839201903707
+    },
+    {
+      "tick": 11204,
+      "time": 560,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 11951,
+      "time": 597,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Disruptor was defeated"
+    }
+  ]
+}

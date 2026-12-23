@@ -1,6 +1,5918 @@
 {
   "matches": [
     {
+      "id": "01MAGNCSPMT8Q5693BFRA8MMQ7",
+      "kind": "ranked",
+      "date": "2026-12-23T05:33:43.295Z",
+      "map": "skyreef-drift",
+      "durationSec": 775,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "glitches"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 14,
+      "summary": "Sky Talon won in 12:55. Turning point at 6:38: Captain lost a Home.",
+      "milestones": [
+        {
+          "tick": 3338,
+          "time": 166,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home)",
+          "x": 848,
+          "y": 2800
+        },
+        {
+          "tick": 3856,
+          "time": 192,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home (2))",
+          "x": 560,
+          "y": 1712
+        },
+        {
+          "tick": 4184,
+          "time": 209,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 4952,
+          "time": 247,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Uplink",
+          "x": 976,
+          "y": 1488
+        },
+        {
+          "tick": 5366,
+          "time": 268,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 3856,
+          "y": 1616
+        },
+        {
+          "tick": 5430,
+          "time": 271,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 4144,
+          "y": 2128
+        },
+        {
+          "tick": 5485,
+          "time": 274,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Ring Tent)",
+          "x": 3248,
+          "y": 1744
+        },
+        {
+          "tick": 7203,
+          "time": 360,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~333 value",
+          "x": 2338.1977806746704,
+          "y": 1781.3479908411718
+        },
+        {
+          "tick": 7398,
+          "time": 369,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home)",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 7436,
+          "time": 371,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home (final))",
+          "x": 560,
+          "y": 1712
+        },
+        {
+          "tick": 7969,
+          "time": 398,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 8267,
+          "time": 413,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~440 value",
+          "x": 970.6262529471737,
+          "y": 1758.9090351946697
+        },
+        {
+          "tick": 8562,
+          "time": 428,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 8948,
+          "time": 447,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 9405,
+          "time": 470,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 9620,
+          "time": 481,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~288 value",
+          "x": 832.4308296232504,
+          "y": 1771.8740946541793
+        },
+        {
+          "tick": 9820,
+          "time": 491,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 10320,
+          "time": 516,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~320 value",
+          "x": 1026.6286356093192,
+          "y": 1761.001582571906
+        },
+        {
+          "tick": 10692,
+          "time": 534,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Three-Ring Tent)",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 11612,
+          "time": 580,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~350 value",
+          "x": 1705.344845470827,
+          "y": 1808.3540423339862
+        },
+        {
+          "tick": 11731,
+          "time": 586,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 11849,
+          "time": 592,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Grand Wheel",
+          "x": 3408,
+          "y": 1520
+        },
+        {
+          "tick": 12237,
+          "time": 611,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 12818,
+          "time": 640,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Ring Tent)",
+          "x": 4016,
+          "y": 784
+        },
+        {
+          "tick": 13071,
+          "time": 653,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 13193,
+          "time": 659,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~305 value",
+          "x": 1031.6001247761521,
+          "y": 1723.2304799647566
+        },
+        {
+          "tick": 13893,
+          "time": 694,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~980 value",
+          "x": 866.9939892751285,
+          "y": 1771.7660354194538
+        },
+        {
+          "tick": 14208,
+          "time": 710,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 14531,
+          "time": 726,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home (final)",
+          "x": 560,
+          "y": 1712
+        },
+        {
+          "tick": 14593,
+          "time": 729,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~515 value",
+          "x": 738.1757631137469,
+          "y": 1633.6625405338923
+        },
+        {
+          "tick": 14740,
+          "time": 737,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 15293,
+          "time": 764,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~995 value",
+          "x": 706.8743807286664,
+          "y": 2584.7094098288144
+        },
+        {
+          "tick": 15356,
+          "time": 767,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Home",
+          "x": 848,
+          "y": 2800
+        },
+        {
+          "tick": 15501,
+          "time": 775,
+          "kind": "gg",
+          "player": 1,
+          "text": "Captain was defeated"
+        }
+      ],
+      "turningPointTick": 15053,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPMT8Q5693BFRA8MMQ7.replay.json"
+    },
+    {
+      "id": "01MAGNCSPKRC60P9P867GNS5Y8",
+      "kind": "ranked",
+      "date": "2026-12-23T05:33:23.817Z",
+      "map": "sleeping-giants",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "monsters"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -20,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 4144,
+          "time": 207,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 4464,
+          "y": 496
+        },
+        {
+          "tick": 4274,
+          "time": 213,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon lost a Ring Tent",
+          "x": 3344,
+          "y": 400
+        },
+        {
+          "tick": 5110,
+          "time": 255,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 4752,
+          "y": 592
+        },
+        {
+          "tick": 5137,
+          "time": 256,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 4176,
+          "y": 720
+        },
+        {
+          "tick": 6336,
+          "time": 316,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Broken Quarter)",
+          "x": 2192,
+          "y": 6160
+        },
+        {
+          "tick": 7847,
+          "time": 392,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~378 value",
+          "x": 3596.9065557153167,
+          "y": 4518.29607026583
+        },
+        {
+          "tick": 8547,
+          "time": 427,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~300 value",
+          "x": 2566.936207159499,
+          "y": 5848.00771523389
+        },
+        {
+          "tick": 9247,
+          "time": 462,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~400 value",
+          "x": 2891.5393192640286,
+          "y": 4480.523275827203
+        },
+        {
+          "tick": 9892,
+          "time": 494,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Three-Ring Tent)",
+          "x": 4464,
+          "y": 496
+        },
+        {
+          "tick": 9947,
+          "time": 497,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~583 value",
+          "x": 2775.0555149246325,
+          "y": 4734.827873323234
+        },
+        {
+          "tick": 10568,
+          "time": 528,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Beached Hull",
+          "x": 2672,
+          "y": 5168
+        },
+        {
+          "tick": 11408,
+          "time": 570,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Grand Wheel",
+          "x": 4464,
+          "y": 112
+        },
+        {
+          "tick": 12588,
+          "time": 629,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Demolition Site",
+          "x": 2512,
+          "y": 6480
+        },
+        {
+          "tick": 13582,
+          "time": 679,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~400 value",
+          "x": 2451.7893701406715,
+          "y": 5724.421773247855
+        },
+        {
+          "tick": 15176,
+          "time": 758,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~383 value",
+          "x": 2681.9154305102106,
+          "y": 4672.330482312382
+        },
+        {
+          "tick": 15876,
+          "time": 793,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~583 value",
+          "x": 3498.2617284469816,
+          "y": 2770.8261258291177
+        },
+        {
+          "tick": 15956,
+          "time": 797,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Drowned Skyline)",
+          "x": 2192,
+          "y": 6160
+        },
+        {
+          "tick": 16576,
+          "time": 828,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~665 value",
+          "x": 4269.481226541064,
+          "y": 1440.609914166247
+        },
+        {
+          "tick": 17276,
+          "time": 863,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~353 value",
+          "x": 4469.041194413763,
+          "y": 979.5262264247912
+        },
+        {
+          "tick": 17298,
+          "time": 864,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Beached Hull)",
+          "x": 2672,
+          "y": 5168
+        },
+        {
+          "tick": 17961,
+          "time": 898,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Ring Tent)",
+          "x": 3984,
+          "y": 1488
+        },
+        {
+          "tick": 20976,
+          "time": 1048,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~490 value",
+          "x": 3253.203403188028,
+          "y": 3476.3523896518213
+        },
+        {
+          "tick": 22092,
+          "time": 1104,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~303 value",
+          "x": 4102.192533124065,
+          "y": 1707.8521922466728
+        },
+        {
+          "tick": 22227,
+          "time": 1111,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon lost a Ring Tent",
+          "x": 3984,
+          "y": 1488
+        },
+        {
+          "tick": 23159,
+          "time": 1157,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~380 value",
+          "x": 4331.310881127797,
+          "y": 816.9037144428346
+        },
+        {
+          "tick": 23903,
+          "time": 1195,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Beached Hull)",
+          "x": 4592,
+          "y": 2064
+        }
+      ],
+      "turningPointTick": 4034,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPKRC60P9P867GNS5Y8.replay.json"
+    },
+    {
+      "id": "01MAGNCSPJJAZ4XYM3C9A7F9QH",
+      "kind": "ranked",
+      "date": "2026-12-23T05:32:44.474Z",
+      "map": "four-shrines",
+      "durationSec": 867,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "glitches"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -14,
+      "summary": "Cadet won in 14:27. Turning point at 9:08: Prism Reef lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2706,
+          "time": 135,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 4528,
+          "y": 4112
+        },
+        {
+          "tick": 3282,
+          "time": 164,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 4240,
+          "y": 4080
+        },
+        {
+          "tick": 3917,
+          "time": 195,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 4112,
+          "y": 4240
+        },
+        {
+          "tick": 4909,
+          "time": 245,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 4048,
+          "y": 4400
+        },
+        {
+          "tick": 5016,
+          "time": 250,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Home (2))",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 7243,
+          "time": 362,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~500 value",
+          "x": 813.7104512864306,
+          "y": 732.4609241212636
+        },
+        {
+          "tick": 8001,
+          "time": 400,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~445 value",
+          "x": 784.6684825533707,
+          "y": 894.5402096497185
+        },
+        {
+          "tick": 8296,
+          "time": 414,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Home (final))",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 8902,
+          "time": 445,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~445 value",
+          "x": 800.3504431471853,
+          "y": 845.4508800821513
+        },
+        {
+          "tick": 9806,
+          "time": 490,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 3408,
+          "y": 4400
+        },
+        {
+          "tick": 9962,
+          "time": 498,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~408 value",
+          "x": 1188.6498633198842,
+          "y": 926.4974276758684
+        },
+        {
+          "tick": 10662,
+          "time": 533,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~333 value",
+          "x": 2047.493833523517,
+          "y": 1727.2627994087998
+        },
+        {
+          "tick": 10966,
+          "time": 548,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 3408,
+          "y": 4400
+        },
+        {
+          "tick": 11362,
+          "time": 568,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~438 value",
+          "x": 2611.9578612851756,
+          "y": 3162.8777516452246
+        },
+        {
+          "tick": 12284,
+          "time": 614,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Home)",
+          "x": 1456,
+          "y": 464
+        },
+        {
+          "tick": 12443,
+          "time": 622,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~313 value",
+          "x": 3629.0643442590845,
+          "y": 4013.192112532161
+        },
+        {
+          "tick": 13101,
+          "time": 655,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Home)",
+          "x": 496,
+          "y": 1584
+        },
+        {
+          "tick": 14068,
+          "time": 703,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~455 value",
+          "x": 3820.578782524051,
+          "y": 3772.757980078448
+        },
+        {
+          "tick": 14418,
+          "time": 720,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Home)",
+          "x": 2448,
+          "y": 688
+        },
+        {
+          "tick": 14802,
+          "time": 740,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~408 value",
+          "x": 4021.1440312627287,
+          "y": 3987.3175240245023
+        },
+        {
+          "tick": 15570,
+          "time": 778,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~475 value",
+          "x": 4098.209926782702,
+          "y": 4251.891964611995
+        },
+        {
+          "tick": 15707,
+          "time": 785,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Black Hole",
+          "x": 4528,
+          "y": 3952
+        },
+        {
+          "tick": 16541,
+          "time": 827,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~500 value",
+          "x": 4468.322633999055,
+          "y": 4446.200029284399
+        },
+        {
+          "tick": 16657,
+          "time": 832,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 4432,
+          "y": 4432
+        },
+        {
+          "tick": 17241,
+          "time": 862,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~573 value",
+          "x": 4484.681499821526,
+          "y": 4271.824323732389
+        },
+        {
+          "tick": 17351,
+          "time": 867,
+          "kind": "gg",
+          "player": 0,
+          "text": "Prism Reef was defeated"
+        }
+      ],
+      "turningPointTick": 10726,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPJJAZ4XYM3C9A7F9QH.replay.json"
+    },
+    {
+      "id": "01MAGNCSPGEQNPJMXAQNZCPKDA",
+      "kind": "ranked",
+      "date": "2026-12-23T05:32:25.189Z",
+      "map": "four-shrines",
+      "durationSec": 998,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "nocturnals"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -25,
+      "summary": "Cadet won in 16:38. Turning point at 3:28: Sky Talon lost a Ring Tent.",
+      "milestones": [
+        {
+          "tick": 3792,
+          "time": 189,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 432,
+          "y": 4432
+        },
+        {
+          "tick": 4165,
+          "time": 208,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon lost a Ring Tent",
+          "x": 464,
+          "y": 3408
+        },
+        {
+          "tick": 4431,
+          "time": 221,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 368,
+          "y": 4080
+        },
+        {
+          "tick": 4776,
+          "time": 238,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Moon Mausoleum)",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 5564,
+          "time": 278,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 720,
+          "y": 4592
+        },
+        {
+          "tick": 6037,
+          "time": 301,
+          "kind": "tech",
+          "player": 1,
+          "text": "Cadet teched to Moth Parlour",
+          "x": 720,
+          "y": 240
+        },
+        {
+          "tick": 7563,
+          "time": 378,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~430 value",
+          "x": 589.7820101826253,
+          "y": 1124.5698306713962
+        },
+        {
+          "tick": 8793,
+          "time": 439,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~380 value",
+          "x": 487.6259059493186,
+          "y": 1054.6861623236198
+        },
+        {
+          "tick": 9428,
+          "time": 471,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Three-Ring Tent)",
+          "x": 432,
+          "y": 4432
+        },
+        {
+          "tick": 10415,
+          "time": 520,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~288 value",
+          "x": 1390.9700130585427,
+          "y": 1783.0524371232782
+        },
+        {
+          "tick": 11115,
+          "time": 555,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~800 value",
+          "x": 2074.6532134528675,
+          "y": 1784.0334655851743
+        },
+        {
+          "tick": 11930,
+          "time": 596,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~505 value",
+          "x": 1801.5587291615263,
+          "y": 1641.9848198666868
+        },
+        {
+          "tick": 12022,
+          "time": 601,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Old Crypt)",
+          "x": 1456,
+          "y": 464
+        },
+        {
+          "tick": 12232,
+          "time": 611,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Cadet lost a Old Crypt",
+          "x": 1456,
+          "y": 464
+        },
+        {
+          "tick": 12630,
+          "time": 631,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~643 value",
+          "x": 579.9658290802109,
+          "y": 555.6406690814193
+        },
+        {
+          "tick": 13136,
+          "time": 656,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Midnight Court)",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 13330,
+          "time": 666,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~610 value",
+          "x": 505.1933007036468,
+          "y": 731.9518142958356
+        },
+        {
+          "tick": 15161,
+          "time": 758,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~358 value",
+          "x": 423.7442938419413,
+          "y": 738.8090025125506
+        },
+        {
+          "tick": 15926,
+          "time": 796,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~475 value",
+          "x": 378.70015106833193,
+          "y": 422.77038989722473
+        },
+        {
+          "tick": 16626,
+          "time": 831,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~840 value",
+          "x": 547.207619978851,
+          "y": 600.5160081143981
+        },
+        {
+          "tick": 17697,
+          "time": 884,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Cadet lost a Midnight Court",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 18071,
+          "time": 903,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~358 value",
+          "x": 655.2375124741623,
+          "y": 3295.3082337808737
+        },
+        {
+          "tick": 18771,
+          "time": 938,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~633 value",
+          "x": 735.2766663495978,
+          "y": 3701.612160267403
+        },
+        {
+          "tick": 19471,
+          "time": 973,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~758 value",
+          "x": 487.64223615026475,
+          "y": 4183.073594520526
+        },
+        {
+          "tick": 19589,
+          "time": 979,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon lost a Three-Ring Tent",
+          "x": 432,
+          "y": 4432
+        },
+        {
+          "tick": 19971,
+          "time": 998,
+          "kind": "gg",
+          "player": 0,
+          "text": "Sky Talon was defeated"
+        }
+      ],
+      "turningPointTick": 13090,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPGEQNPJMXAQNZCPKDA.replay.json"
+    },
+    {
+      "id": "01MAGNCSPFYZFPKCTX6DJS8K6W",
+      "kind": "ranked",
+      "date": "2026-12-23T05:31:58.657Z",
+      "map": "moonlit-moor",
+      "durationSec": 705,
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "nocturnals"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -7,
+      "summary": "Captain won in 11:45. Turning point at 9:07: Reef Surge lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1858,
+          "time": 92,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Stardust Clam",
+          "x": 3888,
+          "y": 656
+        },
+        {
+          "tick": 3457,
+          "time": 172,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Moon Gate",
+          "x": 3856,
+          "y": 368
+        },
+        {
+          "tick": 3616,
+          "time": 180,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Watching Polyp",
+          "x": 4256,
+          "y": 608
+        },
+        {
+          "tick": 4516,
+          "time": 225,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Moon Mausoleum)",
+          "x": 4176,
+          "y": 4176
+        },
+        {
+          "tick": 5779,
+          "time": 288,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Spiral Archive",
+          "x": 4208,
+          "y": 752
+        },
+        {
+          "tick": 6119,
+          "time": 305,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Moth Parlour",
+          "x": 4368,
+          "y": 3888
+        },
+        {
+          "tick": 7176,
+          "time": 358,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 2800,
+          "y": 1360
+        },
+        {
+          "tick": 10830,
+          "time": 541,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Comet Roost",
+          "x": 3856,
+          "y": 208
+        },
+        {
+          "tick": 10926,
+          "time": 546,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 4240,
+          "y": 1552
+        },
+        {
+          "tick": 10959,
+          "time": 547,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 4240,
+          "y": 1552
+        },
+        {
+          "tick": 11076,
+          "time": 553,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 2800,
+          "y": 1360
+        },
+        {
+          "tick": 11686,
+          "time": 584,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~360 value",
+          "x": 2277.948679664158,
+          "y": 1581.2313210428233
+        },
+        {
+          "tick": 12199,
+          "time": 609,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Black Hole",
+          "x": 4496,
+          "y": 720
+        },
+        {
+          "tick": 12386,
+          "time": 619,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~1100 value",
+          "x": 3337.4352048526534,
+          "y": 1345.5765220224193
+        },
+        {
+          "tick": 13086,
+          "time": 654,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~1585 value",
+          "x": 3956.5423852700565,
+          "y": 536.6567837958979
+        },
+        {
+          "tick": 13122,
+          "time": 656,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 4176,
+          "y": 432
+        },
+        {
+          "tick": 13736,
+          "time": 686,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Midnight Court)",
+          "x": 4176,
+          "y": 4176
+        },
+        {
+          "tick": 13786,
+          "time": 689,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~700 value",
+          "x": 4047.2919138448883,
+          "y": 847.2181660246096
+        },
+        {
+          "tick": 14111,
+          "time": 705,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge was defeated"
+        }
+      ],
+      "turningPointTick": 12846,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPFYZFPKCTX6DJS8K6W.replay.json"
+    },
+    {
+      "id": "01MAGNCSPER83C5DJ426GXSG1B",
+      "kind": "ranked",
+      "date": "2026-12-23T05:31:39.547Z",
+      "map": "moonlit-moor",
+      "durationSec": 921,
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "nocturnals"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -14,
+      "summary": "Cadet won in 15:21. Turning point at 11:33: Cadet lost a Old Crypt.",
+      "milestones": [
+        {
+          "tick": 1833,
+          "time": 91,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Bunkhouse",
+          "x": 3984,
+          "y": 368
+        },
+        {
+          "tick": 2382,
+          "time": 119,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Workshop",
+          "x": 3888,
+          "y": 144
+        },
+        {
+          "tick": 2770,
+          "time": 138,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Steamworks",
+          "x": 4208,
+          "y": 656
+        },
+        {
+          "tick": 4776,
+          "time": 238,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Moon Mausoleum)",
+          "x": 4176,
+          "y": 4176
+        },
+        {
+          "tick": 5425,
+          "time": 271,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Armory",
+          "x": 4208,
+          "y": 112
+        },
+        {
+          "tick": 6123,
+          "time": 306,
+          "kind": "tech",
+          "player": 1,
+          "text": "Cadet teched to Moth Parlour",
+          "x": 3792,
+          "y": 4048
+        },
+        {
+          "tick": 7145,
+          "time": 357,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~495 value",
+          "x": 2518.920769535942,
+          "y": 1662.706587555709
+        },
+        {
+          "tick": 7845,
+          "time": 392,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~815 value",
+          "x": 3503.494019640409,
+          "y": 3370.0832713060636
+        },
+        {
+          "tick": 8545,
+          "time": 427,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~893 value",
+          "x": 3548.2159552397316,
+          "y": 3458.674967395291
+        },
+        {
+          "tick": 10394,
+          "time": 519,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~325 value",
+          "x": 2750.607490676872,
+          "y": 2741.94555976366
+        },
+        {
+          "tick": 11094,
+          "time": 554,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~595 value",
+          "x": 3565.5983919545793,
+          "y": 3593.204725233128
+        },
+        {
+          "tick": 11794,
+          "time": 589,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~1495 value",
+          "x": 3976.4663923273188,
+          "y": 3830.0933909184723
+        },
+        {
+          "tick": 12168,
+          "time": 608,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Old Crypt)",
+          "x": 3248,
+          "y": 2800
+        },
+        {
+          "tick": 12805,
+          "time": 640,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~520 value",
+          "x": 2260.738087638088,
+          "y": 2257.9883080830396
+        },
+        {
+          "tick": 13651,
+          "time": 682,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~308 value",
+          "x": 3429.9265843776757,
+          "y": 1309.6330147858725
+        },
+        {
+          "tick": 13872,
+          "time": 693,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Cadet lost a Old Crypt",
+          "x": 4240,
+          "y": 1552
+        },
+        {
+          "tick": 13960,
+          "time": 698,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Old Crypt)",
+          "x": 3056,
+          "y": 4240
+        },
+        {
+          "tick": 14372,
+          "time": 718,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~388 value",
+          "x": 3586.2777461711994,
+          "y": 3623.8065150693774
+        },
+        {
+          "tick": 14856,
+          "time": 742,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Midnight Court)",
+          "x": 4176,
+          "y": 4176
+        },
+        {
+          "tick": 15072,
+          "time": 753,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~755 value",
+          "x": 4041.7421695125604,
+          "y": 3972.6823035730645
+        },
+        {
+          "tick": 16159,
+          "time": 807,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~265 value",
+          "x": 3782.377910732004,
+          "y": 1064.2835784108222
+        },
+        {
+          "tick": 16859,
+          "time": 842,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~630 value",
+          "x": 4168.484010222493,
+          "y": 477.21597268016916
+        },
+        {
+          "tick": 17075,
+          "time": 853,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Forge Pack lost a Grand Lodge",
+          "x": 4176,
+          "y": 432
+        },
+        {
+          "tick": 17559,
+          "time": 877,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~520 value",
+          "x": 4163.1520769438785,
+          "y": 190.70757470819674
+        },
+        {
+          "tick": 18116,
+          "time": 905,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Old Crypt)",
+          "x": 4240,
+          "y": 1552
+        },
+        {
+          "tick": 18431,
+          "time": 921,
+          "kind": "gg",
+          "player": 0,
+          "text": "Forge Pack was defeated"
+        }
+      ],
+      "turningPointTick": 11554,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPER83C5DJ426GXSG1B.replay.json"
+    },
+    {
+      "id": "01MAGNCSPDJ1FVDY6ADZGTZ8NN",
+      "kind": "ranked",
+      "date": "2026-12-23T05:31:19.658Z",
+      "map": "red-idol-pass",
+      "durationSec": 530,
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "mecha"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -9,
+      "summary": "Captain won in 8:50. Turning point at 7:34: Forge Pack lost a Grand Lodge.",
+      "milestones": [
+        {
+          "tick": 1699,
+          "time": 84,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Bunkhouse",
+          "x": 592,
+          "y": 1424
+        },
+        {
+          "tick": 2274,
+          "time": 113,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Workshop",
+          "x": 176,
+          "y": 1648
+        },
+        {
+          "tick": 2665,
+          "time": 133,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Steamworks",
+          "x": 112,
+          "y": 1136
+        },
+        {
+          "tick": 4368,
+          "time": 218,
+          "kind": "tech",
+          "player": 0,
+          "text": "Forge Pack teched to Armory",
+          "x": 624,
+          "y": 1136
+        },
+        {
+          "tick": 4496,
+          "time": 224,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Machine Hall)",
+          "x": 4464,
+          "y": 1392
+        },
+        {
+          "tick": 5981,
+          "time": 299,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~480 value",
+          "x": 2341.4917036272914,
+          "y": 1413.039965282703
+        },
+        {
+          "tick": 6681,
+          "time": 334,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~1000 value",
+          "x": 3918.6946280091556,
+          "y": 1424.8674618469925
+        },
+        {
+          "tick": 7924,
+          "time": 396,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~290 value",
+          "x": 830.2554856073132,
+          "y": 1380.6778172416075
+        },
+        {
+          "tick": 8624,
+          "time": 431,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Forge Pack lost ~565 value",
+          "x": 499.82018560820853,
+          "y": 1408.702437625192
+        },
+        {
+          "tick": 9099,
+          "time": 454,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Forge Pack lost a Grand Lodge",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 9396,
+          "time": 469,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Mission Control)",
+          "x": 4464,
+          "y": 1392
+        },
+        {
+          "tick": 10601,
+          "time": 530,
+          "kind": "gg",
+          "player": 0,
+          "text": "Forge Pack was defeated"
+        }
+      ],
+      "turningPointTick": 6441,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPDJ1FVDY6ADZGTZ8NN.replay.json"
+    },
+    {
+      "id": "01MAGNCSPC6R06V87WSZAJ8CT6",
+      "kind": "ranked",
+      "date": "2026-12-23T05:31:11.872Z",
+      "map": "lantern-hollow",
+      "durationSec": 595,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "druids"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Timber Blitz won in 9:55. Turning point at 4:51: Timber Blitz lost a Grand Lodge.",
+      "milestones": [
+        {
+          "tick": 1966,
+          "time": 98,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Bunkhouse",
+          "x": 720,
+          "y": 496
+        },
+        {
+          "tick": 2489,
+          "time": 124,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Workshop",
+          "x": 720,
+          "y": 624
+        },
+        {
+          "tick": 4740,
+          "time": 237,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Moon Hollow)",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 5077,
+          "time": 253,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Armory",
+          "x": 624,
+          "y": 368
+        },
+        {
+          "tick": 5827,
+          "time": 291,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Timber Blitz lost a Grand Lodge",
+          "x": 1616,
+          "y": 400
+        },
+        {
+          "tick": 6031,
+          "time": 301,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Steamworks",
+          "x": 784,
+          "y": 336
+        },
+        {
+          "tick": 7821,
+          "time": 391,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Old Hollow)",
+          "x": 3216,
+          "y": 1872
+        },
+        {
+          "tick": 8017,
+          "time": 400,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~528 value",
+          "x": 1833.651325660879,
+          "y": 2364.0221215410843
+        },
+        {
+          "tick": 8717,
+          "time": 435,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~820 value",
+          "x": 2838.256550150934,
+          "y": 2906.4005681832573
+        },
+        {
+          "tick": 9283,
+          "time": 464,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Moon Hollow",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 9417,
+          "time": 470,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Timber Blitz lost ~373 value",
+          "x": 2972.8522398171426,
+          "y": 2984.020913999475
+        },
+        {
+          "tick": 10026,
+          "time": 501,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Old Hollow",
+          "x": 3216,
+          "y": 1872
+        },
+        {
+          "tick": 11901,
+          "time": 595,
+          "kind": "gg",
+          "player": 1,
+          "text": "Commander was defeated"
+        }
+      ],
+      "turningPointTick": 8477,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPC6R06V87WSZAJ8CT6.replay.json"
+    },
+    {
+      "id": "01MAGNCSPBXRR0P182MB78SW8J",
+      "kind": "ranked",
+      "date": "2026-12-23T05:31:00.905Z",
+      "map": "red-idol-pass",
+      "durationSec": 747,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz",
+          "race": "bears"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "monsters"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -14,
+      "summary": "Captain won in 12:27. Turning point at 9:45: Timber Blitz lost a Grand Lodge.",
+      "milestones": [
+        {
+          "tick": 2008,
+          "time": 100,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Bunkhouse",
+          "x": 656,
+          "y": 1328
+        },
+        {
+          "tick": 2526,
+          "time": 126,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Workshop",
+          "x": 688,
+          "y": 1456
+        },
+        {
+          "tick": 3346,
+          "time": 167,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Armory",
+          "x": 688,
+          "y": 1584
+        },
+        {
+          "tick": 4433,
+          "time": 221,
+          "kind": "tech",
+          "player": 0,
+          "text": "Timber Blitz teched to Steamworks",
+          "x": 592,
+          "y": 1168
+        },
+        {
+          "tick": 4696,
+          "time": 234,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Broken Quarter)",
+          "x": 4464,
+          "y": 1392
+        },
+        {
+          "tick": 7170,
+          "time": 358,
+          "kind": "expand",
+          "player": 0,
+          "text": "Timber Blitz expanded (Grand Lodge)",
+          "x": 848,
+          "y": 368
+        },
+        {
+          "tick": 7236,
+          "time": 361,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~520 value",
+          "x": 2440.07695891578,
+          "y": 1400.4292310301307
+        },
+        {
+          "tick": 7936,
+          "time": 396,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Timber Blitz lost ~328 value",
+          "x": 835.0905807039753,
+          "y": 1414.2696204835584
+        },
+        {
+          "tick": 9102,
+          "time": 455,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Demolition Site",
+          "x": 4208,
+          "y": 1872
+        },
+        {
+          "tick": 10566,
+          "time": 528,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Timber Blitz lost ~288 value",
+          "x": 1350.422045239015,
+          "y": 960.86424730432
+        },
+        {
+          "tick": 11397,
+          "time": 569,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~208 value",
+          "x": 928.9624801996672,
+          "y": 479.0055893305414
+        },
+        {
+          "tick": 11712,
+          "time": 585,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Timber Blitz lost a Grand Lodge",
+          "x": 848,
+          "y": 368
+        },
+        {
+          "tick": 12097,
+          "time": 604,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~435 value",
+          "x": 928.5686688890057,
+          "y": 1295.9315211681549
+        },
+        {
+          "tick": 13185,
+          "time": 659,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~355 value",
+          "x": 707.3845503500412,
+          "y": 1429.6795845889867
+        },
+        {
+          "tick": 13885,
+          "time": 694,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Timber Blitz lost ~535 value",
+          "x": 605.2399652730592,
+          "y": 1485.1048844605707
+        },
+        {
+          "tick": 14428,
+          "time": 721,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Beached Hull)",
+          "x": 848,
+          "y": 368
+        },
+        {
+          "tick": 14585,
+          "time": 729,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Timber Blitz lost ~1325 value",
+          "x": 314.9042621254417,
+          "y": 1442.2354333286978
+        },
+        {
+          "tick": 14654,
+          "time": 732,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Timber Blitz lost a Grand Lodge",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 14951,
+          "time": 747,
+          "kind": "gg",
+          "player": 0,
+          "text": "Timber Blitz was defeated"
+        }
+      ],
+      "turningPointTick": 14345,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGNCSPBXRR0P182MB78SW8J.replay.json"
+    },
+    {
+      "id": "01MAGN4G91XFWCTE76JXFM4NHH",
+      "kind": "ranked",
+      "date": "2026-12-23T05:30:45.869Z",
+      "map": "sleeping-giants",
+      "durationSec": 497,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "nocturnals"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "monsters"
+        }
+      ],
+      "winner": 1,
+      "summary": "Captain won in 8:17. Turning point at 7:51: Captain lost a Moon Mausoleum.",
+      "milestones": [
+        {
+          "tick": 4316,
+          "time": 215,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Broken Quarter)",
+          "x": 496,
+          "y": 4464
+        },
+        {
+          "tick": 7200,
+          "time": 360,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Moon Mausoleum)",
+          "x": 2192,
+          "y": 496
+        },
+        {
+          "tick": 7218,
+          "time": 360,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~538 value",
+          "x": 1550.650853966507,
+          "y": 2890.000425647991
+        },
+        {
+          "tick": 7918,
+          "time": 395,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~450 value",
+          "x": 2311.23839746746,
+          "y": 1910.0301256605512
+        },
+        {
+          "tick": 8639,
+          "time": 431,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~495 value",
+          "x": 2243.3516656233855,
+          "y": 812.8400365964516
+        },
+        {
+          "tick": 9101,
+          "time": 455,
+          "kind": "tech",
+          "player": 0,
+          "text": "Captain teched to Moth Parlour",
+          "x": 2128,
+          "y": 176
+        },
+        {
+          "tick": 9266,
+          "time": 463,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Beached Hull)",
+          "x": 1488,
+          "y": 3984
+        },
+        {
+          "tick": 9339,
+          "time": 466,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~1170 value",
+          "x": 2143.710714853215,
+          "y": 399.7406749342278
+        },
+        {
+          "tick": 9433,
+          "time": 471,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Moon Mausoleum",
+          "x": 2192,
+          "y": 496
+        },
+        {
+          "tick": 9853,
+          "time": 492,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Demolition Site",
+          "x": 144,
+          "y": 4400
+        },
+        {
+          "tick": 9941,
+          "time": 497,
+          "kind": "gg",
+          "player": 0,
+          "text": "Captain was defeated"
+        }
+      ],
+      "turningPointTick": 9099,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G91XFWCTE76JXFM4NHH.replay.json"
+    },
+    {
+      "id": "01MAGN4G90P7FATP8Q6DHBTPE7",
+      "kind": "ranked",
+      "date": "2026-12-23T05:30:31.989Z",
+      "map": "tallwood",
+      "durationSec": 868,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "mecha"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "glitches"
+        }
+      ],
+      "winner": 1,
+      "summary": "Commander won in 14:28. Turning point at 8:48: Captain lost a Mouse Hole.",
+      "milestones": [
+        {
+          "tick": 3261,
+          "time": 163,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Home)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 4242,
+          "time": 212,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mouse Hole)",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 5124,
+          "time": 256,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Home (2))",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 5200,
+          "time": 260,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Machine Hall)",
+          "x": 3568,
+          "y": 880
+        },
+        {
+          "tick": 6662,
+          "time": 333,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~320 value",
+          "x": 1555.318368275401,
+          "y": 1494.0107966566327
+        },
+        {
+          "tick": 6865,
+          "time": 343,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Home)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 7342,
+          "time": 367,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mouse Hole)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 8341,
+          "time": 417,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander teched to New Folder",
+          "x": 624,
+          "y": 464
+        },
+        {
+          "tick": 8442,
+          "time": 422,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~638 value",
+          "x": 2033.2268368153402,
+          "y": 1611.4746751219548
+        },
+        {
+          "tick": 9260,
+          "time": 463,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mission Control)",
+          "x": 3568,
+          "y": 880
+        },
+        {
+          "tick": 9268,
+          "time": 463,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Home (final))",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 9551,
+          "time": 477,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~503 value",
+          "x": 1885.167951347015,
+          "y": 1626.7165081839562
+        },
+        {
+          "tick": 10400,
+          "time": 520,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~405 value",
+          "x": 2615.0256093338403,
+          "y": 1558.191913435417
+        },
+        {
+          "tick": 10429,
+          "time": 521,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Home)",
+          "x": 2064,
+          "y": 496
+        },
+        {
+          "tick": 10562,
+          "time": 528,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Mouse Hole",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 11100,
+          "time": 555,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~968 value",
+          "x": 3202.8988780661693,
+          "y": 1932.8104372133666
+        },
+        {
+          "tick": 11406,
+          "time": 570,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Mouse Hole",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 11800,
+          "time": 590,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~928 value",
+          "x": 3501.5001623128583,
+          "y": 1743.7371858943707
+        },
+        {
+          "tick": 12500,
+          "time": 625,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~775 value",
+          "x": 3435.2327062241234,
+          "y": 1450.3428642919207
+        },
+        {
+          "tick": 12631,
+          "time": 631,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Mouse Hole",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 13495,
+          "time": 674,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~578 value",
+          "x": 3527.474294102826,
+          "y": 1048.412215016736
+        },
+        {
+          "tick": 14195,
+          "time": 709,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~808 value",
+          "x": 3618.618399211257,
+          "y": 1044.327863173083
+        },
+        {
+          "tick": 14897,
+          "time": 744,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~305 value",
+          "x": 3440.0740671573017,
+          "y": 1289.684854604588
+        },
+        {
+          "tick": 15850,
+          "time": 792,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~670 value",
+          "x": 3457.763928861223,
+          "y": 1092.9924938107733
+        },
+        {
+          "tick": 16012,
+          "time": 800,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Home)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 16550,
+          "time": 827,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~850 value",
+          "x": 3574.2741683293666,
+          "y": 916.5627251182548
+        },
+        {
+          "tick": 16757,
+          "time": 837,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Mission Control",
+          "x": 3568,
+          "y": 880
+        },
+        {
+          "tick": 17250,
+          "time": 862,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~750 value",
+          "x": 3298.011463295295,
+          "y": 824.9053423188274
+        },
+        {
+          "tick": 17371,
+          "time": 868,
+          "kind": "gg",
+          "player": 0,
+          "text": "Captain was defeated"
+        }
+      ],
+      "turningPointTick": 12260,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G90P7FATP8Q6DHBTPE7.replay.json"
+    },
+    {
+      "id": "01MAGN4G8YF98C81KXTFGT1G28",
+      "kind": "ranked",
+      "date": "2026-12-23T05:30:03.638Z",
+      "map": "frozen-ferry",
+      "durationSec": 602,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "glitches"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "polar"
+        }
+      ],
+      "winner": 1,
+      "summary": "Commander won in 10:02. Turning point at 8:37: Commander lost a Home (final).",
+      "milestones": [
+        {
+          "tick": 4084,
+          "time": 204,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Great Hearth)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 4100,
+          "time": 205,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Home (2))",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 5948,
+          "time": 297,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander teched to Sled Works",
+          "x": 3792,
+          "y": 1808
+        },
+        {
+          "tick": 6398,
+          "time": 319,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~415 value",
+          "x": 2160.9369611066295,
+          "y": 1501.9230138199696
+        },
+        {
+          "tick": 7098,
+          "time": 354,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~500 value",
+          "x": 2100.350842361452,
+          "y": 1677.5013073502482
+        },
+        {
+          "tick": 7798,
+          "time": 389,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~1183 value",
+          "x": 2727.218775042675,
+          "y": 1701.3675898456443
+        },
+        {
+          "tick": 8252,
+          "time": 412,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Home (final))",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 8498,
+          "time": 424,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~375 value",
+          "x": 830.6653175218271,
+          "y": 1395.5444327205294
+        },
+        {
+          "tick": 8612,
+          "time": 430,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Aurora Court)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 8694,
+          "time": 434,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Hearth Hall)",
+          "x": 3376,
+          "y": 400
+        },
+        {
+          "tick": 8782,
+          "time": 439,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Home)",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 9198,
+          "time": 459,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~338 value",
+          "x": 711.2487966051173,
+          "y": 1495.874565982842
+        },
+        {
+          "tick": 9614,
+          "time": 480,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Home)",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 9734,
+          "time": 486,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Hearth Hall)",
+          "x": 3440,
+          "y": 2704
+        },
+        {
+          "tick": 9898,
+          "time": 494,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~470 value",
+          "x": 581.9347777407158,
+          "y": 1429.8529846214308
+        },
+        {
+          "tick": 10352,
+          "time": 517,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Commander lost a Home (final)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 10601,
+          "time": 530,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~508 value",
+          "x": 639.0524980212601,
+          "y": 1608.0327204888913
+        },
+        {
+          "tick": 11337,
+          "time": 566,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Commander lost a Home",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 11352,
+          "time": 567,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~500 value",
+          "x": 901.2609831667639,
+          "y": 2672.0326493380608
+        },
+        {
+          "tick": 12037,
+          "time": 601,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Commander lost a Home",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 12041,
+          "time": 602,
+          "kind": "gg",
+          "player": 0,
+          "text": "Commander was defeated"
+        }
+      ],
+      "turningPointTick": 7558,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8YF98C81KXTFGT1G28.replay.json"
+    },
+    {
+      "id": "01MAGN4G8X4J48DSSYBDVKA79S",
+      "kind": "ranked",
+      "date": "2026-12-23T05:29:49.908Z",
+      "map": "lantern-hollow",
+      "durationSec": 713,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "nocturnals"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "druids"
+        }
+      ],
+      "winner": 0,
+      "summary": "Commander won in 11:53. Turning point at 9:51: Commander lost a Old Hollow.",
+      "milestones": [
+        {
+          "tick": 4692,
+          "time": 234,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Moon Mausoleum)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 6868,
+          "time": 343,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Moon Hollow)",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 7118,
+          "time": 355,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Old Crypt)",
+          "x": 368,
+          "y": 1712
+        },
+        {
+          "tick": 7538,
+          "time": 376,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~305 value",
+          "x": 1767.6007130225569,
+          "y": 2023.2125266198216
+        },
+        {
+          "tick": 8007,
+          "time": 400,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Old Hollow)",
+          "x": 3216,
+          "y": 1872
+        },
+        {
+          "tick": 8238,
+          "time": 411,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~800 value",
+          "x": 2419.6923353493466,
+          "y": 2150.2963795976757
+        },
+        {
+          "tick": 9441,
+          "time": 472,
+          "kind": "tech",
+          "player": 0,
+          "text": "Commander teched to Moth Parlour",
+          "x": 848,
+          "y": 240
+        },
+        {
+          "tick": 10324,
+          "time": 516,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Old Hollow)",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 10461,
+          "time": 523,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~348 value",
+          "x": 1245.131645109206,
+          "y": 2248.689180726174
+        },
+        {
+          "tick": 10849,
+          "time": 542,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander teched to Root Cradle",
+          "x": 3152,
+          "y": 3472
+        },
+        {
+          "tick": 11161,
+          "time": 558,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~1178 value",
+          "x": 2120.303531704688,
+          "y": 2701.5094943241843
+        },
+        {
+          "tick": 11424,
+          "time": 571,
+          "kind": "tech",
+          "player": 1,
+          "text": "Commander teched to Rune Ring",
+          "x": 2768,
+          "y": 3504
+        },
+        {
+          "tick": 11540,
+          "time": 577,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Midnight Court)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 11839,
+          "time": 591,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Old Hollow",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 11861,
+          "time": 593,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~550 value",
+          "x": 2063.2942797103574,
+          "y": 3210.5801780806096
+        },
+        {
+          "tick": 12270,
+          "time": 613,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Old Crypt)",
+          "x": 1616,
+          "y": 400
+        },
+        {
+          "tick": 12561,
+          "time": 628,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~1843 value",
+          "x": 3013.1554467418505,
+          "y": 3073.8872531494067
+        },
+        {
+          "tick": 13051,
+          "time": 652,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Moon Hollow",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 13261,
+          "time": 663,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~783 value",
+          "x": 2980.260790982633,
+          "y": 3015.1305670112297
+        },
+        {
+          "tick": 14024,
+          "time": 701,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Old Crypt)",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 14198,
+          "time": 709,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Commander lost ~330 value",
+          "x": 2736.6308456217444,
+          "y": 2135.410066503876
+        },
+        {
+          "tick": 14258,
+          "time": 712,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Old Hollow",
+          "x": 3216,
+          "y": 1872
+        },
+        {
+          "tick": 14261,
+          "time": 713,
+          "kind": "gg",
+          "player": 1,
+          "text": "Commander was defeated"
+        }
+      ],
+      "turningPointTick": 12321,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8X4J48DSSYBDVKA79S.replay.json"
+    },
+    {
+      "id": "01MAGN4G8VYY6QQR9D8BMVT6G2",
+      "kind": "ranked",
+      "date": "2026-12-23T05:29:31.312Z",
+      "map": "lantern-hollow",
+      "durationSec": 632,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "druids"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -19,
+      "summary": "Cadet won in 10:32. Turning point at 9:54: Crimson Tide lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2246,
+          "time": 112,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 2832,
+          "y": 3120
+        },
+        {
+          "tick": 2327,
+          "time": 116,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 2896,
+          "y": 2832
+        },
+        {
+          "tick": 5056,
+          "time": 252,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Moon Hollow)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 6246,
+          "time": 312,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 3328,
+          "y": 2752
+        },
+        {
+          "tick": 6702,
+          "time": 335,
+          "kind": "tech",
+          "player": 1,
+          "text": "Cadet teched to Root Cradle",
+          "x": 912,
+          "y": 304
+        },
+        {
+          "tick": 7811,
+          "time": 390,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 2672,
+          "y": 3120
+        },
+        {
+          "tick": 9646,
+          "time": 482,
+          "kind": "tech",
+          "player": 1,
+          "text": "Cadet teched to Rune Ring",
+          "x": 752,
+          "y": 144
+        },
+        {
+          "tick": 9850,
+          "time": 492,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~255 value",
+          "x": 1337.6300227217828,
+          "y": 1278.6627414766456
+        },
+        {
+          "tick": 10601,
+          "time": 530,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~433 value",
+          "x": 2900.002392296055,
+          "y": 2749.9704657153034
+        },
+        {
+          "tick": 10694,
+          "time": 534,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Comet Roost",
+          "x": 2736,
+          "y": 3408
+        },
+        {
+          "tick": 11321,
+          "time": 566,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~420 value",
+          "x": 2985.945885375378,
+          "y": 2910.7848429137634
+        },
+        {
+          "tick": 11886,
+          "time": 594,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Crimson Tide lost a Star Reef",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 12021,
+          "time": 601,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~1188 value",
+          "x": 3144.4127801619597,
+          "y": 3153.5046295061875
+        },
+        {
+          "tick": 12641,
+          "time": 632,
+          "kind": "gg",
+          "player": 0,
+          "text": "Crimson Tide was defeated"
+        }
+      ],
+      "turningPointTick": 11781,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8VYY6QQR9D8BMVT6G2.replay.json"
+    },
+    {
+      "id": "01MAGN4G8S50ZET5BN68287C71",
+      "kind": "ranked",
+      "date": "2026-12-23T05:29:18.877Z",
+      "map": "red-idol-pass",
+      "durationSec": 655,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "mecha"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -17,
+      "summary": "Commander won in 10:55. Turning point at 10:19: Crimson Tide lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2073,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 4304,
+          "y": 1200
+        },
+        {
+          "tick": 2099,
+          "time": 104,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 4176,
+          "y": 1520
+        },
+        {
+          "tick": 4564,
+          "time": 228,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Machine Hall)",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 5314,
+          "time": 265,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 4016,
+          "y": 1264
+        },
+        {
+          "tick": 6669,
+          "time": 333,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 4320,
+          "y": 1696
+        },
+        {
+          "tick": 7303,
+          "time": 365,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~560 value",
+          "x": 923.8038458238971,
+          "y": 1384.6193490410647
+        },
+        {
+          "tick": 9078,
+          "time": 453,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~555 value",
+          "x": 1346.7996655055263,
+          "y": 1444.5731317765694
+        },
+        {
+          "tick": 9764,
+          "time": 488,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mission Control)",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 9778,
+          "time": 488,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~770 value",
+          "x": 727.5464039260478,
+          "y": 1389.4994819776855
+        },
+        {
+          "tick": 9934,
+          "time": 496,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mouse Hole)",
+          "x": 848,
+          "y": 368
+        },
+        {
+          "tick": 10838,
+          "time": 541,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~515 value",
+          "x": 3857.773745363082,
+          "y": 1393.121060768914
+        },
+        {
+          "tick": 11574,
+          "time": 578,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~580 value",
+          "x": 4492.365786934387,
+          "y": 1439.4471645482322
+        },
+        {
+          "tick": 11854,
+          "time": 592,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Comet Roost",
+          "x": 4688,
+          "y": 1168
+        },
+        {
+          "tick": 12274,
+          "time": 613,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~535 value",
+          "x": 4481.832367978381,
+          "y": 1438.4339097596578
+        },
+        {
+          "tick": 12381,
+          "time": 619,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Crimson Tide lost a Star Reef",
+          "x": 4464,
+          "y": 1392
+        },
+        {
+          "tick": 12630,
+          "time": 631,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mouse Hole)",
+          "x": 2000,
+          "y": 368
+        },
+        {
+          "tick": 12993,
+          "time": 649,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Crimson Tide lost ~550 value",
+          "x": 4440,
+          "y": 1377.8333333333333
+        },
+        {
+          "tick": 13111,
+          "time": 655,
+          "kind": "gg",
+          "player": 0,
+          "text": "Crimson Tide was defeated"
+        }
+      ],
+      "turningPointTick": 9538,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8S50ZET5BN68287C71.replay.json"
+    },
+    {
+      "id": "01MAGN4G8R8S9ANJ48Z7J7BEAM",
+      "kind": "ranked",
+      "date": "2026-12-23T05:29:06.211Z",
+      "map": "sleeping-giants",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "mecha"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 17,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 2393,
+          "time": 119,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 5872,
+          "y": 4624
+        },
+        {
+          "tick": 2931,
+          "time": 146,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 6032,
+          "y": 4272
+        },
+        {
+          "tick": 3601,
+          "time": 180,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 5872,
+          "y": 4208
+        },
+        {
+          "tick": 4584,
+          "time": 229,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 6032,
+          "y": 4784
+        },
+        {
+          "tick": 7096,
+          "time": 354,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Machine Hall)",
+          "x": 2192,
+          "y": 6160
+        },
+        {
+          "tick": 7688,
+          "time": 384,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~405 value",
+          "x": 5085.883800516733,
+          "y": 2445.068800138556
+        },
+        {
+          "tick": 8810,
+          "time": 440,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~500 value",
+          "x": 3718.7039702149696,
+          "y": 5374.923519868841
+        },
+        {
+          "tick": 9413,
+          "time": 470,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 5168,
+          "y": 3984
+        },
+        {
+          "tick": 9510,
+          "time": 475,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~673 value",
+          "x": 2396.8928533113112,
+          "y": 5515.095397001598
+        },
+        {
+          "tick": 10210,
+          "time": 510,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~533 value",
+          "x": 2469.816296609432,
+          "y": 5423.299517717951
+        },
+        {
+          "tick": 11122,
+          "time": 556,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~298 value",
+          "x": 2306.208645028668,
+          "y": 3071.4337854006644
+        },
+        {
+          "tick": 11766,
+          "time": 588,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Cadet lost a Mouse Hole",
+          "x": 2672,
+          "y": 5168
+        },
+        {
+          "tick": 11993,
+          "time": 599,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~345 value",
+          "x": 2425.226126966123,
+          "y": 5797.4051923769575
+        },
+        {
+          "tick": 12693,
+          "time": 634,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~550 value",
+          "x": 2320.0607349151464,
+          "y": 5594.123713941274
+        },
+        {
+          "tick": 13066,
+          "time": 653,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Cadet lost a Machine Hall",
+          "x": 2192,
+          "y": 6160
+        },
+        {
+          "tick": 13334,
+          "time": 666,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Black Hole",
+          "x": 6512,
+          "y": 4528
+        },
+        {
+          "tick": 13393,
+          "time": 669,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~803 value",
+          "x": 2384.3321247241097,
+          "y": 5917.885118131254
+        },
+        {
+          "tick": 14316,
+          "time": 715,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Star Forge",
+          "x": 6544,
+          "y": 4720
+        },
+        {
+          "tick": 14366,
+          "time": 718,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 6256,
+          "y": 3344
+        },
+        {
+          "tick": 15312,
+          "time": 765,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~368 value",
+          "x": 2870.885026447908,
+          "y": 4605.398497005385
+        },
+        {
+          "tick": 15966,
+          "time": 798,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 6256,
+          "y": 3344
+        },
+        {
+          "tick": 17220,
+          "time": 861,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~443 value",
+          "x": 3316.546898645907,
+          "y": 5269.52891553808
+        },
+        {
+          "tick": 17730,
+          "time": 886,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 6256,
+          "y": 3344
+        },
+        {
+          "tick": 17920,
+          "time": 896,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~893 value",
+          "x": 5241.554643722869,
+          "y": 3986.540051228437
+        },
+        {
+          "tick": 18620,
+          "time": 931,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~488 value",
+          "x": 5305.287724781227,
+          "y": 3922.393663997677
+        },
+        {
+          "tick": 19352,
+          "time": 967,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 6256,
+          "y": 3344
+        },
+        {
+          "tick": 19730,
+          "time": 986,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~305 value",
+          "x": 5315.055810305226,
+          "y": 3901.176863558311
+        },
+        {
+          "tick": 20497,
+          "time": 1024,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~545 value",
+          "x": 2264.4129805529597,
+          "y": 5628.767000282356
+        },
+        {
+          "tick": 21197,
+          "time": 1059,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~633 value",
+          "x": 3767.94794011462,
+          "y": 4872.705638947498
+        }
+      ],
+      "turningPointTick": 17680,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8R8S9ANJ48Z7J7BEAM.replay.json"
+    },
+    {
+      "id": "01MAGN4G8QQMPA4ZRWNSEQ1JNV",
+      "kind": "ranked",
+      "date": "2026-12-23T05:28:31.279Z",
+      "map": "four-shrines",
+      "durationSec": 652,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "monsters"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -12,
+      "summary": "Captain won in 10:52. Turning point at 8:18: Prism Reef lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2586,
+          "time": 129,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 752,
+          "y": 400
+        },
+        {
+          "tick": 3147,
+          "time": 157,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 752,
+          "y": 560
+        },
+        {
+          "tick": 3855,
+          "time": 192,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 400,
+          "y": 752
+        },
+        {
+          "tick": 4436,
+          "time": 221,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Broken Quarter)",
+          "x": 4432,
+          "y": 4432
+        },
+        {
+          "tick": 5957,
+          "time": 297,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 720,
+          "y": 240
+        },
+        {
+          "tick": 6100,
+          "time": 305,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Demolition Site",
+          "x": 4144,
+          "y": 4688
+        },
+        {
+          "tick": 7457,
+          "time": 372,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~525 value",
+          "x": 3904.1631074680977,
+          "y": 3879.1798259749594
+        },
+        {
+          "tick": 7634,
+          "time": 381,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 496,
+          "y": 1584
+        },
+        {
+          "tick": 8852,
+          "time": 442,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~325 value",
+          "x": 701.8743521734365,
+          "y": 677.374429520749
+        },
+        {
+          "tick": 9552,
+          "time": 477,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~385 value",
+          "x": 507.42944874821046,
+          "y": 515.1260251144139
+        },
+        {
+          "tick": 9963,
+          "time": 498,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 10403,
+          "time": 520,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~500 value",
+          "x": 545.5202005574396,
+          "y": 413.62591256979243
+        },
+        {
+          "tick": 11954,
+          "time": 597,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 496,
+          "y": 1584
+        },
+        {
+          "tick": 12880,
+          "time": 644,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~550 value",
+          "x": 517.4364109774232,
+          "y": 1508.910282100361
+        },
+        {
+          "tick": 13051,
+          "time": 652,
+          "kind": "gg",
+          "player": 0,
+          "text": "Prism Reef was defeated"
+        }
+      ],
+      "turningPointTick": 9723,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8QQMPA4ZRWNSEQ1JNV.replay.json"
+    },
+    {
+      "id": "01MAGN4G8MEGJDRC7MGJABSGWE",
+      "kind": "ranked",
+      "date": "2026-12-23T05:28:15.699Z",
+      "map": "frozen-ferry",
+      "durationSec": 905,
+      "players": [
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard",
+          "race": "plants"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "polar"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -18,
+      "summary": "Cadet won in 15:05. Turning point at 8:59: Moss Vanguard lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 3852,
+          "time": 192,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard expanded (Open Tulip)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 4336,
+          "time": 216,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Great Hearth)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 4682,
+          "time": 234,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 3376,
+          "y": 400
+        },
+        {
+          "tick": 5731,
+          "time": 286,
+          "kind": "tech",
+          "player": 1,
+          "text": "Cadet teched to Sled Works",
+          "x": 560,
+          "y": 1840
+        },
+        {
+          "tick": 8812,
+          "time": 440,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard expanded (Royal Tulip)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 9618,
+          "time": 480,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 3440,
+          "y": 2704
+        },
+        {
+          "tick": 10039,
+          "time": 501,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~495 value",
+          "x": 1192.5493756818405,
+          "y": 1529.0656343078533
+        },
+        {
+          "tick": 10739,
+          "time": 536,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~560 value",
+          "x": 2573.3797266304746,
+          "y": 1338.3791953555228
+        },
+        {
+          "tick": 10780,
+          "time": 539,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 3440,
+          "y": 2704
+        },
+        {
+          "tick": 11439,
+          "time": 571,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~1610 value",
+          "x": 3307.456231280813,
+          "y": 1618.2219207586272
+        },
+        {
+          "tick": 12102,
+          "time": 605,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 2704,
+          "y": 2672
+        },
+        {
+          "tick": 12139,
+          "time": 606,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Cadet lost ~485 value",
+          "x": 3282.444334349011,
+          "y": 1404.6544839167516
+        },
+        {
+          "tick": 12154,
+          "time": 607,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Hearth Hall)",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 12839,
+          "time": 641,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moss Vanguard lost ~640 value",
+          "x": 2208.2661142643196,
+          "y": 1516.4200525305064
+        },
+        {
+          "tick": 12972,
+          "time": 648,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Hearth Hall)",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 14251,
+          "time": 712,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Hearth Hall)",
+          "x": 1648,
+          "y": 400
+        },
+        {
+          "tick": 15278,
+          "time": 763,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 3376,
+          "y": 400
+        },
+        {
+          "tick": 15390,
+          "time": 769,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moss Vanguard lost ~500 value",
+          "x": 3369.075031912567,
+          "y": 330.5019291759886
+        },
+        {
+          "tick": 16090,
+          "time": 804,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moss Vanguard lost ~450 value",
+          "x": 3630.41868017654,
+          "y": 1288.5939436336553
+        },
+        {
+          "tick": 16456,
+          "time": 822,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Aurora Court)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 16790,
+          "time": 839,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moss Vanguard lost ~1880 value",
+          "x": 3632.762181094291,
+          "y": 1542.6128632122281
+        },
+        {
+          "tick": 17346,
+          "time": 867,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard lost a Royal Tulip",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 17490,
+          "time": 874,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moss Vanguard lost ~1450 value",
+          "x": 4003.7606791990706,
+          "y": 1560.1387326432134
+        },
+        {
+          "tick": 18098,
+          "time": 904,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 2704,
+          "y": 2672
+        },
+        {
+          "tick": 18101,
+          "time": 905,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moss Vanguard was defeated"
+        }
+      ],
+      "turningPointTick": 11199,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8MEGJDRC7MGJABSGWE.replay.json"
+    },
+    {
+      "id": "01MAGN4G8DBTX63CJ2008X43P0",
+      "kind": "ranked",
+      "date": "2026-12-23T05:27:50.034Z",
+      "map": "tallwood",
+      "durationSec": 704,
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood",
+          "race": "bugs"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "glitches"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -11,
+      "summary": "Captain won in 11:44. Turning point at 9:54: Viper Brood lost a Hive Heart.",
+      "milestones": [
+        {
+          "tick": 3298,
+          "time": 164,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 4669,
+          "time": 233,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 3248,
+          "y": 1040
+        },
+        {
+          "tick": 4696,
+          "time": 234,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home (2))",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 4749,
+          "time": 237,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 3312,
+          "y": 496
+        },
+        {
+          "tick": 4873,
+          "time": 243,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 3344,
+          "y": 1264
+        },
+        {
+          "tick": 7580,
+          "time": 379,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~293 value",
+          "x": 1641.9705795393847,
+          "y": 1873.570289754446
+        },
+        {
+          "tick": 7656,
+          "time": 382,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home (final))",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 8280,
+          "time": 414,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Viper Brood lost ~508 value",
+          "x": 3028.7451124698314,
+          "y": 2007.1062994852568
+        },
+        {
+          "tick": 8638,
+          "time": 431,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 8821,
+          "time": 441,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to New Folder",
+          "x": 304,
+          "y": 528
+        },
+        {
+          "tick": 9796,
+          "time": 489,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~420 value",
+          "x": 3473.830537776784,
+          "y": 1412.9873370780003
+        },
+        {
+          "tick": 10847,
+          "time": 542,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Viper Brood lost ~363 value",
+          "x": 1569.598693763271,
+          "y": 1843.6101935866195
+        },
+        {
+          "tick": 11757,
+          "time": 587,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Viper Brood lost ~435 value",
+          "x": 3344.338311342543,
+          "y": 1243.3119761673604
+        },
+        {
+          "tick": 11891,
+          "time": 594,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood lost a Hive Heart",
+          "x": 3344,
+          "y": 1264
+        },
+        {
+          "tick": 12458,
+          "time": 622,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood lost a Hive Heart",
+          "x": 3248,
+          "y": 1040
+        },
+        {
+          "tick": 12472,
+          "time": 623,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Viper Brood lost ~390 value",
+          "x": 3537.8847586842376,
+          "y": 972.3096131472149
+        },
+        {
+          "tick": 12731,
+          "time": 636,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Home)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 13172,
+          "time": 658,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Viper Brood lost ~1295 value",
+          "x": 3671.3057424214185,
+          "y": 899.2135859907005
+        },
+        {
+          "tick": 13481,
+          "time": 674,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood lost a Hive Heart",
+          "x": 3568,
+          "y": 880
+        },
+        {
+          "tick": 14088,
+          "time": 704,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Viper Brood lost a Hive Heart",
+          "x": 3312,
+          "y": 496
+        },
+        {
+          "tick": 14091,
+          "time": 704,
+          "kind": "gg",
+          "player": 0,
+          "text": "Viper Brood was defeated"
+        }
+      ],
+      "turningPointTick": 12932,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8DBTX63CJ2008X43P0.replay.json"
+    },
+    {
+      "id": "01MAGN4G87XK0FVNXPPCC2G7G6",
+      "kind": "ranked",
+      "date": "2026-12-23T05:27:30.778Z",
+      "map": "red-idol-pass",
+      "durationSec": 627,
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@7",
+          "name": "Cadet",
+          "race": "monsters"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -14,
+      "summary": "Cadet won in 10:27. Turning point at 9:13: Reef Surge lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1634,
+          "time": 81,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Stardust Clam",
+          "x": 720,
+          "y": 1520
+        },
+        {
+          "tick": 2416,
+          "time": 120,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Moon Gate",
+          "x": 720,
+          "y": 1296
+        },
+        {
+          "tick": 4416,
+          "time": 220,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Broken Quarter)",
+          "x": 4464,
+          "y": 1392
+        },
+        {
+          "tick": 4585,
+          "time": 229,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Watching Polyp",
+          "x": 640,
+          "y": 1152
+        },
+        {
+          "tick": 5709,
+          "time": 285,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Spiral Archive",
+          "x": 496,
+          "y": 1168
+        },
+        {
+          "tick": 5747,
+          "time": 287,
+          "kind": "tech",
+          "player": 1,
+          "text": "Cadet teched to Demolition Site",
+          "x": 4112,
+          "y": 1680
+        },
+        {
+          "tick": 7154,
+          "time": 357,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 848,
+          "y": 368
+        },
+        {
+          "tick": 8989,
+          "time": 449,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Comet Roost",
+          "x": 496,
+          "y": 1776
+        },
+        {
+          "tick": 9883,
+          "time": 494,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~408 value",
+          "x": 2621.638462336166,
+          "y": 1509.2499737285782
+        },
+        {
+          "tick": 10502,
+          "time": 525,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 2000,
+          "y": 368
+        },
+        {
+          "tick": 10583,
+          "time": 529,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~1163 value",
+          "x": 1707.1568648282403,
+          "y": 1620.9875376617304
+        },
+        {
+          "tick": 11065,
+          "time": 553,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 2000,
+          "y": 368
+        },
+        {
+          "tick": 11283,
+          "time": 564,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~1600 value",
+          "x": 370.4634615779616,
+          "y": 1376.006749062781
+        },
+        {
+          "tick": 11740,
+          "time": 587,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 11888,
+          "time": 594,
+          "kind": "expand",
+          "player": 1,
+          "text": "Cadet expanded (Beached Hull)",
+          "x": 4016,
+          "y": 2448
+        },
+        {
+          "tick": 11983,
+          "time": 599,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~1000 value",
+          "x": 694.8606495612248,
+          "y": 1216.2922305581071
+        },
+        {
+          "tick": 12480,
+          "time": 624,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 848,
+          "y": 368
+        },
+        {
+          "tick": 12541,
+          "time": 627,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge was defeated"
+        }
+      ],
+      "turningPointTick": 10343,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G87XK0FVNXPPCC2G7G6.replay.json"
+    },
+    {
+      "id": "01MAGN4G8512ZBHFGE108SAFPH",
+      "kind": "ranked",
+      "date": "2026-12-23T05:27:17.713Z",
+      "map": "frozen-ferry",
+      "durationSec": 600,
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "polar"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -10,
+      "summary": "Captain won in 10:00. Turning point at 7:57: Reef Surge lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1603,
+          "time": 80,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Stardust Clam",
+          "x": 720,
+          "y": 1456
+        },
+        {
+          "tick": 2400,
+          "time": 120,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Moon Gate",
+          "x": 720,
+          "y": 1616
+        },
+        {
+          "tick": 5062,
+          "time": 253,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 5116,
+          "time": 255,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Great Hearth)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 6504,
+          "time": 325,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Sled Works",
+          "x": 3728,
+          "y": 1808
+        },
+        {
+          "tick": 7801,
+          "time": 390,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Spiral Archive",
+          "x": 880,
+          "y": 1616
+        },
+        {
+          "tick": 8489,
+          "time": 424,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~420 value",
+          "x": 2045.4158748514146,
+          "y": 1741.9986667722346
+        },
+        {
+          "tick": 8614,
+          "time": 430,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 9189,
+          "time": 459,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~525 value",
+          "x": 1050.9053652882526,
+          "y": 2785.514384013183
+        },
+        {
+          "tick": 9555,
+          "time": 477,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 10074,
+          "time": 503,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Comet Roost",
+          "x": 336,
+          "y": 1168
+        },
+        {
+          "tick": 10084,
+          "time": 504,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~508 value",
+          "x": 645.7566065506312,
+          "y": 1938.9556822516272
+        },
+        {
+          "tick": 10784,
+          "time": 539,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~850 value",
+          "x": 418.0104273042358,
+          "y": 1640.2094352475353
+        },
+        {
+          "tick": 11084,
+          "time": 554,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 11347,
+          "time": 567,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 11484,
+          "time": 574,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Reef Surge lost ~1055 value",
+          "x": 639.7411731590064,
+          "y": 1300.7533860819854
+        },
+        {
+          "tick": 11516,
+          "time": 575,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Aurora Court)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 12011,
+          "time": 600,
+          "kind": "gg",
+          "player": 0,
+          "text": "Reef Surge was defeated"
+        }
+      ],
+      "turningPointTick": 11244,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G8512ZBHFGE108SAFPH.replay.json"
+    },
+    {
+      "id": "01MAGN4G84GFGX0VR6ZK96ZT0D",
+      "kind": "ranked",
+      "date": "2026-12-23T05:27:04.007Z",
+      "map": "moonlit-moor",
+      "durationSec": 493,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "mecha"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 10,
+      "summary": "Sky Talon won in 8:13. Turning point at 7:41: Captain lost a Machine Hall.",
+      "milestones": [
+        {
+          "tick": 3448,
+          "time": 172,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 4176,
+          "y": 4176
+        },
+        {
+          "tick": 4062,
+          "time": 203,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 3728,
+          "y": 4208
+        },
+        {
+          "tick": 4464,
+          "time": 223,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 4240,
+          "y": 3824
+        },
+        {
+          "tick": 5356,
+          "time": 267,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Machine Hall)",
+          "x": 4176,
+          "y": 432
+        },
+        {
+          "tick": 7723,
+          "time": 386,
+          "kind": "battle",
+          "player": 2,
+          "text": "Major clash: Creeps lost ~410 value",
+          "x": 3726.7761882298737,
+          "y": 1637.2841449879081
+        },
+        {
+          "tick": 8423,
+          "time": 421,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~1788 value",
+          "x": 4142.553155951493,
+          "y": 529.3763986744988
+        },
+        {
+          "tick": 9123,
+          "time": 456,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~500 value",
+          "x": 4188.720930846526,
+          "y": 392.48089802503256
+        },
+        {
+          "tick": 9229,
+          "time": 461,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Machine Hall",
+          "x": 4176,
+          "y": 432
+        },
+        {
+          "tick": 9823,
+          "time": 491,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~825 value",
+          "x": 4128,
+          "y": 511.44444444444446
+        },
+        {
+          "tick": 9871,
+          "time": 493,
+          "kind": "gg",
+          "player": 1,
+          "text": "Captain was defeated"
+        }
+      ],
+      "turningPointTick": 8183,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G84GFGX0VR6ZK96ZT0D.replay.json"
+    },
+    {
+      "id": "01MAGN4G82T1JNHJ0YVJZSC1X7",
+      "kind": "ranked",
+      "date": "2026-12-23T05:26:54.060Z",
+      "map": "skyreef-drift",
+      "durationSec": 580,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "druids"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 10,
+      "summary": "Sky Talon won in 9:40. Turning point at 6:29: Captain lost a Old Hollow.",
+      "milestones": [
+        {
+          "tick": 2723,
+          "time": 136,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Old Hollow)",
+          "x": 4016,
+          "y": 784
+        },
+        {
+          "tick": 3628,
+          "time": 181,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 560,
+          "y": 1712
+        },
+        {
+          "tick": 4235,
+          "time": 211,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 1040,
+          "y": 1616
+        },
+        {
+          "tick": 4276,
+          "time": 213,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Moon Hollow)",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 4593,
+          "time": 229,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 656,
+          "y": 1456
+        },
+        {
+          "tick": 5294,
+          "time": 264,
+          "kind": "tech",
+          "player": 1,
+          "text": "Captain teched to Rune Ring",
+          "x": 3792,
+          "y": 1584
+        },
+        {
+          "tick": 7790,
+          "time": 389,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Old Hollow",
+          "x": 3248,
+          "y": 1744
+        },
+        {
+          "tick": 7968,
+          "time": 398,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~430 value",
+          "x": 3834.0028777781026,
+          "y": 1708.4310374306197
+        },
+        {
+          "tick": 8576,
+          "time": 428,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Star Hollow)",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 8668,
+          "time": 433,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~755 value",
+          "x": 4024.26130876701,
+          "y": 1773.2717036248077
+        },
+        {
+          "tick": 9130,
+          "time": 456,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Star Hollow",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 9643,
+          "time": 482,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Old Hollow",
+          "x": 3248,
+          "y": 1744
+        },
+        {
+          "tick": 10356,
+          "time": 517,
+          "kind": "expand",
+          "player": 1,
+          "text": "Captain expanded (Moon Hollow)",
+          "x": 4016,
+          "y": 784
+        },
+        {
+          "tick": 10716,
+          "time": 535,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Three-Ring Tent)",
+          "x": 560,
+          "y": 1712
+        },
+        {
+          "tick": 10945,
+          "time": 547,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Old Hollow",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 11227,
+          "time": 561,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Captain lost ~510 value",
+          "x": 3952.1934656255066,
+          "y": 1116.477245622486
+        },
+        {
+          "tick": 11466,
+          "time": 573,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Captain lost a Moon Hollow",
+          "x": 4016,
+          "y": 784
+        },
+        {
+          "tick": 11601,
+          "time": 580,
+          "kind": "gg",
+          "player": 1,
+          "text": "Captain was defeated"
+        }
+      ],
+      "turningPointTick": 8890,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGN4G82T1JNHJ0YVJZSC1X7.replay.json"
+    },
+    {
+      "id": "01MAGDBAP8QTW0RN4ZHHP8BJW7",
+      "kind": "ranked",
+      "date": "2026-12-23T05:26:40.938Z",
+      "map": "mistwood",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "mecha"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/mass-disruptor@5",
+          "name": "Mass Disruptor",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 2415,
+          "time": 120,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Moon Gate",
+          "x": 3536,
+          "y": 3312
+        },
+        {
+          "tick": 3632,
+          "time": 181,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Spiral Archive",
+          "x": 3216,
+          "y": 3536
+        },
+        {
+          "tick": 4162,
+          "time": 208,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mouse Hole)",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 4806,
+          "time": 240,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Disruptor expanded (Star Reef)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 5477,
+          "time": 273,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Black Hole",
+          "x": 3216,
+          "y": 3696
+        },
+        {
+          "tick": 5800,
+          "time": 290,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Machine Hall)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 5869,
+          "time": 293,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Comet Roost",
+          "x": 3824,
+          "y": 3216
+        },
+        {
+          "tick": 7642,
+          "time": 382,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mouse Hole)",
+          "x": 2480,
+          "y": 400
+        },
+        {
+          "tick": 7703,
+          "time": 385,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Star Forge",
+          "x": 3280,
+          "y": 3920
+        },
+        {
+          "tick": 9238,
+          "time": 461,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Disruptor expanded (Star Reef)",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 9560,
+          "time": 478,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mission Control)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10866,
+          "time": 543,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~523 value",
+          "x": 2717.202671489254,
+          "y": 3422.169811220104
+        },
+        {
+          "tick": 11566,
+          "time": 578,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~2250 value",
+          "x": 2473.1312328583494,
+          "y": 3595.483647801905
+        },
+        {
+          "tick": 11918,
+          "time": 595,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Disruptor lost a Star Reef",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 12266,
+          "time": 613,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1900 value",
+          "x": 2309.570334277201,
+          "y": 3544.101195212629
+        },
+        {
+          "tick": 12642,
+          "time": 632,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mouse Hole)",
+          "x": 464,
+          "y": 1616
+        },
+        {
+          "tick": 12966,
+          "time": 648,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1140 value",
+          "x": 2638.8477479803446,
+          "y": 3445.8840991009783
+        },
+        {
+          "tick": 13357,
+          "time": 667,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Disruptor expanded (Star Reef)",
+          "x": 3632,
+          "y": 2480
+        },
+        {
+          "tick": 13666,
+          "time": 683,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1490 value",
+          "x": 2023.8843771548975,
+          "y": 2312.1974448920637
+        },
+        {
+          "tick": 14410,
+          "time": 720,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~710 value",
+          "x": 2608.23613744301,
+          "y": 3450.623376809102
+        },
+        {
+          "tick": 15110,
+          "time": 755,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1490 value",
+          "x": 2249.6012259310473,
+          "y": 3260.372026011354
+        },
+        {
+          "tick": 15810,
+          "time": 790,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1700 value",
+          "x": 1766.5406401992927,
+          "y": 3623.8659732911915
+        },
+        {
+          "tick": 16198,
+          "time": 809,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Disruptor lost a Star Reef",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 16510,
+          "time": 825,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~800 value",
+          "x": 1562.3462402615544,
+          "y": 3636.2041078037964
+        },
+        {
+          "tick": 16899,
+          "time": 844,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Mouse Hole)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 17210,
+          "time": 860,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1110 value",
+          "x": 1203.2228238856273,
+          "y": 2266.864122881358
+        },
+        {
+          "tick": 17910,
+          "time": 895,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1480 value",
+          "x": 1668.6196406108832,
+          "y": 2033.1924026440322
+        },
+        {
+          "tick": 18610,
+          "time": 930,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1630 value",
+          "x": 998.0619956528814,
+          "y": 1860.4739026314037
+        },
+        {
+          "tick": 19310,
+          "time": 965,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1370 value",
+          "x": 1807.922054765413,
+          "y": 2482.3142602684543
+        },
+        {
+          "tick": 19777,
+          "time": 988,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Disruptor lost a Star Reef",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 20022,
+          "time": 1001,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~660 value",
+          "x": 2592.0072731842447,
+          "y": 2924.263322591589
+        },
+        {
+          "tick": 20722,
+          "time": 1036,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1250 value",
+          "x": 2350.308030074406,
+          "y": 3340.200794871949
+        },
+        {
+          "tick": 21422,
+          "time": 1071,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~850 value",
+          "x": 2702.5491592088556,
+          "y": 3500.081885126418
+        },
+        {
+          "tick": 21954,
+          "time": 1097,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Stardust Clam",
+          "x": 3472,
+          "y": 3024
+        },
+        {
+          "tick": 22122,
+          "time": 1106,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1230 value",
+          "x": 2874.4979778678135,
+          "y": 3345.5649600330507
+        },
+        {
+          "tick": 22822,
+          "time": 1141,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1860 value",
+          "x": 3037.7761777505584,
+          "y": 3215.543232256554
+        },
+        {
+          "tick": 23522,
+          "time": 1176,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1275 value",
+          "x": 3585.500578515245,
+          "y": 2878.445851534165
+        }
+      ],
+      "turningPointTick": 11326,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGDBAP8QTW0RN4ZHHP8BJW7.replay.json"
+    },
+    {
+      "id": "01MAGD9ZVS8TM3YBC6YDY933AG",
+      "kind": "ranked",
+      "date": "2026-12-23T05:25:30.016Z",
+      "map": "mistwood",
+      "durationSec": 624,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/mass-disruptor@5",
+          "name": "Mass Disruptor",
+          "race": "fish"
+        },
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood",
+          "race": "bugs"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -17,
+      "summary": "Viper Brood won in 10:24. Turning point at 7:53: Mass Disruptor lost a Coral Throne.",
+      "milestones": [
+        {
+          "tick": 2284,
+          "time": 114,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Disruptor teched to Spawning Grotto",
+          "x": 816,
+          "y": 464
+        },
+        {
+          "tick": 3760,
+          "time": 188,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Disruptor teched to Tide Archive",
+          "x": 816,
+          "y": 624
+        },
+        {
+          "tick": 3957,
+          "time": 197,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 3568,
+          "y": 3248
+        },
+        {
+          "tick": 4934,
+          "time": 246,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Disruptor expanded (Coral Throne)",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 5504,
+          "time": 275,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 3920,
+          "y": 3280
+        },
+        {
+          "tick": 5734,
+          "time": 286,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Disruptor teched to Leviathan Sanctum",
+          "x": 464,
+          "y": 816
+        },
+        {
+          "tick": 7122,
+          "time": 356,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Disruptor teched to Skyreef Roost",
+          "x": 816,
+          "y": 304
+        },
+        {
+          "tick": 8278,
+          "time": 413,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Disruptor lost ~535 value",
+          "x": 937.6011003817752,
+          "y": 714.9682307504893
+        },
+        {
+          "tick": 8458,
+          "time": 422,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Disruptor teched to Abyss Forge",
+          "x": 912,
+          "y": 112
+        },
+        {
+          "tick": 8978,
+          "time": 448,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Disruptor lost ~870 value",
+          "x": 659.8,
+          "y": 613.8
+        },
+        {
+          "tick": 9162,
+          "time": 458,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Disruptor expanded (Coral Throne)",
+          "x": 2480,
+          "y": 400
+        },
+        {
+          "tick": 9461,
+          "time": 473,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Disruptor lost a Coral Throne",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 9678,
+          "time": 483,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Disruptor lost ~1410 value",
+          "x": 645.5619693866468,
+          "y": 577.6924527660275
+        },
+        {
+          "tick": 10390,
+          "time": 519,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Disruptor lost ~485 value",
+          "x": 832.6303599449475,
+          "y": 553.0322336899181
+        },
+        {
+          "tick": 11090,
+          "time": 554,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Disruptor lost ~595 value",
+          "x": 312.43073467719057,
+          "y": 130.46365724814217
+        },
+        {
+          "tick": 11350,
+          "time": 567,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Disruptor lost a Coral Throne",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 11954,
+          "time": 597,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Disruptor lost ~525 value",
+          "x": 2358.380826491591,
+          "y": 382.30329709114886
+        },
+        {
+          "tick": 12175,
+          "time": 608,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Disruptor lost a Coral Throne",
+          "x": 2480,
+          "y": 400
+        },
+        {
+          "tick": 12481,
+          "time": 624,
+          "kind": "gg",
+          "player": 0,
+          "text": "Mass Disruptor was defeated"
+        }
+      ],
+      "turningPointTick": 9438,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGD9ZVS8TM3YBC6YDY933AG.replay.json"
+    },
+    {
+      "id": "01MAGCTEZSMFR3MYE2K872YJZ7",
+      "kind": "ranked",
+      "date": "2026-12-23T05:25:10.191Z",
+      "map": "mistwood",
+      "durationSec": 1057,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@7",
+          "name": "Captain",
+          "race": "glitches"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "mecha"
+        }
+      ],
+      "winner": 0,
+      "summary": "Captain won in 17:37. Turning point at 8:05: Commander lost a Mouse Hole.",
+      "milestones": [
+        {
+          "tick": 3722,
+          "time": 186,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 4190,
+          "time": 209,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mouse Hole)",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 4892,
+          "time": 244,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Machine Hall)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 6200,
+          "time": 310,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home (2))",
+          "x": 3632,
+          "y": 3632
+        },
+        {
+          "tick": 7742,
+          "time": 387,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home)",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 8078,
+          "time": 403,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mouse Hole)",
+          "x": 2480,
+          "y": 400
+        },
+        {
+          "tick": 8468,
+          "time": 423,
+          "kind": "tech",
+          "player": 0,
+          "text": "Captain teched to New Folder",
+          "x": 3504,
+          "y": 4016
+        },
+        {
+          "tick": 8739,
+          "time": 436,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~480 value",
+          "x": 1631.467973059265,
+          "y": 869.826736108406
+        },
+        {
+          "tick": 8800,
+          "time": 440,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home (final))",
+          "x": 3632,
+          "y": 3632
+        },
+        {
+          "tick": 9172,
+          "time": 458,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mission Control)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 9439,
+          "time": 471,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~573 value",
+          "x": 1173.7985807822308,
+          "y": 634.0832556392456
+        },
+        {
+          "tick": 9709,
+          "time": 485,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Mouse Hole",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 10139,
+          "time": 506,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~728 value",
+          "x": 1345.2266265682827,
+          "y": 591.558694647186
+        },
+        {
+          "tick": 11574,
+          "time": 578,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~723 value",
+          "x": 3116.706312221586,
+          "y": 3224.976552767969
+        },
+        {
+          "tick": 12247,
+          "time": 612,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mouse Hole)",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 12523,
+          "time": 626,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home)",
+          "x": 3632,
+          "y": 2480
+        },
+        {
+          "tick": 12998,
+          "time": 649,
+          "kind": "expand",
+          "player": 1,
+          "text": "Commander expanded (Mouse Hole)",
+          "x": 464,
+          "y": 1616
+        },
+        {
+          "tick": 15660,
+          "time": 783,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~490 value",
+          "x": 2489.8073323568638,
+          "y": 2867.403604695434
+        },
+        {
+          "tick": 16015,
+          "time": 800,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Home",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 16360,
+          "time": 818,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~440 value",
+          "x": 2597.787691746436,
+          "y": 3343.368172412041
+        },
+        {
+          "tick": 18060,
+          "time": 903,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 18248,
+          "time": 912,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 18760,
+          "time": 938,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Captain lost ~490 value",
+          "x": 999.7749814538338,
+          "y": 867.7225131772153
+        },
+        {
+          "tick": 19460,
+          "time": 973,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~1100 value",
+          "x": 624.1264080668002,
+          "y": 641.5074183834188
+        },
+        {
+          "tick": 19590,
+          "time": 979,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Mouse Hole",
+          "x": 464,
+          "y": 1616
+        },
+        {
+          "tick": 19800,
+          "time": 990,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Mission Control",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 20083,
+          "time": 1004,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Mouse Hole",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 20094,
+          "time": 1004,
+          "kind": "expand",
+          "player": 0,
+          "text": "Captain expanded (Home)",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 20160,
+          "time": 1008,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~1250 value",
+          "x": 1254.8190525594935,
+          "y": 454.4294088918431
+        },
+        {
+          "tick": 20375,
+          "time": 1018,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 20495,
+          "time": 1024,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Mouse Hole",
+          "x": 2480,
+          "y": 400
+        },
+        {
+          "tick": 20654,
+          "time": 1032,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Captain lost a Home",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 20860,
+          "time": 1043,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Commander lost ~400 value",
+          "x": 2219.4478448642117,
+          "y": 1854.0020214784904
+        },
+        {
+          "tick": 21144,
+          "time": 1057,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Commander lost a Mouse Hole",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 21151,
+          "time": 1057,
+          "kind": "gg",
+          "player": 1,
+          "text": "Commander was defeated"
+        }
+      ],
+      "turningPointTick": 19920,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGCTEZSMFR3MYE2K872YJZ7.replay.json"
+    },
+    {
+      "id": "01MAGCMY3S4G4QB2PWDRJQRS4Y",
+      "kind": "ranked",
+      "date": "2026-12-23T05:24:32.476Z",
+      "map": "tallwood",
+      "durationSec": 597,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@7",
+          "name": "Commander",
+          "race": "druids"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/mass-disruptor@5",
+          "name": "Mass Disruptor",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "summary": "Commander won in 9:57. Turning point at 8:08: Mass Disruptor lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2004,
+          "time": 100,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Moon Gate",
+          "x": 880,
+          "y": 784
+        },
+        {
+          "tick": 2559,
+          "time": 127,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Old Hollow)",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 3181,
+          "time": 159,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Spiral Archive",
+          "x": 720,
+          "y": 1040
+        },
+        {
+          "tick": 4102,
+          "time": 205,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Disruptor expanded (Star Reef)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 4420,
+          "time": 221,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Moon Hollow)",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 5424,
+          "time": 271,
+          "kind": "tech",
+          "player": 0,
+          "text": "Commander teched to Rune Ring",
+          "x": 3280,
+          "y": 592
+        },
+        {
+          "tick": 5435,
+          "time": 271,
+          "kind": "tech",
+          "player": 0,
+          "text": "Commander teched to Root Cradle",
+          "x": 3120,
+          "y": 592
+        },
+        {
+          "tick": 5458,
+          "time": 272,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Black Hole",
+          "x": 880,
+          "y": 1104
+        },
+        {
+          "tick": 6066,
+          "time": 303,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Disruptor teched to Comet Roost",
+          "x": 1008,
+          "y": 944
+        },
+        {
+          "tick": 7090,
+          "time": 354,
+          "kind": "expand",
+          "player": 0,
+          "text": "Commander expanded (Old Hollow)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 8659,
+          "time": 432,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~518 value",
+          "x": 705.9343845894375,
+          "y": 1222.3345760492125
+        },
+        {
+          "tick": 9359,
+          "time": 467,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~1075 value",
+          "x": 483.56019366158216,
+          "y": 1142.8721837787896
+        },
+        {
+          "tick": 9773,
+          "time": 488,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Disruptor lost a Star Reef",
+          "x": 528,
+          "y": 880
+        },
+        {
+          "tick": 10059,
+          "time": 502,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~975 value",
+          "x": 727.7438439046282,
+          "y": 1289.2123148246098
+        },
+        {
+          "tick": 10759,
+          "time": 537,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Disruptor lost ~450 value",
+          "x": 577.9418366689232,
+          "y": 640.839201903707
+        },
+        {
+          "tick": 11204,
+          "time": 560,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Disruptor lost a Star Reef",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 11951,
+          "time": 597,
+          "kind": "gg",
+          "player": 1,
+          "text": "Mass Disruptor was defeated"
+        }
+      ],
+      "turningPointTick": 9119,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGCMY3S4G4QB2PWDRJQRS4Y.replay.json"
+    },
+    {
       "id": "01M9EQXD9Z17E360RH9JGYA3JC",
       "kind": "ranked",
       "date": "2026-12-10T07:43:33.207Z",

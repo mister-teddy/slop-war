@@ -1,0 +1,186 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:29:31.311Z",
+  "map": "lantern-hollow",
+  "seed": 491397714,
+  "players": [
+    {
+      "bot": "velvet-crab/crimson-tide@1",
+      "color": 1,
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 0,
+      "name": "Cadet",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 12641,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8VYY6QQR9D8BMVT6G2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet",
+        "race": "druids",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 131338613,
+    "turningPointTick": 11781,
+    "summary": "Cadet won in 10:32. Turning point at 9:54: Crimson Tide lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2246,
+      "time": 112,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 2832,
+      "y": 3120
+    },
+    {
+      "tick": 2327,
+      "time": 116,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 2896,
+      "y": 2832
+    },
+    {
+      "tick": 5056,
+      "time": 252,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Moon Hollow)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6246,
+      "time": 312,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 3328,
+      "y": 2752
+    },
+    {
+      "tick": 6702,
+      "time": 335,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet teched to Root Cradle",
+      "x": 912,
+      "y": 304
+    },
+    {
+      "tick": 7811,
+      "time": 390,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 2672,
+      "y": 3120
+    },
+    {
+      "tick": 9646,
+      "time": 482,
+      "kind": "tech",
+      "player": 1,
+      "text": "Cadet teched to Rune Ring",
+      "x": 752,
+      "y": 144
+    },
+    {
+      "tick": 9850,
+      "time": 492,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~255 value",
+      "x": 1337.6300227217828,
+      "y": 1278.6627414766456
+    },
+    {
+      "tick": 10601,
+      "time": 530,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~433 value",
+      "x": 2900.002392296055,
+      "y": 2749.9704657153034
+    },
+    {
+      "tick": 10694,
+      "time": 534,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 2736,
+      "y": 3408
+    },
+    {
+      "tick": 11321,
+      "time": 566,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~420 value",
+      "x": 2985.945885375378,
+      "y": 2910.7848429137634
+    },
+    {
+      "tick": 11886,
+      "time": 594,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 12021,
+      "time": 601,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~1188 value",
+      "x": 3144.4127801619597,
+      "y": 3153.5046295061875
+    },
+    {
+      "tick": 12641,
+      "time": 632,
+      "kind": "gg",
+      "player": 0,
+      "text": "Crimson Tide was defeated"
+    }
+  ]
+}

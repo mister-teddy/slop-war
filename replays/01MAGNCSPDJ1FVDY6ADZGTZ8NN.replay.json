@@ -1,0 +1,168 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:31:19.658Z",
+  "map": "red-idol-pass",
+  "seed": 353057955,
+  "players": [
+    {
+      "bot": "iron-beagle/forge-pack@1",
+      "color": 1,
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@3",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 10601,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPDJ1FVDY6ADZGTZ8NN",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "mecha",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2487467968,
+    "turningPointTick": 6441,
+    "summary": "Captain won in 8:50. Turning point at 7:34: Forge Pack lost a Grand Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 1699,
+      "time": 84,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Bunkhouse",
+      "x": 592,
+      "y": 1424
+    },
+    {
+      "tick": 2274,
+      "time": 113,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Workshop",
+      "x": 176,
+      "y": 1648
+    },
+    {
+      "tick": 2665,
+      "time": 133,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Steamworks",
+      "x": 112,
+      "y": 1136
+    },
+    {
+      "tick": 4368,
+      "time": 218,
+      "kind": "tech",
+      "player": 0,
+      "text": "Forge Pack teched to Armory",
+      "x": 624,
+      "y": 1136
+    },
+    {
+      "tick": 4496,
+      "time": 224,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Machine Hall)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 5981,
+      "time": 299,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~480 value",
+      "x": 2341.4917036272914,
+      "y": 1413.039965282703
+    },
+    {
+      "tick": 6681,
+      "time": 334,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~1000 value",
+      "x": 3918.6946280091556,
+      "y": 1424.8674618469925
+    },
+    {
+      "tick": 7924,
+      "time": 396,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~290 value",
+      "x": 830.2554856073132,
+      "y": 1380.6778172416075
+    },
+    {
+      "tick": 8624,
+      "time": 431,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~565 value",
+      "x": 499.82018560820853,
+      "y": 1408.702437625192
+    },
+    {
+      "tick": 9099,
+      "time": 454,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack lost a Grand Lodge",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 9396,
+      "time": 469,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Mission Control)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 10601,
+      "time": 530,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

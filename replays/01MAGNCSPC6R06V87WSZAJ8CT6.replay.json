@@ -1,0 +1,177 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:31:11.872Z",
+  "map": "lantern-hollow",
+  "seed": 1970851881,
+  "players": [
+    {
+      "bot": "copper-moth/timber-blitz@2",
+      "color": 1,
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@3",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 0,
+      "name": "Commander",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 11901,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGNCSPC6R06V87WSZAJ8CT6",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander",
+        "race": "druids",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 5,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1136667216,
+    "turningPointTick": 8477,
+    "summary": "Timber Blitz won in 9:55. Turning point at 4:51: Timber Blitz lost a Grand Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 1966,
+      "time": 98,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Bunkhouse",
+      "x": 720,
+      "y": 496
+    },
+    {
+      "tick": 2489,
+      "time": 124,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Workshop",
+      "x": 720,
+      "y": 624
+    },
+    {
+      "tick": 4740,
+      "time": 237,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Moon Hollow)",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 5077,
+      "time": 253,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Armory",
+      "x": 624,
+      "y": 368
+    },
+    {
+      "tick": 5827,
+      "time": 291,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Timber Blitz lost a Grand Lodge",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 6031,
+      "time": 301,
+      "kind": "tech",
+      "player": 0,
+      "text": "Timber Blitz teched to Steamworks",
+      "x": 784,
+      "y": 336
+    },
+    {
+      "tick": 7821,
+      "time": 391,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Old Hollow)",
+      "x": 3216,
+      "y": 1872
+    },
+    {
+      "tick": 8017,
+      "time": 400,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~528 value",
+      "x": 1833.651325660879,
+      "y": 2364.0221215410843
+    },
+    {
+      "tick": 8717,
+      "time": 435,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~820 value",
+      "x": 2838.256550150934,
+      "y": 2906.4005681832573
+    },
+    {
+      "tick": 9283,
+      "time": 464,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Moon Hollow",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 9417,
+      "time": 470,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Timber Blitz lost ~373 value",
+      "x": 2972.8522398171426,
+      "y": 2984.020913999475
+    },
+    {
+      "tick": 10026,
+      "time": 501,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Old Hollow",
+      "x": 3216,
+      "y": 1872
+    },
+    {
+      "tick": 11901,
+      "time": 595,
+      "kind": "gg",
+      "player": 1,
+      "text": "Commander was defeated"
+    }
+  ]
+}

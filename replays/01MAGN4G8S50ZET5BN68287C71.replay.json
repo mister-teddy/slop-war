@@ -1,0 +1,222 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:29:18.877Z",
+  "map": "red-idol-pass",
+  "seed": 2142730304,
+  "players": [
+    {
+      "bot": "velvet-crab/crimson-tide@1",
+      "color": 1,
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 0,
+      "name": "Commander",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 13111,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8S50ZET5BN68287C71",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander",
+        "race": "mecha",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1740803230,
+    "turningPointTick": 9538,
+    "summary": "Commander won in 10:55. Turning point at 10:19: Crimson Tide lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2073,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 4304,
+      "y": 1200
+    },
+    {
+      "tick": 2099,
+      "time": 104,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 4176,
+      "y": 1520
+    },
+    {
+      "tick": 4564,
+      "time": 228,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Machine Hall)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 5314,
+      "time": 265,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 4016,
+      "y": 1264
+    },
+    {
+      "tick": 6669,
+      "time": 333,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 4320,
+      "y": 1696
+    },
+    {
+      "tick": 7303,
+      "time": 365,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~560 value",
+      "x": 923.8038458238971,
+      "y": 1384.6193490410647
+    },
+    {
+      "tick": 9078,
+      "time": 453,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~555 value",
+      "x": 1346.7996655055263,
+      "y": 1444.5731317765694
+    },
+    {
+      "tick": 9764,
+      "time": 488,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mission Control)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 9778,
+      "time": 488,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~770 value",
+      "x": 727.5464039260478,
+      "y": 1389.4994819776855
+    },
+    {
+      "tick": 9934,
+      "time": 496,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mouse Hole)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 10838,
+      "time": 541,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~515 value",
+      "x": 3857.773745363082,
+      "y": 1393.121060768914
+    },
+    {
+      "tick": 11574,
+      "time": 578,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~580 value",
+      "x": 4492.365786934387,
+      "y": 1439.4471645482322
+    },
+    {
+      "tick": 11854,
+      "time": 592,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 4688,
+      "y": 1168
+    },
+    {
+      "tick": 12274,
+      "time": 613,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~535 value",
+      "x": 4481.832367978381,
+      "y": 1438.4339097596578
+    },
+    {
+      "tick": 12381,
+      "time": 619,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 12630,
+      "time": 631,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Mouse Hole)",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 12993,
+      "time": 649,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~550 value",
+      "x": 4440,
+      "y": 1377.8333333333333
+    },
+    {
+      "tick": 13111,
+      "time": 655,
+      "kind": "gg",
+      "player": 0,
+      "text": "Crimson Tide was defeated"
+    }
+  ]
+}

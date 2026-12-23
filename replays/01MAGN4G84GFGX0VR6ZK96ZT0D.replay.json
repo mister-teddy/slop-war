@@ -1,0 +1,150 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:27:04.007Z",
+  "map": "moonlit-moor",
+  "seed": 94166274,
+  "players": [
+    {
+      "bot": "amber-wren/sky-talon@3",
+      "color": 1,
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 9871,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGN4G84GFGX0VR6ZK96ZT0D",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "mecha",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 14,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2321272442,
+    "turningPointTick": 8183,
+    "summary": "Sky Talon won in 8:13. Turning point at 7:41: Captain lost a Machine Hall."
+  },
+  "milestones": [
+    {
+      "tick": 3448,
+      "time": 172,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 4176,
+      "y": 4176
+    },
+    {
+      "tick": 4062,
+      "time": 203,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3728,
+      "y": 4208
+    },
+    {
+      "tick": 4464,
+      "time": 223,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 4240,
+      "y": 3824
+    },
+    {
+      "tick": 5356,
+      "time": 267,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Machine Hall)",
+      "x": 4176,
+      "y": 432
+    },
+    {
+      "tick": 7723,
+      "time": 386,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~410 value",
+      "x": 3726.7761882298737,
+      "y": 1637.2841449879081
+    },
+    {
+      "tick": 8423,
+      "time": 421,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~1788 value",
+      "x": 4142.553155951493,
+      "y": 529.3763986744988
+    },
+    {
+      "tick": 9123,
+      "time": 456,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~500 value",
+      "x": 4188.720930846526,
+      "y": 392.48089802503256
+    },
+    {
+      "tick": 9229,
+      "time": 461,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Captain lost a Machine Hall",
+      "x": 4176,
+      "y": 432
+    },
+    {
+      "tick": 9823,
+      "time": 491,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~825 value",
+      "x": 4128,
+      "y": 511.44444444444446
+    },
+    {
+      "tick": 9871,
+      "time": 493,
+      "kind": "gg",
+      "player": 1,
+      "text": "Captain was defeated"
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:29:06.210Z",
+  "map": "sleeping-giants",
+  "seed": 1089253698,
+  "players": [
+    {
+      "bot": "pixel-fox/prism-reef@1",
+      "color": 1,
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/cadet@7",
+      "color": 0,
+      "name": "Cadet",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "01MAGN4G8R8S9ANJ48Z7J7BEAM",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Cadet",
+        "race": "mecha",
+        "botId": "mister-teddy/cadet@7",
+        "botHash": "8b7917da6b68bcc1",
+        "faults": 0,
+        "rejectedCommands": 12,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2444140534,
+    "turningPointTick": 17680,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 2393,
+      "time": 119,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 5872,
+      "y": 4624
+    },
+    {
+      "tick": 2931,
+      "time": 146,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 6032,
+      "y": 4272
+    },
+    {
+      "tick": 3601,
+      "time": 180,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 5872,
+      "y": 4208
+    },
+    {
+      "tick": 4584,
+      "time": 229,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 6032,
+      "y": 4784
+    },
+    {
+      "tick": 7096,
+      "time": 354,
+      "kind": "expand",
+      "player": 1,
+      "text": "Cadet expanded (Machine Hall)",
+      "x": 2192,
+      "y": 6160
+    },
+    {
+      "tick": 7688,
+      "time": 384,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~405 value",
+      "x": 5085.883800516733,
+      "y": 2445.068800138556
+    },
+    {
+      "tick": 8810,
+      "time": 440,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~500 value",
+      "x": 3718.7039702149696,
+      "y": 5374.923519868841
+    },
+    {
+      "tick": 9413,
+      "time": 470,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 5168,
+      "y": 3984
+    },
+    {
+      "tick": 9510,
+      "time": 475,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~673 value",
+      "x": 2396.8928533113112,
+      "y": 5515.095397001598
+    },
+    {
+      "tick": 10210,
+      "time": 510,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~533 value",
+      "x": 2469.816296609432,
+      "y": 5423.299517717951
+    },
+    {
+      "tick": 11122,
+      "time": 556,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~298 value",
+      "x": 2306.208645028668,
+      "y": 3071.4337854006644
+    },
+    {
+      "tick": 11766,
+      "time": 588,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet lost a Mouse Hole",
+      "x": 2672,
+      "y": 5168
+    },
+    {
+      "tick": 11993,
+      "time": 599,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~345 value",
+      "x": 2425.226126966123,
+      "y": 5797.4051923769575
+    },
+    {
+      "tick": 12693,
+      "time": 634,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~550 value",
+      "x": 2320.0607349151464,
+      "y": 5594.123713941274
+    },
+    {
+      "tick": 13066,
+      "time": 653,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Cadet lost a Machine Hall",
+      "x": 2192,
+      "y": 6160
+    },
+    {
+      "tick": 13334,
+      "time": 666,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 6512,
+      "y": 4528
+    },
+    {
+      "tick": 13393,
+      "time": 669,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~803 value",
+      "x": 2384.3321247241097,
+      "y": 5917.885118131254
+    },
+    {
+      "tick": 14316,
+      "time": 715,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Star Forge",
+      "x": 6544,
+      "y": 4720
+    },
+    {
+      "tick": 14366,
+      "time": 718,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 6256,
+      "y": 3344
+    },
+    {
+      "tick": 15312,
+      "time": 765,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~368 value",
+      "x": 2870.885026447908,
+      "y": 4605.398497005385
+    },
+    {
+      "tick": 15966,
+      "time": 798,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 6256,
+      "y": 3344
+    },
+    {
+      "tick": 17220,
+      "time": 861,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~443 value",
+      "x": 3316.546898645907,
+      "y": 5269.52891553808
+    },
+    {
+      "tick": 17730,
+      "time": 886,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 6256,
+      "y": 3344
+    },
+    {
+      "tick": 17920,
+      "time": 896,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~893 value",
+      "x": 5241.554643722869,
+      "y": 3986.540051228437
+    },
+    {
+      "tick": 18620,
+      "time": 931,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~488 value",
+      "x": 5305.287724781227,
+      "y": 3922.393663997677
+    },
+    {
+      "tick": 19352,
+      "time": 967,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 6256,
+      "y": 3344
+    },
+    {
+      "tick": 19730,
+      "time": 986,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Cadet lost ~305 value",
+      "x": 5315.055810305226,
+      "y": 3901.176863558311
+    },
+    {
+      "tick": 20497,
+      "time": 1024,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~545 value",
+      "x": 2264.4129805529597,
+      "y": 5628.767000282356
+    },
+    {
+      "tick": 21197,
+      "time": 1059,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~633 value",
+      "x": 3767.94794011462,
+      "y": 4872.705638947498
+    }
+  ]
+}

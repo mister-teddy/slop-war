@@ -1,0 +1,159 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:30:45.869Z",
+  "map": "sleeping-giants",
+  "seed": 466772593,
+  "players": [
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 1,
+      "name": "Captain",
+      "race": "nocturnals",
+      "raceRef": "mister-teddy/nocturnals@2",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/captain@7",
+      "color": 0,
+      "name": "Captain",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 9941,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAGN4G91XFWCTE76JXFM4NHH",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Captain",
+        "race": "nocturnals",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 15,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Captain",
+        "race": "monsters",
+        "botId": "mister-teddy/captain@7",
+        "botHash": "a1453d949f2afac4",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4284746522,
+    "turningPointTick": 9099,
+    "summary": "Captain won in 8:17. Turning point at 7:51: Captain lost a Moon Mausoleum."
+  },
+  "milestones": [
+    {
+      "tick": 4316,
+      "time": 215,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Broken Quarter)",
+      "x": 496,
+      "y": 4464
+    },
+    {
+      "tick": 7200,
+      "time": 360,
+      "kind": "expand",
+      "player": 0,
+      "text": "Captain expanded (Moon Mausoleum)",
+      "x": 2192,
+      "y": 496
+    },
+    {
+      "tick": 7218,
+      "time": 360,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~538 value",
+      "x": 1550.650853966507,
+      "y": 2890.000425647991
+    },
+    {
+      "tick": 7918,
+      "time": 395,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Captain lost ~450 value",
+      "x": 2311.23839746746,
+      "y": 1910.0301256605512
+    },
+    {
+      "tick": 8639,
+      "time": 431,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~495 value",
+      "x": 2243.3516656233855,
+      "y": 812.8400365964516
+    },
+    {
+      "tick": 9101,
+      "time": 455,
+      "kind": "tech",
+      "player": 0,
+      "text": "Captain teched to Moth Parlour",
+      "x": 2128,
+      "y": 176
+    },
+    {
+      "tick": 9266,
+      "time": 463,
+      "kind": "expand",
+      "player": 1,
+      "text": "Captain expanded (Beached Hull)",
+      "x": 1488,
+      "y": 3984
+    },
+    {
+      "tick": 9339,
+      "time": 466,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Captain lost ~1170 value",
+      "x": 2143.710714853215,
+      "y": 399.7406749342278
+    },
+    {
+      "tick": 9433,
+      "time": 471,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Captain lost a Moon Mausoleum",
+      "x": 2192,
+      "y": 496
+    },
+    {
+      "tick": 9853,
+      "time": 492,
+      "kind": "tech",
+      "player": 1,
+      "text": "Captain teched to Demolition Site",
+      "x": 144,
+      "y": 4400
+    },
+    {
+      "tick": 9941,
+      "time": 497,
+      "kind": "gg",
+      "player": 0,
+      "text": "Captain was defeated"
+    }
+  ]
+}

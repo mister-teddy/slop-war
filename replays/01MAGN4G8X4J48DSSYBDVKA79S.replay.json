@@ -1,0 +1,267 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-23T05:29:49.908Z",
+  "map": "lantern-hollow",
+  "seed": 644303826,
+  "players": [
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 1,
+      "name": "Commander",
+      "race": "nocturnals",
+      "raceRef": "mister-teddy/nocturnals@2",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/commander@7",
+      "color": 0,
+      "name": "Commander",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 14261,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "01MAGN4G8X4J48DSSYBDVKA79S",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Commander",
+        "race": "nocturnals",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Commander",
+        "race": "druids",
+        "botId": "mister-teddy/commander@7",
+        "botHash": "e4844a525ce6fbce",
+        "faults": 0,
+        "rejectedCommands": 6,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3924496409,
+    "turningPointTick": 12321,
+    "summary": "Commander won in 11:53. Turning point at 9:51: Commander lost a Old Hollow."
+  },
+  "milestones": [
+    {
+      "tick": 4692,
+      "time": 234,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Moon Mausoleum)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6868,
+      "time": 343,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Moon Hollow)",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 7118,
+      "time": 355,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Old Crypt)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 7538,
+      "time": 376,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~305 value",
+      "x": 1767.6007130225569,
+      "y": 2023.2125266198216
+    },
+    {
+      "tick": 8007,
+      "time": 400,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Old Hollow)",
+      "x": 3216,
+      "y": 1872
+    },
+    {
+      "tick": 8238,
+      "time": 411,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~800 value",
+      "x": 2419.6923353493466,
+      "y": 2150.2963795976757
+    },
+    {
+      "tick": 9441,
+      "time": 472,
+      "kind": "tech",
+      "player": 0,
+      "text": "Commander teched to Moth Parlour",
+      "x": 848,
+      "y": 240
+    },
+    {
+      "tick": 10324,
+      "time": 516,
+      "kind": "expand",
+      "player": 1,
+      "text": "Commander expanded (Old Hollow)",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 10461,
+      "time": 523,
+      "kind": "battle",
+      "player": 2,
+      "text": "Major clash: Creeps lost ~348 value",
+      "x": 1245.131645109206,
+      "y": 2248.689180726174
+    },
+    {
+      "tick": 10849,
+      "time": 542,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander teched to Root Cradle",
+      "x": 3152,
+      "y": 3472
+    },
+    {
+      "tick": 11161,
+      "time": 558,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~1178 value",
+      "x": 2120.303531704688,
+      "y": 2701.5094943241843
+    },
+    {
+      "tick": 11424,
+      "time": 571,
+      "kind": "tech",
+      "player": 1,
+      "text": "Commander teched to Rune Ring",
+      "x": 2768,
+      "y": 3504
+    },
+    {
+      "tick": 11540,
+      "time": 577,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Midnight Court)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 11839,
+      "time": 591,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Old Hollow",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 11861,
+      "time": 593,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~550 value",
+      "x": 2063.2942797103574,
+      "y": 3210.5801780806096
+    },
+    {
+      "tick": 12270,
+      "time": 613,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Old Crypt)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 12561,
+      "time": 628,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~1843 value",
+      "x": 3013.1554467418505,
+      "y": 3073.8872531494067
+    },
+    {
+      "tick": 13051,
+      "time": 652,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Moon Hollow",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 13261,
+      "time": 663,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Commander lost ~783 value",
+      "x": 2980.260790982633,
+      "y": 3015.1305670112297
+    },
+    {
+      "tick": 14024,
+      "time": 701,
+      "kind": "expand",
+      "player": 0,
+      "text": "Commander expanded (Old Crypt)",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 14198,
+      "time": 709,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Commander lost ~330 value",
+      "x": 2736.6308456217444,
+      "y": 2135.410066503876
+    },
+    {
+      "tick": 14258,
+      "time": 712,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Commander lost a Old Hollow",
+      "x": 3216,
+      "y": 1872
+    },
+    {
+      "tick": 14261,
+      "time": 713,
+      "kind": "gg",
+      "player": 1,
+      "text": "Commander was defeated"
+    }
+  ]
+}
