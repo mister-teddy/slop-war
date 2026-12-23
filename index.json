@@ -1,0 +1,14 @@
+{
+  "bots": [
+    {
+      "avatar": "torpedo-ray",
+      "color": "red",
+      "desc": "Steady macro and timed pushes",
+      "id": "mass-storm",
+      "name": "Mass Storm",
+      "race": "fish",
+      "version": 1
+    }
+  ],
+  "races": []
+}
