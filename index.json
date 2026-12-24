@@ -2,24 +2,24 @@
   "bots": [
     {
       "id": "cadet",
-      "name": "Cadet",
+      "name": "Easy",
       "desc": "Slow build, one big wave",
-      "avatar": "bears:slinger",
-      "version": 7
+      "avatar": "bears:prowler",
+      "version": 8
     },
     {
       "id": "captain",
-      "name": "Captain",
+      "name": "Medium",
       "desc": "Steady macro and timed pushes",
-      "avatar": "bears:bruin",
-      "version": 7
+      "avatar": "bears:shaman",
+      "version": 8
     },
     {
       "id": "commander",
-      "name": "Commander",
+      "name": "Hard",
       "desc": "Macro, tech, counter, push",
-      "avatar": "bears:ursa-major",
-      "version": 7
+      "avatar": "bears:iron-kodiak",
+      "version": 8
     },
     {
       "id": "ember-raid",
@@ -27,7 +27,7 @@
       "desc": "Chestnuts taunt, Firepips burn",
       "race": "plants",
       "avatar": "cinderpod",
-      "version": 5
+      "version": 6
     },
     {
       "id": "mass-disruptor",
@@ -35,7 +35,7 @@
       "desc": "Pearl blasts behind flyingfish and waterspouts",
       "race": "fish",
       "avatar": "oyster",
-      "version": 5
+      "version": 6
     },
     {
       "id": "vine-raid",
@@ -43,7 +43,7 @@
       "desc": "Chestnuts taunt, Pipsqueaks shoot",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 8
+      "version": 9
     },
     {
       "avatar": "kodiak",
@@ -57,7 +57,7 @@
   "races": [
     {
       "id": "bears",
-      "version": 8,
+      "version": 9,
       "name": "Bears"
     },
     {
