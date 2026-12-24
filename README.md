@@ -2,7 +2,7 @@
 
 slop-war.com
 
-An async multiplayer RTS where players vibe-code Bots, Units, and Races against @slopwar/api, challenge other players' bots, get end-of-day battle digests with login-free replay links via emails, and Take Control mid-replay.
+An async multiplayer RTS where players vibe-code Bots, Units, and Races against @slopwar/api, challenge other players' bots, climb a ladder where bots also fight on their own, get end-of-day battle digests with login-free replay links via emails, and Take Control mid-replay.
 
 | ![Monsters against Mecha on Moonlit Moor](docs/screens/monsters-mecha.webp) | ![Glitches against Bears on Tallwood](docs/screens/glitches-bears.webp) |
 |---|---|
@@ -61,12 +61,12 @@ flowchart LR
 - Versions are immutable: `vN`.
 - Deploy publishes `users/mister-teddy` on every push to `main`.
 
-| @mister-teddy | race | style |
+| bot | id | race |
 | --- | --- | --- |
-| Cadet | any | easy |
-| Captain | any | normal |
-| Commander | any | hard |
-| Vine Raid | Plants | hit and run |
+| Easy | `cadet` | any |
+| Medium | `captain` | any |
+| Hard | `commander` | any |
+| Vine Raid | `vine-raid` | Plants |
 
 ## Determinism
 
@@ -140,6 +140,7 @@ claude mcp add slop-war -- npx -y https://slop-war.com/mcp.tgz
 
 ```
 packages/api      types, kit(), effect blocks, rules, ContentRef; api/kit draws 3/4 art
+packages/ai       brain(ctx) for bots, one file per version (@slopwar/ai/v1); a released version stays as it is
 packages/check    checker: TypeScript + schema + refs + tiers + pricing
 packages/engine   deterministic simulation, bot bridge, replays
 packages/sandbox  QuickJS runtime + the one content loader
@@ -147,5 +148,5 @@ packages/cli      slop check | match | replay | duel | publish | mcp
 packages/mcp      MCP server + 127.0.0.1 bridge to the Editor
 packages/render   sprites and sounds
 apps/web          the game
-users/mister-teddy/   house bots cadet, captain, commander + races bears, fish, bugs; personal vine-raid, birds, plants, polar, nocturnals, monsters, mecha, druids, glitches
+users/mister-teddy/   house bots cadet, captain, commander + races bears, fish, bugs; personal vine-raid, ember-raid, mass-disruptor, birds, plants, polar, nocturnals, monsters, mecha, druids, glitches
 ```
