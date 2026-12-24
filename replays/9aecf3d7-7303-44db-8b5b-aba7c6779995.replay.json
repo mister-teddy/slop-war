@@ -1,0 +1,267 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:05:29.311Z",
+  "map": "twin-craters",
+  "seed": 458496369,
+  "players": [
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@7"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "9aecf3d7-7303-44db-8b5b-aba7c6779995",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 9,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2950306905,
+    "turningPointTick": 18886,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1905,
+      "time": 95,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 656,
+      "y": 688
+    },
+    {
+      "tick": 2315,
+      "time": 115,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 2512,
+      "y": 2288
+    },
+    {
+      "tick": 3519,
+      "time": 175,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 3948,
+      "time": 197,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 2224,
+      "y": 2416
+    },
+    {
+      "tick": 4590,
+      "time": 229,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5006,
+      "time": 250,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5885,
+      "time": 294,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 2192,
+      "y": 2576
+    },
+    {
+      "tick": 6798,
+      "time": 339,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 752,
+      "y": 272
+    },
+    {
+      "tick": 7097,
+      "time": 354,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 2832,
+      "y": 2160
+    },
+    {
+      "tick": 7667,
+      "time": 383,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 2256,
+      "y": 2736
+    },
+    {
+      "tick": 7839,
+      "time": 391,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 912,
+      "y": 432
+    },
+    {
+      "tick": 8486,
+      "time": 424,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Stardust Clam",
+      "x": 2576,
+      "y": 2096
+    },
+    {
+      "tick": 8642,
+      "time": 432,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 9664,
+      "time": 483,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~388 value",
+      "x": 1905.8617174430638,
+      "y": 1744.276667715252
+    },
+    {
+      "tick": 10774,
+      "time": 538,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~345 value",
+      "x": 1011.2736988085422,
+      "y": 1203.4747107508945
+    },
+    {
+      "tick": 11590,
+      "time": 579,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 11777,
+      "time": 588,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 240,
+      "y": 752
+    },
+    {
+      "tick": 12550,
+      "time": 627,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 19126,
+      "time": 956,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 19550,
+      "time": 977,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~260 value",
+      "x": 1399.5658315266537,
+      "y": 750.2134582390446
+    },
+    {
+      "tick": 20830,
+      "time": 1041,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Star Forge",
+      "x": 1040,
+      "y": 688
+    },
+    {
+      "tick": 21056,
+      "time": 1052,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 23118,
+      "time": 1155,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 464,
+      "y": 464
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:49:59.329Z",
+  "map": "mistwood",
+  "seed": 1622218880,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@3"
+    }
+  ],
+  "log": [],
+  "ticks": 13391,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "a800edbd-9c07-48da-9af8-9222a2f281bb",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 182,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4003868064,
+    "turningPointTick": 12564,
+    "summary": "Pipsqueak Hit & Run won in 11:09. Turning point at 10:40: Sky Talon lost a Three-Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 3448,
+      "time": 172,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4063,
+      "time": 203,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 592,
+      "y": 848
+    },
+    {
+      "tick": 4458,
+      "time": 222,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 752,
+      "y": 272
+    },
+    {
+      "tick": 4910,
+      "time": 245,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 6519,
+      "time": 325,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~475 value",
+      "x": 3158.3308275651957,
+      "y": 3243.211285471451
+    },
+    {
+      "tick": 7432,
+      "time": 371,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~373 value",
+      "x": 3405.943455186333,
+      "y": 3366.5119318481848
+    },
+    {
+      "tick": 9896,
+      "time": 494,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10394,
+      "time": 519,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 10890,
+      "time": 544,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 240,
+      "y": 816
+    },
+    {
+      "tick": 11109,
+      "time": 555,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~523 value",
+      "x": 2720.3169709996287,
+      "y": 2638.143218859969
+    },
+    {
+      "tick": 11943,
+      "time": 597,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~500 value",
+      "x": 800,
+      "y": 704
+    },
+    {
+      "tick": 12643,
+      "time": 632,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~743 value",
+      "x": 640,
+      "y": 416
+    },
+    {
+      "tick": 12804,
+      "time": 640,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13343,
+      "time": 667,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~750 value",
+      "x": 240,
+      "y": 816
+    },
+    {
+      "tick": 13391,
+      "time": 669,
+      "kind": "gg",
+      "player": 1,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

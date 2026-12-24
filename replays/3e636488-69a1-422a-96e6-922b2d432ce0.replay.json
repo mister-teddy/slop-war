@@ -1,0 +1,375 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:51:51.045Z",
+  "map": "beehive",
+  "seed": 178088940,
+  "players": [
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@7"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "3e636488-69a1-422a-96e6-922b2d432ce0",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 8039,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2052879003,
+    "turningPointTick": 21498,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 2260,
+      "time": 113,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 880,
+      "y": 464
+    },
+    {
+      "tick": 3851,
+      "time": 192,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 560,
+      "y": 816
+    },
+    {
+      "tick": 3920,
+      "time": 196,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 4942,
+      "time": 247,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 432,
+      "y": 1264
+    },
+    {
+      "tick": 5094,
+      "time": 254,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 5387,
+      "time": 269,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 720,
+      "y": 848
+    },
+    {
+      "tick": 7550,
+      "time": 377,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 944,
+      "y": 784
+    },
+    {
+      "tick": 8916,
+      "time": 445,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 10522,
+      "time": 526,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 10984,
+      "time": 549,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 11548,
+      "time": 577,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Stardust Clam",
+      "x": 272,
+      "y": 880
+    },
+    {
+      "tick": 11961,
+      "time": 598,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 112,
+      "y": 656
+    },
+    {
+      "tick": 12222,
+      "time": 611,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 12249,
+      "time": 612,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~690 value",
+      "x": 646.6887845186295,
+      "y": 1392.5608596463474
+    },
+    {
+      "tick": 12406,
+      "time": 620,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 12663,
+      "time": 633,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 528,
+      "y": 3120
+    },
+    {
+      "tick": 12900,
+      "time": 645,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 12949,
+      "time": 647,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~600 value",
+      "x": 264.03175229336176,
+      "y": 1208.0184436514726
+    },
+    {
+      "tick": 13193,
+      "time": 659,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 13238,
+      "time": 661,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3056,
+      "y": 464
+    },
+    {
+      "tick": 14618,
+      "time": 730,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 14994,
+      "time": 749,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 15422,
+      "time": 771,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 15456,
+      "time": 772,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 15874,
+      "time": 793,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 16878,
+      "time": 843,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 17298,
+      "time": 864,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 17342,
+      "time": 867,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 18766,
+      "time": 938,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 18830,
+      "time": 941,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 19233,
+      "time": 961,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 21586,
+      "time": 1079,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 21738,
+      "time": 1086,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 22948,
+      "time": 1147,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 3056,
+      "y": 464
+    },
+    {
+      "tick": 23951,
+      "time": 1197,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    }
+  ]
+}

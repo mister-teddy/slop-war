@@ -1,0 +1,186 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:11:07.063Z",
+  "map": "red-canyon",
+  "seed": 1013930205,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12571,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "29075ec9-f645-47e1-8918-c2720c6890ec",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1141151828,
+    "turningPointTick": 11216,
+    "summary": "Moth Brood won in 10:28. Turning point at 8:33: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4538,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 4821,
+      "time": 241,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 5008,
+      "y": 1168
+    },
+    {
+      "tick": 4938,
+      "time": 246,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 4912,
+      "y": 1392
+    },
+    {
+      "tick": 5049,
+      "time": 252,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 4976,
+      "y": 784
+    },
+    {
+      "tick": 8746,
+      "time": 437,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 10056,
+      "time": 502,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~500 value",
+      "x": 1430.3521689667623,
+      "y": 1755.5784534498614
+    },
+    {
+      "tick": 10266,
+      "time": 513,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 10756,
+      "time": 537,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~900 value",
+      "x": 1357.7324906118902,
+      "y": 1752.7566224149948
+    },
+    {
+      "tick": 11192,
+      "time": 559,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 11456,
+      "time": 572,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1490 value",
+      "x": 590.5277174349806,
+      "y": 1575.454134255762
+    },
+    {
+      "tick": 12156,
+      "time": 607,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1200 value",
+      "x": 941.8093156072082,
+      "y": 1732.7164114974335
+    },
+    {
+      "tick": 12359,
+      "time": 617,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 12565,
+      "time": 628,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 12571,
+      "time": 628,
+      "kind": "gg",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run was defeated"
+    }
+  ]
+}

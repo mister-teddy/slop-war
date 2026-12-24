@@ -1,0 +1,312 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:46:39.615Z",
+  "map": "skyreef-drift",
+  "seed": 276334556,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "3bc6ef03-14fe-473a-9870-1425abde78b2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 999,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 579,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1364509027,
+    "turningPointTick": 11034,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 4184,
+      "time": 209,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 4314,
+      "time": 215,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 4596,
+      "time": 229,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 5366,
+      "time": 268,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3856,
+      "y": 1616
+    },
+    {
+      "tick": 5430,
+      "time": 271,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 4144,
+      "y": 2128
+    },
+    {
+      "tick": 5485,
+      "time": 274,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 7711,
+      "time": 385,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 9861,
+      "time": 493,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~308 value",
+      "x": 785.3144033450164,
+      "y": 1988.7863982266829
+    },
+    {
+      "tick": 10574,
+      "time": 528,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~435 value",
+      "x": 752,
+      "y": 1584
+    },
+    {
+      "tick": 10880,
+      "time": 544,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 11274,
+      "time": 563,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~650 value",
+      "x": 519.616586787541,
+      "y": 1730.0256004730763
+    },
+    {
+      "tick": 12034,
+      "time": 601,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 12747,
+      "time": 637,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 3408,
+      "y": 1520
+    },
+    {
+      "tick": 12935,
+      "time": 646,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~550 value",
+      "x": 1050.4189384708661,
+      "y": 2410.622613211469
+    },
+    {
+      "tick": 13872,
+      "time": 693,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~468 value",
+      "x": 968.2983164867469,
+      "y": 2671.305979117907
+    },
+    {
+      "tick": 14961,
+      "time": 748,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~500 value",
+      "x": 717.5845442604295,
+      "y": 2964.546080451037
+    },
+    {
+      "tick": 15344,
+      "time": 767,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 15914,
+      "time": 795,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~378 value",
+      "x": 673.1168266843431,
+      "y": 2605.231003397637
+    },
+    {
+      "tick": 16138,
+      "time": 806,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 16614,
+      "time": 830,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~383 value",
+      "x": 1784,
+      "y": 1832
+    },
+    {
+      "tick": 17095,
+      "time": 854,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 17397,
+      "time": 869,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~285 value",
+      "x": 896,
+      "y": 1696
+    },
+    {
+      "tick": 18097,
+      "time": 904,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~428 value",
+      "x": 899.8826953173068,
+      "y": 1669.3569788172563
+    },
+    {
+      "tick": 18797,
+      "time": 939,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~405 value",
+      "x": 1011.4800194355456,
+      "y": 1663.2223532348444
+    },
+    {
+      "tick": 19497,
+      "time": 974,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~430 value",
+      "x": 955.7601734935439,
+      "y": 1798.7367767556013
+    },
+    {
+      "tick": 20205,
+      "time": 1010,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~385 value",
+      "x": 883.2855454604827,
+      "y": 1798.6557394671645
+    },
+    {
+      "tick": 20964,
+      "time": 1048,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~380 value",
+      "x": 1012.6550149183827,
+      "y": 1666.6931910136589
+    },
+    {
+      "tick": 21664,
+      "time": 1083,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~333 value",
+      "x": 736,
+      "y": 1664
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:35:08.073Z",
+  "map": "frostline",
+  "seed": 1744123370,
+  "players": [
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@2"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 15311,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "6ef8d5f7-949d-4b32-9dc5-cb2f185a837d",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 2904,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 1404,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2486113428,
+    "turningPointTick": 13747,
+    "summary": "Firepip Hit & Run won in 12:45. Turning point at 10:25: Moss Vanguard lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3860,
+      "time": 193,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4546,
+      "time": 227,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4604,
+      "time": 230,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 4766,
+      "time": 238,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 8840,
+      "time": 442,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 8962,
+      "time": 448,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 9490,
+      "time": 474,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 11321,
+      "time": 566,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~555 value",
+      "x": 1801.5626345178987,
+      "y": 575.685613568645
+    },
+    {
+      "tick": 12375,
+      "time": 618,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~728 value",
+      "x": 1331.265699669943,
+      "y": 2011.7651702863864
+    },
+    {
+      "tick": 12518,
+      "time": 625,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 13135,
+      "time": 656,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 13287,
+      "time": 664,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 2312.637971565807,
+      "y": 2439.8356517909515
+    },
+    {
+      "tick": 13987,
+      "time": 699,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~1255 value",
+      "x": 882.3838996014209,
+      "y": 1855.6325222580138
+    },
+    {
+      "tick": 14050,
+      "time": 702,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 14684,
+      "time": 734,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 14748,
+      "time": 737,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 576,
+      "y": 1248
+    },
+    {
+      "tick": 15311,
+      "time": 765,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

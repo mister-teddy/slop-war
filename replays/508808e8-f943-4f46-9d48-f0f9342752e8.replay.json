@@ -1,0 +1,132 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:01:49.226Z",
+  "map": "red-idol-pass",
+  "seed": 2006849484,
+  "players": [
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1"
+    },
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/prism-reef@1"
+    }
+  ],
+  "log": [],
+  "ticks": 7721,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "508808e8-f943-4f46-9d48-f0f9342752e8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 700735182,
+    "turningPointTick": 7473,
+    "summary": "Prism Reef won in 6:26. Turning point at 6:25: Forge Pack lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 2352,
+      "time": 117,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 4304,
+      "y": 1136
+    },
+    {
+      "tick": 2941,
+      "time": 147,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 4080,
+      "y": 1104
+    },
+    {
+      "tick": 3571,
+      "time": 178,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 4016,
+      "y": 1264
+    },
+    {
+      "tick": 5451,
+      "time": 272,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 4112,
+      "y": 1680
+    },
+    {
+      "tick": 6810,
+      "time": 340,
+      "kind": "expand",
+      "player": 1,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 7658,
+      "time": 382,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~500 value",
+      "x": 311.56674275102785,
+      "y": 1426.8597611499606
+    },
+    {
+      "tick": 7713,
+      "time": 385,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack lost a Lodge",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 7721,
+      "time": 386,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

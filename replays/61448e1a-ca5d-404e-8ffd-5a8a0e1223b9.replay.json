@@ -1,0 +1,240 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:06:30.869Z",
+  "map": "red-canyon",
+  "seed": 1476531127,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 18581,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "61448e1a-ca5d-404e-8ffd-5a8a0e1223b9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 9056,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2195750619,
+    "turningPointTick": 13339,
+    "summary": "Moss Vanguard won in 15:29. Turning point at 10:58: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3620,
+      "time": 181,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 4506,
+      "time": 225,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 4550,
+      "time": 227,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 8376,
+      "time": 418,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 8434,
+      "time": 421,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 8806,
+      "time": 440,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 10456,
+      "time": 522,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~340 value",
+      "x": 2621.3182998153693,
+      "y": 1132.5651722068571
+    },
+    {
+      "tick": 11438,
+      "time": 571,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 4208,
+      "y": 912
+    },
+    {
+      "tick": 11479,
+      "time": 573,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1020 value",
+      "x": 1285.8265316948525,
+      "y": 1612.6391374039822
+    },
+    {
+      "tick": 12179,
+      "time": 608,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~840 value",
+      "x": 1519.0817027257658,
+      "y": 1654.5504403560842
+    },
+    {
+      "tick": 12879,
+      "time": 643,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~635 value",
+      "x": 1415.7838350046227,
+      "y": 2214.0846455524397
+    },
+    {
+      "tick": 13174,
+      "time": 658,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 13579,
+      "time": 678,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~895 value",
+      "x": 760.0349892919746,
+      "y": 1365.4188225595217
+    },
+    {
+      "tick": 14279,
+      "time": 713,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~835 value",
+      "x": 537.8920866278912,
+      "y": 1598.9258054129211
+    },
+    {
+      "tick": 14979,
+      "time": 748,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~925 value",
+      "x": 951.7505710773651,
+      "y": 1565.4246986049097
+    },
+    {
+      "tick": 15773,
+      "time": 788,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~485 value",
+      "x": 2140.337382550478,
+      "y": 2074.8740626790354
+    },
+    {
+      "tick": 16875,
+      "time": 843,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 17415,
+      "time": 870,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 17749,
+      "time": 887,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~585 value",
+      "x": 176,
+      "y": 1392
+    },
+    {
+      "tick": 18581,
+      "time": 929,
+      "kind": "gg",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run was defeated"
+    }
+  ]
+}

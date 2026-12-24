@@ -1,0 +1,123 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:01:39.822Z",
+  "map": "red-idol-pass",
+  "seed": 1698363691,
+  "players": [
+    {
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/timber-blitz@2"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 13191,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "d7db7a33-a67b-44d3-8224-61f3f7710f49",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 3853,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1696103975,
+    "turningPointTick": 10505,
+    "summary": "Moss Vanguard won in 10:59. Turning point at 8:57: Moss Vanguard lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3860,
+      "time": 193,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 6582,
+      "time": 329,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 9208,
+      "time": 460,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 10650,
+      "time": 532,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 10745,
+      "time": 537,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 13184,
+      "time": 659,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Timber Blitz lost a Lodge",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 13191,
+      "time": 659,
+      "kind": "gg",
+      "player": 0,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

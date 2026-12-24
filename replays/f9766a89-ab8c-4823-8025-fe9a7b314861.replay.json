@@ -1,0 +1,168 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:07:27.321Z",
+  "map": "red-canyon",
+  "seed": 895653570,
+  "players": [
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 10741,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "f9766a89-ab8c-4823-8025-fe9a7b314861",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2087,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2092749828,
+    "turningPointTick": 10120,
+    "summary": "Reef Surge won in 8:57. Turning point at 8:31: Ember Swarm lost a Deep Hive."
+  },
+  "milestones": [
+    {
+      "tick": 1652,
+      "time": 82,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 5072,
+      "y": 944
+    },
+    {
+      "tick": 2477,
+      "time": 123,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 4816,
+      "y": 1200
+    },
+    {
+      "tick": 4918,
+      "time": 245,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 6316,
+      "time": 315,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 7294,
+      "time": 364,
+      "kind": "tech",
+      "player": 0,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 176,
+      "y": 912
+    },
+    {
+      "tick": 8539,
+      "time": 426,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 4656,
+      "y": 912
+    },
+    {
+      "tick": 8618,
+      "time": 430,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 9622,
+      "time": 481,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Swarm lost ~565 value",
+      "x": 787.1520468112644,
+      "y": 1358.6219614461118
+    },
+    {
+      "tick": 10231,
+      "time": 511,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 10264,
+      "time": 513,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 5232,
+      "y": 1552
+    },
+    {
+      "tick": 10360,
+      "time": 518,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 10741,
+      "time": 537,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

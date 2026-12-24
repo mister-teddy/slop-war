@@ -1,0 +1,114 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:50:18.255Z",
+  "map": "beehive",
+  "seed": 204311059,
+  "players": [
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@8"
+    },
+    {
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2"
+    }
+  ],
+  "log": [],
+  "ticks": 11271,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "b2dffe6f-b7d8-40e5-974e-1e9f56462b91",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 207,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4101032738,
+    "turningPointTick": 8820,
+    "summary": "Firepip Hit & Run won in 9:23. Turning point at 7:33: Firepip Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4564,
+      "time": 228,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 4686,
+      "time": 234,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 8598,
+      "time": 429,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 9060,
+      "time": 453,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 11269,
+      "time": 563,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz lost a Lodge",
+      "x": 528,
+      "y": 464
+    },
+    {
+      "tick": 11271,
+      "time": 563,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

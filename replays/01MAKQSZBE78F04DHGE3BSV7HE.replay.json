@@ -1,0 +1,366 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:26:59.026Z",
+  "map": "tallwood",
+  "seed": 16872667,
+  "players": [
+    {
+      "bot": "shang-chi/mass-storm@1",
+      "color": 1,
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/vine-raid@10",
+      "color": 0,
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "01MAKQSZBE78F04DHGE3BSV7HE",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@10",
+        "botHash": "5e58c1922fd5577a",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3479880217,
+    "turningPointTick": 20221,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1814,
+      "time": 90,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 880,
+      "y": 784
+    },
+    {
+      "tick": 3334,
+      "time": 166,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 3711,
+      "time": 185,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 720,
+      "y": 752
+    },
+    {
+      "tick": 3745,
+      "time": 187,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 720,
+      "y": 1040
+    },
+    {
+      "tick": 4558,
+      "time": 227,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 6662,
+      "time": 333,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 8490,
+      "time": 424,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 9522,
+      "time": 476,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~680 value",
+      "x": 2527.974086383458,
+      "y": 1416.0387479590213
+    },
+    {
+      "tick": 10222,
+      "time": 511,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~535 value",
+      "x": 2775.2003053713756,
+      "y": 1636.6140437657323
+    },
+    {
+      "tick": 11007,
+      "time": 550,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~575 value",
+      "x": 2772.760361207136,
+      "y": 1496.8832627866348
+    },
+    {
+      "tick": 11038,
+      "time": 551,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 11707,
+      "time": 585,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~510 value",
+      "x": 1594.6055856055243,
+      "y": 1757.5370128792988
+    },
+    {
+      "tick": 12427,
+      "time": 621,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~400 value",
+      "x": 2774.1376990382155,
+      "y": 1574.9511874123086
+    },
+    {
+      "tick": 13127,
+      "time": 656,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~760 value",
+      "x": 2878.323381279329,
+      "y": 1383.910173982541
+    },
+    {
+      "tick": 13827,
+      "time": 691,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 2833.34191642235,
+      "y": 1658.5469109956202
+    },
+    {
+      "tick": 14527,
+      "time": 726,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~1135 value",
+      "x": 1736.9032567007541,
+      "y": 1678.4510582886057
+    },
+    {
+      "tick": 17455,
+      "time": 872,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~425 value",
+      "x": 2128.611086835427,
+      "y": 1057.0024085033729
+    },
+    {
+      "tick": 18156,
+      "time": 907,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 18276,
+      "time": 913,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 18314,
+      "time": 915,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 18356,
+      "time": 917,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 18519,
+      "time": 925,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~525 value",
+      "x": 1339.5783637651812,
+      "y": 2092.546639906833
+    },
+    {
+      "tick": 19642,
+      "time": 982,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~500 value",
+      "x": 1955.0138334810904,
+      "y": 626.5266754318671
+    },
+    {
+      "tick": 19866,
+      "time": 993,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 19910,
+      "time": 995,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 19939,
+      "time": 996,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 19989,
+      "time": 999,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 20025,
+      "time": 1001,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 20060,
+      "time": 1003,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 20461,
+      "time": 1023,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~1445 value",
+      "x": 1373.0495563441805,
+      "y": 2059.170332206903
+    },
+    {
+      "tick": 21361,
+      "time": 1068,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~500 value",
+      "x": 982.8507717791396,
+      "y": 2231.917398342274
+    },
+    {
+      "tick": 21373,
+      "time": 1068,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 22510,
+      "time": 1125,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~340 value",
+      "x": 1119.3288031174989,
+      "y": 2121.9564380118773
+    },
+    {
+      "tick": 23758,
+      "time": 1187,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~1105 value",
+      "x": 1164.5680815458675,
+      "y": 2121.326866307293
+    }
+  ]
+}

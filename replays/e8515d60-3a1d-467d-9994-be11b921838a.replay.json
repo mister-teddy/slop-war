@@ -1,0 +1,159 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:41:51.988Z",
+  "map": "frostline",
+  "seed": 571898295,
+  "players": [
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@8"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 14011,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e8515d60-3a1d-467d-9994-be11b921838a",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 668,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2083,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3072607126,
+    "turningPointTick": 13237,
+    "summary": "Firepip Hit & Run won in 11:40. Turning point at 11:09: Ember Swarm lost a Deep Hive."
+  },
+  "milestones": [
+    {
+      "tick": 4554,
+      "time": 227,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4592,
+      "time": 229,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 5976,
+      "time": 298,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 6946,
+      "time": 347,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 176,
+      "y": 1456
+    },
+    {
+      "tick": 9186,
+      "time": 459,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 13120,
+      "time": 656,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~525 value",
+      "x": 592,
+      "y": 1232
+    },
+    {
+      "tick": 13397,
+      "time": 669,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 13477,
+      "time": 673,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 13770,
+      "time": 688,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 13820,
+      "time": 691,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~490 value",
+      "x": 254.8718062697057,
+      "y": 1121.169264234684
+    },
+    {
+      "tick": 14011,
+      "time": 700,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

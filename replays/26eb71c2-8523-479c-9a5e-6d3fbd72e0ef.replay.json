@@ -1,0 +1,222 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:02:10.023Z",
+  "map": "lantern-hollow",
+  "seed": 179550777,
+  "players": [
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1"
+    },
+    {
+      "name": "Easy",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 12541,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "26eb71c2-8523-479c-9a5e-6d3fbd72e0ef",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "birds",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2053334898,
+    "turningPointTick": 10598,
+    "summary": "Easy won in 10:27. Turning point at 9:01: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2802,
+      "time": 140,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Cannon Store",
+      "x": 672,
+      "y": 704
+    },
+    {
+      "tick": 3900,
+      "time": 195,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Two-Ring Tent)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4153,
+      "time": 207,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 2928,
+      "y": 2736
+    },
+    {
+      "tick": 5396,
+      "time": 269,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Hall of Mirrors",
+      "x": 368,
+      "y": 752
+    },
+    {
+      "tick": 5714,
+      "time": 285,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3408,
+      "y": 2768
+    },
+    {
+      "tick": 5895,
+      "time": 294,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Trapeze Rig",
+      "x": 592,
+      "y": 848
+    },
+    {
+      "tick": 7902,
+      "time": 395,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 8285,
+      "time": 414,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~413 value",
+      "x": 800,
+      "y": 704
+    },
+    {
+      "tick": 10337,
+      "time": 516,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~290 value",
+      "x": 3064.917290478802,
+      "y": 2855.1906527543674
+    },
+    {
+      "tick": 10582,
+      "time": 529,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 10838,
+      "time": 541,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 2928,
+      "y": 2736
+    },
+    {
+      "tick": 11037,
+      "time": 551,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~290 value",
+      "x": 2940.6827090141014,
+      "y": 2862.742224985942
+    },
+    {
+      "tick": 11737,
+      "time": 586,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~718 value",
+      "x": 3239.8433552173587,
+      "y": 3187.397531420537
+    },
+    {
+      "tick": 12086,
+      "time": 604,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 12437,
+      "time": 621,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~710 value",
+      "x": 3344,
+      "y": 2992
+    },
+    {
+      "tick": 12500,
+      "time": 625,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Three-Ring Tent)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12537,
+      "time": 626,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3408,
+      "y": 2768
+    },
+    {
+      "tick": 12541,
+      "time": 627,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

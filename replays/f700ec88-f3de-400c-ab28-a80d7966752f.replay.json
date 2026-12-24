@@ -1,0 +1,348 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:56:23.530Z",
+  "map": "beehive",
+  "seed": 359746069,
+  "players": [
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@8"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 20571,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "f700ec88-f3de-400c-ab28-a80d7966752f",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 3436,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2849808073,
+    "turningPointTick": 16329,
+    "summary": "Firepip Hit & Run won in 17:08. Turning point at 7:50: Firepip Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1858,
+      "time": 92,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 2864,
+      "y": 2768
+    },
+    {
+      "tick": 2751,
+      "time": 137,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 3024,
+      "y": 2768
+    },
+    {
+      "tick": 4652,
+      "time": 232,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 528,
+      "y": 464
+    },
+    {
+      "tick": 4778,
+      "time": 238,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 432,
+      "y": 1264
+    },
+    {
+      "tick": 5166,
+      "time": 258,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 5530,
+      "time": 276,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 2704,
+      "y": 3248
+    },
+    {
+      "tick": 8938,
+      "time": 446,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 9232,
+      "time": 461,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 2544,
+      "y": 3216
+    },
+    {
+      "tick": 9290,
+      "time": 464,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 3056,
+      "y": 464
+    },
+    {
+      "tick": 9407,
+      "time": 470,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 10377,
+      "time": 518,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~645 value",
+      "x": 908.4972504301894,
+      "y": 1243.0726955218804
+    },
+    {
+      "tick": 11283,
+      "time": 564,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 2752,
+      "y": 3392
+    },
+    {
+      "tick": 11307,
+      "time": 565,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 11773,
+      "time": 588,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 12022,
+      "time": 601,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~518 value",
+      "x": 2658.872078332481,
+      "y": 2416.980412794375
+    },
+    {
+      "tick": 12240,
+      "time": 612,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 2544,
+      "y": 2960
+    },
+    {
+      "tick": 13279,
+      "time": 663,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 13391,
+      "time": 669,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Star Forge",
+      "x": 2384,
+      "y": 2576
+    },
+    {
+      "tick": 13527,
+      "time": 676,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~598 value",
+      "x": 2489.092932692502,
+      "y": 2575.292490754405
+    },
+    {
+      "tick": 14322,
+      "time": 716,
+      "kind": "expand",
+      "player": 0,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 528,
+      "y": 3120
+    },
+    {
+      "tick": 14437,
+      "time": 721,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~395 value",
+      "x": 2625.0289510705325,
+      "y": 2442.392405013903
+    },
+    {
+      "tick": 15080,
+      "time": 754,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 15869,
+      "time": 793,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~490 value",
+      "x": 2628.4467196733276,
+      "y": 2620.886762076722
+    },
+    {
+      "tick": 16050,
+      "time": 802,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 16309,
+      "time": 815,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 16569,
+      "time": 828,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~1930 value",
+      "x": 3085.5009978036,
+      "y": 2693.240821423883
+    },
+    {
+      "tick": 17135,
+      "time": 856,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 17269,
+      "time": 863,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~1330 value",
+      "x": 3149.0325232336086,
+      "y": 3059.513942719499
+    },
+    {
+      "tick": 18219,
+      "time": 910,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~1105 value",
+      "x": 2704,
+      "y": 3248
+    },
+    {
+      "tick": 20414,
+      "time": 1020,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~525 value",
+      "x": 2880,
+      "y": 544
+    },
+    {
+      "tick": 20470,
+      "time": 1023,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3056,
+      "y": 464
+    },
+    {
+      "tick": 20571,
+      "time": 1028,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

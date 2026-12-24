@@ -1,0 +1,258 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:07:10.491Z",
+  "map": "frostline",
+  "seed": 120365161,
+  "players": [
+    {
+      "name": "Shaman + Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 14481,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "0cce1660-e864-40ec-8036-bd9da2b17c53",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Shaman + Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1142028349,
+    "turningPointTick": 13500,
+    "summary": "Shaman + Iron Kodiak won in 12:04. Turning point at 9:41: Reef Surge lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1614,
+      "time": 80,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Den",
+      "x": 2864,
+      "y": 1200
+    },
+    {
+      "tick": 1655,
+      "time": 82,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 720,
+      "y": 1136
+    },
+    {
+      "tick": 2435,
+      "time": 121,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 720,
+      "y": 1296
+    },
+    {
+      "tick": 3047,
+      "time": 152,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Armory",
+      "x": 2864,
+      "y": 1360
+    },
+    {
+      "tick": 3754,
+      "time": 187,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4902,
+      "time": 245,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Observatory",
+      "x": 2800,
+      "y": 1520
+    },
+    {
+      "tick": 5070,
+      "time": 253,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 5892,
+      "time": 294,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Foundry",
+      "x": 2928,
+      "y": 1008
+    },
+    {
+      "tick": 6019,
+      "time": 300,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 496,
+      "y": 976
+    },
+    {
+      "tick": 8260,
+      "time": 413,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 880,
+      "y": 1136
+    },
+    {
+      "tick": 8362,
+      "time": 418,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 9138,
+      "time": 456,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9721,
+      "time": 486,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~510 value",
+      "x": 1715.6581882743046,
+      "y": 807.7826767522911
+    },
+    {
+      "tick": 11044,
+      "time": 552,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~575 value",
+      "x": 1336.8119874294691,
+      "y": 2093.2096976605076
+    },
+    {
+      "tick": 11623,
+      "time": 581,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 12340,
+      "time": 617,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~520 value",
+      "x": 768,
+      "y": 1440
+    },
+    {
+      "tick": 13040,
+      "time": 652,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~480 value",
+      "x": 377.66166523934857,
+      "y": 1348.5639489520834
+    },
+    {
+      "tick": 13407,
+      "time": 670,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 13740,
+      "time": 687,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~1688 value",
+      "x": 640,
+      "y": 992
+    },
+    {
+      "tick": 13768,
+      "time": 688,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 14473,
+      "time": 723,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 14481,
+      "time": 724,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

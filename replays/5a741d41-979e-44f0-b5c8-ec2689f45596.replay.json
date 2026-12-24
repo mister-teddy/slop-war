@@ -1,0 +1,204 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:47:34.587Z",
+  "map": "frozen-ferry",
+  "seed": 594072049,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@11"
+    }
+  ],
+  "log": [],
+  "ticks": 11841,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "5a741d41-979e-44f0-b5c8-ec2689f45596",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2485184445,
+    "turningPointTick": 7018,
+    "summary": "Pipsqueak Hit & Run won in 9:52. Turning point at 8:59: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2366,
+      "time": 118,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 720,
+      "y": 1456
+    },
+    {
+      "tick": 2897,
+      "time": 144,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 496,
+      "y": 1744
+    },
+    {
+      "tick": 3556,
+      "time": 177,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 1744
+    },
+    {
+      "tick": 4505,
+      "time": 225,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 496,
+      "y": 1296
+    },
+    {
+      "tick": 4598,
+      "time": 229,
+      "kind": "expand",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 6558,
+      "time": 327,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~440 value",
+      "x": 3715.6793279013764,
+      "y": 1617.753284690746
+    },
+    {
+      "tick": 7258,
+      "time": 362,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~773 value",
+      "x": 3590.574737285284,
+      "y": 1733.4917243537095
+    },
+    {
+      "tick": 8566,
+      "time": 428,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 9410,
+      "time": 470,
+      "kind": "expand",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 9437,
+      "time": 471,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~475 value",
+      "x": 3456.2918320616423,
+      "y": 1578.5245543990534
+    },
+    {
+      "tick": 10385,
+      "time": 519,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~530 value",
+      "x": 720,
+      "y": 1456
+    },
+    {
+      "tick": 10780,
+      "time": 539,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 10869,
+      "time": 543,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 11085,
+      "time": 554,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~625 value",
+      "x": 352.8103445781701,
+      "y": 1691.1228962860396
+    },
+    {
+      "tick": 11834,
+      "time": 591,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 11841,
+      "time": 592,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

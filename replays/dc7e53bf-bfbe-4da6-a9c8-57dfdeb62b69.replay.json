@@ -1,0 +1,141 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:34:29.129Z",
+  "map": "skyreef-drift",
+  "seed": 724115196,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "dc7e53bf-bfbe-4da6-a9c8-57dfdeb62b69",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3135285961,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 2049,
+      "time": 102,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 880,
+      "y": 1776
+    },
+    {
+      "tick": 2058,
+      "time": 102,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 880,
+      "y": 1616
+    },
+    {
+      "tick": 4526,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 5429,
+      "time": 271,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 1024,
+      "y": 2080
+    },
+    {
+      "tick": 8248,
+      "time": 412,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 1104,
+      "y": 1872
+    },
+    {
+      "tick": 8354,
+      "time": 417,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 11300,
+      "time": 565,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 528,
+      "y": 2160
+    },
+    {
+      "tick": 13189,
+      "time": 659,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Black Hole",
+      "x": 240,
+      "y": 2032
+    },
+    {
+      "tick": 13830,
+      "time": 691,
+      "kind": "expand",
+      "player": 1,
+      "text": "Crimson Tide expanded (Star Reef)",
+      "x": 848,
+      "y": 2800
+    }
+  ]
+}

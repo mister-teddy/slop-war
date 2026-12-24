@@ -1,0 +1,330 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:01:22.759Z",
+  "map": "beehive",
+  "seed": 575193903,
+  "players": [
+    {
+      "name": "Shaman + Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    },
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@3"
+    }
+  ],
+  "log": [],
+  "ticks": 15331,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e5b91314-95ef-46cb-a608-d3bf23ca15b1",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Shaman + Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 78,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1218319792,
+    "turningPointTick": 14057,
+    "summary": "Shaman + Iron Kodiak won in 12:46. Turning point at 7:28: Shaman + Iron Kodiak lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 1662,
+      "time": 83,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Den",
+      "x": 592,
+      "y": 688
+    },
+    {
+      "tick": 3188,
+      "time": 159,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Armory",
+      "x": 848,
+      "y": 432
+    },
+    {
+      "tick": 3444,
+      "time": 172,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 4010,
+      "time": 200,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3184,
+      "y": 2832
+    },
+    {
+      "tick": 4042,
+      "time": 202,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 432,
+      "y": 1264
+    },
+    {
+      "tick": 4504,
+      "time": 225,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 2608,
+      "y": 3184
+    },
+    {
+      "tick": 4560,
+      "time": 228,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Foundry",
+      "x": 592,
+      "y": 880
+    },
+    {
+      "tick": 6346,
+      "time": 317,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 6669,
+      "time": 333,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak teched to Observatory",
+      "x": 816,
+      "y": 272
+    },
+    {
+      "tick": 6986,
+      "time": 349,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~295 value",
+      "x": 1144.7889515084066,
+      "y": 1206.0747186999324
+    },
+    {
+      "tick": 7994,
+      "time": 399,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~333 value",
+      "x": 1031.8815290548894,
+      "y": 1141.1002029092353
+    },
+    {
+      "tick": 8554,
+      "time": 427,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 8965,
+      "time": 448,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 10670,
+      "time": 533,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~330 value",
+      "x": 1228.8580320234282,
+      "y": 1000.8558431427882
+    },
+    {
+      "tick": 10792,
+      "time": 539,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 11004,
+      "time": 550,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 11203,
+      "time": 560,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 11210,
+      "time": 560,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 528,
+      "y": 3120
+    },
+    {
+      "tick": 12012,
+      "time": 600,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 2512,
+      "y": 3376
+    },
+    {
+      "tick": 12897,
+      "time": 644,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~485 value",
+      "x": 1577.9995618083476,
+      "y": 1763.759978870905
+    },
+    {
+      "tick": 13150,
+      "time": 657,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 1680,
+      "y": 3216
+    },
+    {
+      "tick": 13311,
+      "time": 665,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 13597,
+      "time": 679,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~1238 value",
+      "x": 2482.5499921816795,
+      "y": 2545.7737075933996
+    },
+    {
+      "tick": 13721,
+      "time": 686,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 14295,
+      "time": 714,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 14297,
+      "time": 714,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~1550 value",
+      "x": 3125.6010119216803,
+      "y": 3061.660300452543
+    },
+    {
+      "tick": 14720,
+      "time": 736,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 15151,
+      "time": 757,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 464,
+      "y": 2128
+    },
+    {
+      "tick": 15331,
+      "time": 766,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 1680,
+      "y": 3216
+    },
+    {
+      "tick": 15331,
+      "time": 766,
+      "kind": "gg",
+      "player": 1,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

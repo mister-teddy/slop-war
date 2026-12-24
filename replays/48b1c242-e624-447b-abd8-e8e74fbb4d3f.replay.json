@@ -1,0 +1,267 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:02:36.047Z",
+  "map": "tallwood",
+  "seed": 1593530786,
+  "players": [
+    {
+      "name": "Medium",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@8"
+    },
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/prism-reef@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12991,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "48b1c242-e624-447b-abd8-e8e74fbb4d3f",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Medium",
+        "race": "monsters",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 164,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1680317624,
+    "turningPointTick": 12709,
+    "summary": "Medium won in 10:49. Turning point at 8:27: Medium lost a Beached Hull."
+  },
+  "milestones": [
+    {
+      "tick": 2379,
+      "time": 118,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 3280,
+      "y": 1040
+    },
+    {
+      "tick": 2932,
+      "time": 146,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 3440,
+      "y": 1072
+    },
+    {
+      "tick": 3284,
+      "time": 164,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Beached Hull)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 3590,
+      "time": 179,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 3184,
+      "y": 624
+    },
+    {
+      "tick": 4801,
+      "time": 240,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 3120,
+      "y": 880
+    },
+    {
+      "tick": 5600,
+      "time": 280,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Broken Quarter)",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 6765,
+      "time": 338,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Prism Reef lost ~443 value",
+      "x": 665.1912644701488,
+      "y": 1269.0980155058267
+    },
+    {
+      "tick": 7158,
+      "time": 357,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Demolition Site",
+      "x": 464,
+      "y": 496
+    },
+    {
+      "tick": 7780,
+      "time": 389,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Drowned Skyline)",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 8318,
+      "time": 415,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Prism Reef lost ~428 value",
+      "x": 738.4346227035892,
+      "y": 1848.8729154753362
+    },
+    {
+      "tick": 8510,
+      "time": 425,
+      "kind": "expand",
+      "player": 1,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 8902,
+      "time": 445,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Beached Hull)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 9113,
+      "time": 455,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Medium lost ~485 value",
+      "x": 486.78666838434134,
+      "y": 2296.0156644173167
+    },
+    {
+      "tick": 10144,
+      "time": 507,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Medium lost a Beached Hull",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 10525,
+      "time": 526,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Medium lost a Beached Hull",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 10774,
+      "time": 538,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Medium lost ~345 value",
+      "x": 600.8609461990968,
+      "y": 1556.3569137997797
+    },
+    {
+      "tick": 11474,
+      "time": 573,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Prism Reef lost ~560 value",
+      "x": 2747.3826708042775,
+      "y": 1460.6173291957218
+    },
+    {
+      "tick": 11562,
+      "time": 578,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 12249,
+      "time": 612,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Prism Reef lost ~645 value",
+      "x": 3587.510210461384,
+      "y": 990.9299336035157
+    },
+    {
+      "tick": 12712,
+      "time": 635,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 12755,
+      "time": 637,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Beached Hull)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 12949,
+      "time": 647,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Prism Reef lost ~1063 value",
+      "x": 3344,
+      "y": 624
+    },
+    {
+      "tick": 12991,
+      "time": 649,
+      "kind": "gg",
+      "player": 1,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

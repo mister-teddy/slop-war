@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:58:00.963Z",
+  "map": "mistwood",
+  "seed": 847242284,
+  "players": [
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1"
+    },
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@7"
+    }
+  ],
+  "log": [],
+  "ticks": 18151,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "c7a0665d-b40a-4a33-848f-5aeccc037920",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 282171925,
+    "turningPointTick": 12982,
+    "summary": "Mass Planet Oyster won in 15:07. Turning point at 11:01: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2247,
+      "time": 112,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 3536,
+      "y": 3312
+    },
+    {
+      "tick": 3768,
+      "time": 188,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 3216,
+      "y": 3536
+    },
+    {
+      "tick": 4529,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 4958,
+      "time": 247,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 5175,
+      "time": 258,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 816,
+      "y": 304
+    },
+    {
+      "tick": 5771,
+      "time": 288,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 3216,
+      "y": 3696
+    },
+    {
+      "tick": 7227,
+      "time": 361,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 3856,
+      "y": 3184
+    },
+    {
+      "tick": 7891,
+      "time": 394,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 3632,
+      "y": 3120
+    },
+    {
+      "tick": 8146,
+      "time": 407,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Stardust Clam",
+      "x": 3792,
+      "y": 3984
+    },
+    {
+      "tick": 10866,
+      "time": 543,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 12758,
+      "time": 637,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 3632,
+      "y": 2480
+    },
+    {
+      "tick": 13222,
+      "time": 661,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 15261,
+      "time": 763,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 144,
+      "y": 816
+    },
+    {
+      "tick": 16134,
+      "time": 806,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 17454,
+      "time": 872,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 816,
+      "y": 304
+    },
+    {
+      "tick": 17518,
+      "time": 875,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 144,
+      "y": 816
+    },
+    {
+      "tick": 18151,
+      "time": 907,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

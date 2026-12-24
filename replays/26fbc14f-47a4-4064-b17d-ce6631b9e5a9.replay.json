@@ -1,0 +1,105 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:42:54.940Z",
+  "map": "backyard",
+  "seed": 1205020530,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "fern-viper/viper-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 11951,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "26fbc14f-47a4-4064-b17d-ce6631b9e5a9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3413707516,
+    "turningPointTick": 11555,
+    "summary": "Pipsqueak Hit & Run won in 9:57. Turning point at 9:49: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 4714,
+      "time": 235,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 400,
+      "y": 1520
+    },
+    {
+      "tick": 9154,
+      "time": 457,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 496,
+      "y": 2576
+    },
+    {
+      "tick": 11642,
+      "time": 582,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~490 value",
+      "x": 3380.6196406069494,
+      "y": 605.2318176456423
+    },
+    {
+      "tick": 11795,
+      "time": 589,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3408,
+      "y": 432
+    },
+    {
+      "tick": 11951,
+      "time": 597,
+      "kind": "gg",
+      "player": 1,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

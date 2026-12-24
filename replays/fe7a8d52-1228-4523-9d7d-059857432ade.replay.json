@@ -1,0 +1,123 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:41:26.933Z",
+  "map": "skyreef-drift",
+  "seed": 19642551,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "fe7a8d52-1228-4523-9d7d-059857432ade",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 791975474,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1811,
+      "time": 90,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 4016,
+      "y": 2000
+    },
+    {
+      "tick": 3334,
+      "time": 166,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 3459,
+      "time": 172,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 3824,
+      "y": 1584
+    },
+    {
+      "tick": 3764,
+      "time": 188,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 4144,
+      "y": 1968
+    },
+    {
+      "tick": 4522,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 6662,
+      "time": 333,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 8534,
+      "time": 426,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 1840
+    }
+  ]
+}

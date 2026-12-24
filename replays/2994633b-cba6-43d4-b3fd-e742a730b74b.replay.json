@@ -1,0 +1,195 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:02:56.897Z",
+  "map": "backyard",
+  "seed": 1340362256,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Hard",
+      "race": "polar",
+      "raceRef": "mister-teddy/polar@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/commander@8"
+    }
+  ],
+  "log": [],
+  "ticks": 10551,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "2994633b-cba6-43d4-b3fd-e742a730b74b",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Hard",
+        "race": "polar",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 520401205,
+    "turningPointTick": 9327,
+    "summary": "Hard won in 8:47. Turning point at 8:37: Sky Talon lost a Three-Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 3492,
+      "time": 174,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 3408,
+      "y": 432
+    },
+    {
+      "tick": 4109,
+      "time": 205,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 2992,
+      "y": 560
+    },
+    {
+      "tick": 4153,
+      "time": 207,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Hearth Hall)",
+      "x": 400,
+      "y": 1520
+    },
+    {
+      "tick": 4501,
+      "time": 225,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 3440,
+      "y": 752
+    },
+    {
+      "tick": 5020,
+      "time": 251,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Great Hearth)",
+      "x": 432,
+      "y": 432
+    },
+    {
+      "tick": 6126,
+      "time": 306,
+      "kind": "tech",
+      "player": 1,
+      "text": "Hard teched to Sled Works",
+      "x": 336,
+      "y": 720
+    },
+    {
+      "tick": 6677,
+      "time": 333,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~528 value",
+      "x": 909.727364392169,
+      "y": 544.7631593839923
+    },
+    {
+      "tick": 8019,
+      "time": 400,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Hearth Hall)",
+      "x": 496,
+      "y": 2576
+    },
+    {
+      "tick": 8167,
+      "time": 408,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~415 value",
+      "x": 1557.9190595653693,
+      "y": 404.0034105045855
+    },
+    {
+      "tick": 8867,
+      "time": 443,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~403 value",
+      "x": 2992.715294117647,
+      "y": 975.115294117647
+    },
+    {
+      "tick": 9567,
+      "time": 478,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~1003 value",
+      "x": 3152,
+      "y": 656
+    },
+    {
+      "tick": 10000,
+      "time": 500,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 3408,
+      "y": 432
+    },
+    {
+      "tick": 10345,
+      "time": 517,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 3408,
+      "y": 432
+    },
+    {
+      "tick": 10547,
+      "time": 527,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~550 value",
+      "x": 3632,
+      "y": 560
+    },
+    {
+      "tick": 10551,
+      "time": 527,
+      "kind": "gg",
+      "player": 0,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

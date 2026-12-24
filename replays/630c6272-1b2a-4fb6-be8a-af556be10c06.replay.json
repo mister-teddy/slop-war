@@ -1,0 +1,258 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:49:31.567Z",
+  "map": "backyard",
+  "seed": 1775553489,
+  "players": [
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@7"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 15841,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "630c6272-1b2a-4fb6-be8a-af556be10c06",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 7,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3952344784,
+    "turningPointTick": 12830,
+    "summary": "Mass Planet Oyster won in 13:12. Turning point at 10:53: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2468,
+      "time": 123,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 784,
+      "y": 432
+    },
+    {
+      "tick": 3676,
+      "time": 183,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 784,
+      "y": 592
+    },
+    {
+      "tick": 4810,
+      "time": 240,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 400,
+      "y": 1520
+    },
+    {
+      "tick": 4966,
+      "time": 248,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 432,
+      "y": 784
+    },
+    {
+      "tick": 6341,
+      "time": 317,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 784,
+      "y": 752
+    },
+    {
+      "tick": 8895,
+      "time": 444,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 880,
+      "y": 176
+    },
+    {
+      "tick": 9632,
+      "time": 481,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 496,
+      "y": 2576
+    },
+    {
+      "tick": 12648,
+      "time": 632,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Stardust Clam",
+      "x": 720,
+      "y": 912
+    },
+    {
+      "tick": 13070,
+      "time": 653,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3088,
+      "y": 560
+    },
+    {
+      "tick": 13440,
+      "time": 672,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3088,
+      "y": 560
+    },
+    {
+      "tick": 13584,
+      "time": 679,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3120,
+      "y": 784
+    },
+    {
+      "tick": 13804,
+      "time": 690,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 14119,
+      "time": 705,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3088,
+      "y": 624
+    },
+    {
+      "tick": 14580,
+      "time": 729,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3088,
+      "y": 688
+    },
+    {
+      "tick": 14802,
+      "time": 740,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3408,
+      "y": 432
+    },
+    {
+      "tick": 14969,
+      "time": 748,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3184,
+      "y": 560
+    },
+    {
+      "tick": 15071,
+      "time": 753,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3088,
+      "y": 784
+    },
+    {
+      "tick": 15425,
+      "time": 771,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3312,
+      "y": 784
+    },
+    {
+      "tick": 15452,
+      "time": 772,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3312,
+      "y": 784
+    },
+    {
+      "tick": 15538,
+      "time": 776,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3536,
+      "y": 784
+    },
+    {
+      "tick": 15682,
+      "time": 784,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3536,
+      "y": 784
+    },
+    {
+      "tick": 15841,
+      "time": 792,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

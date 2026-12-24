@@ -1,0 +1,132 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:10:02.986Z",
+  "map": "lantern-hollow",
+  "seed": 1317954442,
+  "players": [
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 15501,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "c6cace9b-4ae0-4f2f-91d3-a09c9f248985",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 147,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3025194073,
+    "turningPointTick": 10453,
+    "summary": "Firepip Hit & Run won in 12:55. Turning point at 8:54: Firepip Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 5240,
+      "time": 262,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6518,
+      "time": 325,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 10693,
+      "time": 534,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 10746,
+      "time": 537,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 11628,
+      "time": 581,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 15234,
+      "time": 761,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 15274,
+      "time": 763,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moth Brood lost ~490 value",
+      "x": 3085.3281775113137,
+      "y": 3152.574543067928
+    },
+    {
+      "tick": 15501,
+      "time": 775,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

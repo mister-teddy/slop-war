@@ -1,0 +1,240 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:28:09.817Z",
+  "map": "lantern-hollow",
+  "seed": 778302605,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 18961,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "c4a00e25-6111-45b8-beef-8bbd253fd954",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 8,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 362,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4274968124,
+    "turningPointTick": 11388,
+    "summary": "Crimson Tide won in 15:48. Turning point at 9:41: Firepip Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2201,
+      "time": 110,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 2832,
+      "y": 3120
+    },
+    {
+      "tick": 2303,
+      "time": 115,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 2896,
+      "y": 2832
+    },
+    {
+      "tick": 5292,
+      "time": 264,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6313,
+      "time": 315,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 2672,
+      "y": 3120
+    },
+    {
+      "tick": 6478,
+      "time": 323,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 7000,
+      "time": 350,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 2880,
+      "y": 2688
+    },
+    {
+      "tick": 7733,
+      "time": 386,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~343 value",
+      "x": 897.6661471722158,
+      "y": 783.945993256209
+    },
+    {
+      "tick": 9445,
+      "time": 472,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 2672,
+      "y": 3408
+    },
+    {
+      "tick": 10220,
+      "time": 511,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~255 value",
+      "x": 846.56486230326,
+      "y": 934.5810893754415
+    },
+    {
+      "tick": 10830,
+      "time": 541,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 10920,
+      "time": 546,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~435 value",
+      "x": 703.6238542935816,
+      "y": 601.0040969942536
+    },
+    {
+      "tick": 11620,
+      "time": 581,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~450 value",
+      "x": 598.1,
+      "y": 440
+    },
+    {
+      "tick": 11628,
+      "time": 581,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 12320,
+      "time": 616,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~685 value",
+      "x": 117.58995308033899,
+      "y": 292.6528407934524
+    },
+    {
+      "tick": 12991,
+      "time": 649,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Open Tulip",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13044,
+      "time": 652,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~525 value",
+      "x": 481.1068783541663,
+      "y": 381.5983866670649
+    },
+    {
+      "tick": 13744,
+      "time": 687,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~403 value",
+      "x": 864.7606622562098,
+      "y": 618.8542588079554
+    },
+    {
+      "tick": 15536,
+      "time": 776,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 18835,
+      "time": 941,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Open Tulip",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 18961,
+      "time": 948,
+      "kind": "gg",
+      "player": 1,
+      "text": "Firepip Hit & Run was defeated"
+    }
+  ]
+}

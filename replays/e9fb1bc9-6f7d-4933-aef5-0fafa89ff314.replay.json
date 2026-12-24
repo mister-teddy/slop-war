@@ -1,0 +1,330 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:44:12.817Z",
+  "map": "red-idol-pass",
+  "seed": 1741812669,
+  "players": [
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "shang-chi/mass-storm@1"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 22091,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "e9fb1bc9-6f7d-4933-aef5-0fafa89ff314",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 1717,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1287468699,
+    "turningPointTick": 20525,
+    "summary": "Firepip Hit & Run won in 18:24. Turning point at 9:31: Firepip Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1835,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 752,
+      "y": 1552
+    },
+    {
+      "tick": 3269,
+      "time": 163,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 592,
+      "y": 1584
+    },
+    {
+      "tick": 4554,
+      "time": 227,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 624,
+      "y": 1840
+    },
+    {
+      "tick": 6626,
+      "time": 331,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 6752,
+      "time": 337,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 10306,
+      "time": 515,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 10805,
+      "time": 540,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~520 value",
+      "x": 3804.87682790261,
+      "y": 1570.7206352628461
+    },
+    {
+      "tick": 11425,
+      "time": 571,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 12740,
+      "time": 637,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 14083,
+      "time": 704,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 1175.1162489810667,
+      "y": 841.3775835708519
+    },
+    {
+      "tick": 14676,
+      "time": 733,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 15175,
+      "time": 758,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 17052,
+      "time": 852,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 17308,
+      "time": 865,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 2991.3406817193586,
+      "y": 2347.212285200685
+    },
+    {
+      "tick": 17914,
+      "time": 895,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 240,
+      "y": 1936
+    },
+    {
+      "tick": 18008,
+      "time": 900,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~660 value",
+      "x": 3121.985767543421,
+      "y": 2342.7069588710087
+    },
+    {
+      "tick": 18034,
+      "time": 901,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 20065,
+      "time": 1003,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~470 value",
+      "x": 704,
+      "y": 1312
+    },
+    {
+      "tick": 20363,
+      "time": 1018,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 20765,
+      "time": 1038,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1140 value",
+      "x": 1200.9986077500466,
+      "y": 861.5781227264221
+    },
+    {
+      "tick": 20771,
+      "time": 1038,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 20827,
+      "time": 1041,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 20848,
+      "time": 1042,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 20897,
+      "time": 1044,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 20919,
+      "time": 1045,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 20969,
+      "time": 1048,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 21031,
+      "time": 1051,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 21050,
+      "time": 1052,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 21465,
+      "time": 1073,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1000 value",
+      "x": 149.87870311658216,
+      "y": 1454.7869666103177
+    },
+    {
+      "tick": 22091,
+      "time": 1104,
+      "kind": "gg",
+      "player": 0,
+      "text": "Mass Storm was defeated"
+    }
+  ]
+}

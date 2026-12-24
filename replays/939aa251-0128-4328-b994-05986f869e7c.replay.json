@@ -1,0 +1,177 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:47:46.975Z",
+  "map": "salt-pan",
+  "seed": 193764578,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 8941,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "939aa251-0128-4328-b994-05986f869e7c",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 120,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4224334711,
+    "turningPointTick": 8693,
+    "summary": "Prism Reef won in 7:27. Turning point at 6:44: Firepip Hit & Run lost a Open Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2408,
+      "time": 120,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 2032,
+      "y": 1616
+    },
+    {
+      "tick": 2981,
+      "time": 149,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 1744,
+      "y": 1584
+    },
+    {
+      "tick": 3588,
+      "time": 179,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 1712,
+      "y": 1936
+    },
+    {
+      "tick": 4488,
+      "time": 224,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 4714,
+      "time": 235,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 4838,
+      "time": 241,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 1584,
+      "y": 1424
+    },
+    {
+      "tick": 6525,
+      "time": 326,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~330 value",
+      "x": 357.17494503957676,
+      "y": 268.69978015830714
+    },
+    {
+      "tick": 7225,
+      "time": 361,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~700 value",
+      "x": 201.78536418422638,
+      "y": 337.38391626992313
+    },
+    {
+      "tick": 7925,
+      "time": 396,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~485 value",
+      "x": 684,
+      "y": 396
+    },
+    {
+      "tick": 8086,
+      "time": 404,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Open Tulip",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 8625,
+      "time": 431,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~515 value",
+      "x": 232,
+      "y": 1320
+    },
+    {
+      "tick": 8933,
+      "time": 446,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 8941,
+      "time": 447,
+      "kind": "gg",
+      "player": 1,
+      "text": "Firepip Hit & Run was defeated"
+    }
+  ]
+}

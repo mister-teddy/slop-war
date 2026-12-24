@@ -1,0 +1,177 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:08:41.340Z",
+  "map": "salt-pan",
+  "seed": 96851965,
+  "players": [
+    {
+      "name": "Easy",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/cadet@8"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10821,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "6398461b-9ef7-485e-b569-46fdb624c43c",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Easy",
+        "race": "bears",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2537,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3810075417,
+    "turningPointTick": 10381,
+    "summary": "Easy won in 9:01. Turning point at 8:51: Ember Swarm lost a Deep Hive."
+  },
+  "milestones": [
+    {
+      "tick": 1827,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Den",
+      "x": 1680,
+      "y": 1872
+    },
+    {
+      "tick": 3310,
+      "time": 165,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Workshop",
+      "x": 1968,
+      "y": 1616
+    },
+    {
+      "tick": 3606,
+      "time": 180,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Lodge)",
+      "x": 1904,
+      "y": 880
+    },
+    {
+      "tick": 5224,
+      "time": 261,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 5299,
+      "time": 264,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Foundry",
+      "x": 1776,
+      "y": 1520
+    },
+    {
+      "tick": 5509,
+      "time": 275,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Armory",
+      "x": 1584,
+      "y": 1584
+    },
+    {
+      "tick": 6225,
+      "time": 311,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 464,
+      "y": 592
+    },
+    {
+      "tick": 6295,
+      "time": 314,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Aerie",
+      "x": 1488,
+      "y": 1776
+    },
+    {
+      "tick": 9422,
+      "time": 471,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Lodge)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 10101,
+      "time": 505,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~315 value",
+      "x": 709.5795516704286,
+      "y": 927.5740967807681
+    },
+    {
+      "tick": 10621,
+      "time": 531,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 10801,
+      "time": 540,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~765 value",
+      "x": 144,
+      "y": 496
+    },
+    {
+      "tick": 10821,
+      "time": 541,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

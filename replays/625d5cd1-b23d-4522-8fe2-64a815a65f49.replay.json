@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:54:56.760Z",
+  "map": "frostline",
+  "seed": 1732413448,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Medium",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/captain@8"
+    }
+  ],
+  "log": [],
+  "ticks": 10801,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "625d5cd1-b23d-4522-8fe2-64a815a65f49",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 3,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Medium",
+        "race": "monsters",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 6,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3882023624,
+    "turningPointTick": 8311,
+    "summary": "Medium won in 9:00. Turning point at 7:07: Sky Talon lost a Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 3289,
+      "time": 164,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Beached Hull)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4224,
+      "time": 211,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4833,
+      "time": 241,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 496,
+      "y": 976
+    },
+    {
+      "tick": 5094,
+      "time": 254,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 5533,
+      "time": 276,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 656,
+      "y": 944
+    },
+    {
+      "tick": 6120,
+      "time": 306,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Broken Quarter)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 6881,
+      "time": 344,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~520 value",
+      "x": 2209.1717242848263,
+      "y": 984.1532839723604
+    },
+    {
+      "tick": 7182,
+      "time": 359,
+      "kind": "tech",
+      "player": 1,
+      "text": "Medium teched to Demolition Site",
+      "x": 2928,
+      "y": 1616
+    },
+    {
+      "tick": 7851,
+      "time": 392,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~313 value",
+      "x": 2451.84,
+      "y": 1239.04
+    },
+    {
+      "tick": 8551,
+      "time": 427,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~785 value",
+      "x": 1309.1854634553883,
+      "y": 192.8628681420222
+    },
+    {
+      "tick": 8554,
+      "time": 427,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 9500,
+      "time": 475,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Drowned Skyline)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 9684,
+      "time": 484,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Medium lost ~300 value",
+      "x": 919.0303135286571,
+      "y": 1450.7988992619491
+    },
+    {
+      "tick": 10329,
+      "time": 516,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Beached Hull)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 10384,
+      "time": 519,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~950 value",
+      "x": 576,
+      "y": 1120
+    },
+    {
+      "tick": 10547,
+      "time": 527,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Two-Ring Tent",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 10801,
+      "time": 540,
+      "kind": "gg",
+      "player": 0,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

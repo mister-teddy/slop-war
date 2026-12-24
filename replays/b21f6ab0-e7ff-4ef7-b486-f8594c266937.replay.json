@@ -1,0 +1,168 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:54:35.844Z",
+  "map": "beehive",
+  "seed": 1037992436,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Easy",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 9511,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "b21f6ab0-e7ff-4ef7-b486-f8594c266937",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "plants",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 5,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2938137925,
+    "turningPointTick": 8909,
+    "summary": "Sky Talon won in 7:55. Turning point at 7:24: Easy lost a Open Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3548,
+      "time": 177,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 3742,
+      "time": 187,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Great Tulip)",
+      "x": 432,
+      "y": 1264
+    },
+    {
+      "tick": 4103,
+      "time": 205,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3184,
+      "y": 2832
+    },
+    {
+      "tick": 4609,
+      "time": 230,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 2608,
+      "y": 3184
+    },
+    {
+      "tick": 6020,
+      "time": 301,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Open Tulip)",
+      "x": 528,
+      "y": 464
+    },
+    {
+      "tick": 6309,
+      "time": 315,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~285 value",
+      "x": 959.5777772916562,
+      "y": 1194.4947086013624
+    },
+    {
+      "tick": 7009,
+      "time": 350,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~485 value",
+      "x": 665.28,
+      "y": 594.24
+    },
+    {
+      "tick": 7738,
+      "time": 386,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~503 value",
+      "x": 745.2973066023268,
+      "y": 475.32341376489535
+    },
+    {
+      "tick": 8438,
+      "time": 421,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~500 value",
+      "x": 361.6858466252685,
+      "y": 581.6367898550947
+    },
+    {
+      "tick": 8890,
+      "time": 444,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Easy lost a Open Tulip",
+      "x": 528,
+      "y": 464
+    },
+    {
+      "tick": 9149,
+      "time": 457,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Easy lost a Great Tulip",
+      "x": 432,
+      "y": 1264
+    },
+    {
+      "tick": 9511,
+      "time": 475,
+      "kind": "gg",
+      "player": 1,
+      "text": "Easy was defeated"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:10:32.814Z",
+  "map": "twin-craters",
+  "seed": 1857329881,
+  "players": [
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1"
+    },
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@7"
+    }
+  ],
+  "log": [],
+  "ticks": 14541,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "4fa73829-195d-4086-8529-821a5b1e7752",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2611,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3983868967,
+    "turningPointTick": 12470,
+    "summary": "Mass Planet Oyster won in 12:07. Turning point at 10:28: Ember Swarm lost a Deep Hive."
+  },
+  "milestones": [
+    {
+      "tick": 2255,
+      "time": 112,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 2512,
+      "y": 2288
+    },
+    {
+      "tick": 3902,
+      "time": 195,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 2224,
+      "y": 2416
+    },
+    {
+      "tick": 5010,
+      "time": 250,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 5383,
+      "time": 269,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 2256,
+      "y": 2736
+    },
+    {
+      "tick": 5756,
+      "time": 287,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6757,
+      "time": 337,
+      "kind": "tech",
+      "player": 0,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 560,
+      "y": 688
+    },
+    {
+      "tick": 7417,
+      "time": 370,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 2192,
+      "y": 2576
+    },
+    {
+      "tick": 7993,
+      "time": 399,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Stardust Clam",
+      "x": 2576,
+      "y": 2096
+    },
+    {
+      "tick": 8409,
+      "time": 420,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 2832,
+      "y": 2160
+    },
+    {
+      "tick": 11098,
+      "time": 554,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 12578,
+      "time": 628,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12710,
+      "time": 635,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 13766,
+      "time": 688,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 14541,
+      "time": 727,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

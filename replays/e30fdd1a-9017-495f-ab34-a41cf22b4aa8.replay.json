@@ -1,0 +1,168 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:11:38.909Z",
+  "map": "backyard",
+  "seed": 1101989801,
+  "players": [
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1"
+    },
+    {
+      "name": "Shaman + Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    }
+  ],
+  "log": [],
+  "ticks": 12181,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "e30fdd1a-9017-495f-ab34-a41cf22b4aa8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Shaman + Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1906012567,
+    "turningPointTick": 11514,
+    "summary": "Shaman + Iron Kodiak won in 10:09. Turning point at 9:47: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 1656,
+      "time": 82,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Den",
+      "x": 496,
+      "y": 656
+    },
+    {
+      "tick": 3175,
+      "time": 158,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Armory",
+      "x": 752,
+      "y": 400
+    },
+    {
+      "tick": 3994,
+      "time": 199,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 400,
+      "y": 1520
+    },
+    {
+      "tick": 4617,
+      "time": 230,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Observatory",
+      "x": 784,
+      "y": 560
+    },
+    {
+      "tick": 6008,
+      "time": 300,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Foundry",
+      "x": 752,
+      "y": 208
+    },
+    {
+      "tick": 8254,
+      "time": 412,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 496,
+      "y": 2576
+    },
+    {
+      "tick": 11754,
+      "time": 587,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3408,
+      "y": 432
+    },
+    {
+      "tick": 11805,
+      "time": 590,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moth Brood lost ~500 value",
+      "x": 3287.940985501542,
+      "y": 391.3153596277276
+    },
+    {
+      "tick": 12143,
+      "time": 607,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3024,
+      "y": 336
+    },
+    {
+      "tick": 12168,
+      "time": 608,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 12179,
+      "time": 608,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3088,
+      "y": 560
+    },
+    {
+      "tick": 12181,
+      "time": 609,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

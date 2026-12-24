@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:09:40.751Z",
+  "map": "frostline",
+  "seed": 558276182,
+  "players": [
+    {
+      "name": "Hard",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@8"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12211,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e596486c-d2ed-48b3-a847-fe4e4aad5ae5",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Hard",
+        "race": "druids",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1254269514,
+    "turningPointTick": 9288,
+    "summary": "Hard won in 10:10. Turning point at 8:50: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2574,
+      "time": 128,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Old Hollow)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4529,
+      "time": 226,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 624,
+      "y": 1424
+    },
+    {
+      "tick": 4615,
+      "time": 230,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 560,
+      "y": 912
+    },
+    {
+      "tick": 4676,
+      "time": 233,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Moon Hollow)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4735,
+      "time": 236,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 784,
+      "y": 1040
+    },
+    {
+      "tick": 5749,
+      "time": 287,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Rune Ring",
+      "x": 3024,
+      "y": 1040
+    },
+    {
+      "tick": 7053,
+      "time": 352,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Old Hollow)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 7378,
+      "time": 368,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Root Cradle",
+      "x": 2928,
+      "y": 1616
+    },
+    {
+      "tick": 9528,
+      "time": 476,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~1160 value",
+      "x": 1672.3478687119837,
+      "y": 888.4113354806127
+    },
+    {
+      "tick": 10290,
+      "time": 514,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~435 value",
+      "x": 795.0994223148034,
+      "y": 1540.3272904136581
+    },
+    {
+      "tick": 10605,
+      "time": 530,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 624,
+      "y": 1424
+    },
+    {
+      "tick": 10990,
+      "time": 549,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~490 value",
+      "x": 263.19844011699024,
+      "y": 1239.5119844011701
+    },
+    {
+      "tick": 11535,
+      "time": 576,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 11690,
+      "time": 584,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~1095 value",
+      "x": 592,
+      "y": 1232
+    },
+    {
+      "tick": 12162,
+      "time": 608,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 784,
+      "y": 1040
+    },
+    {
+      "tick": 12208,
+      "time": 610,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 560,
+      "y": 912
+    },
+    {
+      "tick": 12211,
+      "time": 610,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

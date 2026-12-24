@@ -1,0 +1,330 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:37:51.350Z",
+  "map": "frozen-ferry",
+  "seed": 881888663,
+  "players": [
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "shang-chi/mass-storm@1"
+    },
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@7"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "2644c0ea-6e96-4b2d-b4d2-7c5e55a336a2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 7,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 6,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1830746754,
+    "turningPointTick": 11118,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1825,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 752,
+      "y": 1456
+    },
+    {
+      "tick": 2005,
+      "time": 100,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 3632,
+      "y": 1648
+    },
+    {
+      "tick": 3188,
+      "time": 159,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 3760,
+      "y": 1360
+    },
+    {
+      "tick": 3229,
+      "time": 161,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 592,
+      "y": 1712
+    },
+    {
+      "tick": 4038,
+      "time": 201,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 880,
+      "y": 1616
+    },
+    {
+      "tick": 4258,
+      "time": 212,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 4685,
+      "time": 234,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 3472,
+      "y": 1392
+    },
+    {
+      "tick": 6579,
+      "time": 328,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 3632,
+      "y": 1200
+    },
+    {
+      "tick": 7524,
+      "time": 376,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 3696,
+      "y": 1840
+    },
+    {
+      "tick": 9171,
+      "time": 458,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 10199,
+      "time": 509,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Stardust Clam",
+      "x": 3696,
+      "y": 2032
+    },
+    {
+      "tick": 10253,
+      "time": 512,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~545 value",
+      "x": 3619.3946934511323,
+      "y": 2921.2997879746176
+    },
+    {
+      "tick": 11358,
+      "time": 567,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 12498,
+      "time": 624,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 12783,
+      "time": 639,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 13534,
+      "time": 676,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 13600,
+      "time": 680,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 752,
+      "y": 1968
+    },
+    {
+      "tick": 14902,
+      "time": 745,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 15358,
+      "time": 767,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 15451,
+      "time": 772,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 17252,
+      "time": 862,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 17768,
+      "time": 888,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 17875,
+      "time": 893,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 19598,
+      "time": 979,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 20546,
+      "time": 1027,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 20685,
+      "time": 1034,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 21493,
+      "time": 1074,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 21678,
+      "time": 1083,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 22110,
+      "time": 1105,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 22189,
+      "time": 1109,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 912,
+      "y": 368
+    }
+  ]
+}

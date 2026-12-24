@@ -1,0 +1,267 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:52:27.347Z",
+  "map": "salt-pan",
+  "seed": 1281395086,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 14661,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "74adb672-42e0-41f9-9440-46fe61eb01a4",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3467036890,
+    "turningPointTick": 12194,
+    "summary": "Reef Surge won in 12:13. Turning point at 9:44: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1856,
+      "time": 92,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 2032,
+      "y": 1616
+    },
+    {
+      "tick": 2745,
+      "time": 137,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 1712,
+      "y": 1936
+    },
+    {
+      "tick": 4738,
+      "time": 236,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 5334,
+      "time": 266,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1904,
+      "y": 880
+    },
+    {
+      "tick": 8314,
+      "time": 415,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 1904,
+      "y": 1456
+    },
+    {
+      "tick": 9012,
+      "time": 450,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~343 value",
+      "x": 784.5632844540798,
+      "y": 1204.2795171888006
+    },
+    {
+      "tick": 9014,
+      "time": 450,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 9370,
+      "time": 468,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 368,
+      "y": 1936
+    },
+    {
+      "tick": 9712,
+      "time": 485,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~340 value",
+      "x": 351.39817149825905,
+      "y": 498.8878630086171
+    },
+    {
+      "tick": 10402,
+      "time": 520,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 1424,
+      "y": 1648
+    },
+    {
+      "tick": 11382,
+      "time": 569,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 1424,
+      "y": 1808
+    },
+    {
+      "tick": 11699,
+      "time": 584,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 11734,
+      "time": 586,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~500 value",
+      "x": 326.57858830719937,
+      "y": 1494.6640183044847
+    },
+    {
+      "tick": 12027,
+      "time": 601,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 12086,
+      "time": 604,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 368,
+      "y": 1936
+    },
+    {
+      "tick": 12434,
+      "time": 621,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1410 value",
+      "x": 970.7709103978248,
+      "y": 1233.80183258734
+    },
+    {
+      "tick": 13134,
+      "time": 656,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~840 value",
+      "x": 647.8332042598498,
+      "y": 671.0887956490654
+    },
+    {
+      "tick": 13688,
+      "time": 684,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 13722,
+      "time": 686,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Star Forge",
+      "x": 1264,
+      "y": 2000
+    },
+    {
+      "tick": 13834,
+      "time": 691,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~670 value",
+      "x": 288,
+      "y": 544
+    },
+    {
+      "tick": 14176,
+      "time": 708,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 14534,
+      "time": 726,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1275 value",
+      "x": 496,
+      "y": 144
+    },
+    {
+      "tick": 14661,
+      "time": 733,
+      "kind": "gg",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run was defeated"
+    }
+  ]
+}

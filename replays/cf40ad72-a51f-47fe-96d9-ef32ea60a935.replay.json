@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:47:10.880Z",
+  "map": "lantern-hollow",
+  "seed": 1729708035,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@7"
+    }
+  ],
+  "log": [],
+  "ticks": 13621,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "cf40ad72-a51f-47fe-96d9-ef32ea60a935",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 806022005,
+    "turningPointTick": 10485,
+    "summary": "Prism Reef won in 11:21. Turning point at 8:56: Mass Planet Oyster lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2416,
+      "time": 120,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 3024,
+      "y": 2800
+    },
+    {
+      "tick": 2617,
+      "time": 130,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 656,
+      "y": 688
+    },
+    {
+      "tick": 3171,
+      "time": 158,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 3617,
+      "time": 180,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 2704,
+      "y": 3056
+    },
+    {
+      "tick": 3870,
+      "time": 193,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 784,
+      "y": 400
+    },
+    {
+      "tick": 5088,
+      "time": 254,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 2736,
+      "y": 3216
+    },
+    {
+      "tick": 5985,
+      "time": 299,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 240,
+      "y": 752
+    },
+    {
+      "tick": 6962,
+      "time": 348,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 6962,
+      "time": 348,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 3344,
+      "y": 2800
+    },
+    {
+      "tick": 7265,
+      "time": 363,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~503 value",
+      "x": 2590.937717909155,
+      "y": 2497.388682631771
+    },
+    {
+      "tick": 7598,
+      "time": 379,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 7972,
+      "time": 398,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~568 value",
+      "x": 2517.9606331241393,
+      "y": 2635.714019782589
+    },
+    {
+      "tick": 9305,
+      "time": 465,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 2864,
+      "y": 2928
+    },
+    {
+      "tick": 10439,
+      "time": 521,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~600 value",
+      "x": 2704,
+      "y": 3056
+    },
+    {
+      "tick": 10725,
+      "time": 536,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 10981,
+      "time": 549,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 11764,
+      "time": 588,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~500 value",
+      "x": 2717.431784918257,
+      "y": 2822.234482381234
+    },
+    {
+      "tick": 12359,
+      "time": 617,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 12696,
+      "time": 634,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~700 value",
+      "x": 2736,
+      "y": 3216
+    },
+    {
+      "tick": 12963,
+      "time": 648,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 880,
+      "y": 240
+    },
+    {
+      "tick": 13621,
+      "time": 681,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Planet Oyster was defeated"
+    }
+  ]
+}

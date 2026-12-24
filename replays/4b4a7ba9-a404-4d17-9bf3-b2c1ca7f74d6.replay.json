@@ -1,0 +1,276 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T18:29:17.553Z",
+  "map": "tallwood",
+  "seed": 1631791889,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@7"
+    }
+  ],
+  "log": [],
+  "ticks": 15161,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "4b4a7ba9-a404-4d17-9bf3-b2c1ca7f74d6",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 493,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 616285045,
+    "turningPointTick": 10791,
+    "summary": "Sky Talon won in 12:38. Turning point at 9:48: Mass Planet Oyster lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2003,
+      "time": 100,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 880,
+      "y": 784
+    },
+    {
+      "tick": 3188,
+      "time": 159,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 720,
+      "y": 1040
+    },
+    {
+      "tick": 3940,
+      "time": 197,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 4190,
+      "time": 209,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 4836,
+      "time": 241,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3184,
+      "y": 624
+    },
+    {
+      "tick": 5090,
+      "time": 254,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 880,
+      "y": 1104
+    },
+    {
+      "tick": 5390,
+      "time": 269,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 5565,
+      "time": 278,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 3088,
+      "y": 880
+    },
+    {
+      "tick": 5982,
+      "time": 299,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 1008,
+      "y": 944
+    },
+    {
+      "tick": 8190,
+      "time": 409,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~450 value",
+      "x": 952.5058516413941,
+      "y": 872.3821647880824
+    },
+    {
+      "tick": 9631,
+      "time": 481,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~430 value",
+      "x": 994.8990439474345,
+      "y": 634.4251380332912
+    },
+    {
+      "tick": 10331,
+      "time": 516,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~680 value",
+      "x": 361.093875766161,
+      "y": 824.6667173970785
+    },
+    {
+      "tick": 11031,
+      "time": 551,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~1335 value",
+      "x": 736,
+      "y": 896
+    },
+    {
+      "tick": 11080,
+      "time": 554,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 11731,
+      "time": 586,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~448 value",
+      "x": 597.2690597066296,
+      "y": 944.5546514183695
+    },
+    {
+      "tick": 11767,
+      "time": 588,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 12438,
+      "time": 621,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 12613,
+      "time": 630,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~260 value",
+      "x": 949.8656255254832,
+      "y": 1080.8764293825363
+    },
+    {
+      "tick": 13087,
+      "time": 654,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 13313,
+      "time": 665,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~503 value",
+      "x": 882.3615677361039,
+      "y": 584.7758179401889
+    },
+    {
+      "tick": 14013,
+      "time": 700,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~530 value",
+      "x": 352,
+      "y": 1248
+    },
+    {
+      "tick": 14562,
+      "time": 728,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 14713,
+      "time": 735,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~850 value",
+      "x": 784,
+      "y": 2512
+    },
+    {
+      "tick": 15161,
+      "time": 758,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Planet Oyster was defeated"
+    }
+  ]
+}

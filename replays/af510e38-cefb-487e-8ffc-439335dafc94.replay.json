@@ -1,0 +1,303 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T19:00:37.180Z",
+  "map": "mistwood",
+  "seed": 407851308,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "af510e38-cefb-487e-8ffc-439335dafc94",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 53,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2016648569,
+    "turningPointTick": 17730,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1935,
+      "time": 96,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 816,
+      "y": 464
+    },
+    {
+      "tick": 4102,
+      "time": 205,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 4282,
+      "time": 214,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 816,
+      "y": 624
+    },
+    {
+      "tick": 4663,
+      "time": 233,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 624,
+      "y": 816
+    },
+    {
+      "tick": 4754,
+      "time": 237,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 7974,
+      "time": 398,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 8906,
+      "time": 445,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 10901,
+      "time": 545,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~510 value",
+      "x": 2635.51780680431,
+      "y": 3373.778991086128
+    },
+    {
+      "tick": 11903,
+      "time": 595,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 2461.025326203862,
+      "y": 1990.372495436812
+    },
+    {
+      "tick": 12603,
+      "time": 630,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~770 value",
+      "x": 2488.8300996358616,
+      "y": 1994.1880306904086
+    },
+    {
+      "tick": 12715,
+      "time": 635,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 13303,
+      "time": 665,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1305 value",
+      "x": 2466.35455257977,
+      "y": 1992.4868193201148
+    },
+    {
+      "tick": 14252,
+      "time": 712,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 855.4687939645084,
+      "y": 912.8084562677077
+    },
+    {
+      "tick": 14952,
+      "time": 747,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1250 value",
+      "x": 1607.9193261280764,
+      "y": 437.6166169182359
+    },
+    {
+      "tick": 15024,
+      "time": 751,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 15794,
+      "time": 789,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3632,
+      "y": 2480
+    },
+    {
+      "tick": 15870,
+      "time": 793,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 544,
+      "y": 672
+    },
+    {
+      "tick": 16414,
+      "time": 820,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 16570,
+      "time": 828,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1000 value",
+      "x": 750.8311337636952,
+      "y": 706.5967914748003
+    },
+    {
+      "tick": 17270,
+      "time": 863,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~600 value",
+      "x": 1156.4220180440927,
+      "y": 603.5127116854699
+    },
+    {
+      "tick": 17970,
+      "time": 898,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~2125 value",
+      "x": 1286.3240494817526,
+      "y": 1545.3620316367385
+    },
+    {
+      "tick": 18984,
+      "time": 949,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~350 value",
+      "x": 771.8206882399631,
+      "y": 839.7583279723441
+    },
+    {
+      "tick": 19892,
+      "time": 994,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~340 value",
+      "x": 724.2915583189762,
+      "y": 680.4590324752111
+    },
+    {
+      "tick": 21080,
+      "time": 1054,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~595 value",
+      "x": 842.6305848564747,
+      "y": 880.9072521624408
+    },
+    {
+      "tick": 22518,
+      "time": 1125,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1445 value",
+      "x": 657.7734033367657,
+      "y": 700.757760133582
+    },
+    {
+      "tick": 23327,
+      "time": 1166,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 23741,
+      "time": 1187,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1190 value",
+      "x": 835.1715974639038,
+      "y": 812.3707671431151
+    }
+  ]
+}
