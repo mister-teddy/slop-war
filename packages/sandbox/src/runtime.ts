@@ -21,11 +21,16 @@ function loadQuickJS(): Promise<QuickJSWASMModule> {
   return cachedQjs;
 }
 
-export interface QuickJsBotOptions {
-  id: string;
-  name: string;
+export interface BotCode {
   /** Plain JS code whose default export (CommonJS `exports.default = ...` or expression) evaluates to a BotDef. */
   jsCode: string;
+  /** CommonJS code of the modules it imports, by name. */
+  modules?: Readonly<Record<string, string>>;
+}
+
+export interface QuickJsBotOptions extends BotCode {
+  id: string;
+  name: string;
   /** Optional content hash (defaults to deterministic hashContent of jsCode). */
   hash?: string;
   /** Deterministic interrupt poll limit per onStep (default 120). */
@@ -80,6 +85,17 @@ function classifyFault(
   };
 }
 
+export interface SandboxedBot extends BotDriver {
+  readonly logs: string[];
+  /**
+   * Puts other code in the running VM: ctx.memory stays, and the count of faults starts over. Code
+   * that fails to load changes nothing, and its faults come back.
+   */
+  replace(code: BotCode, stepFuel?: number): BotFault[];
+  /** Calls a function on the VM's global object with JSON in and out; undefined when it fails. */
+  ask(fn: string, arg: unknown): unknown;
+}
+
 /**
  * Create a sandboxed QuickJS WASM BotDriver. Call `await createQuickJsBotDriver(...)` once
  * before passing the synchronous `BotDriver` into `runBotMatch` (works identically in Node & Browser).
@@ -88,7 +104,7 @@ const LOG_LINES = 500;
 const CONSOLE_JS = `globalThis.console = { log: function () { __slopLog(Array.prototype.map.call(arguments, function (a) { return typeof a === 'string' ? a : String(JSON.stringify(a)); }).join(' ')); } };
 console.info = console.warn = console.error = console.debug = console.log;`;
 
-export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<BotDriver> {
+export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<SandboxedBot> {
   const qjs = await loadQuickJS();
   const runtime: QuickJSRuntime = qjs.newRuntime();
   runtime.setMemoryLimit(opts.memoryLimitBytes ?? DEFAULT_MEMORY_BYTES);
@@ -105,11 +121,12 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
   });
 
   const vm: QuickJSContext = runtime.newContext();
-  const stepFuel = opts.stepFuel ?? DEFAULT_STEP_FUEL;
+  let stepFuel = opts.stepFuel ?? DEFAULT_STEP_FUEL;
   const maxFaults = opts.maxFaults ?? BOT_MAX_FAULTS;
   let faultsUsed = 0;
   let disposed = false;
   let initOk = false;
+  let start: BotStaticInit | null = null;
   const loadFaults: BotFault[] = [];
 
   const resetFuel = (n: number) => {
@@ -138,41 +155,54 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
     shimRes.value.dispose();
   }
 
-  // 2. Evaluate user bot module inside a CommonJS wrapper (`exports.default` -> `__slopRegisterBot`)
-  if (!loadFaults.length) {
-    resetFuel(opts.initFuel ?? DEFAULT_INIT_FUEL);
-    const wrapped = `
+  // 2. Evaluate the bot's modules, then the bot (`exports.default` -> `__slopRegisterBot`), each inside a CommonJS wrapper
+  const modules = new Set<string>();
+  const evaluate = (jsCode: string, file: string, done: string): BotFault[] => {
+    const res = vm.evalCode(`
       (function () {
         var exports = {};
         var module = { exports: exports };
+        var modules = globalThis.__slopModules = globalThis.__slopModules || { '@slopwar/api': { defineBot: globalThis.defineBot } };
         function require(name) {
-          if (name === '@slopwar/api') return { defineBot: globalThis.defineBot };
+          if (modules[name]) return modules[name];
           throw new Error('SW6005: require(' + JSON.stringify(name) + ') is forbidden in sandboxed bots');
         }
-        ${opts.jsCode}
-        var bot = (module.exports && module.exports.default) || exports.default || module.exports;
-        globalThis.__slopRegisterBot(bot);
+        ${jsCode}
+        ${done}
       })();
-    `;
-    const botRes = vm.evalCode(wrapped, `${opts.id}.js`);
-    if (botRes.error) {
-      const dumped = vm.dump(botRes.error);
-      botRes.error.dispose();
+    `, file);
+    if (res.error) {
+      const dumped = vm.dump(res.error);
+      res.error.dispose();
       faultsUsed++;
-      loadFaults.push(classifyFault(dumped, 0, 'init', hitFuel, faultsUsed, maxFaults));
-    } else {
-      botRes.value.dispose();
-      initOk = true;
+      return [classifyFault(dumped, logTick, 'init', hitFuel, faultsUsed, maxFaults)];
     }
+    res.value.dispose();
+    return [];
+  };
+  const load = (code: BotCode): BotFault[] => {
+    resetFuel(opts.initFuel ?? DEFAULT_INIT_FUEL);
+    for (const [name, js] of Object.entries(code.modules ?? {})) {
+      if (modules.has(name)) continue;
+      const faults = evaluate(js, `${name}.js`, `modules[${JSON.stringify(name)}] = module.exports;`);
+      if (faults.length) return faults;
+      modules.add(name);
+    }
+    return evaluate(code.jsCode, `${opts.id}.js`, 'globalThis.__slopRegisterBot((module.exports && module.exports.default) || exports.default || module.exports);');
+  };
+  if (!loadFaults.length) {
+    loadFaults.push(...load(opts));
+    initOk = !loadFaults.length;
   }
 
-  return {
+  const driver: SandboxedBot = {
     id: opts.id,
     name: opts.name,
     hash: opts.hash ?? hashContent(opts.jsCode),
     logs,
 
     init(data: BotStaticInit): BotFault[] {
+      start = data;
       if (disposed) return [];
       if (!initOk) return [...loadFaults];
       resetFuel(opts.initFuel ?? DEFAULT_INIT_FUEL);
@@ -239,6 +269,34 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
       }
     },
 
+    replace(code: BotCode, fuel = opts.stepFuel ?? DEFAULT_STEP_FUEL): BotFault[] {
+      if (disposed) return [];
+      faultsUsed = 0;
+      const faults = load(code);
+      if (faults.length) return faults;
+      stepFuel = fuel;
+      if (initOk) return [];
+      initOk = true;
+      return start ? driver.init(start) : [];
+    },
+
+    ask(name: string, arg: unknown): unknown {
+      if (disposed) return undefined;
+      resetFuel(opts.initFuel ?? DEFAULT_INIT_FUEL);
+      const fn = vm.getProp(vm.global, name);
+      const json = vm.newString(JSON.stringify(arg));
+      const res = vm.callFunction(fn, vm.undefined, json);
+      json.dispose();
+      fn.dispose();
+      if (res.error) {
+        res.error.dispose();
+        return undefined;
+      }
+      const text = vm.getString(res.value);
+      res.value.dispose();
+      return JSON.parse(text);
+    },
+
     dispose(): void {
       if (disposed) return;
       disposed = true;
@@ -246,4 +304,5 @@ export async function createQuickJsBotDriver(opts: QuickJsBotOptions): Promise<B
       runtime.dispose();
     },
   };
+  return driver;
 }

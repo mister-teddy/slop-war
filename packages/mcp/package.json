@@ -12,6 +12,7 @@
     "slop-mcp": "./src/main.ts"
   },
   "dependencies": {
+    "@slopwar/ai": "workspace:*",
     "@slopwar/api": "workspace:*",
     "@slopwar/check": "workspace:*"
   }

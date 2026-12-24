@@ -2,30 +2,45 @@
 // and serve this repo's users/<handle>/ folders as if they were the published user branches,
 // so tests and local matches run content through exactly the path the game uses.
 
-import { existsSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import ts from 'typescript';
 import { parseRef, type BotCatalogEntry, type BotDef, type Catalog, type ContentRef, type RaceDef } from '@slopwar/api';
 import type { BotDriver } from '@slopwar/engine';
-import { driverFromSource, githubSource, prepareSeats, registerCheckedRace, type ContentSource, type DriverOptions } from './loader.ts';
+import { driverFromSource, githubSource, prepareSeats, registerCheckedRace, type BotCompiler, type ContentSource, type DriverOptions } from './loader.ts';
 
-export const nodeTypeScript = (): Promise<typeof ts> => Promise.resolve(ts);
+const packages = createRequire(import.meta.url);
+const compiler: BotCompiler = {
+  ts,
+  async brain(version) {
+    try {
+      return readFileSync(packages.resolve(`@slopwar/ai/${version}`), 'utf8');
+    } catch {
+      return null;
+    }
+  },
+};
 
-/** Bundle a bot entry and its relative imports into one file; only '@slopwar/api' stays external. */
+/** The one file a bot is published as: its source as written, or a bundle when it is split over several files. */
 export async function bundleBot(entry: string): Promise<string> {
   const res = await build({
     entryPoints: [resolve(entry)],
     bundle: true,
+    // the bundle names its files by path: from the bot's folder, the same wherever it is built
+    absWorkingDir: dirname(resolve(entry)),
     write: false,
+    metafile: true,
     format: 'esm',
     platform: 'neutral',
     target: 'es2020',
-    external: ['@slopwar/api'],
+    external: ['@slopwar/api', '@slopwar/ai/*'],
     legalComments: 'none',
     logLevel: 'silent',
   });
+  if (Object.keys(res.metafile.inputs).length === 1) return readFileSync(entry, 'utf8');
   const out = res.outputFiles[0]?.text;
   if (!out) throw new Error(`esbuild produced no output for ${entry}`);
   return out;
@@ -65,6 +80,7 @@ export function localSource(usersDir = 'users'): ContentSource {
   return {
     async read(owner, path) {
       const root = resolve(usersDir, owner);
+      if (!existsSync(root)) throw new Error(`${root}: not checked out`);
       if (path === 'index.json') {
         const cat: Catalog = { bots: [], races: [] };
         for (const b of contentEntries(root, 'bots')) cat.bots.push({ ...(await botMeta(b.entry)), version: 1 });
@@ -85,7 +101,7 @@ export const nodeSource = (local: boolean): ContentSource => (local ? localSourc
 
 /** Start every seat's pinned race and bot. */
 export const prepareNodeSeats = (src: ContentSource, players: Parameters<typeof prepareSeats>[2]): Promise<Record<number, BotDriver>> =>
-  prepareSeats(nodeTypeScript, src, players);
+  prepareSeats(() => Promise.resolve(compiler), src, players);
 
 /** Register a user race straight from its source folder (same checks as a downloaded one). */
 export async function registerLocalRace(entry: string): Promise<void> {
@@ -97,6 +113,6 @@ export async function registerLocalRace(entry: string): Promise<void> {
 export async function loadBotFile(entry: string, opts: DriverOptions = {}): Promise<{ driver: BotDriver; ref: ContentRef; meta: BotMeta }> {
   const meta = await botMeta(entry);
   const ref = parseRef(`local/${meta.id}@1`)!;
-  const driver = await driverFromSource(ts, ref, meta.name, await bundleBot(entry), opts);
+  const driver = await driverFromSource(compiler, ref, meta.name, await bundleBot(entry), opts);
   return { driver, ref, meta };
 }

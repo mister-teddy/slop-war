@@ -1,25 +1,19 @@
-// Commander: the hardest built-in bot. Plays any race; see ./brain.ts.
+import { brain } from '@slopwar/ai/v1';
 import { defineBot } from '@slopwar/api';
-import { commander, type Level } from './brain.ts';
 
-export const params: Level = {
-  think: 4,
-  maxWorkers: 70,
-  attackSupply: 60,
-  firstAttack: 180,
-  micro: true,
-  scout: true,
-  maxBases: 4,
-  slow: 1,
-  prodScale: 1,
-  apm: 16,
-  queue: 2,
-  gasPer: 3,
-  armyFirst: true,
-  expandSupply: 0,
-  defense: true,
-  pull: true,
-  cautious: true,
-};
+export default defineBot({
+  id: 'commander',
+  name: 'Hard',
+  desc: 'Macro, tech, counter, push',
+  avatar: 'bears:iron-kodiak',
+  onStep(ctx) {
+    const ai = brain(ctx);
+    const minutes = ctx.time / 60;
 
-export default defineBot(commander(params, { id: 'commander', name: 'Commander', desc: 'Macro, tech, counter, push', avatar: 'bears:ursa-major' }));
+    ai.economy({ workers: 70, bases: 4 });
+    ai.scout();
+    ai.defend({ towers: minutes > 10 ? 3 : minutes > 4.5 ? 1 : 0, workers: true });
+    ai.attack({ supply: 60, after: 180 });
+    ai.autopilot();
+  },
+});

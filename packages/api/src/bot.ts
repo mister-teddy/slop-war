@@ -61,8 +61,11 @@ export type BotResearchType<R> = Extract<keyof ResearchMap<R>, string>;
 type AbilitiesOf<U> = U extends { readonly abilities?: infer A }
   ? NonNullable<A> extends Record<string, Ability<string, string>>
     ? NonNullable<A>
-    : Record<string, never>
-  : Record<string, never>;
+    : {}
+  : {};
+
+/** Spells of unit `K`. */
+export type BotAbilityType<R, K extends BotUnitType<R>> = Extract<keyof AbilitiesOf<UnitMap<R>[K & keyof UnitMap<R>]>, string>;
 
 type TargetArgFor<T extends AbilityTarget> =
   T extends 'self' ? [] :

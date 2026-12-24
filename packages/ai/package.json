@@ -1,0 +1,9 @@
+{
+  "name": "@slopwar/ai",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { "./*": "./src/*.ts" },
+  "dependencies": {
+    "@slopwar/api": "workspace:*"
+  }
+}

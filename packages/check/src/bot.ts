@@ -1,150 +1,22 @@
 // Static & determinism checker for Slop War bots (`SW6xxx`).
-// Runs TypeScript strict compilation, walks the AST to forbid non-deterministic or host
-// APIs (Math.random, Date, fetch, eval, etc.), checks bundle size, and validates metadata.
+// Runs TypeScript strict compilation and the sandbox rules (bot-ast.ts), checks bundle size, and
+// validates metadata.
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { BOT_DESC_MAX, type BotDef } from '@slopwar/api';
+import { checkBotAst } from './bot-ast.ts';
 import type { Issue } from './issues.ts';
 
 export const BOT_MAX_BYTES = 256 * 1024;
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,39}$/;
 
-const BANNED_NONDET_GLOBALS = new Set(['Date', 'performance', 'Intl', 'crypto', 'FinalizationRegistry', 'WeakRef']);
-const BANNED_HOST_GLOBALS = new Set([
-  'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'eval', 'Function',
-  'setTimeout', 'setInterval', 'setImmediate', 'clearTimeout', 'clearInterval', 'clearImmediate',
-  'queueMicrotask', 'process', 'require', 'Buffer', 'window', 'document', 'navigator',
-  'localStorage', 'sessionStorage', 'indexedDB', 'Worker', 'SharedArrayBuffer', 'Atomics',
-  'Deno', 'Bun', 'global', 'globalThis',
-]);
-const BANNED_MATH_PROPS = new Set(['random']);
-
 export interface BotCheckResult {
   issues: Issue[];
   bot?: BotDef;
   sourceBytes?: number;
-}
-
-function locOf(sf: ts.SourceFile, node: ts.Node) {
-  const pos = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-  return {
-    file: sf.fileName,
-    line: pos.line + 1,
-    column: pos.character + 1,
-    length: Math.max(1, node.getEnd() - node.getStart(sf)),
-  };
-}
-
-function isPropertyAccessTarget(node: ts.Identifier): boolean {
-  const parent = node.parent;
-  if (!parent) return false;
-  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true;
-  if (ts.isPropertyAssignment(parent) && parent.name === node) return true;
-  if (ts.isMethodDeclaration(parent) && parent.name === node) return true;
-  if (ts.isPropertySignature(parent) && parent.name === node) return true;
-  if (ts.isParameter(parent) && parent.name === node) return true;
-  if (ts.isVariableDeclaration(parent) && parent.name === node) return true;
-  if (ts.isFunctionDeclaration(parent) && parent.name === node) return true;
-  if (ts.isInterfaceDeclaration(parent) && parent.name === node) return true;
-  if (ts.isTypeAliasDeclaration(parent) && parent.name === node) return true;
-  if (ts.isImportSpecifier(parent) || ts.isImportClause(parent) || ts.isNamespaceImport(parent)) return true;
-  if (ts.isTypeReferenceNode(parent)) return true;
-  return false;
-}
-
-function checkAst(sf: ts.SourceFile, issues: Issue[]): void {
-  const visit = (node: ts.Node): void => {
-    // 1. Check imports: only @slopwar/api, relative './', or `import type` allowed
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-      const spec = node.moduleSpecifier.text;
-      const isTypeOnly = !!node.importClause?.isTypeOnly;
-      const allowed =
-        isTypeOnly ||
-        spec === '@slopwar/api' ||
-        spec.startsWith('./') ||
-        spec.startsWith('../');
-      if (!allowed) {
-        issues.push({
-          code: 'SW6005',
-          severity: 'error',
-          ...locOf(sf, node.moduleSpecifier),
-          message: `Bot imports disallowed module '${spec}'.`,
-          fix: `Only '@slopwar/api', local './' and '../' files, and 'import type ...' race type imports are allowed in sandboxed bots.`,
-        });
-      }
-    }
-
-    // 2. Dynamic import()
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      issues.push({
-        code: 'SW6004',
-        severity: 'error',
-        ...locOf(sf, node),
-        message: `Dynamic import() is not allowed in sandboxed bots.`,
-        fix: `Remove dynamic import(); keep bot logic self-contained and deterministic.`,
-      });
-    }
-
-    // 3. Math.random
-    if (
-      ts.isPropertyAccessExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 'Math' &&
-      BANNED_MATH_PROPS.has(node.name.text)
-    ) {
-      issues.push({
-        code: 'SW6003',
-        severity: 'error',
-        ...locOf(sf, node),
-        message: `Math.${node.name.text} is non-deterministic and forbidden in bots.`,
-        fix: `Use ctx.rng.next(), ctx.rng.int(min, max), or ctx.rng.pick(items) instead.`,
-      });
-    }
-
-    // 4. Prototype tampering (Object.prototype / Array.prototype / String.prototype)
-    if (
-      ts.isPropertyAccessExpression(node) &&
-      node.name.text === 'prototype' &&
-      ts.isIdentifier(node.expression) &&
-      ['Object', 'Array', 'String', 'Number', 'Function', 'Map', 'Set'].includes(node.expression.text)
-    ) {
-      issues.push({
-        code: 'SW6008',
-        severity: 'error',
-        ...locOf(sf, node),
-        message: `Touching built-in '${node.expression.text}.prototype' is forbidden in bots.`,
-        fix: `Keep state in local variables or ctx.memory instead of modifying built-in prototypes.`,
-      });
-    }
-
-    // 5. Banned globals
-    if (ts.isIdentifier(node) && !isPropertyAccessTarget(node)) {
-      const name = node.text;
-      if (BANNED_NONDET_GLOBALS.has(name)) {
-        issues.push({
-          code: 'SW6003',
-          severity: 'error',
-          ...locOf(sf, node),
-          message: `'${name}' is non-deterministic and forbidden in bots.`,
-          fix: `Use ctx.tick / ctx.time for clocks and ctx.rng for randomness.`,
-        });
-      } else if (BANNED_HOST_GLOBALS.has(name)) {
-        issues.push({
-          code: 'SW6004',
-          severity: 'error',
-          ...locOf(sf, node),
-          message: `'${name}' is unavailable in the deterministic bot sandbox.`,
-          fix: `Remove '${name}'; bots communicate only through ctx observation and actions.`,
-        });
-      }
-    }
-
-    ts.forEachChild(node, visit);
-  };
-  visit(sf);
 }
 
 /** Check a bot TypeScript entry file for type safety, determinism, size, and contract compliance. */
@@ -206,7 +78,7 @@ export async function checkBotFile(
   for (const sf of program.getSourceFiles()) {
     const sfPath = resolve(sf.fileName);
     if (!sf.isDeclarationFile && (sfPath === file || sfPath.startsWith(dir + '/'))) {
-      checkAst(sf, issues);
+      checkBotAst(sf, issues);
     }
   }
 

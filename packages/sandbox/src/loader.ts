@@ -7,6 +7,7 @@ import type tsModule from 'typescript';
 import {
   CATALOG_FILE,
   botFilePath,
+  brainVersion,
   formatRef,
   parseRef,
   raceFilePath,
@@ -17,10 +18,19 @@ import {
 } from '@slopwar/api';
 import { Issues } from '@slopwar/check/issues.ts';
 import { checkRaceData } from '@slopwar/check/race.ts';
-import { RACES, hashContent, installRace, type BotDriver, type PlayerSetup } from '@slopwar/engine';
-import { createQuickJsBotDriver, type QuickJsBotOptions } from './runtime.ts';
+import { RACES, hashContent, installRace, type PlayerSetup } from '@slopwar/engine';
+import { createQuickJsBotDriver, type BotCode, type QuickJsBotOptions, type SandboxedBot } from './runtime.ts';
+
+export type { SandboxedBot };
 
 export type TypeScriptModule = typeof tsModule;
+
+/** What it takes to compile a bot, in Node and in the browser. */
+export interface BotCompiler {
+  ts: TypeScriptModule;
+  /** Source of a shared brain (`v1`), or null when there is no such version. */
+  brain(version: string): Promise<string | null>;
+}
 
 /** GitHub repo whose `users/<handle>` branches hold every published bot and race. */
 export const CONTENT_REPO = 'mister-teddy/slop-war';
@@ -64,7 +74,7 @@ async function readPinned(src: ContentSource, ref: ContentRef, path: string, wha
 }
 
 /** Transpile bot TypeScript (or plain JS) to CommonJS for QuickJS. */
-export function transpileBot(ts: TypeScriptModule, source: string, fileName = 'bot.ts'): string {
+function transpile(ts: TypeScriptModule, source: string, fileName = 'bot.ts'): string {
   return ts.transpileModule(source, {
     fileName,
     compilerOptions: {
@@ -77,22 +87,42 @@ export function transpileBot(ts: TypeScriptModule, source: string, fileName = 'b
   }).outputText;
 }
 
-export type DriverOptions = Partial<Omit<QuickJsBotOptions, 'id' | 'name' | 'jsCode' | 'hash'>>;
+const brains = new Map<string, string>();
+
+/** The bot as the sandbox runs it, with the brain versions it imports. */
+export async function compileBot(c: BotCompiler, source: string, fileName?: string): Promise<BotCode> {
+  const jsCode = transpile(c.ts, source, fileName);
+  const modules: Record<string, string> = {};
+  for (const [, name = ''] of jsCode.matchAll(/\brequire\(["']([^"']+)["']\)/g)) {
+    const version = brainVersion(name);
+    if (!version) continue;
+    if (!brains.has(version)) {
+      const text = await c.brain(version);
+      // no such version: the bot faults on its import like on any other it may not use
+      if (text === null) continue;
+      brains.set(version, transpile(c.ts, text, `${version}.ts`));
+    }
+    modules[name] = brains.get(version)!;
+  }
+  return { jsCode, modules };
+}
+
+export type DriverOptions = Partial<Omit<QuickJsBotOptions, 'id' | 'name' | keyof BotCode | 'hash'>>;
 
 /** Turn bot source text into a sandboxed driver. */
-export function driverFromSource(ts: TypeScriptModule, ref: ContentRef, name: string, source: string, opts: DriverOptions = {}): Promise<BotDriver> {
+export async function driverFromSource(c: BotCompiler, ref: ContentRef, name: string, source: string, opts: DriverOptions = {}): Promise<SandboxedBot> {
   return createQuickJsBotDriver({
     id: formatRef(ref),
     name,
-    jsCode: transpileBot(ts, source, `${ref.id}.ts`),
+    ...(await compileBot(c, source, `${ref.id}.ts`)),
     hash: hashContent(source),
     ...opts,
   });
 }
 
-export async function loadBot(ts: TypeScriptModule, src: ContentSource, ref: ContentRef, opts: DriverOptions = {}): Promise<BotDriver> {
+export async function loadBot(c: BotCompiler, src: ContentSource, ref: ContentRef, opts: DriverOptions = {}): Promise<SandboxedBot> {
   const source = await readPinned(src, ref, botFilePath(ref), 'bot');
-  return driverFromSource(ts, ref, ref.id, source, opts);
+  return driverFromSource(c, ref, ref.id, source, opts);
 }
 
 /** Check race data and register it with the engine; throws on any check error. */
@@ -118,18 +148,18 @@ export async function loadRaces(src: ContentSource, refs: readonly ContentRef[])
 
 /** Everything a game needs before it starts: the seats' pinned races, then their bots. */
 export async function prepareSeats(
-  ts: () => Promise<TypeScriptModule>,
+  compiler: () => Promise<BotCompiler>,
   src: ContentSource,
   players: readonly Pick<PlayerSetup, 'raceRef' | 'bot'>[],
-): Promise<Record<number, BotDriver>> {
+): Promise<Record<number, SandboxedBot>> {
   const races = [...new Set(players.map((p) => p.raceRef).filter((r): r is string => !!r))];
   await loadRaces(src, races.map((r) => refOrThrow(r, 'Race')));
-  const out: Record<number, BotDriver> = {};
+  const out: Record<number, SandboxedBot> = {};
   if (!players.some((p) => p.bot)) return out;
-  const compiler = await ts();
+  const c = await compiler();
   await Promise.all(
     players.map(async (p, i) => {
-      if (p.bot) out[i] = await loadBot(compiler, src, refOrThrow(p.bot, `Seat ${i + 1}`));
+      if (p.bot) out[i] = await loadBot(c, src, refOrThrow(p.bot, `Seat ${i + 1}`));
     }),
   );
   return out;

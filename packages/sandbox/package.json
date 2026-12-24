@@ -5,9 +5,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/runtime.ts",
-    "./loader": "./src/loader.ts"
+    "./loader": "./src/loader.ts",
+    "./debug": "./src/debug.ts"
   },
   "dependencies": {
+    "@slopwar/ai": "workspace:*",
     "@slopwar/api": "workspace:*",
     "@slopwar/check": "workspace:*",
     "@slopwar/engine": "workspace:*",

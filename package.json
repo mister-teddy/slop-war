@@ -19,6 +19,7 @@
     "measure": "node packages/engine/scripts/measure.ts"
   },
   "devDependencies": {
+    "@slopwar/ai": "workspace:*",
     "@slopwar/api": "workspace:*",
     "@types/node": "^22.0.0",
     "esbuild": "0.28.2",

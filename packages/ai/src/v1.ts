@@ -1,23 +1,110 @@
-// The shared brain of the built-in bots (Cadet, Captain, Commander): race-agnostic, written
-// purely against the Bot API. Derives an opening, tech path and counter-weighted army from
-// ctx.data, saturates minerals and gas, expands, scouts, attacks in waves, defends and casts
-// abilities. A Level only turns knobs the bot itself controls; nobody gets extra income.
+// `brain` helps a bot play: the bot says what it wants and plays the units it cares about, the autopilot
+// does the rest. Race-agnostic and written purely against the Bot API: it derives an opening, tech path
+// and counter-weighted army from ctx.data, saturates minerals and gas, expands, scouts, attacks in waves,
+// defends and casts abilities.
 // Deterministic: ctx.rng only, sqrt math only, array/insertion-order iteration only.
+//
+// Bots import a version, and their replays have to play out the same forever: once released, a version
+// stays as it is. Improvements go into the next one, a copy of this file.
 
-import {
-  defineBot,
-  type BotContext,
-  type AbilityDataView,
-  type BotDef,
-  type BuildingDataView,
-  type EnemyView,
-  type OwnedBuilding,
-  type OwnedUnit,
-  type ResourceView,
-  type UnitDataView,
-  type Vec2,
-  type WeaponDataView,
+import type {
+  AbilityDataView,
+  BotAbilityType,
+  BotBuildingType,
+  BotContext,
+  BotUnitType,
+  BuildingDataView,
+  EnemyView,
+  EntityRef,
+  OwnedBuilding,
+  OwnedUnit,
+  RaceDef,
+  ResearchDataView,
+  ResourceView,
+  UnitDataView,
+  Vec2,
+  WeaponDataView,
 } from '@slopwar/api';
+
+type UnitOf<R, K> = string extends BotUnitType<R> ? OwnedUnit<R> : Extract<OwnedUnit<R>, { type: K }>;
+
+/** A unit you play yourself: everything it can do, and two moves that look at the fight for you. */
+export type Controlled<R, K extends BotUnitType<R>> = UnitOf<R, K> & {
+  /** Casts `spell` where it hits at least `hits` enemies and spares your own. False: not now. */
+  cast(spell: BotAbilityType<R, K>, when: { hits: number }): boolean;
+  /** Steps back from enemies closer than `tiles`. False: nobody is that close. */
+  keepAway(tiles: number): boolean;
+};
+
+/** Your second player: tell it what you want, play what you care about, and leave the rest to it. */
+export interface Brain<R = RaceDef> {
+  /**
+   * Make this unit or building, with the tech, training places and spells it takes. What you ask for
+   * first comes first. With a `count` the autopilot adds the rest of the army; without one it makes as
+   * many as it can and nothing you did not ask for.
+   */
+  want(what: BotUnitType<R> | BotBuildingType<R>, count?: number): void;
+  /**
+   * Play each unit of this type yourself. One you give no order stays with the army. Its spells are
+   * yours alone.
+   */
+  control<K extends BotUnitType<R>>(unit: K, play: (unit: Controlled<R, K>) => void): void;
+  /** All your units of this type, to decide for the group. */
+  units<K extends BotUnitType<R>>(unit: K): UnitOf<R, K>[];
+  /** Grow to this many workers and bases. Left out: 70 workers on 4 bases. */
+  economy(size: { workers?: number; bases?: number }): void;
+  /** Keep an eye on the enemy, so the army can answer what they build. */
+  scout(): void;
+  /** Build towers at the front, and have workers help against an attack the army can't hold. */
+  defend(how: { towers?: number; workers?: boolean }): void;
+  /**
+   * Attack at this much army supply: sooner when clearly stronger, later when the enemy has more, and
+   * back home when it goes badly. `after`: seconds to wait first. `allIn`: go at that supply and stay.
+   */
+  attack(when: { supply: number; after?: number; allIn?: boolean }): void;
+  /** Plays everyone you gave no order this step. Call it last. */
+  autopilot(): void;
+}
+
+/** Looks at the game for this step. Orders come from what you tell it. */
+export function brain<R = RaceDef>(ctx: BotContext<R>): Brain<R> {
+  // in here every race is played by its data
+  const game = ctx as unknown as Ctx;
+  const m = look(game);
+  const asked: Asked = {
+    wants: [], own: new Set(), taken: new Set(), merging: [], workers: 70, bases: 4, scout: false, towers: 0, pull: false,
+    attack: { supply: 60, after: 180, allIn: false },
+  };
+  const orders = watchOrders(game, asked.taken);
+  const underway = spellsUnderway(game);
+  const units = (type: string): U[] => game.units.filter((u) => u.type === type);
+  return {
+    want(what, count = Infinity) {
+      if (what === m?.prof.worker) asked.workers = count;
+      else asked.wants.push({ what, count });
+    },
+    control(unit, play) {
+      asked.own.add(unit);
+      for (const u of units(unit)) {
+        if (u.morphingTo || u.inside || u.stunned) continue;
+        if (u.order.kind === 'ability') asked.taken.add(u.id);
+        play(withEyes(game, u, asked, underway) as unknown as Parameters<typeof play>[0]);
+      }
+    },
+    units: <K extends BotUnitType<R>>(unit: K) => units(unit) as unknown as UnitOf<R, K>[],
+    economy: ({ workers = asked.workers, bases = asked.bases }) => void Object.assign(asked, { workers, bases }),
+    scout: () => void (asked.scout = true),
+    defend: ({ towers = 0, workers = false }) => void Object.assign(asked, { towers, pull: workers }),
+    attack: ({ supply, after = 0, allIn = false }) => void (asked.attack = { supply, after, allIn }),
+    autopilot() {
+      if (!m) return;
+      mergeAsked(game, asked);
+      orders.autopilot = true;
+      autopilot(game, m, asked);
+      orders.autopilot = false;
+    },
+  };
+}
 
 type Ctx = BotContext;
 type U = OwnedUnit;
@@ -94,11 +181,12 @@ interface FoeMem {
 }
 
 interface Mem {
-  v: number;
   prof: Prof;
   op: Step[];
   step: number;
   state: 'gather' | 'attack' | 'defend';
+  /** what the bot asked for, and what it has become after attacks that failed */
+  askedSupply: number;
   attackSupply: number;
   attackStrength: number;
   target: Pt | null;
@@ -138,6 +226,8 @@ interface Mem {
   expandAt: number;
   defStart: number;
   defPeak: number;
+  /** last tick it planned buildings and tech */
+  plannedAt: number;
 }
 
 /** Per-step derived state. */
@@ -155,7 +245,6 @@ interface Snap {
   pendingSupply: number;
   /** worker id -> refinery it works (-1: returning gas) */
   gasOf: Record<string, number>;
-  cmds: number;
   placements: number;
   keepOut: { x0: number; y0: number; x1: number; y1: number }[];
   main: B | undefined;
@@ -165,43 +254,33 @@ interface Snap {
   gas: number;
   /** minerals held back for the next opening step (workers may still use them) */
   held: number;
-  lv: Level;
+  asked: Asked;
   /** train / cast commands issued this decision */
   acts: number;
+  /** building id -> units it was told to train this decision, and what all of them come to */
+  trained: Record<string, number>;
+  trainedSupply: number;
+  hatchedWorkers: number;
 }
 
-/** The knobs a commander bot turns; each bot sets them in its `params`. */
-export interface Level {
-  /** ticks between decisions */
-  think: number;
-  maxWorkers: number;
-  /** army supply for the first big push */
-  attackSupply: number;
-  /** seconds before the first push */
-  firstAttack: number;
-  micro: boolean;
+/** What the bot told the brain this step. */
+interface Asked {
+  /** units and buildings, most wanted first */
+  wants: { what: string; count: number }[];
+  /** unit types the bot plays itself */
+  own: Set<string>;
+  /** units and buildings the bot gave an order */
+  taken: Set<number>;
+  /** units it told to become one with others */
+  merging: { unit: U; to: string }[];
+  workers: number;
+  bases: number;
   scout: boolean;
-  maxBases: number;
-  /** multiplier on opening and tech supply thresholds */
-  slow: number;
-  /** fraction of production buildings it bothers to build */
-  prodScale: number;
-  /** train / hatch commands per decision (casts: twice that) */
-  apm: number;
-  /** units queued per production building */
-  queue: number;
-  /** workers per refinery */
-  gasPer: number;
-  /** pauses workers while the army lags behind */
-  armyFirst: boolean;
-  /** supply before the first expansion */
-  expandSupply: number;
-  /** builds static defense */
-  defense: boolean;
-  /** pulls workers against a big attack */
+  towers: number;
+  /** workers fight when the army can't hold */
   pull: boolean;
-  /** weighs the enemy army before attacking and retreats when outmatched */
-  cautious: boolean;
+  /** `after` in seconds */
+  attack: { supply: number; after: number; allIn: boolean };
 }
 
 const d2 = (a: Vec2, b: Vec2): number => {
@@ -212,7 +291,7 @@ const d2 = (a: Vec2, b: Vec2): number => {
 const dist = (a: Vec2, b: Vec2): number => Math.sqrt(d2(a, b));
 
 /** Unit types that morph or merge into `u`. */
-const sourcesOf = (u: UnitDataView): string[] => (u.morphFrom ? [u.morphFrom] : u.mergeFrom ? [...u.mergeFrom] : []);
+const sourcesOf = (u: Pick<UnitDataView, 'morphFrom' | 'mergeFrom'>): string[] => (u.morphFrom ? [u.morphFrom] : u.mergeFrom ? [...u.mergeFrom] : []);
 const grown = (u: UnitDataView | undefined): boolean => !!u && sourcesOf(u).length > 0;
 
 /** Share of its price a fallen hero costs to train again. */
@@ -227,6 +306,14 @@ const ALTAR_AT = 30;
 const SECOND_AT = 26;
 /** Guards within this many tiles (squared) of a base keep us from settling it. */
 const GUARDED = 144;
+/** Ticks between plans for buildings and tech, which take longer to work out. */
+const PLAN_EVERY = 8;
+/** Units queued per production building. */
+const QUEUE = 2;
+/** Units trained and spells cast per decision. */
+const MAX_TRAINS = 16;
+const MAX_CASTS = 10;
+const GAS_WORKERS = 3;
 
 // ------------------------------------------------------------------ profile from data
 
@@ -243,7 +330,7 @@ function buildProfile(ctx: Ctx): Prof | null {
   const unitByKey: Record<string, UnitDataView> = {};
   for (const u of allU) unitByKey[u.type] = u;
 
-  const needsOf = (u: UnitDataView, seen: Record<string, boolean>, depth: number): string[] => {
+  const needsOf = (u: Pick<UnitDataView, 'requires' | 'from' | 'morphFrom' | 'mergeFrom'>, seen: Record<string, boolean>, depth: number): string[] => {
     const out: string[] = [];
     const addB = (id: string): void => {
       if (seen[id] || !bd(id)) return;
@@ -304,6 +391,7 @@ function buildProfile(ctx: Ctx): Prof | null {
     if (u.attributes.indexOf('massive') >= 0 && u.supply >= 8) e.max = 1;
     comp.push(e);
   }
+  for (const b of allB) needs[b.type] ??= needsOf({ requires: b.requires, from: upgradeOf[b.type] ? [upgradeOf[b.type]!] : [] }, {}, 4);
   // core units: the most cost-efficient fighters, plus the best anti-air
   const mix: Mix = { air: 0.2, armored: 0.35, light: 0.4 };
   /** by tier: a late bargain says nothing about what to field until then */
@@ -478,18 +566,18 @@ function makeOpening(ctx: Ctx, p: Prof): Step[] {
   return op;
 }
 
-function initMem(ctx: Ctx, lv: Level): Mem | null {
-  const raw = ctx.memory as unknown as Partial<Mem>;
-  if (raw.v === 1 && raw.prof) return raw as Mem;
+function initMem(ctx: Ctx): Mem | null {
+  const known = ctx.memory.brain as Mem | undefined;
+  if (known) return known;
   const prof = buildProfile(ctx);
   if (!prof) return null;
   const m: Mem = {
-    v: 1,
     prof,
     op: makeOpening(ctx, prof),
     step: 0,
     state: 'gather',
-    attackSupply: lv.attackSupply,
+    askedSupply: 0,
+    attackSupply: 0,
     attackStrength: 0,
     target: null,
     lastAmove: -1000,
@@ -522,9 +610,10 @@ function initMem(ctx: Ctx, lv: Level): Mem | null {
     expandAt: 0,
     defStart: 0,
     defPeak: 0,
+    plannedAt: -PLAN_EVERY,
   };
-  Object.assign(ctx.memory, m);
-  return ctx.memory as unknown as Mem;
+  ctx.memory.brain = m;
+  return m;
 }
 
 // ------------------------------------------------------------------ helpers
@@ -559,7 +648,7 @@ function enemySupply(ctx: Ctx, e: EnemyView): number {
   return v;
 }
 
-function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
+function snapshot(ctx: Ctx, m: Mem, asked: Asked): Snap {
   const p = m.prof;
   const halls: B[] = [];
   const builtHalls: B[] = [];
@@ -601,7 +690,7 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
     inc(unitCount, u.type);
     if (u.morphingTo) inc(unitCount, u.morphingTo);
     if (u.worker) {
-      workers.push(u);
+      if (!asked.taken.has(u.id)) workers.push(u);
       const g = u.inside || (u.order.kind === 'gather' ? u.order.targetId ?? 0 : 0);
       if (g && refineries[String(g)]) gasOf[String(u.id)] = g;
       else if (u.carrying === 'gas' && u.order.kind === 'return') gasOf[String(u.id)] = -1;
@@ -664,7 +753,6 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
     bDone,
     pendingSupply,
     gasOf,
-    cmds: 0,
     placements: 0,
     keepOut,
     main,
@@ -673,14 +761,17 @@ function snapshot(ctx: Ctx, m: Mem, lv: Level): Snap {
     minerals: ctx.me.minerals,
     gas: ctx.me.gas,
     held: 0,
-    lv,
+    asked,
     acts: 0,
+    trained: {},
+    trainedSupply: 0,
+    hatchedWorkers: 0,
   };
 }
 
 // ------------------------------------------------------------------ observation
 
-function observe(ctx: Ctx, m: Mem, s: Snap): void {
+function observe(ctx: Ctx, m: Mem): void {
   const seen: Record<string, boolean> = {};
   for (const e of ctx.enemies) {
     if (e.isBuilding) {
@@ -745,7 +836,6 @@ function observe(ctx: Ctx, m: Mem, s: Snap): void {
     if (!near && ctx.time > 240) m.ghostHits++;
   }
   if (m.ghostHits >= 3) m.cloakSeen = true;
-  void s;
 }
 
 // ------------------------------------------------------------------ economy
@@ -798,7 +888,7 @@ function bestMineral(ps: Patch[], load: Record<string, number>, w: Vec2, cap: nu
 function workerTarget(ctx: Ctx, s: Snap, ps: Patch[]): number {
   let refs = 0;
   for (const r of ctx.resources) if (r.kind === 'refinery' && r.owner === ctx.me.index && r.amount > 0) refs++;
-  return Math.min(s.lv.maxWorkers, 4 + ps.length * 2 + refs * 3);
+  return Math.min(s.asked.workers, 4 + ps.length * 2 + refs * 3);
 }
 
 function isFree(m: Mem, w: U): boolean {
@@ -852,7 +942,7 @@ function economy(ctx: Ctx, m: Mem, s: Snap): void {
     }
   }
   // gas saturation
-  let perGas = s.lv.gasPer;
+  let perGas = GAS_WORKERS;
   if (s.gas > 500 && s.gas > s.minerals * 1.5) perGas = 1;
   else if (s.gas > 200 && s.gas > s.minerals * 0.8) perGas = Math.min(perGas, 2);
   for (const r of ctx.resources) {
@@ -892,7 +982,7 @@ function economy(ctx: Ctx, m: Mem, s: Snap): void {
     const target = workerTarget(ctx, s, ps);
     let total = s.workers.length + (s.unitCount[p.worker] ?? 0) - countType(s.workers, p.worker);
     const wd = ctx.data.unit(p.worker);
-    const needArmy = s.lv.armyFirst && ctx.time > 240 && total >= 14 * s.builtHalls.length && shortOfArmy(ctx, m, s, total * 25);
+    const needArmy = ctx.time > 240 && total >= 14 * s.builtHalls.length && shortOfArmy(ctx, m, s, total * 25);
     if (needArmy && s.minerals < 400) total = target;
     for (const h of s.builtHalls) {
       if (total >= target) break;
@@ -1030,7 +1120,6 @@ function buildStructure(ctx: Ctx, m: Mem, s: Snap, type: string, defensive = fal
   s.pendingSupply += bd.providesSupply;
   // keep this worker from being picked twice this step
   (w as { order: unknown }).order = { kind: 'build', buildType: type, x: spot.x, y: spot.y };
-  s.cmds++;
   return true;
 }
 
@@ -1048,7 +1137,7 @@ function obtain(ctx: Ctx, m: Mem, s: Snap, id: string): boolean {
     return true;
   }
   if (bd.townhall) return expand(ctx, m, s);
-  return buildStructure(ctx, m, s, id);
+  return buildStructure(ctx, m, s, id, bd.role === 'defense');
 }
 
 // ------------------------------------------------------------------ expansion
@@ -1155,9 +1244,9 @@ function supply(ctx: Ctx, m: Mem, s: Snap): void {
 
 // ------------------------------------------------------------------ build order & macro
 
-function targetTier(ctx: Ctx, s: Snap, sky: boolean): number {
-  const sup = (ctx.me.supplyUsed * (sky ? 1.5 : 1)) / s.lv.slow;
-  const t = ctx.time / s.lv.slow;
+function targetTier(ctx: Ctx, sky: boolean): number {
+  const sup = ctx.me.supplyUsed * (sky ? 1.5 : 1);
+  const t = ctx.time;
   if (sup >= 70 || t > 660) return 3;
   if (sup >= 26 || t > 330) return 2;
   return 1;
@@ -1172,14 +1261,14 @@ function doStep(ctx: Ctx, m: Mem, s: Snap, st: Step, idx: number): 'done' | 'wai
   if (st.expand) {
     let wanted = 1;
     for (let i = 0; i <= idx; i++) if (m.op[i]?.expand) wanted++;
-    if (s.halls.length >= wanted || s.halls.length >= s.lv.maxBases || used < s.lv.expandSupply || openBase(ctx, m) === undefined) return 'done';
+    if (s.halls.length >= wanted || s.halls.length >= s.asked.bases || openBase(ctx, m) === undefined) return 'done';
     expand(ctx, m, s);
     return used > st.s + 14 ? 'done' : 'wait';
   }
   if (st.build) {
     const id = st.build;
     const bd = ctx.data.building(id);
-    if (!bd) return 'done';
+    if (!bd || (picky(s) && !bd.refinery && !s.asked.wants.some((w) => w.what === id || m.prof.needs[w.what]?.includes(id)))) return 'done';
     let wanted = 0;
     for (let i = 0; i <= idx; i++) if (m.op[i]?.build === id) wanted++;
     const have = ctx.buildings.filter((b) => b.type === id || m.prof.upgradeOf[b.type] === id || m.prof.upgradeOf[m.prof.upgradeOf[b.type] ?? ''] === id).length;
@@ -1198,7 +1287,7 @@ function buildOrder(ctx: Ctx, m: Mem, s: Snap): void {
   while (m.step < m.op.length && guard++ < 10) {
     const st = m.op[m.step];
     if (!st) break;
-    if (ctx.me.supplyUsed < st.s * s.lv.slow && !(s.minerals > 500 && st.build)) break;
+    if (ctx.me.supplyUsed < st.s && !(s.minerals > 500 && st.build)) break;
     if (doStep(ctx, m, s, st, m.step) === 'wait') break;
     m.step++;
   }
@@ -1206,10 +1295,10 @@ function buildOrder(ctx: Ctx, m: Mem, s: Snap): void {
 
 /** Bases we want by now (more over time), and whether we are short of them. */
 function wantExpand(ctx: Ctx, m: Mem, s: Snap): boolean {
-  if (m.state === 'defend' || s.workers.length < 12 || ctx.me.supplyUsed < s.lv.expandSupply) return false;
+  if (m.state === 'defend' || s.workers.length < 12) return false;
   const t = ctx.time;
   let want = 1 + (t >= 150 ? 1 : 0) + (t >= 360 ? 1 : 0) + (t >= 540 ? 1 : 0) + (t >= 720 ? 1 : 0) + (t >= 900 ? 1 : 0);
-  want = Math.min(want, s.lv.maxBases + 1 + Math.floor(t / 600));
+  want = Math.min(want, s.asked.bases + 1 + Math.floor(t / 600));
   let active = 0;
   for (const h of s.halls) if (!h.built || mineralsNear(ctx, h) >= 4) active++;
   if (active >= want) return false;
@@ -1219,7 +1308,7 @@ function wantExpand(ctx: Ctx, m: Mem, s: Snap): boolean {
 function reserve(ctx: Ctx, m: Mem, s: Snap): { m: number; g: number } {
   if (wantExpand(ctx, m, s)) return { m: ctx.data.building(m.prof.hall)?.minerals ?? 400, g: 0 };
   const st = m.op[m.step];
-  if (!st || (m.step > 2 && !st.expand) || ctx.me.supplyUsed < st.s * s.lv.slow) return { m: 0, g: 0 };
+  if (!st || (m.step > 2 && !st.expand) || ctx.me.supplyUsed < st.s) return { m: 0, g: 0 };
   if (st.build) {
     const bd = ctx.data.building(st.build);
     return bd ? { m: bd.minerals, g: bd.gas } : { m: 0, g: 0 };
@@ -1244,21 +1333,21 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
     const want = Math.min(s.builtHalls.length * 2, 1 + Math.floor(s.workers.length / 14));
     if (refs < want && freeGeyser(ctx, s) && buildStructure(ctx, m, s, p.gas)) return;
   }
-  const tier = targetTier(ctx, s, m.sky);
+  const tier = targetTier(ctx, m.sky);
   const used = ctx.me.supplyUsed;
   const wanted: string[] = [];
   const add = (b: string): void => {
     if (b && wanted.indexOf(b) < 0) wanted.push(b);
   };
-  for (const c of p.comp) {
+  if (!picky(s)) for (const c of p.comp) {
     if (c.tier > tier || !(m.sky ? ctx.data.unit(c.unit)?.air : c.core) || (used < ALTAR_AT && !p.freeHeroes && p.heroes.includes(c.unit))) continue;
     for (const b of p.needs[c.unit] ?? []) add(b);
   }
   if (tier >= 2) {
-    add(p.tech2);
+    if (!picky(s)) add(p.tech2);
     for (const r of p.researchB) add(r);
   }
-  if (tier >= 3) add(p.tech3);
+  if (tier >= 3 && !picky(s)) add(p.tech3);
   const rank = (b: string): number => (b === p.tech3 ? 3 : b === p.tech2 ? 2 : 1);
   const order = wanted.slice().sort((a, b) => {
     const da = ctx.data.building(a);
@@ -1279,7 +1368,7 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
       const th = p.producers.length === 1 ? [0, 18, 30, 46, 66, 90, 115, 140] : id === p.firstProd ? [0, SECOND_AT, 40, 70, 110] : [0, 70, 120];
       let want = 0;
       for (const t of th) if (used >= t) want++;
-      want = Math.max(1, Math.round(want * s.lv.prodScale)) + (id === p.firstProd ? bank : 0);
+      want += id === p.firstProd ? bank : 0;
       const bd = ctx.data.building(id);
       if (!bd) continue;
       // one of each hero: a few places to train them will do
@@ -1292,19 +1381,19 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
   // replace bases running dry
   let active = 0;
   for (const h of s.halls) if (mineralsNear(ctx, h) >= 4) active++;
-  const maxBases = s.lv.maxBases + Math.floor(ctx.time / 600);
+  const maxBases = s.asked.bases + Math.floor(ctx.time / 600);
   const hd = ctx.data.building(p.hall);
   if (hd && active < Math.min(maxBases, 2 + Math.floor(ctx.time / 420)) && s.halls.length < maxBases + 2 && s.minerals >= hd.minerals) {
     if (expand(ctx, m, s)) return;
   }
   // egg layers: an extra hall for more eggs when banking
-  if (p.eggs && s.minerals > 450 && s.halls.length < s.lv.maxBases + 3) {
+  if (p.eggs && s.minerals > 450 && s.halls.length < s.asked.bases + 3) {
     let eggs = 0;
     for (const h of s.builtHalls) eggs += h.eggs;
     if (eggs < 2 && (expand(ctx, m, s) || buildStructure(ctx, m, s, p.hall))) return;
   }
   const bases = hallCount(s, m);
-  if (bases < s.lv.maxBases && ((s.minerals > 600 && used > 50) || (used > 90 && bases < 3))) {
+  if (bases < s.asked.bases && ((s.minerals > 600 && used > 50) || (used > 90 && bases < 3))) {
     if (expand(ctx, m, s)) return;
   }
   // more gas when starved
@@ -1314,10 +1403,9 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
     if (refs < s.halls.length * 2 && buildStructure(ctx, m, s, p.gas)) return;
   }
   // a little static defense at the front
-  if (s.lv.defense && ctx.time > 270 && p.defense) {
+  if (p.defense) {
     const bd = ctx.data.building(p.defense);
-    const want = ctx.time > 600 ? 3 : 1;
-    if (bd && (s.bCount[p.defense] ?? 0) < want && techMet(ctx, bd.requires) && s.minerals > bd.minerals + 100) {
+    if (bd && (s.bCount[p.defense] ?? 0) < s.asked.towers && techMet(ctx, bd.requires) && s.minerals > bd.minerals + 100) {
       if (buildStructure(ctx, m, s, p.defense, true)) return;
     }
   }
@@ -1342,25 +1430,100 @@ function macro(ctx: Ctx, m: Mem, s: Snap): void {
   if ((s.minerals > 250 && s.gas > 150) || (s.minerals > 150 && s.gas > 300)) researchStep(ctx, m, s);
 }
 
+/** Research `k` and a building free to do it; undefined when it is done, under way or out of reach. */
+function openResearch(ctx: Ctx, m: Mem, k: string): { data: ResearchDataView; at: B } | undefined {
+  if (ctx.me.upgrades.indexOf(k) >= 0 || (m.bad['r:' + k] ?? 0) > 4) return undefined;
+  const data = ctx.data.research(k);
+  if (!data || !techMet(ctx, data.requires)) return undefined;
+  let at: B | undefined;
+  for (const b of ctx.buildings) {
+    if (b.queue.some((q) => q.kind === 'research' && q.id === k)) return undefined;
+    if (!at && b.built && b.powered && b.queue.length === 0 && (b.type === data.at || m.prof.upgradeOf[b.type] === data.at)) at = b;
+  }
+  return at && { data, at };
+}
+
 function researchStep(ctx: Ctx, m: Mem, s: Snap): void {
-  const busy: Record<string, boolean> = {};
-  for (const b of ctx.buildings) for (const q of b.queue) if (q.kind === 'research') busy[q.id] = true;
   for (const k of m.prof.research) {
-    if (ctx.me.upgrades.indexOf(k) >= 0 || busy[k] || (m.bad['r:' + k] ?? 0) > 4) continue;
-    const rd = ctx.data.research(k);
-    if (!rd || !afford(s, rd.minerals, rd.gas) || !techMet(ctx, rd.requires)) continue;
+    const open = openResearch(ctx, m, k);
+    if (!open || !afford(s, open.data.minerals, open.data.gas)) continue;
     // ability unlocks only once we field the casters
     let caster = '';
     for (const u of ctx.data.allUnits()) {
       for (const a of u.abilities) if (ctx.data.ability(a)?.requires === k) caster = u.type;
     }
     if (caster && (s.unitCount[caster] ?? 0) < 2) continue;
-    const at = ctx.buildings.find((b) => b.built && b.powered && b.queue.length === 0 && (b.type === rd.at || m.prof.upgradeOf[b.type] === rd.at));
-    if (!at) continue;
-    at.research(k);
-    spend(s, rd.minerals, rd.gas);
+    open.at.research(k);
+    spend(s, open.data.minerals, open.data.gas);
     return;
   }
+}
+
+// ------------------------------------------------------------------ what the bot asked for
+
+const wants = (s: Snap, unit: string): boolean => s.asked.wants.some((w) => w.what === unit && (s.unitCount[unit] ?? 0) < w.count);
+/** It asked for as many as possible: nothing it did not ask for is made. */
+const picky = (s: Snap): boolean => s.asked.wants.some((w) => w.count === Infinity);
+
+/** Keeps the price of something only money is missing for; the rest may use what is left. */
+function setAside(s: Snap, price: { minerals: number; gas: number }): void {
+  const left = Math.max(0, s.minerals - price.minerals);
+  s.held += s.minerals - left;
+  s.minerals = left;
+  s.gas = Math.max(0, s.gas - price.gas);
+}
+
+/** Wanted buildings, and tech, spells and training places of the wanted units. */
+function prepareWants(ctx: Ctx, m: Mem, s: Snap): void {
+  /** False while it takes tech first, or the opening still needs the money. */
+  const get = (id: string): boolean => {
+    const bd = ctx.data.building(id);
+    if (!bd || !techMet(ctx, bd.requires) || (m.step < 3 && s.minerals <= 400)) return false;
+    if (obtain(ctx, m, s, id)) return true;
+    if (!afford(s, bd.minerals, bd.gas)) setAside(s, bd);
+    return false;
+  };
+  for (const { what, count } of s.asked.wants) {
+    const needs = m.prof.needs[what] ?? [];
+    const d = ctx.data.unit(what);
+    const have = (d ? s.unitCount[what] : s.bCount[what]) ?? 0;
+    if (have >= count) continue;
+    for (const id of needs) if (!s.bCount[id]) get(id);
+    if (!d) {
+      if (ctx.data.building(what)) get(what);
+      continue;
+    }
+    if (have > 0) for (const a of d.abilities) {
+      const k = ctx.data.ability(a)?.requires;
+      const open = k ? openResearch(ctx, m, k) : undefined;
+      if (!k || !open) continue;
+      if (afford(s, open.data.minerals, open.data.gas)) {
+        open.at.research(k);
+        spend(s, open.data.minerals, open.data.gas);
+      } else setAside(s, open.data);
+    }
+    // one more place to train it when the ones there are leave money for it
+    const place = ctx.data.building(needs.find((id) => ctx.data.building(id)?.trains.includes(what)) ?? '');
+    if (m.prof.eggs || d.hero || !place || place.townhall || (s.bCount[place.type] ?? 0) >= 3 * s.builtHalls.length) continue;
+    const idle = (s.bCount[place.type] ?? 0) - ctx.buildings.filter((b) => b.built && b.queue.length > 0 && ctx.data.building(b.type)?.trains.includes(what)).length;
+    if (s.bCount[place.type] && afford(s, place.minerals + d.minerals * (1 + 2 * idle), place.gas + d.gas * (1 + 2 * idle))) buildStructure(ctx, m, s, place.type);
+  }
+}
+
+/** The most wanted unit among `options` that can be trained now, or what it grows from. */
+function pickWanted(ctx: Ctx, m: Mem, s: Snap, options: readonly string[]): string | null {
+  for (const { what: unit, count } of s.asked.wants) {
+    const have = s.unitCount[unit] ?? 0;
+    if (have >= Math.min(count, ctx.data.unit(unit)?.limit ?? Infinity)) continue;
+    const from = m.prof.growth.find(([, to]) => to === unit)?.[0] ?? [unit];
+    for (const x of from) {
+      const d = ctx.data.unit(x);
+      // heroes have their own training
+      if (!d || d.hero || options.indexOf(x) < 0 || !techMet(ctx, d.requires)) continue;
+      if (x === unit || (s.unitCount[x] ?? 0) < (count - have) * from.filter((y) => y === x).length) return x;
+    }
+  }
+  return null;
 }
 
 // ------------------------------------------------------------------ production
@@ -1371,8 +1534,8 @@ const FLYERS: Mix = { air: 1, armored: 0.35, light: 0.4 };
 function trainHeroes(ctx: Ctx, m: Mem, s: Snap): void {
   const p = m.prof;
   const next = p.heroes
-    .filter((h) => !s.unitCount[h] && (!m.sky || !!ctx.data.unit(h)?.air))
-    .sort((a, b) => (ctx.me.fallen[b] ?? 0) - (ctx.me.fallen[a] ?? 0));
+    .filter((h) => !s.unitCount[h] && (!picky(s) || wants(s, h)) && (!m.sky || !!ctx.data.unit(h)?.air))
+    .sort((a, b) => Number(wants(s, b)) - Number(wants(s, a)) || (ctx.me.fallen[b] ?? 0) - (ctx.me.fallen[a] ?? 0));
   let room = p.freeHeroes ? next.length : ctx.me.techLevel - p.heroes.filter((h) => s.unitCount[h]).length;
   for (const b of ctx.buildings) {
     if (room <= 0 || !next.length) return;
@@ -1478,35 +1641,47 @@ function pickUnit(ctx: Ctx, m: Mem, s: Snap, options: readonly string[]): string
   return best;
 }
 
-function production(ctx: Ctx, m: Mem, s: Snap): void {
+/** A place that can train a wanted unit waits for the money, until minerals pile up. */
+const keepFree = (ctx: Ctx, m: Mem, s: Snap, options: readonly string[]): boolean => s.minerals <= 300 && pickWanted(ctx, m, s, options) !== null;
+
+/** Trains what `pick` says: the wanted units first, and the autopilot's own choice from what is left. */
+function production(ctx: Ctx, m: Mem, s: Snap, pick: typeof pickUnit): void {
   if (m.prof.eggs) {
-    eggProduction(ctx, m, s);
+    eggProduction(ctx, m, s, pick);
     return;
   }
-  const res = { m: 0, g: 0 };
   for (const b of ctx.buildings) {
     if (!b.built || !b.powered || b.role === 'townhall') continue;
     if (m.prof.producers.indexOf(b.type) < 0) continue;
-    if (b.queue.length >= s.lv.queue) continue;
-    if (s.acts >= s.lv.apm) return;
+    if (b.queue.length + (s.trained[b.id] ?? 0) >= QUEUE) continue;
+    if (s.acts >= MAX_TRAINS) return;
     const bd = ctx.data.building(b.type);
     if (!bd) continue;
     const opts = bd.trains.filter((x) => x !== m.prof.worker);
-    let u = pickUnit(ctx, m, s, opts);
+    if (pick === pickUnit && keepFree(ctx, m, s, opts)) continue;
+    let u = pick(ctx, m, s, opts);
     if (!u) continue;
     let d = ctx.data.unit(u);
     if (!d) continue;
-    if (s.gas - res.g < d.gas && s.minerals - res.m > 300) {
-      const alt = pickUnit(ctx, m, s, opts.filter((x) => (ctx.data.unit(x)?.gas ?? 1e9) <= s.gas - res.g));
+    if (s.gas < d.gas && s.minerals > 300) {
+      const alt = pick(ctx, m, s, opts.filter((x) => (ctx.data.unit(x)?.gas ?? 1e9) <= s.gas));
       if (alt) {
         u = alt;
         d = ctx.data.unit(u);
         if (!d) continue;
       }
     }
-    if (s.minerals - res.m < d.minerals || s.gas - res.g < d.gas) continue;
-    if (ctx.me.supplyUsed + d.supply > ctx.me.supplyMax) return;
+    if (!afford(s, d.minerals, d.gas)) {
+      if (pick === pickUnit) continue;
+      setAside(s, d);
+      return;
+    }
+    if (ctx.me.supplyUsed + s.trainedSupply + d.supply > ctx.me.supplyMax) return;
     b.train(u);
+    if (pick === pickWanted) {
+      s.trained[b.id] = (s.trained[b.id] ?? 0) + 1;
+      s.trainedSupply += d.supply;
+    }
     s.acts++;
     spend(s, d.minerals, d.gas);
     s.unitCount[u] = (s.unitCount[u] ?? 0) + 1;
@@ -1514,62 +1689,61 @@ function production(ctx: Ctx, m: Mem, s: Snap): void {
   }
 }
 
-function eggProduction(ctx: Ctx, m: Mem, s: Snap): void {
+function eggProduction(ctx: Ctx, m: Mem, s: Snap, pick: typeof pickUnit): void {
   const p = m.prof;
   const ps = patches(ctx, s);
   const target = workerTarget(ctx, s, ps);
-  const res = { m: 0, g: 0 };
-  const hives = s.builtHalls.filter((h) => h.eggs > 0);
-  const eggsLeft: number[] = hives.map((h) => h.eggs);
-  let workers = s.workers.length;
+  let workers = s.workers.length + s.hatchedWorkers;
   const wd = ctx.data.unit(p.worker);
   const threatened = m.state === 'defend';
-  let supplyUsed = ctx.me.supplyUsed;
   const opts = p.comp.filter((c) => !grown(ctx.data.unit(c.unit))).map((c) => c.unit);
   if (p.detectorUnit && m.cloakSeen) opts.push(p.detectorUnit);
   const hatch = (unit: string): boolean => {
-    for (let i = 0; i < hives.length; i++) {
-      const h = hives[i];
-      if (!h || (eggsLeft[i] ?? 0) <= 0) continue;
-      h.train(unit);
-      s.acts++;
-      eggsLeft[i] = (eggsLeft[i] ?? 1) - 1;
-      return true;
-    }
-    return false;
+    const h = s.builtHalls.find((x) => x.eggs > (s.trained[x.id] ?? 0));
+    if (!h) return false;
+    h.train(unit);
+    s.acts++;
+    s.trained[h.id] = (s.trained[h.id] ?? 0) + 1;
+    s.trainedSupply += ctx.data.unit(unit)?.supply ?? 0;
+    return true;
   };
-  for (let guard = 0; guard < 12 && s.acts < s.lv.apm; guard++) {
+  for (let guard = 0; guard < 12 && s.acts < MAX_TRAINS; guard++) {
+    const supplyUsed = ctx.me.supplyUsed + s.trainedSupply;
     if (supplyUsed + 1 > ctx.me.supplyMax) break;
     const wantWorker =
       wd &&
       workers < target &&
       (!threatened || workers < 16) &&
-      (workers < 20 || !shortOfArmy(ctx, m, s, s.lv.armyFirst ? workers * (ctx.time > 300 ? 35 : 20) : 0));
+      (workers < 20 || !shortOfArmy(ctx, m, s, workers * (ctx.time > 300 ? 35 : 20)));
     if (wantWorker && wd) {
       if (s.minerals + s.held < wd.minerals) return;
       if (!hatch(p.worker)) return;
       spend(s, wd.minerals, 0);
-      supplyUsed += wd.supply;
       workers++;
+      s.hatchedWorkers++;
       continue;
     }
-    const u = pickUnit(ctx, m, s, opts);
+    if (pick === pickUnit && keepFree(ctx, m, s, opts)) break;
+    const u = pick(ctx, m, s, opts);
     if (!u) break;
     const d = ctx.data.unit(u);
     if (!d) break;
-    if (s.minerals - res.m < d.minerals || s.gas - res.g < d.gas || supplyUsed + d.supply > ctx.me.supplyMax) {
+    if (!afford(s, d.minerals, d.gas) || supplyUsed + d.supply > ctx.me.supplyMax) {
+      if (pick === pickWanted) {
+        setAside(s, d);
+        break;
+      }
       // fall back to the cheapest affordable fighter when minerals pile up
       let cheap: UnitDataView | undefined;
       for (const x of opts) {
         const xd = ctx.data.unit(x);
-        if (!xd || !xd.weapons.length || !techMet(ctx, xd.requires) || xd.gas > s.gas - res.g) continue;
+        if (!xd || !xd.weapons.length || !techMet(ctx, xd.requires) || xd.gas > s.gas) continue;
         if ((m.bad['u:' + x] ?? 0) > 6) continue;
         if (!cheap || xd.minerals < cheap.minerals) cheap = xd;
       }
-      if (cheap && s.minerals - res.m > cheap.minerals + 100 && supplyUsed + cheap.supply <= ctx.me.supplyMax) {
+      if (cheap && s.minerals > cheap.minerals + 100 && supplyUsed + cheap.supply <= ctx.me.supplyMax) {
         if (!hatch(cheap.type)) return;
         spend(s, cheap.minerals, cheap.gas);
-        supplyUsed += cheap.supply;
         s.armySupply += cheap.supply;
         s.unitCount[cheap.type] = (s.unitCount[cheap.type] ?? 0) + 1;
         continue;
@@ -1578,7 +1752,6 @@ function eggProduction(ctx: Ctx, m: Mem, s: Snap): void {
     }
     if (!hatch(u)) break;
     spend(s, d.minerals, d.gas);
-    supplyUsed += d.supply;
     s.armySupply += d.supply;
     s.unitCount[u] = (s.unitCount[u] ?? 0) + 1;
   }
@@ -1591,20 +1764,23 @@ function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
   for (const [from, to] of m.prof.growth) {
     const c = m.prof.comp.find((x) => x.unit === to);
     if (!c) continue;
+    const wanted = wants(s, to);
+    // what the bot asked for or plays itself is not there to be used up
+    if (!wanted && (picky(s) || from.some((x) => s.asked.own.has(x) || wants(s, x)))) continue;
     const d = ctx.data.unit(to);
     if (!d || !techMet(ctx, d.requires) || !afford(s, d.minerals + 35, d.gas + 15)) continue;
     const have = s.unitCount[to] ?? 0;
     if (have >= c.max) continue;
     if (from.length > 1) {
       if (from.indexOf(m.prof.detectorUnit) >= 0 && (s.unitCount[m.prof.detectorUnit] ?? 0) <= scouts(m)) continue;
-      if (mergeUnits(ctx, s, from, to, have)) {
+      if (mergeUnits(ctx, from, to, wanted ? 0 : have)) {
         spend(s, d.minerals, d.gas);
         s.unitCount[to] = have + 1;
       }
       continue;
     }
     const src = ctx.units.filter((u) => u.type === from[0] && !u.morphingTo);
-    if (have >= src.length * 0.35) continue;
+    if (!wanted && have >= src.length * 0.35) continue;
     const pick = src.slice(0, c.max < 5 ? 1 : 2);
     if (!pick.length) continue;
     for (const u of pick) u.morph(to);
@@ -1613,39 +1789,56 @@ function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
   }
 }
 
-/** Merge one group into `to` (the engine pulls in partners within 4 tiles); else walk a group together. */
-function mergeUnits(ctx: Ctx, s: Snap, recipe: readonly string[], to: string, have: number): boolean {
-  // spent casters first, and keep about half the sources unmerged
+/** Merge one group into `to`, keeping about half the sources as they are; else walk a group together. */
+function mergeUnits(ctx: Ctx, recipe: readonly string[], to: string, have: number): boolean {
+  // spent casters first
   const free = ctx.units
     .filter((u) => recipe.indexOf(u.type) >= 0 && !u.morphingTo && !u.inside && !u.stunned && u.order.kind !== 'ability')
     .sort((a, b) => a.energy - b.energy || a.id - b.id);
-  if (have >= Math.floor(free.length / recipe.length)) return false;
+  return have < Math.floor(free.length / recipe.length) && !!mergeGroup(ctx, free, recipe, to)?.merged;
+}
+
+/** The first of `free` that stand close enough become `to`; without any, the first group walks together. */
+function mergeGroup(ctx: Ctx, free: readonly U[], recipe: readonly string[], to: string): { group: U[]; merged: boolean } | null {
   const groupAt = (lead: U, r: number): U[] | null => {
-    const used: number[] = [lead.id];
     const out: U[] = [lead];
-    for (let i = 1; i < recipe.length; i++) {
-      const mate = free.find((u) => used.indexOf(u.id) < 0 && u.type === recipe[i] && d2(u, lead) <= r * r);
+    for (const type of recipe.slice(1)) {
+      const mate = free.find((u) => out.indexOf(u) < 0 && u.type === type && d2(u, lead) <= r * r);
       if (!mate) return null;
-      used.push(mate.id);
       out.push(mate);
     }
     return out;
   };
-  for (const lead of free) {
-    if (lead.type !== recipe[0]) continue;
-    if (groupAt(lead, 3.5)) {
-      lead.morph(to);
-      return true;
+  const leads = free.filter((u) => u.type === recipe[0]);
+  for (const lead of leads) {
+    const group = groupAt(lead, 3.5);
+    if (!group) continue;
+    ctx.act.morph(group as unknown as EntityRef, to);
+    return { group, merged: true };
+  }
+  const group = leads[0] && groupAt(leads[0], 1e4);
+  if (!group) return null;
+  ctx.act.move(group.slice(1), group[0]!);
+  return { group, merged: false };
+}
+
+/** Units the bot told to merge find each other. One without a partner waits for it at the nearest base. */
+function mergeAsked(ctx: Ctx, asked: Asked): void {
+  for (const to of new Set(asked.merging.map((x) => x.to))) {
+    const recipe = ctx.data.unit(to)?.mergeFrom ?? [];
+    let free = asked.merging.filter((x) => x.to === to).map((x) => x.unit);
+    for (let next = mergeGroup(ctx, free, recipe, to); next; next = mergeGroup(ctx, free, recipe, to)) {
+      const { group } = next;
+      for (const u of group) asked.taken.add(u.id);
+      free = free.filter((u) => !group.includes(u));
+    }
+    const homes = ctx.buildings.filter((b) => b.role === 'townhall');
+    for (const u of free) {
+      const home = ctx.math.nearest(u, homes);
+      if (home && d2(home, u) > 36) ctx.act.move([u], home);
+      asked.taken.add(u.id);
     }
   }
-  const lead = free.find((u) => u.type === recipe[0]);
-  const group = lead && groupAt(lead, 1e4);
-  if (lead && group) {
-    const ids = group.slice(1).map((u) => u.id);
-    ctx.act.move(ids, { x: lead.x, y: lead.y });
-    s.cmds++;
-  }
-  return false;
 }
 
 // ------------------------------------------------------------------ military
@@ -1682,6 +1875,8 @@ function mobile(m: Mem, u: U): boolean {
 }
 
 function military(ctx: Ctx, m: Mem, s: Snap): void {
+  const { supply: askedSupply, after, allIn } = s.asked.attack;
+  if (m.askedSupply !== askedSupply) m.askedSupply = m.attackSupply = askedSupply;
   // rally between our bases, a little toward the enemy
   const hc = centroid(s.halls);
   if (hc) {
@@ -1744,7 +1939,7 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
       ctx.act.move(army.filter((u) => d2(u, main) > 64), { x: main.x, y: main.y });
       m.lastAmove = ctx.tick;
     }
-    if (s.lv.pull && s.armySupply < threat * 0.5 && threat >= 3 && ctx.tick % 40 < 4) {
+    if (s.asked.pull && s.armySupply < threat * 0.5 && threat >= 3 && ctx.tick % 40 < 4) {
       const pull = s.workers.filter((w) => isFree(m, w) && d2(w, tp) < 144).slice(0, Math.ceil(threat * 2));
       if (pull.length) ctx.act.amove(pull, tp);
       for (const w of pull) arm(m, w, true);
@@ -1759,7 +1954,7 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
     m.state = 'gather';
     // held the line against an army, not a scout: strike back while they rebuild
     const beaten = m.defPeak >= Math.max(8, m.defStart * 0.5);
-    if (beaten && ctx.time >= s.lv.firstAttack && s.armySupply >= 16 && mineV >= m.enemyValue * 1.6 + 400) startAttack(ctx, m, s);
+    if (beaten && !allIn && ctx.time >= after && s.armySupply >= 16 && mineV >= m.enemyValue * 1.6 + 400) startAttack(ctx, m, s);
     else if (army.length) ctx.act.move(army, s.gatherPt);
     const back = s.workers.filter((w) => w.order.kind === 'amove');
     if (back.length) ctx.act.stop(back);
@@ -1780,10 +1975,10 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
     // an enemy army we have not seen lately is assumed about as big as ours
     const known = m.foesSeen > 0 && ctx.tick - m.foesSeen < 1200;
     const foeV = known ? m.enemyValue : Math.max(m.enemyValue, mineV * 0.9);
-    const ahead = s.lv.cautious && s.armySupply >= 30 && mineV >= foeV * 1.35 + 300;
-    const big = s.armySupply >= m.attackSupply && (!s.lv.cautious || mineV >= foeV * 1.05);
+    const ahead = !allIn && s.armySupply >= 30 && mineV >= foeV * 1.35 + 300;
+    const big = s.armySupply >= m.attackSupply && (allIn || mineV >= foeV * 1.05);
     const rested = ctx.tick - m.retreatAt > 400;
-    if ((ctx.time >= s.lv.firstAttack && rested && (ahead || big)) || maxed) startAttack(ctx, m, s);
+    if ((ctx.time >= after && rested && (ahead || big)) || maxed) startAttack(ctx, m, s);
     else if (!clearCamp(ctx, m, s, army.filter((u) => !ctx.data.unit(u.type)?.weapons.some((w) => w.suicide)), mineV)) {
       const posted = takeBeacons(ctx, s, army);
       const idle = army.filter((u) => u.idle && d2(u, s.gatherPt) > 49 && !posted.includes(u));
@@ -1793,7 +1988,7 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
   }
   // attacking
   const contact = inContact(ctx, army);
-  if (!maxed && (s.armySupply < m.attackStrength * 0.3 || (s.lv.cautious && !contact && mineV < m.enemyValue * 0.8))) {
+  if (!maxed && (s.armySupply < m.attackStrength * 0.3 || (!allIn && !contact && mineV < m.enemyValue * 0.8))) {
     m.state = 'gather';
     m.retreatAt = ctx.tick;
     m.attackSupply = Math.min(110, m.attackSupply + 12);
@@ -1822,7 +2017,7 @@ function military(ctx: Ctx, m: Mem, s: Snap): void {
     }
   }
   const lf = localFight(ctx, s, lead, 14);
-  if (!maxed && s.lv.cautious && lf.n > 0 && lf.foe > (contact ? lf.mine * 3 : lf.mine * 1.4) + 200) {
+  if (!maxed && !allIn && lf.n > 0 && lf.foe > (contact ? lf.mine * 3 : lf.mine * 1.4) + 200) {
     // outmatched where the army stands: fall back and come back bigger
     m.state = 'gather';
     m.retreatAt = ctx.tick;
@@ -2136,21 +2331,27 @@ function engageIdle(ctx: Ctx, s: Snap, foes: readonly EnemyView[]): void {
   }
 }
 
+/** Enemy units, and the creeps of the camp the army is clearing. */
+function foesInSight(ctx: Ctx, m: Mem | undefined): EnemyView[] {
+  const foes = ctx.enemies.filter((e) => !e.isBuilding);
+  if (m && m.camp >= 0) foes.push(...ctx.wild);
+  return foes;
+}
+
 function micro(ctx: Ctx, m: Mem, s: Snap): void {
   let casts = 0;
-  const foes = ctx.enemies.filter((e) => !e.isBuilding);
-  if (m.camp >= 0) foes.push(...ctx.wild);
+  const foes = foesInSight(ctx, m);
   engageIdle(ctx, s, foes);
   if (!ctx.enemies.length && !foes.length) {
     // nothing in sight: pack up deployed units after a while
-    for (const u of s.army) if (u.mode && m.prof.toggles[u.type]) modeIdleTick(ctx, m, s, u, false);
+    for (const u of s.army) if (u.mode && m.prof.toggles[u.type] && !s.asked.own.has(u.type)) modeIdleTick(ctx, m, s, u, false);
     return;
   }
   casts += steerBursts(ctx, foes);
   const dodged = dodgeBursts(ctx, s, foes);
   for (const u of s.army) {
-    if (casts >= Math.min(10, s.lv.apm * 2)) return;
-    if (u.stunned || u.morphingTo || u.inside || dodged.has(u.id)) continue;
+    if (casts >= MAX_CASTS) return;
+    if (u.stunned || u.morphingTo || u.inside || dodged.has(u.id) || s.asked.own.has(u.type)) continue;
     const tg = m.prof.toggles[u.type];
     if (tg && !u.cooldowns[tg[u.mode ? 1 : 0]]) {
       const d = ctx.data.unit(u.type);
@@ -2184,7 +2385,7 @@ function micro(ctx: Ctx, m: Mem, s: Snap): void {
     }
     if (u.order.kind === 'ability') continue;
     for (const k of m.prof.spells[u.type] ?? []) {
-      if (planCast(ctx, u, k, foes, s)) {
+      if (planCast(ctx, u, k, foes, s.army)) {
         casts++;
         break;
       }
@@ -2287,14 +2488,17 @@ function modeIdleTick(ctx: Ctx, m: Mem, s: Snap, u: U, busy: boolean): boolean {
   return false;
 }
 
-function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Snap): boolean {
+/** Casts `key` if it is worth it, or if it hits `hits` enemies when given. Returns where. */
+function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], allies: readonly U[], hits?: number): Vec2 | undefined {
+  /** workers count half, unless the bot says how many it wants */
+  const weight = (e: EnemyView): number => (e.worker && hits === undefined ? 0.5 : 1);
   const ab = ctx.data.ability(key);
-  if (!ab) return false;
-  if (ab.requires && ctx.me.upgrades.indexOf(ab.requires) < 0) return false;
-  if ((u.cooldowns[key] ?? 0) > 0 || u.energy < ab.energy || (u.hero?.level ?? 1) < ab.level) return false;
-  if (ab.usesCorpses && !ctx.corpses.some((c) => d2(c, u) <= 16)) return false;
+  if (!ab) return undefined;
+  if (ab.requires && ctx.me.upgrades.indexOf(ab.requires) < 0) return undefined;
+  if ((u.cooldowns[key] ?? 0) > 0 || u.energy < ab.energy || (u.hero?.level ?? 1) < ab.level) return undefined;
+  if (ab.usesCorpses && !ctx.corpses.some((c) => d2(c, u) <= 16)) return undefined;
   // the engine already casts autocast abilities
-  if (ab.autocast && u.autocast) return false;
+  if (ab.autocast && u.autocast) return undefined;
   const reach = ab.range + 2;
   // effects that hit both sides count our own units in the area against the cast
   const mine = ab.affects === 'all';
@@ -2302,40 +2506,37 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
     const big = ab.energy >= 75;
     const R = big ? 7 : 6;
     let n = 0;
-    for (const e of foes) if (!e.worker && allowed(ab, e) && d2(e, u) < R * R) n++;
+    for (const e of foes) if ((!e.worker || hits !== undefined) && allowed(ab, e) && d2(e, u) < R * R) n++;
     if (mine && ab.radius > 0) n -= friendsNear(ctx, u, ab.radius, u.id) * 1.5;
-    if (n >= (big ? 3 : 2)) {
-      u.cast(key);
-      return true;
-    }
-    return false;
+    if (n < (hits ?? (big ? 3 : 2))) return undefined;
+    u.cast(key);
+    return u;
   }
   if (ab.target === 'ally') {
     let best: U | undefined;
-    let bs = 0.15;
-    for (const a of s.army) {
+    // one that hurts enemies around an ally goes where most of them are, the rest to who is hurt most
+    const burns = hits !== undefined && ab.effects.indexOf('damage') >= 0;
+    let bs = burns ? hits - 1 : 0.15;
+    for (const a of allies) {
       if (a.id === u.id || d2(a, u) > reach * reach) continue;
-      const lost = 1 - (a.hp + a.shields) / Math.max(1, a.maxHp + a.maxShields);
+      const lost = burns ? foes.filter((e) => d2(e, a) <= (ab.radius + 1) * (ab.radius + 1)).length : 1 - (a.hp + a.shields) / Math.max(1, a.maxHp + a.maxShields);
       if (lost > bs) {
         bs = lost;
         best = a;
       }
     }
-    if (best) {
-      u.cast(key, best);
-      return true;
-    }
-    return false;
+    if (best) u.cast(key, best);
+    return best;
   }
   if (ab.target === 'point') {
     const cands = foes.filter((e) => allowed(ab, e) && d2(e, u) <= (reach + 2) * (reach + 2));
-    if (!cands.length) return false;
+    if (!cands.length) return undefined;
     const R = ab.radius > 0 ? ab.radius + 0.5 : 2.5;
     let best: EnemyView | undefined;
     let bn = 0;
     for (const c of cands) {
       let n = 0;
-      for (const o of cands) if (d2(o, c) <= R * R) n += o.worker ? 0.5 : 1;
+      for (const o of cands) if (d2(o, c) <= R * R) n += weight(o);
       // zones linger, so give our units a step of margin to walk in
       if (mine) n -= friendsNear(ctx, c, R + (ab.duration > 0 ? 1 : 0)) * 1.5;
       if (n > bn) {
@@ -2343,12 +2544,9 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
         best = c;
       }
     }
-    const need = ab.energy >= 50 ? 3 : 2;
-    if (best && bn >= need) {
-      u.cast(key, { x: best.x, y: best.y });
-      return true;
-    }
-    return false;
+    if (!best || bn < (hits ?? (ab.energy >= 50 ? 3 : 2))) return undefined;
+    u.cast(key, { x: best.x, y: best.y });
+    return best;
   }
   // enemy / unit targeted; energy drains go for whoever has the most energy to lose
   const drains = ab.effects.indexOf('energy') >= 0 && ab.effects.indexOf('damage') < 0;
@@ -2368,10 +2566,88 @@ function planCast(ctx: Ctx, u: U, key: string, foes: readonly EnemyView[], s: Sn
   if (!best && ab.energy === 0) {
     for (const e of ctx.enemies) if (e.isBuilding && allowed(ab, e) && dist(e, u) <= ab.range + 1) best = e;
   }
-  if (!best) return false;
-  if (ab.energy >= 100 && !drains && best.hp + best.shields < 100) return false;
+  if (!best) return undefined;
+  if (hits === undefined && ab.energy >= 100 && !drains && best.hp + best.shields < 100) return undefined;
+  if (hits !== undefined && hits > 1 && foes.filter((e) => d2(e, best) <= ab.radius * ab.radius).length < hits) return undefined;
   u.cast(key, best.id);
-  return true;
+  return best;
+}
+
+// ------------------------------------------------------------------ units the bot plays itself
+
+/** Orders that keep nobody busy. */
+const LIGHT = ['rally', 'cancel', 'setAutocast', 'surrender'];
+
+/** Notes in `taken` who gets an order. While the autopilot is on, orders to them are dropped. */
+function watchOrders(ctx: Ctx, taken: Set<number>): { autopilot: boolean } {
+  const state = { autopilot: false };
+  type Who = number | EntityRef | readonly (number | EntityRef)[];
+  const act = ctx.act as unknown as Record<string, (who: Who, ...rest: unknown[]) => void>;
+  for (const [name, order] of Object.entries(act)) {
+    if (LIGHT.includes(name)) continue;
+    act[name] = (who, ...rest) => {
+      const ids = (typeof who === 'object' && 'length' in who ? who : [who]).map((e) => (typeof e === 'number' ? e : e.id));
+      if (!state.autopilot) for (const id of ids) taken.add(id);
+      const free = state.autopilot ? ids.filter((id) => !taken.has(id)) : ids;
+      if (free.length) order(free, ...rest);
+    };
+  }
+  return state;
+}
+
+/** A spell on its way or at work, and the circle it covers. */
+interface Hit extends Vec2 {
+  spell: string;
+  r: number;
+}
+
+function spellsUnderway(ctx: Ctx): Hit[] {
+  const out: Hit[] = [];
+  for (const e of ctx.effects) if (e.ability) out.push({ spell: e.ability, x: e.x, y: e.y, r: e.radius });
+  for (const { order: o } of ctx.units) {
+    if (o.kind === 'ability' && o.ability && o.x !== undefined && o.y !== undefined) out.push({ spell: o.ability, x: o.x, y: o.y, r: ctx.data.ability(o.ability)?.radius ?? 0 });
+  }
+  return out;
+}
+
+/** Ways to step: right, down, left, up and between. */
+const WAYS = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]] as const;
+const STEP_BACK = 4;
+
+/** The unit with a `cast` that finds its own target, a `morph` that finds its partners, and `keepAway`. */
+function withEyes(ctx: Ctx, u: U, asked: Asked, underway: Hit[]): U & { keepAway(tiles: number): boolean } {
+  const foes = foesInSight(ctx, ctx.memory.brain as Mem | undefined);
+  const aimed = u.cast;
+  const cast = (spell: string, target?: number | Vec2 | EntityRef | { hits: number }, opts?: { queue?: boolean }): boolean | void => {
+    if (typeof target !== 'object' || !('hits' in target)) return aimed(spell, target, opts);
+    if (u.order.kind === 'ability' && u.order.ability === spell) return true;
+    // the same spell twice on the same enemies is wasted
+    const open = foes.filter((e) => !underway.some((h) => h.spell === spell && d2(h, e) <= h.r * h.r));
+    const at = planCast(ctx, u, spell, open, ctx.units, target.hits);
+    if (at) underway.push({ spell, x: at.x, y: at.y, r: ctx.data.ability(spell)?.radius ?? 0 });
+    return !!at;
+  };
+  const keepAway = (tiles: number): boolean => {
+    const close = foes.filter((e) => !e.worker && d2(e, u) < tiles * tiles);
+    for (const e of ctx.enemies) if (e.isBuilding && e.built && d2(e, u) < tiles * tiles && ctx.data.building(e.type, e.race)?.role === 'defense') close.push(e);
+    if (!close.length) return false;
+    let best: Vec2 | undefined;
+    let room = 0;
+    for (const [dx, dy] of WAYS) {
+      const to = { x: ctx.math.clamp(u.x + dx * STEP_BACK, 1, ctx.map.width - 2), y: ctx.math.clamp(u.y + dy * STEP_BACK, 1, ctx.map.height - 2) };
+      if (!u.air && !ctx.map.walkable(Math.floor(to.x), Math.floor(to.y))) continue;
+      const near = close.reduce((a, e) => Math.min(a, d2(e, to)), Infinity);
+      if (near > room) {
+        room = near;
+        best = to;
+      }
+    }
+    if (best) u.move(best);
+    return !!best;
+  };
+  const alone = u.morph;
+  const morph = (to: string): void => void (ctx.data.unit(to)?.mergeFrom ? asked.merging.push({ unit: u, to }) : alone(to));
+  return Object.assign(u, { cast, morph, keepAway }) as U & { keepAway(tiles: number): boolean };
 }
 
 // ------------------------------------------------------------------ scouting
@@ -2474,45 +2750,46 @@ function learn(ctx: Ctx, m: Mem): void {
   if (ctx.tick % 1200 === 0) for (const k in m.bad) m.bad[k] = Math.floor((m.bad[k] ?? 0) / 2);
 }
 
-/** A built-in bot on this brain at `level`. */
-export function commander(lv: Level, meta: Pick<BotDef, 'id' | 'name' | 'desc' | 'avatar'>): BotDef {
-  const every = Math.max(1, Math.round(lv.think / 4));
-  return defineBot({
-    ...meta,
-    onStep(ctx) {
-      const m = initMem(ctx, lv);
-      if (!m) return;
-      learn(ctx, m);
-      if (m.baseDist.length < ctx.map.bases.length) measureBases(ctx, m);
-      const s = snapshot(ctx, m, lv);
-      observe(ctx, m, s);
-      // slower levels decide less often (offset per seat so two of them do not think in lockstep)
-      const k = Math.floor(ctx.tick / ctx.stepInterval);
-      if ((k + ctx.me.index) % every !== 0) return;
-      const phase = every > 1 ? 0 : k % 2;
-      military(ctx, m, s);
-      if (lv.micro) micro(ctx, m, s);
-      if (phase === 0) {
-        supply(ctx, m, s);
-        buildOrder(ctx, m, s);
-      }
-      // workers come first; then hold money for the next opening step (expansions above all)
-      economy(ctx, m, s);
-      if (phase === 0 && wantExpand(ctx, m, s)) expand(ctx, m, s);
-      const hold = reserve(ctx, m, s);
-      spend(s, hold.m, hold.g);
-      s.held = hold.m;
-      if (m.prof.heroes.length) trainHeroes(ctx, m, s);
-      if (phase === 0) {
-        walkers(ctx, m, s);
-        if (m.step >= 3 || s.minerals > 400) macro(ctx, m, s);
-        if (m.prof.growth.length) growUnits(ctx, m, s);
-      }
-      production(ctx, m, s);
-      if (lv.scout) {
-        scout(ctx, m, s);
-        peek(ctx, m, s);
-      }
-    },
-  });
+/** Takes in what happened since the last step. */
+function look(ctx: Ctx): Mem | null {
+  const m = initMem(ctx);
+  if (!m) return null;
+  learn(ctx, m);
+  if (m.baseDist.length < ctx.map.bases.length) measureBases(ctx, m);
+  observe(ctx, m);
+  return m;
+}
+
+/** Plays one step, around what the bot asked for and ordered itself. */
+function autopilot(ctx: Ctx, m: Mem, asked: Asked): void {
+  const s = snapshot(ctx, m, asked);
+  const plan = ctx.tick - m.plannedAt >= PLAN_EVERY;
+  if (plan) m.plannedAt = ctx.tick;
+  military(ctx, m, s);
+  micro(ctx, m, s);
+  if (plan) {
+    supply(ctx, m, s);
+    buildOrder(ctx, m, s);
+  }
+  // workers come first; then hold money for the next opening step (expansions above all)
+  economy(ctx, m, s);
+  if (plan && wantExpand(ctx, m, s)) expand(ctx, m, s);
+  const hold = reserve(ctx, m, s);
+  spend(s, hold.m, hold.g);
+  s.held = hold.m;
+  if (asked.wants.length) {
+    prepareWants(ctx, m, s);
+    production(ctx, m, s, pickWanted);
+  }
+  if (m.prof.heroes.length) trainHeroes(ctx, m, s);
+  if (plan) {
+    walkers(ctx, m, s);
+    if (m.step >= 3 || s.minerals > 400) macro(ctx, m, s);
+    if (m.prof.growth.length) growUnits(ctx, m, s);
+  }
+  if (!picky(s)) production(ctx, m, s, pickUnit);
+  if (asked.scout) {
+    scout(ctx, m, s);
+    peek(ctx, m, s);
+  }
 }

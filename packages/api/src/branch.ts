@@ -11,6 +11,8 @@ export const HOUSE_BOTS: readonly string[] = ['cadet', 'captain', 'commander'];
 export const HOUSE_RACES: readonly string[] = ['bears', 'fish', 'bugs'];
 export const isHouse = (owner: string, kind: 'bots' | 'races', id: string): boolean =>
   owner === HOUSE_OWNER && (kind === 'bots' ? HOUSE_BOTS : HOUSE_RACES).includes(id);
+/** The author to name under a bot or race. */
+export const byline = (kind: 'bots' | 'races', c: { owner: string; id: string }): string => `@${isHouse(c.owner, kind, c.id) ? 'slop-war' : c.owner}`;
 /** Catalog of an owner's published content, at the root of their branch. */
 export const CATALOG_FILE = 'index.json';
 
@@ -22,6 +24,14 @@ export interface BotCatalogEntry {
   race?: string;
   avatar?: string;
   color?: BotColor;
+}
+
+/** A published bot on the ladder, in `ledger:registry.json`. */
+export interface Rating extends BotCatalogEntry {
+  owner: string;
+  elo: number;
+  wins: number;
+  losses: number;
 }
 
 export interface RaceCatalogEntry {
@@ -41,13 +51,18 @@ export interface ContentRef {
   version: number;
 }
 
+/** The version of a shared brain a bot imports (`@slopwar/ai/v1` -> `v1`). */
+export const brainVersion = (module: string): string | undefined => /^@slopwar\/ai\/(v\d+)$/.exec(module)?.[1];
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const userBranch = (owner: string): string => `users/${owner}`;
 export const botFilePath = (ref: ContentRef): string => `bots/${ref.id}/v${ref.version}.ts`;
 export const raceFilePath = (ref: ContentRef): string => `races/${ref.id}/v${ref.version}.json`;
+/** `owner/id`: the same content in any version. */
+export const contentKey = (c: { owner: string; id: string }): string => `${c.owner}/${c.id}`;
 /** `owner/id@version`, the form stored in game setups, replays and room slots. */
-export const formatRef = (ref: ContentRef): string => `${ref.owner}/${ref.id}@${ref.version}`;
+export const formatRef = (ref: ContentRef): string => `${contentKey(ref)}@${ref.version}`;
 
 export function parseRef(s: string): ContentRef | null {
   const m = /^([a-z0-9-]{1,40})\/([a-z0-9-]{1,40})@(\d{1,6})$/.exec(s.trim());
