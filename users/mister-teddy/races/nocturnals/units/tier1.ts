@@ -11,8 +11,7 @@ function sextonArt(v: View): Clips {
   const f = folk(v, { skin: T.mole, torso: T.night, legs: T.night, feet: T.wood, hands: T.pink, s: 0.92, hip: 0.36, hunch: 0.32, bulk: 1.04, belly: 1.2, arm: 1.05, grip: [[0.42, 0.46, -0.1], [0.4, -0.42, -0.2]] });
   // a coat with a torn tail and a team muffler
   for (const y of [1, -1]) v.blade(add(f.hips, [-0.22, 0.12 * y, 0.1]), add(f.hips, [-0.5, 0.2 * y, -0.32]), 0.14, [-1, 0, 0.4], T.night, { part: 'body', at: 0.6 });
-  v.hoop(add(f.chest, [0.03, 0, 0.18]), [0.3, 0, 1], 0.27, v.ink, 0.19, { part: 'body', near: f.body + 0.12 });
-  v.hoop(add(f.chest, [0.03, 0, 0.18]), [0.3, 0, 1], 0.27, 'team', 0.14, { part: 'body', near: f.body + 0.121 });
+  v.hoop(add(f.chest, [0.03, 0, 0.18]), [0.3, 0, 1], 0.27, 'team', 0.14, { part: 'body', near: f.body + 0.12, rim: 0.19 });
   const h = nightHead(v, add(f.head, [0.05, 0, -0.02]), { fur: T.mole, s: 1.06, snout: { len: 0.19, r: 0.1, drop: 0.05, fill: T.mole, nose: '#ff9fb0' }, gaze: { r: 0.075, at: [0.2, 0.11, 0.07], white: '#fff6c9' } });
   // the tall hat of the trade, with a candle for a feather
   const hat = v.lathe(h.at(-0.05, 0, 0.17), [-0.07, 0, 0.36], [[0, 0.2], [0.8, 0.22], [1, 0.21]], T.night, { part: 'head', near: h.near + 8e-4, sharp: true });
@@ -43,8 +42,7 @@ export const sexton = b.unit({
 function scrapRaccoonArt(v: View): Clips {
   const f = folk(v, { skin: T.raccoon, feet: T.mask, hands: T.mask, s: 0.92, hip: 0.44, hunch: 0.45, bulk: 0.94, belly: 1.05, grip: [[0.06, 0.6, 0.12], [0.5, -0.3, 0.02]] });
   // a waistcoat out of someone's curtains
-  v.hoop(add(f.hips, [0.02, 0, 0.14]), [0.2, 0, 1], 0.31, v.ink, 0.3, { part: 'body', near: f.body + 8e-4 });
-  v.hoop(add(f.hips, [0.02, 0, 0.14]), [0.2, 0, 1], 0.31, 'team', 0.25, { part: 'body', near: f.body + 9e-4 });
+  v.hoop(add(f.hips, [0.02, 0, 0.14]), [0.2, 0, 1], 0.31, 'team', 0.25, { part: 'body', near: f.body + 8e-4, rim: 0.3 });
   // the tail, in rings
   const tail: V3[] = [add(f.hips, [-0.22, 0, 0.0]), add(f.hips, [-0.5, 0.05, 0.02]), add(f.hips, [-0.78, 0.02, 0.24]), add(f.hips, [-0.86, 0, 0.5])];
   const t = v.tube(tail, [0.09, 0.15, 0.17, 0.05], T.raccoon, { part: 'tail' });
@@ -95,8 +93,7 @@ function quillPorcupineArt(v: View): Clips {
     v.lathe(root, mul(d, len), [[0, 0.055], [0.6, 0.04], [1, 0.003]], i % 2 === row % 2 ? T.quill : T.mask, { part: 'quills', near: v.near(root) + 0.12 + tip[2] * 0.02, width: 0.018 });
   }
   // a saddle strap in the clan's colour with a bell nobody rings
-  v.hoop([0.32, 0, 0.44], [1, 0, 0.1], 0.35, v.ink, 0.13, { part: 'body', near: f.body + 0.2 });
-  v.hoop([0.32, 0, 0.44], [1, 0, 0.1], 0.35, 'team', 0.09, { part: 'body', near: f.body + 0.201 });
+  v.hoop([0.32, 0, 0.44], [1, 0, 0.1], 0.35, 'team', 0.09, { part: 'body', near: f.body + 0.2, rim: 0.13 });
   nightHead(v, add(f.head, [0.06, 0, 0.06]), { fur: T.porcupine, s: 1.0, r: [0.25, 0.23, 0.21], cheeks: T.jackal, snout: { len: 0.13, r: 0.1, fill: T.jackal, nose: '#e88a98' }, ears: { shape: 'round', len: 0.1, w: 0.07, out: 0.9, fill: T.porcupine, inner: '#e8a0a8' }, gaze: { r: 0.075, at: [0.17, 0.13, 0.07] } });
   const bristle = v.dance('quills', f.back, 1.3, [{ t: 0, turn: 0 }, { t: 0.18, turn: -9 * v.c, stretch: 1.16 }, { t: 0.32, turn: 12 * v.c, stretch: 0.9 }, { t: 0.55, turn: 0 }, { t: 1, turn: 0 }]);
   const g = groove(v, [{ part: 'head', at: f.chest, loose: 1.4 }, { part: 'quills', at: f.back, loose: 1.6 }], { step: 0.36, hop: 0.03, sway: 2.4, eyes: 'head', hit: 1.3, force: 0.5 });

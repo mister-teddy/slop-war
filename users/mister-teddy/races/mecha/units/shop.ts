@@ -14,8 +14,7 @@ function slowSundayArt(v: View): Clips {
   const rim = add(f.top, [0, 0, 0.5]);
   const near = f.body + 0.08;
   v.lathe(add(f.top, [0, 0, -0.1]), [0, 0, 0.6], [[0, 0.52], [0.3, 0.68], [1, 0.8]], T.white, { part: 'head', near });
-  v.hoop(add(f.top, [0, 0, 0.16]), UP, 0.72, v.ink, 0.2, { part: 'head', near: near + 1e-3 });
-  v.hoop(add(f.top, [0, 0, 0.16]), UP, 0.72, 'team', 0.15, { part: 'head', near: near + 1.1e-3 });
+  v.hoop(add(f.top, [0, 0, 0.16]), UP, 0.72, 'team', 0.15, { part: 'head', near: near + 1e-3, rim: 0.2 });
   v.disc(rim, UP, 0.8, T.white[0], { part: 'head', near: near + 2e-3, stroke: v.ink, width: 0.035 });
   v.disc(rim, UP, 0.69, T.water[0], { part: 'head', near: near + 3e-3, stroke: T.water[1], width: 0.04 });
   v.disc(add(rim, [0.2, 0.2, 0]), UP, 0.16, '#d9fbff', { part: 'head', near: near + 3.1e-3 });
@@ -153,8 +152,7 @@ function secondOpinionArt(v: View): Clips {
     v.line(add(hub, [0.22, 0.12 * y, 0]), add(hub, [-0.22, -0.12 * y, 0]), T.steel[0], 0.09, { part: 'fans', near: near + 3e-3 });
   }
   const base = plate(v, [0, 0, 0.6], [0.62, 0.42], [0.72, 0.5], 0.34, T.mint, { part: 'body' });
-  v.hoop([0, 0, 0.98], UP, 0.52, v.ink, 0.2, { part: 'body', near: base + 0.02 });
-  v.hoop([0, 0, 0.98], UP, 0.52, 'team', 0.15, { part: 'body', near: base + 0.021 });
+  v.hoop([0, 0, 0.98], UP, 0.52, 'team', 0.15, { part: 'body', near: base + 0.02, rim: 0.2 });
   const deck = plate(v, [-0.06, 0, 1.0], [0.52, 0.56], [0.44, 0.46], 0.3, T.white, { part: 'turret', near: base + 0.06 });
   lamp(v, [0.45, 0, 1.18], [1, 0, 0.2], 0.09, C.green, 'turret', deck + 1e-3);
   // two pilots, two tubes, one diagnosis

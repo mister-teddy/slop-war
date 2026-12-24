@@ -17,8 +17,7 @@ function hyenaButcherArt(v: View): Clips {
     v.face([add(f.chest, [0.4, 0.2, 0.0]), add(f.chest, [0.4, -0.2, 0.0]), add(f.hips, [0.52, -0.4, -0.1]), add(f.hips, [0.46, -0.36, -0.52]), add(f.hips, [0.46, 0.36, -0.52]), add(f.hips, [0.52, 0.4, -0.1])], [C.lace, '#b9a9bd'], { part: 'body', both: true, near: f.body + 1e-3 });
     for (const [y, z, r] of [[0.14, -0.2, 0.1], [-0.16, -0.34, 0.075], [0.02, -0.02, 0.06], [-0.05, -0.42, 0.05]] as const) v.disc(add(f.hips, [0.53, y, z + 0.1]), front, r, C.wine, { part: 'body', near: f.body + 2e-3 });
   }
-  v.hoop(add(f.hips, [0, 0, 0.16]), UP, 0.56, v.ink, 0.17, { part: 'body', near: f.body + 3e-3 });
-  v.hoop(add(f.hips, [0, 0, 0.16]), UP, 0.56, 'team', 0.12, { part: 'body', near: f.body + 4e-3 });
+  v.hoop(add(f.hips, [0, 0, 0.16]), UP, 0.56, 'team', 0.12, { part: 'body', near: f.body + 3e-3, rim: 0.17 });
   // spots and a mane that stands up when it laughs
   for (const [x, y, z] of [[-0.44, 0.2, 0.0], [-0.46, -0.16, -0.18], [-0.4, 0.08, 0.24], [-0.36, -0.34, 0.12]] as const) v.disc(add(f.chest, [x, y, z]), [-1, y, 0.4], 0.09, '#6e533d', { part: 'body', near: v.onto(f.body, [-1, y, 0.4], 5) });
   const H = add(f.head, [0.12, 0, -0.04]);
@@ -75,8 +74,7 @@ function vesperArt(v: View): Clips {
   v.mass([{ at: [0.18, 0, z - 0.14], r: [0.34, 0.22, 0.2] }], ['#eafcff', '#6fb4ea'], { part: 'heart', near: body - 0.01, outline: false });
   for (const [i, x] of [-0.18, 0.02, 0.22, 0.42].entries()) {
     const r = 0.29 + Math.sin(((i + 1) / 5) * Math.PI) * 0.09;
-    v.hoop([x, 0, z - 0.12], [1, 0, 0.06], r, v.ink, 0.12, { part: 'body', near: body + 2e-3 + i * 1e-4 });
-    v.hoop([x, 0, z - 0.12], [1, 0, 0.06], r, T.bone[0], 0.075, { part: 'body', near: body + 2.05e-3 + i * 1e-4 });
+    v.hoop([x, 0, z - 0.12], [1, 0, 0.06], r, T.bone[0], 0.075, { part: 'body', near: body + 2e-3 + i * 1e-4, rim: 0.12 });
   }
   for (const y of [1, -1]) {
     v.tube([[-0.62, 0.1 * y, z - 0.12], [-0.5, 0.2 * y, z - 0.42], [-0.3, 0.2 * y, z - 0.5]], [0.07, 0.05, 0.035], T.bone, { part: 'body' });

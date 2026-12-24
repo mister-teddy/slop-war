@@ -406,15 +406,17 @@ export class View {
     }
   }
 
-  /** The half of a circle facing `n` that the camera sees, or the `far` one: a band around a round body, a planet's ring. */
-  hoop(at: V3, n: V3, r: number, stroke: Paint, width: number, o: Opt & { flat?: number; far?: boolean } = {}): number {
+  /** The half of a circle facing `n` that the camera sees, or the `far` one: a band around a round body, a planet's ring. `rim`: with an outline, that wide in all. */
+  hoop(at: V3, n: V3, r: number, stroke: Paint, width: number, o: Opt & { flat?: number; far?: boolean; rim?: number } = {}): number {
     const [u, w] = across(n);
     const mid = Math.atan2(this.near(w), this.near(u)) + (o.far ? Math.PI : 0);
     const pts = Array.from({ length: 8 }, (_, i): V3 => {
       const g = mid + (i / 7 - 0.5) * Math.PI;
       return add(at, add(mul(u, r * Math.cos(g)), mul(w, r * (o.flat ?? 1) * Math.sin(g))));
     });
-    return this.curve(pts, stroke, width, { ...o, near: o.near ?? this.near(at) });
+    const on = { ...o, near: o.near ?? this.near(at) };
+    if (o.rim) this.curve(pts, this.ink, o.rim, on);
+    return this.curve(pts, stroke, width, on);
   }
 
   /** A tapering tube through `pts`, `radii` wide along the way (a neck, a tail, a tentacle, a scarf), with round ends. One shape. */

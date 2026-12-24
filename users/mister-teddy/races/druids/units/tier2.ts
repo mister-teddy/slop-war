@@ -102,8 +102,7 @@ function jayDruidArt(v: View): Clips {
   v.lathe(h.at(0.18, 0, -0.03), [0.36, 0, -0.08], [[0, 0.09], [0.5, 0.06], [1, 0.006]], T.slate, { part: 'head', near: h.on([1, 0, 0], 6) });
   for (const [i, x] of [0.08, -0.02, -0.12].entries()) v.blade(h.at(x, 0, 0.17), h.at(x - 0.26, 0, 0.44 - i * 0.07), 0.075, [0, 1, 0.1], T.jay, { part: 'head', near: h.near - 1e-3 - i * 1e-4 });
   const collar = add([0.24, 0, z + 0.1], [0, 0, 0]);
-  v.hoop(collar, [1, 0, 0.7], 0.25, v.ink, 0.15, { part: 'body', near: body + 0.1 });
-  v.hoop(collar, [1, 0, 0.7], 0.25, 'team', 0.11, { part: 'body', near: body + 0.101 });
+  v.hoop(collar, [1, 0, 0.7], 0.25, 'team', 0.11, { part: 'body', near: body + 0.1, rim: 0.15 });
   bloom(v, 'marigold', [-0.04, 0, z + 0.24], 0.12, [[-0.17, -0.02], [0, 0.05, 1.1], [0.17, -0.02]], { part: 'body', near: body + 0.7 });
   // his own small whirlwind, carried underneath
   for (const [i, r] of [0.26, 0.18, 0.1].entries()) v.disc([0.06, 0, 0.44 - i * 0.14], UP, r, '#cfeaff30', { part: 'gust', stroke: '#e6f5ff', width: 0.035, near: v.near([0, 0, 0.3]) - 0.5 + i * 1e-3 });
@@ -181,8 +180,7 @@ function trebuchetOakArt(v: View): Clips {
   rootLegs(v, 1);
   const trunk = v.lathe([-0.04, 0, 0.34], [-0.06, 0, 0.92], [[0, 0.36], [0.2, 0.42], [0.6, 0.36], [1, 0.42]], T.oak, { part: 'body' });
   for (const [g, z] of [[0.5, 0.66], [-0.5, 0.9], [2.4, 0.7], [-2.3, 0.86]] as const) { const d: V3 = [Math.cos(g), Math.sin(g), 0]; if (v.sees(d) > 0.05) v.line(add(mul(d, 0.38), [-0.06, 0, z - 0.13]), add(mul(d, 0.38), [-0.06, 0, z + 0.13]), T.oak[1], 0.035, { part: 'body', near: trunk + 1e-3 }); }
-  v.hoop([-0.06, 0, 0.5], UP, 0.41, v.ink, 0.17, { part: 'body', near: trunk + 2e-3 });
-  v.hoop([-0.06, 0, 0.5], UP, 0.41, 'team', 0.12, { part: 'body', near: trunk + 3e-3 });
+  v.hoop([-0.06, 0, 0.5], UP, 0.41, 'team', 0.12, { part: 'body', near: trunk + 2e-3, rim: 0.17 });
   // an old face: two knots and a crack
   for (const y of [1, -1]) { v.glow([0.36, 0.17 * y, 0.86], 0.15, C.amber, { part: 'body', near: v.onto(trunk + 4e-3, [1, 0.3 * y, 0]) }); v.disc([0.36, 0.17 * y, 0.86], [1, 0.3 * y, 0.05], 0.08, C.eye, { part: 'body', near: trunk + 5e-3, stroke: v.ink, width: 0.04 }); }
   if (v.sees([1, 0, 0]) > 0.1) v.curve([[0.38, -0.12, 0.7], [0.41, 0, 0.67], [0.38, 0.12, 0.71]], v.ink, 0.04, { part: 'body', near: trunk + 5e-3 });
@@ -221,8 +219,7 @@ function treelingArt(v: View): Clips {
   for (const [y, part] of [[1, 'legs-a'], [-1, 'legs-b']] as const) v.tube([[0, 0.12 * y, 0.5], [0.05, 0.2 * y, 0.26], [0.16, 0.24 * y, 0.05]], [0.12, 0.09, 0.05], T.root, { part });
   const body = birch(v, [[0, 0, 0.36], [0.03, 0, 0.68], [0, 0, 1.0]], [0.2, 0.21, 0.18], { part: 'body', dashes: 3 });
   for (const y of [1, -1]) v.disc([0.2, 0.09 * y, 0.82], [1, 0.4 * y, 0.05], 0.055, C.rune, { part: 'body', near: body + 2e-3, stroke: v.ink, width: 0.035 });
-  v.hoop([0.02, 0, 0.58], UP, 0.21, v.ink, 0.13, { part: 'body', near: body + 2e-3 });
-  v.hoop([0.02, 0, 0.58], UP, 0.21, 'team', 0.09, { part: 'body', near: body + 3e-3 });
+  v.hoop([0.02, 0, 0.58], UP, 0.21, 'team', 0.09, { part: 'body', near: body + 2e-3, rim: 0.13 });
   crown(v, [-0.03, 0, 1.24], 0.36, { part: 'crown', near: body + 0.05 });
   bloom(v, 'cherry', [-0.03, 0, 1.24], 0.12, [[-0.26, -0.04], [-0.04, 0.18, 1.1], [0.14, -0.1], [0.3, 0.1]], { part: 'crown', near: body + 0.051 });
   for (const y of [1, -1]) {

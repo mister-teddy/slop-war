@@ -72,8 +72,7 @@ function skyrootArt(v: View): Clips {
     v.tube([[d[0] * 0.5, d[1] * 0.5, z - 0.3], [d[0] * 0.56, d[1] * 0.56, z - 0.7], [d[0] * (i % 2 ? 0.36 : 0.6), d[1] * (i % 2 ? 0.36 : 0.6), z - 1.06]], [0.07, 0.05, 0.015], T.root, { part: 'roots', near: rock + (v.sees(d) > 0 ? 0.02 : -0.2) + i * 1e-3 });
   }
   for (const y of [1, -1]) rune(v, [0.44 * Math.abs(v.c) + 0.42 * v.s, 0.42 * v.c + 0.2 * y * v.s, z - 0.44], [v.s, v.c, 0], 0.13, y > 0 ? 1 : 2, rock + 0.02);
-  v.hoop([0.01, 0, z - 0.24], UP, 0.62, v.ink, 0.17, { part: 'body', near: rock + 0.01 });
-  v.hoop([0.01, 0, z - 0.24], UP, 0.62, 'team', 0.12, { part: 'body', near: rock + 0.011 });
+  v.hoop([0.01, 0, z - 0.24], UP, 0.62, 'team', 0.12, { part: 'body', near: rock + 0.01, rim: 0.17 });
   // on top: a meadow in October, longer than its island
   const top = v.disc([0, 0, z], UP, 0.75, T.moss[0], { part: 'body', near: rock + 0.05, stroke: v.ink, width: 0.036 });
   for (let i = 0; i < 9; i++) {

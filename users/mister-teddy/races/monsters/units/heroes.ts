@@ -29,12 +29,10 @@ function kingstoneArt(v: View): Clips {
     const n: V3 = [x, 0, 0.1];
     if (v.sees(n) > 0.03) v.face([add(f.hips, [0.42 * x, 0.3, 0]), add(f.hips, [0.42 * x, -0.3, 0]), add(f.hips, [0.46 * x, -0.22, -0.42]), add(f.hips, [0.47 * x, 0.02, -0.34]), add(f.hips, [0.46 * x, 0.24, -0.46])], T.team, { part: 'body', both: true, near: v.onto(f.body, n, 6) });
   }
-  v.hoop(f.hips, UP, 0.42, v.ink, 0.15, { part: 'body', near: f.body + 2e-3 });
-  v.hoop(f.hips, UP, 0.42, T.gold[1], 0.1, { part: 'body', near: f.body + 3e-3 });
+  v.hoop(f.hips, UP, 0.42, T.gold[1], 0.1, { part: 'body', near: f.body + 2e-3, rim: 0.15 });
   const cape = v.sees([-1, 0, 0]) > 0 ? f.body + 0.12 : f.body - 0.12;
   v.face([add(f.chest, [-0.3, 0.5, 0.24]), add(f.chest, [-0.3, -0.5, 0.24]), add(f.hips, [-0.78, -0.56, -0.26]), add(f.hips, [-0.74, -0.22, -0.12]), add(f.hips, [-0.84, 0.06, -0.34]), add(f.hips, [-0.76, 0.3, -0.14]), add(f.hips, [-0.76, 0.58, -0.3])], T.team, { part: 'body', both: true, near: cape });
-  v.hoop(add(f.chest, [0.02, 0, 0.02]), [0.5, 0.75, 0.9], 0.5, v.ink, 0.2, { part: 'body', near: f.body + 0.05 });
-  v.hoop(add(f.chest, [0.02, 0, 0.02]), [0.5, 0.75, 0.9], 0.5, 'team', 0.14, { part: 'body', near: f.body + 0.051 });
+  v.hoop(add(f.chest, [0.02, 0, 0.02]), [0.5, 0.75, 0.9], 0.5, 'team', 0.14, { part: 'body', near: f.body + 0.05, rim: 0.2 });
   // heavy brow, small patience
   const H = add(f.head, [0.1, 0, 0]);
   const h = jaws(v, H, { hide: T.fur, s: s * 1.02, len: 0.1, w: 0.17, h: 0.12, gape: 0.05, teeth: 0, brow: 0.07, belly: T.belly });
@@ -52,8 +50,7 @@ function kingstoneArt(v: View): Clips {
     const d: V3 = [Math.cos(g) * 0.18 * s, Math.sin(g) * 0.18 * s, 0];
     v.limb(add(c, d), add(add(c, mul(d, 1.25)), [0, 0, (i % 2 ? 0.16 : 0.24) * s]), 0.032 * s, T.gold, { part: 'head', near: h.near + 7e-4 + v.near(d) * 1e-3 });
   }
-  v.hoop(c, UP, 0.19 * s, v.ink, 0.13 * s, { part: 'head', near: h.near + 1.2e-3 });
-  v.hoop(c, UP, 0.19 * s, T.gold[0], 0.085 * s, { part: 'head', near: h.near + 1.3e-3 });
+  v.hoop(c, UP, 0.19 * s, T.gold[0], 0.085 * s, { part: 'head', near: h.near + 1.2e-3, rim: 0.13 * s });
   // an anchor, and somebody's ship at the other end of the chain once
   const [r] = f.hands;
   const near = f.near[0] + (v.sees([0, 1, 0]) > 0 ? 6e-3 : -0.03);
@@ -172,8 +169,7 @@ function spawnlingArt(v: View): Clips {
   const h = jaws(v, [0.28, 0, 0.58], { hide: T.moss, s: 1.3, len: 0.12, w: 0.2, h: 0.12, gape: 0.09, teeth: 3, brow: 0.03, eye: 0.085 });
   v.lathe(h.at(-0.06, 0, 0.14), [-0.06, 0, 0.24], [[0, 0.29], [0.4, 0.25], [1, 0.05]], [C.hot, '#e0557f'], { part: 'head', near: h.near + 8e-4 });
   coral(v, [-0.2, 0, 0.62], [-0.34, 0, 0.92], 0.07);
-  v.hoop([-0.02, 0, 0.44], [1, 0, 0.1], 0.31, v.ink, 0.15, { part: 'body', near: v.near([-0.02, 0, 0.44]) + 0.03 });
-  v.hoop([-0.02, 0, 0.44], [1, 0, 0.1], 0.31, 'team', 0.1, { part: 'body', near: v.near([-0.02, 0, 0.44]) + 0.031 });
+  v.hoop([-0.02, 0, 0.44], [1, 0, 0.1], 0.31, 'team', 0.1, { part: 'body', near: v.near([-0.02, 0, 0.44]) + 0.03, rim: 0.15 });
   return groove(v, [{ part: 'head', at: [0.12, 0, 0.44], loose: 2 }, { part: 'tail', at: [-0.3, 0, 0.42], loose: 4 }], { beat: 1.1, step: 0.24, hop: 0.09, sway: 4, hit: 0.9 });
 }
 

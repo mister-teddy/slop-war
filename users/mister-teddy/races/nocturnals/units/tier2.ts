@@ -72,14 +72,12 @@ function rattlebonesArt(v: View): Clips {
   }
   const spine = v.tube([[-0.42, 0, z + 0.06], [-0.1, 0, z + 0.14], [0.3, 0, z + 0.12], [0.52, 0, z + 0.32]], [0.075, 0.07, 0.075, 0.06], T.bone, { part: 'body' });
   for (const [i, x] of [-0.02, 0.14, 0.3].entries()) {
-    v.hoop([x, 0, z - 0.02], [1, 0, 0.1], 0.2 + i * 0.02, v.ink, 0.085, { part: 'body', near: spine + 1e-3 + i * 1e-4 });
-    v.hoop([x, 0, z - 0.02], [1, 0, 0.1], 0.2 + i * 0.02, T.bone[0], 0.05, { part: 'body', near: spine + 1.05e-3 + i * 1e-4 });
+    v.hoop([x, 0, z - 0.02], [1, 0, 0.1], 0.2 + i * 0.02, T.bone[0], 0.05, { part: 'body', near: spine + 1e-3 + i * 1e-4, rim: 0.085 });
   }
   v.mass([{ at: [-0.42, 0, z + 0.03], r: [0.12, 0.17, 0.12] }], T.bone, { part: 'body' });
   v.tube([[-0.5, 0, z + 0.08], [-0.72, 0, z + 0.2], [-0.8, 0, z + 0.42]], [0.045, 0.035, 0.012], T.bone, { part: 'body' });
   // somebody left its collar on
-  v.hoop([0.46, 0, z + 0.24], [0.6, 0, 0.6], 0.12, v.ink, 0.13, { part: 'body', near: spine + 0.1 });
-  v.hoop([0.46, 0, z + 0.24], [0.6, 0, 0.6], 0.12, 'team', 0.09, { part: 'body', near: spine + 0.101 });
+  v.hoop([0.46, 0, z + 0.24], [0.6, 0, 0.6], 0.12, 'team', 0.09, { part: 'body', near: spine + 0.1, rim: 0.13 });
   v.disc([-0.42, 0, z + 0.16], UP, 0.1, 'team', { part: 'body', near: spine + 0.05, stroke: v.ink, width: 0.018 });
   const H: V3 = [0.62, 0, z + 0.44];
   v.glow(H, 0.34, C.ghost, { part: 'head', near: v.near(H) - 1e-3 });
@@ -162,8 +160,7 @@ function gargoyleBatArt(v: View): Clips {
     { at: [-0.14, 0, 0.56], r: [0.23, 0.25, 0.24] },
   ], T.slate, { part: 'body' });
   v.mass([{ at: [0.16, 0, 0.74], r: [0.18, 0.22, 0.26] }], T.stone, { part: 'body', near: v.onto(body, [1, 0, 0.1], 2), outline: false });
-  v.hoop([0.05, 0, 1.0], [0.3, 0, 1], 0.27, v.ink, 0.16, { part: 'body', near: body + 1e-3 });
-  v.hoop([0.05, 0, 1.0], [0.3, 0, 1], 0.27, 'team', 0.11, { part: 'body', near: body + 2e-3 });
+  v.hoop([0.05, 0, 1.0], [0.3, 0, 1], 0.27, 'team', 0.11, { part: 'body', near: body + 1e-3, rim: 0.16 });
   for (const y of [1, -1]) {
     v.tube([[-0.1, 0.14 * y, 0.46], [0.02, 0.18 * y, 0.28], [0.1, 0.16 * y, 0.14]], [0.1, 0.07, 0.05], T.slate, { part: 'body' });
     for (const k of [-0.05, 0.05]) v.blade([0.1, (0.16 + k) * y, 0.16], [0.24, (0.16 + k * 1.6) * y, 0.04], 0.03, UP, T.bone, { part: 'body' });
@@ -187,8 +184,7 @@ function gargoyleStoneArt(v: View): Clips {
     const n: V3 = [-0.35, y, 0.1];
     v.blade([-0.02, 0.26 * y, 1.2], [0.06, 0.34 * y, 0.38], 0.3, n, T.slate, { part: 'body', at: 0.42, near: v.onto(body, n, 20) + (v.sees(n) > 0 ? 0.05 : -0.05), vein: T.stone[0] });
   }
-  v.hoop([0.02, 0, 0.92], [0.2, 0, 1], 0.3, v.ink, 0.14, { part: 'body', near: body + 0.08 });
-  v.hoop([0.02, 0, 0.92], [0.2, 0, 1], 0.3, 'team', 0.09, { part: 'body', near: body + 0.081 });
+  v.hoop([0.02, 0, 0.92], [0.2, 0, 1], 0.3, 'team', 0.09, { part: 'body', near: body + 0.08, rim: 0.14 });
   gargoyleHead(v, [0.14, 0, 1.14], T.stone, false);
   // moss
   for (const [x, y, z] of [[0.3, 0.24, 0.29], [-0.24, 0.32, 0.29], [0.3, -0.28, 0.29]] as const) v.mass([{ at: [x, y, z], r: [0.12, 0.1, 0.05] }], ['#8fb06a', '#4d6a3c'], { part: 'body', near: v.near([x, y, z]) + 0.06 });
@@ -299,8 +295,7 @@ function possumArt(v: View, again: boolean): Clips {
   } else {
     // evening wear: tails, a team sash and one good button
     for (const y of [1, -1]) v.blade(add(f.hips, [-0.2, 0.12 * y, 0.14]), add(f.hips, [-0.56, 0.22 * y, -0.4]), 0.15, [-1, 0, 0.4], T.velvet, { part: 'body', at: 0.6 });
-    v.hoop(add(f.hips, [0.02, 0, 0.1]), UP, 0.35, v.ink, 0.19, { part: 'body', near: f.body + 8e-4 });
-    v.hoop(add(f.hips, [0.02, 0, 0.1]), UP, 0.35, 'team', 0.14, { part: 'body', near: f.body + 9e-4 });
+    v.hoop(add(f.hips, [0.02, 0, 0.1]), UP, 0.35, 'team', 0.14, { part: 'body', near: f.body + 8e-4, rim: 0.19 });
     if (v.sees([1, 0, 0]) > 0) { v.blade(add(f.chest, [0.3, 0, 0.18]), add(f.chest, [0.36, 0, -0.2]), 0.12, [1, 0, 0], C.lace, { part: 'body', near: f.body + 1e-3, at: 0.3 }); }
   }
   v.tube([add(f.hips, [-0.24, 0, -0.04]), add(f.hips, [-0.56, 0.05, -0.16]), add(f.hips, [-0.86, -0.02, 0.08]), add(f.hips, [-0.78, -0.05, 0.36])], [0.07, 0.055, 0.045, 0.015], T.pink, { part: 'tail' });

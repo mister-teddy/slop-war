@@ -66,8 +66,7 @@ function speedBumpArt(v: View): Clips {
   const dome = v.mass([{ at: h.at(0.02, 0, 0.17), r: [0.25, 0.27, 0.17], pitch: -14 }], T.concrete, { part: 'head', near: h.near + 8e-4 });
   for (const y of [1, -1]) v.lathe(h.at(-0.06, 0.24 * y, 0.14), [-0.08, 0.2 * y, 0.08], [[0, 0.08], [1, 0.006]], T.bone, { part: 'head', near: v.onto(dome, [0, y, 0], 3) });
   if (v.sees([1, 0, 0.6]) > 0) v.curve([h.at(0.16, 0.12, 0.27), h.at(0.22, 0.02, 0.24), h.at(0.17, -0.05, 0.3)], T.concrete[1], 0.03, { part: 'head', near: dome + 4e-4 });
-  v.hoop(add(f.chest, [0.16, 0, 0.06]), [1, 0, 0.25], 0.37, v.ink, 0.17, { part: 'body', near: f.body + 0.12 });
-  v.hoop(add(f.chest, [0.16, 0, 0.06]), [1, 0, 0.25], 0.37, 'team', 0.12, { part: 'body', near: f.body + 0.121 });
+  v.hoop(add(f.chest, [0.16, 0, 0.06]), [1, 0, 0.25], 0.37, 'team', 0.12, { part: 'body', near: f.body + 0.12, rim: 0.17 });
   return groove(v, [{ part: 'head', at: f.chest, loose: 1.6 }, { part: 'tail', at: f.rump, loose: 3.4 }], { step: 0.42, hop: 0.05, sway: 2.8, hit: 1.3, force: 1.5 });
 }
 

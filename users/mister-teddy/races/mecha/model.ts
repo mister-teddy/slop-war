@@ -138,8 +138,7 @@ export function lamp(v: View, at: V3, n: V3, r: number, color: `#${string}`, par
 /** A whole ring, far half first: `gap` paints what goes between. */
 export function ring(v: View, at: V3, n: V3, r: number, w: number, fill: Paint, o: { part: string; back: number; front: number }): void {
   for (const [far, near] of [[true, o.back], [false, o.front]] as const) {
-    v.hoop(at, n, r, v.ink, w + 0.05, { part: o.part, near, far });
-    v.hoop(at, n, r, fill, w, { part: o.part, near: near + 1e-4, far });
+    v.hoop(at, n, r, fill, w, { part: o.part, near, far, rim: w + 0.05 });
   }
 }
 

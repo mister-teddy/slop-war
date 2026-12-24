@@ -87,8 +87,7 @@ function foghornArt(v: View): Clips {
     v.disc(add(e, [0.035, 0, -0.02]), bell, 0.13, C.glow, { part: 'boom', near: horn + 5e-3 });
   }
   jaws(v, H, { hide: T.sand, s: 1.06, len: 0.18, w: 0.16, h: 0.11, gape: 0.09, teeth: 2, brow: 0.01 });
-  v.hoop(add(f.chest, [0.08, 0, 0.16]), [0.4, 0, 1], 0.36, v.ink, 0.16, { part: 'body', near: f.body + 0.1 });
-  v.hoop(add(f.chest, [0.08, 0, 0.16]), [0.4, 0, 1], 0.36, 'team', 0.11, { part: 'body', near: f.body + 0.101 });
+  v.hoop(add(f.chest, [0.08, 0, 0.16]), [0.4, 0, 1], 0.36, 'team', 0.11, { part: 'body', near: f.body + 0.1, rim: 0.16 });
   const boom = pulse('boom', 0.9, 0.35);
   return groove(v, [{ part: 'head', at: add(f.chest, [0.06, 0, 0.14]), loose: 1.2 }, { part: 'horn', at: add(f.chest, [0.06, 0, 0.14]), loose: 1.7 }, { part: 'tail', at: f.hips, loose: 2.6 }], { beat: 1.8, step: 0.52, hop: 0.05, sway: 3.2, hit: 1.6, idle: [boom], attack: [throb('boom', 0.4, 1.5)] });
 }
@@ -196,11 +195,9 @@ function landladyArt(v: View): Clips {
   const nest = add(f.chest, [-0.24, 0, 0.3]);
   const ring = v.near(nest) + 0.06;
   for (const [i, [x, y, r]] of ([[-0.1, 0.13, 0.13], [-0.1, -0.13, 0.13], [0.09, 0, 0.14]] as const).entries()) egg(v, add(nest, [x, y, -0.02]), r, 'eggs', ring + v.near([x, y, 0]) * 0.05 + i * 1e-4);
-  v.hoop(nest, [-0.25, 0, 1], 0.29, v.ink, 0.23, { part: 'body', near: ring + 0.05 });
-  v.hoop(nest, [-0.25, 0, 1], 0.29, T.rubber[0], 0.18, { part: 'body', near: ring + 0.051 });
+  v.hoop(nest, [-0.25, 0, 1], 0.29, T.rubber[0], 0.18, { part: 'body', near: ring + 0.05, rim: 0.23 });
   // a shawl, because it is drafty with the roof off
-  v.hoop(add(f.chest, [0.03, 0, 0.12]), [0.45, 0, 1], 0.41, v.ink, 0.25, { part: 'body', near: f.body + 0.09 });
-  v.hoop(add(f.chest, [0.03, 0, 0.12]), [0.45, 0, 1], 0.41, 'team', 0.19, { part: 'body', near: f.body + 0.091 });
+  v.hoop(add(f.chest, [0.03, 0, 0.12]), [0.45, 0, 1], 0.41, 'team', 0.19, { part: 'body', near: f.body + 0.09, rim: 0.25 });
   const h = jaws(v, add(f.head, [0.08, 0, -0.02]), { hide: T.plum, s: 1.0, len: 0.16, w: 0.15, h: 0.1, gape: 0.02, teeth: 1, brow: 0.03, eye: 0.07 });
   // reading glasses, two traffic mirrors
   for (const y of [1, -1]) if (v.sees([0.8, 0.5 * y, 0.3]) > 0.05) v.disc(h.at(0.24, 0.135 * y, 0.08), [0.85, 0.45 * y, 0.25], 0.098, '#b9ecf555', { part: 'head', near: h.on([0.7, 0.6 * y, 0.3], 12), stroke: T.gold[1], width: 0.03 });
@@ -246,8 +243,7 @@ function clutch(v: View, warm: boolean): Clips {
   v.glow([0, 0, 0.4], 0.8, c, { part: 'light', near: -9 });
   v.disc([0, 0, 0.12], UP, 0.42, C.dark, { part: 'body', near: v.near([0, 0, 0]) - 0.3 });
   for (const [i, [x, y, r]] of ([[-0.16, -0.16, 0.19], [-0.14, 0.18, 0.18], [0.14, 0.0, 0.23]] as const).entries()) egg(v, [x, y, 0.12], r, 'eggs', v.near([x, y, 0.3]) + i * 1e-4, warm);
-  v.hoop([0, 0, 0.14], UP, 0.44, v.ink, 0.28, { part: 'body', near: 0.9 });
-  v.hoop([0, 0, 0.14], UP, 0.44, T.rubber[0], 0.22, { part: 'body', near: 0.901 });
+  v.hoop([0, 0, 0.14], UP, 0.44, T.rubber[0], 0.22, { part: 'body', near: 0.9, rim: 0.28 });
   v.hoop([0, 0, 0.17], UP, 0.445, 'team', 0.08, { part: 'body', near: 0.902 });
   if (!warm) for (const g of [0.4, 1.7, 2.9, 4.2, 5.3]) v.mass([{ at: [Math.cos(g) * 0.54, Math.sin(g) * 0.54, 0.06], r: [0.13, 0.1, 0.05] }], ['#d9ee86', '#7a9a35'], { part: 'body', near: v.near([Math.cos(g), Math.sin(g), 0]) > 0 ? 0.95 : -8 });
   return { idle: [throb('eggs', warm ? 1.4 : 0.9, 1.07), pulse('light', 1.4, 0.45)], death: ['body', 'eggs', 'light'].map((part) => v.track(part, 0.7, [{ t: 0, alpha: 1 }, { t: 1, move: [0, 0, -0.1], alpha: 0 }])) };

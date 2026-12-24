@@ -73,8 +73,7 @@ function ladyWitherArt(v: View): Clips {
   // a gown that has not been let out since the funeral
   const g = gown(v, f, 0.62, ['#a8a2d8', '#443c7c']);
   for (const [z, r] of [[0.38, 0.51], [0.64, 0.4]] as const) lace(v, [0, 0, z], r, 0.1, { part: 'body', near: g + 3e-4 });
-  v.hoop(add(f.hips, [0, 0, 0.12]), UP, 0.31, v.ink, 0.15, { part: 'body', near: g + 4e-4 });
-  v.hoop(add(f.hips, [0, 0, 0.12]), UP, 0.31, 'team', 0.1, { part: 'body', near: g + 5e-4 });
+  v.hoop(add(f.hips, [0, 0, 0.12]), UP, 0.31, 'team', 0.1, { part: 'body', near: g + 4e-4, rim: 0.15 });
   if (v.sees([1, 0, 0]) > 0) v.blade(add(f.hips, [0.31, 0, 0.1]), [0.56, 0, 0.18], 0.12, [1, 0, 0.3], T.team, { part: 'body', near: g + 6e-4, at: 0.7 });
   lace(v, add(f.chest, [0, 0, 0.12]), 0.3, 0.12, { part: 'body', near: g + 0.1 });
   const h = nightHead(v, add(f.head, [0.02, 0, 0.02]), { fur: T.possum, s: 1.06, r: [0.24, 0.22, 0.22], snout: { len: 0.24, r: 0.08, drop: 0.07, nose: '#f28fa4' }, ears: { shape: 'round', len: 0.17, w: 0.12, out: 0.9, fill: T.mask, inner: '#c98aa0' }, gaze: { r: 0.08, at: [0.18, 0.12, 0.06], white: C.ghost, brow: -0.2 } });
@@ -84,8 +83,7 @@ function ladyWitherArt(v: View): Clips {
   const drape = v.near(h.at(-0.4, 0, -0.2)) + (back ? 0.2 : 0);
   v.face([h.at(-0.1, 0.24, 0.24), h.at(-0.1, -0.24, 0.24), ...veil], [C.lace, '#a99fc4'], { part: 'veil', both: true, near: drape });
   v.curve(veil, '#ffffff', 0.05, { part: 'veil', near: drape + 1e-3 });
-  v.hoop(h.at(-0.05, 0, 0.21), [0, 0, 1], 0.2, v.ink, 0.1, { part: 'head', near: h.near + 8e-4 });
-  v.hoop(h.at(-0.05, 0, 0.21), [0, 0, 1], 0.2, C.flame, 0.06, { part: 'head', near: h.near + 9e-4 });
+  v.hoop(h.at(-0.05, 0, 0.21), [0, 0, 1], 0.2, C.flame, 0.06, { part: 'head', near: h.near + 8e-4, rim: 0.1 });
   for (const [i, y] of [-0.16, 0, 0.16].entries()) candle(v, h.at(-0.04, y, 0.24), i === 1 ? 0.24 : 0.16, 0.042, h.near + 1e-3 + (i === 1 ? 1e-4 : 0), { part: 'head', ghost: true, halo: 0.22 });
   // one hand is colder than the other
   const [r] = f.hands;

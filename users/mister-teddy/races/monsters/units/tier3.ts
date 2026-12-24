@@ -64,8 +64,7 @@ function wreckingBallArt(v: View): Clips {
   const S0: V3 = [-0.78, 0, 0.64];
   const shell = v.mass([{ at: [-0.06, 0, 0.74], r: [0.86, 0.62, 0.52] }], T.asphalt, { part: 'body', near: f.body + 0.12 });
   const rim: V3 = [-0.06, 0, 0.52];
-  v.hoop(rim, UP, 0.78, v.ink, 0.17, { part: 'body', near: shell + 1e-3 });
-  v.hoop(rim, UP, 0.78, 'team', 0.12, { part: 'body', near: shell + 2e-3 });
+  v.hoop(rim, UP, 0.78, 'team', 0.12, { part: 'body', near: shell + 1e-3, rim: 0.17 });
   for (const [x0, x1] of [[0.52, 0.3], [0.14, -0.1], [-0.28, -0.5]] as const) {
     const top = (x: number): V3 => [x, 0, 0.74 + 0.52 * Math.sqrt(Math.max(0, 1 - ((x + 0.06) / 0.86) ** 2))];
     v.limb(top(x0), top(x1), 0.045, C.road, { part: 'body', near: shell + 4e-3, outline: false });

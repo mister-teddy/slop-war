@@ -80,8 +80,7 @@ function hearth(v: View, age: 1 | 2 | 3): Clips {
   }
   igloo(v, [0, -0.06, 0.14], 0.82, 0.96, 0, { courses: 5 });
   // a knitted band around the dome
-  v.hoop([0, -0.06, 0.46], UP, 0.82, v.ink, 0.23, { near: 0.01 });
-  v.hoop([0, -0.06, 0.46], UP, 0.82, 'team', 0.19, { near: 0.011 });
+  v.hoop([0, -0.06, 0.46], UP, 0.82, 'team', 0.19, { near: 0.01, rim: 0.23 });
   v.curve(Array.from({ length: 17 }, (_, i): V3 => { const g = Math.PI * (0.02 + (i / 16) * 0.96); return [Math.cos(g) * 0.83, -0.06 + Math.sin(g) * 0.83, 0.46 + (i % 2 ? 0.1 : -0.1)]; }), C.snow, 0.03, { near: 0.012 });
   // whalebone over the door
   for (const k of [1, -1]) rib(v, [[0.44 * k, 0.78, 0.1], [0.5 * k, 0.76, 0.5], [0.34 * k, 0.72, 0.86], [0.04 * k, 0.7, 1.04]], 0.065, 3);
@@ -130,8 +129,7 @@ function warmHutArt(v: View): Clips {
   igloo(v, [0, 0, 0.12], 0.72, 0.84, 0, { courses: 4 });
   // the hut wears a hat
   v.lathe([0, 0, 0.62], [0.04, 0, 0.86], [[0, 0.68], [0.25, 0.66], [0.6, 0.44], [1, 0.1]], T.team, { near: 1, part: 'hat' });
-  v.hoop([0, 0, 0.66], UP, 0.68, v.ink, 0.25, { near: 1.1, part: 'hat' });
-  v.hoop([0, 0, 0.66], UP, 0.68, C.snow, 0.2, { near: 1.11, part: 'hat' });
+  v.hoop([0, 0, 0.66], UP, 0.68, C.snow, 0.2, { near: 1.1, part: 'hat', rim: 0.25 });
   for (let i = 0; i < 11; i++) {
     const g = Math.PI * (0.05 + (i / 10) * 0.9);
     v.line([Math.cos(g) * 0.69, Math.sin(g) * 0.69, 0.58], [Math.cos(g) * 0.69, Math.sin(g) * 0.69, 0.74], '#a9c6e0', 0.022, { near: 1.12, part: 'hat' });

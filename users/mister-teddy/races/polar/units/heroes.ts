@@ -18,8 +18,7 @@ function oldTuskArt(v: View): Clips {
   v.curve(hem, C.snow, 0.12, { part: 'cape', near: cape + 2e-3 });
   v.mass([{ at: add(f.chest, [-0.06, 0, 0.26]), r: [0.36, 0.5, 0.17] }], T.snow, { part: 'body', near: f.body + 0.2 });
   // belt, buttons, epaulettes
-  v.hoop(add(f.hips, [0, 0, 0.1]), UP, 0.455, v.ink, 0.15, { part: 'body', near: f.body + 1e-3 });
-  v.hoop(add(f.hips, [0, 0, 0.1]), UP, 0.455, T.wood[0], 0.1, { part: 'body', near: f.body + 2e-3 });
+  v.hoop(add(f.hips, [0, 0, 0.1]), UP, 0.455, T.wood[0], 0.1, { part: 'body', near: f.body + 1e-3, rim: 0.15 });
   if (v.sees([1, 0, 0]) > 0) {
     v.disc(add(f.hips, [0.46, 0, 0.1]), [1, 0, 0], 0.1, C.lamp, { part: 'body', near: f.body + 4e-3, stroke: v.ink, width: 0.02 });
     for (const y of [1, -1]) for (const z of [0.02, 0.16]) v.disc(add(f.chest, [0.38, 0.13 * y, z - 0.1]), [1, 0.2 * y, 0], 0.045, C.lamp, { part: 'body', near: f.body + 4e-3, stroke: v.ink, width: 0.014 });

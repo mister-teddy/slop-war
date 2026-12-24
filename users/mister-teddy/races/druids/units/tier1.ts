@@ -14,8 +14,7 @@ function acornSpriteArt(v: View): Clips {
     v.tube([[-0.05, 0.17 * y, 0.05], [0.08, 0.18 * y, 0.05], [0.2, 0.2 * y, 0.04]], [0.04, 0.045, 0.02], T.root, { part });
   }
   const body = v.lathe([0, 0, 0.26], [0, 0, 0.84], [[0, 0.02], [0.12, 0.17], [0.45, 0.36], [0.8, 0.41], [1, 0.34]], T.rust, { part: 'body' });
-  v.hoop([0, 0, 0.5], UP, 0.3, v.ink, 0.16, { part: 'body', near: body + 1e-3 });
-  v.hoop([0, 0, 0.5], UP, 0.3, 'team', 0.11, { part: 'body', near: body + 2e-3 });
+  v.hoop([0, 0, 0.5], UP, 0.3, 'team', 0.11, { part: 'body', near: body + 1e-3, rim: 0.16 });
   for (const y of [1, -1]) v.eye(body + 0.02, [0.37, 0.15 * y, 0.8], [1, 0.4 * y, 0.1], 0.095, { part: 'body' });
   if (v.sees([1, 0, 0]) > 0.1) v.curve([[0.38, -0.06, 0.66], [0.4, 0, 0.63], [0.38, 0.06, 0.66]], v.ink, 0.024, { part: 'body', near: body + 0.03 });
   // the cap, with the stalk it still hangs from in dreams
@@ -101,8 +100,7 @@ function leafMartenArt(v: View): Clips {
   const tail: V3[] = [f.rump, add(f.rump, [-0.26, 0, 0.1]), add(f.rump, [-0.46, 0.04, 0.34]), add(f.rump, [-0.42, 0.06, 0.62])];
   v.tube(tail, [0.09, 0.15, 0.17, 0.04], T.marten, { part: 'tail' });
   // a collar of leaves and a team harness
-  v.hoop([0.18, 0, 0.44], [1, 0, 0.2], 0.24, v.ink, 0.17, { part: 'body', near: f.body + 0.03 });
-  v.hoop([0.18, 0, 0.44], [1, 0, 0.2], 0.24, 'team', 0.125, { part: 'body', near: f.body + 0.031 });
+  v.hoop([0.18, 0, 0.44], [1, 0, 0.2], 0.24, 'team', 0.125, { part: 'body', near: f.body + 0.03, rim: 0.17 });
   v.mass([{ at: add(f.chest, [0.2, 0, 0.1]), r: [0.14, 0.17, 0.18] }], T.gold, { part: 'body', near: v.near(add(f.chest, [0.24, 0, 0.08])) + 0.02 });
   visage(v, add(f.head, [0.05, 0, 0.02]), { fur: T.marten, s: 0.98, r: [0.24, 0.21, 0.19], cheeks: T.cream, snout: { len: 0.13, r: 0.085, drop: 0.05, fill: T.cream }, ears: { shape: 'round', len: 0.13, w: 0.09, out: 0.6, inner: '#e8b48c' }, eyes: { r: 0.052, iris: C.nose, at: [0.16, 0.12, 0.06], brow: 0.6, lid: T.marten[1] } });
   // the leaf: as wide as the marten is long, and it comes back

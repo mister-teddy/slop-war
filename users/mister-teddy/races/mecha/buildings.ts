@@ -135,8 +135,7 @@ function dripBottleArt(v: View): Clips {
   v.disc(add(at, [0, 0, 0.66]), UP, 0.42, '#ffdc9a', { near: 0.11, part: 'fuel' });
   for (const [i, [x, z]] of ([[-0.14, 0.34], [0.16, 0.22], [0.04, 0.46]] as const).entries()) v.disc(add(at, [x, 0.4, z]), FRONT, 0.05, '#ffe9c0', { near: 0.12, part: `bubble-${i}` });
   v.line(add(at, [-0.28, 0.34, 0.3]), add(at, [-0.28, 0.34, 0.84]), '#ffffffc0', 0.07, { near: 0.2 });
-  v.hoop(add(at, [0, 0, 0.8]), UP, 0.47, v.ink, 0.13, { near: 0.21 });
-  v.hoop(add(at, [0, 0, 0.8]), UP, 0.47, 'team', 0.08, { near: 0.22 });
+  v.hoop(add(at, [0, 0, 0.8]), UP, 0.47, 'team', 0.08, { near: 0.21, rim: 0.13 });
   v.lathe(add(at, [0, 0, -0.1]), [0, 0, 0.18], [[0, 0.13], [1, 0.2]], T.team, { near: 0.23 });
   // the spout, with the little ball
   v.tube([add(at, [0, 0, 0.02]), add(at, [0.04, 0.2, -0.1]), add(at, [0.12, 0.5, -0.2])], [0.09, 0.075, 0.06], T.steel, { near: 0.5 });
@@ -226,8 +225,7 @@ function launchTubeArt(v: View): Clips {
   v.disc(add(q, [0.1, 0.1, 0.27]), FRONT, 0.055, T.rat[0], { near: -2.6, part: 'next', stroke: v.ink, width: 0.02 });
   v.tube([p(0.06), p(0.94)].map((c) => add(c, [-0.08, 0, 0.17])), [0.05, 0.05], '#ffffffa0', { near: -2.5, stroke: false });
   for (const [i, k] of [0.02, 0.34, 0.66, 0.96].entries()) {
-    v.hoop(p(k), d, 0.35, v.ink, 0.16, { near: -2.4 + i * 1e-2 });
-    v.hoop(p(k), d, 0.35, i % 2 ? T.white[0] : 'team', 0.11, { near: -2.39 + i * 1e-2 });
+    v.hoop(p(k), d, 0.35, i % 2 ? T.white[0] : 'team', 0.11, { near: -2.4 + i * 1e-2, rim: 0.16 });
     v.mass([{ at: add(p(k), [0.06, 0.3, 0.06]), r: 0.045 }], [C.lamp, C.signal], { near: -2.3, part: `count-${i}` });
   }
   // the big red button is for everyone
@@ -297,8 +295,7 @@ export const bodyShop = b.building({
 function pelletGunArt(v: View): Clips {
   tray(v, 0.9);
   plate(v, [0, -0.02, 0.05], [0.5, 0.42], [0.36, 0.3], 0.34, T.white, { near: -2 });
-  v.hoop([0, -0.02, 0.4], UP, 0.34, v.ink, 0.17, { near: -1.9 });
-  v.hoop([0, -0.02, 0.4], UP, 0.34, 'team', 0.12, { near: -1.8 });
+  v.hoop([0, -0.02, 0.4], UP, 0.34, 'team', 0.12, { near: -1.9, rim: 0.17 });
   // breakfast, in a jar, on top of a gun
   v.mass([{ at: [0, -0.02, 0.62], r: [0.32, 0.28, 0.24] }], T.team, { near: -1, part: 'gun' });
   v.lathe([-0.02, -0.08, 0.8], [0, 0, 0.44], [[0, 0.14], [0.3, 0.28], [0.9, 0.28], [1, 0.2]], ['#eafcff', '#9fd2de'], { near: -0.9, part: 'gun' });

@@ -292,8 +292,7 @@ function belfryArt(v: View): Clips {
   const bell: V3 = [0.05, 0.1, 0.56];
   v.line([0.06, -0.02, 1.08], [0.05, 0, 0.98], T.iron[1], 0.05, { near: 0.9, part: 'bell' });
   v.lathe(bell, [0, 0, 0.42], [[0, 0.32], [0.16, 0.25], [0.6, 0.18], [0.92, 0.12], [1, 0.03]], ['#ffd98a', '#8a5a2a'], { near: 1, part: 'bell' });
-  v.hoop(add(bell, [0, 0, 0.1]), UP, 0.27, v.ink, 0.1, { near: 1.01, part: 'bell' });
-  v.hoop(add(bell, [0, 0, 0.1]), UP, 0.27, 'team', 0.065, { near: 1.02, part: 'bell' });
+  v.hoop(add(bell, [0, 0, 0.1]), UP, 0.27, 'team', 0.065, { near: 1.01, part: 'bell', rim: 0.1 });
   v.mass([{ at: add(bell, [0, 0.1, -0.06]), r: 0.075 }], T.iron, { near: 1.03, part: 'bell' });
   // a steep hat of slates
   v.box([0.05, -0.08, 1.1], [0.52, 0.42, 0.045], T.wood, { near: 1.5 });

@@ -100,8 +100,7 @@ function longShotArt(v: View): Clips {
   for (const y of [1, -1]) for (const k of [0, 1]) v.line(f.at(0.28, 0.09 * y, -0.07), f.at(0.22, 0.3 * y, -0.05 - k * 0.09), v.ink, 0.014, { part: 'head', near: f.on([1, 0.3 * y, 0], 8) });
   // a fur hat with its flaps down
   const hat = v.lathe(f.at(-0.04, 0, 0.12), [-0.02, 0, 0.2], [[0, 0.29], [0.7, 0.25], [1, 0.14]], T.team, { part: 'head', near: f.near + 4e-3 });
-  v.hoop(f.at(-0.03, 0, 0.13), [0.12, 0, 1], 0.3, v.ink, 0.15, { part: 'head', near: hat + 1e-4 });
-  v.hoop(f.at(-0.03, 0, 0.13), [0.12, 0, 1], 0.3, C.snow, 0.11, { part: 'head', near: hat + 2e-4 });
+  v.hoop(f.at(-0.03, 0, 0.13), [0.12, 0, 1], 0.3, C.snow, 0.11, { part: 'head', near: hat + 1e-4, rim: 0.15 });
   for (const y of [1, -1]) if (v.sees([0, y, 0.1]) > -0.2) v.mass([{ at: f.at(-0.06, 0.27 * y, -0.03), r: [0.09, 0.05, 0.17] }], T.snow, { part: 'head', near: f.on([0, y, 0.1], 12) });
   // the rifle, longer than the seal
   const [butt, tip]: [V3, V3] = [[-0.06, 0.3, 0.66], [1.42, 0.2, 0.78]];

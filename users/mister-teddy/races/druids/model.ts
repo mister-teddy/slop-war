@@ -160,8 +160,7 @@ export function sash(v: View, f: FolkFrame, r = 0.36, o: { lean?: number } = {})
   const s = f.s;
   const at = add(f.chest, [0, 0, -0.04 * s]);
   const n: V3 = [0.15, o.lean ?? 0.7, 1];
-  v.hoop(at, n, r * s, v.ink, 0.19 * s, { part: 'body', near: f.body + 1e-3 });
-  v.hoop(at, n, r * s, 'team', 0.14 * s, { part: 'body', near: f.body + 1.1e-3 });
+  v.hoop(at, n, r * s, 'team', 0.14 * s, { part: 'body', near: f.body + 1e-3, rim: 0.19 * s });
   if (v.sees([1, 0, 0.2]) > 0) leaf(v, add(f.chest, [0.3 * s, 0.1 * s, 0.04 * s]), add(f.chest, [0.34 * s, 0.2 * s, -0.14 * s]), 0.07 * s, [1, 0, 0.2], T.gold, { part: 'body', near: f.body + 1.3e-3 });
 }
 
@@ -218,8 +217,7 @@ export function hollowOak(v: View, P: Stance, z = 0.2): void {
       v.tube([P(0.43, 0.04 * y, z + 0.76), P(0.44, 0.17 * y, z + 0.81), P(0.38, 0.31 * y, z + 0.78)], [0.04, 0.05, 0.03], T.moss, { part: 'body', near: body + 6e-3 });
     }
   }
-  v.hoop([0, 0, z + 0.5], UP, 0.42, v.ink, 0.12, { part: 'body', near: body + 1.4e-3 });
-  v.hoop([0, 0, z + 0.5], UP, 0.42, 'team', 0.08, { part: 'body', near: body + 1.5e-3 });
+  v.hoop([0, 0, z + 0.5], UP, 0.42, 'team', 0.08, { part: 'body', near: body + 1.4e-3, rim: 0.12 });
   for (const y of [1, -1]) {
     const part = y > 0 ? 'arm-r' : 'arm-l';
     const [a, e, h]: [V3, V3, V3] = [P(0.02, 0.34 * y, z + 0.8), P(0.1, 0.78 * y, z + 0.86), P(0.3, 0.94 * y, z + 0.5)];
@@ -251,8 +249,7 @@ export function bowBirch(v: View, P: Stance, z = 0.2): void {
     leaf(v, P(0.44, 0, z + h + 0.02), P(0.64, 0, z + h + 0.02), 0.06, [0, 0, 1], C.rune, { part: 'body', near: mids + 0.07 + i * 1e-3 });
   }
   for (const y of [1, -1]) v.disc(P(0.16, 0.3 * y, z + 0.52), P(1, 0.2 * y, 0.05), 0.055, C.eye, { part: 'body', near: mids + 0.03, stroke: v.ink, width: 0.04 });
-  v.hoop([0, 0, z + 0.2], UP, 0.3, v.ink, 0.15, { part: 'body', near: mids + 0.02 });
-  v.hoop([0, 0, z + 0.2], UP, 0.3, 'team', 0.105, { part: 'body', near: mids + 0.021 });
+  v.hoop([0, 0, z + 0.2], UP, 0.3, 'team', 0.105, { part: 'body', near: mids + 0.02, rim: 0.15 });
   const top = crown(v, [0, 0, z + 1.26], 0.42, { part: 'crown', leaves: 0, fills: [T.rust, T.gold, T.linen], near: v.near([0, 0, z + 1.12]) });
   bloom(v, 'foxglove', [0, 0, z + 1.02], 0.12, [[-0.32, 0.02], [0, 0.1, 1.1], [0.32, 0.04]], { part: 'crown', near: top + 1e-3 });
 }
@@ -269,8 +266,7 @@ export function eyeBirch(v: View, P: Stance, z = 0.2): void {
     v.disc(at, front, 0.095, '#1c8f86', { part: 'eye', near: body + 5e-3, stroke: v.ink, width: 0.025 });
     v.disc(add(at, [0, 0, 0.03]), front, 0.03, '#ffffff', { part: 'eye', near: body + 6e-3 });
   }
-  v.hoop([0.01, 0, z + 0.26], UP, 0.275, v.ink, 0.15, { part: 'body', near: body + 1e-3 });
-  v.hoop([0.01, 0, z + 0.26], UP, 0.275, 'team', 0.105, { part: 'body', near: body + 1.1e-3 });
+  v.hoop([0.01, 0, z + 0.26], UP, 0.275, 'team', 0.105, { part: 'body', near: body + 1e-3, rim: 0.15 });
   for (const y of [1, -1]) {
     const e = P(0.06, 0.5 * y, z + 0.98);
     birch(v, [P(0.02, 0.12 * y, z + 0.78), P(0.05, 0.36 * y, z + 0.82), e], [0.08, 0.06, 0.04], { part: 'body', dashes: 2 });
