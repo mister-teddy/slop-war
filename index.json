@@ -24,7 +24,7 @@
     {
       "id": "ember-raid",
       "name": "Ember Raid",
-      "desc": "Chestnuts taunt, Firepips burn",
+      "desc": "Tearjerkers taunt, Firepips burn",
       "race": "plants",
       "avatar": "cinderpod",
       "version": 6
@@ -40,7 +40,7 @@
     {
       "id": "vine-raid",
       "name": "Vine Raid",
-      "desc": "Chestnuts taunt, Pipsqueaks shoot",
+      "desc": "Tearjerkers taunt, Pipsqueaks shoot",
       "race": "plants",
       "avatar": "tumblepea",
       "version": 9
@@ -102,7 +102,7 @@
     },
     {
       "id": "plants",
-      "version": 6,
+      "version": 7,
       "name": "Plants"
     },
     {
