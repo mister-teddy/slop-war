@@ -104,6 +104,9 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots', rival
   };
 
   const openChallengeModal = (target: ArenaBot) => {
+    // the match playing behind it may use older races
+    view?.dispose();
+    view = null;
     const options = myBots();
     let myBot = options[0]!;
     const lastRace = app.skirmish.slots[0]?.race;
@@ -115,7 +118,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots', rival
 
     const field = battlefield(() => ({ map: mapId, forces: [{ race: myRace, color: 1, team: 0 }, { race: theirRace, color: 0, team: 1 }] }));
     const body = h('div', { class: 'modal-body' });
-    const close = openModal(app, 'modal-mid', [icon('attack'), ` Challenge ${target.name}`], [body], { canClose: () => !busy });
+    const close = openModal(app, 'modal-mid', [icon('attack'), ` Challenge ${target.name}`], [body], { canClose: () => !busy, onClose: () => render() });
 
     const renderModal = () => {
       /** Queues the ranked match and shows it here: the daily job gets the same result. */
