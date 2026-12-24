@@ -27,7 +27,7 @@
       "desc": "Tearjerkers taunt, Firepips burn and run",
       "race": "plants",
       "avatar": "cinderpod",
-      "version": 7
+      "version": 8
     },
     {
       "id": "mass-disruptor",
@@ -35,7 +35,7 @@
       "desc": "Neutron Pearl blasts, Meteor Skimmer escort",
       "race": "fish",
       "avatar": "oyster",
-      "version": 6
+      "version": 7
     },
     {
       "id": "vine-raid",
@@ -43,7 +43,7 @@
       "desc": "Tearjerkers taunt, Pipsqueaks shoot and run",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 10
+      "version": 11
     },
     {
       "avatar": "kodiak",
