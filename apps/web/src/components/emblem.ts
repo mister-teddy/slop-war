@@ -48,7 +48,7 @@ export function emblemCanvas(race: RaceId | Picture | null, px: number): HTMLCan
     draw(c.getContext('2d')!, race, size / 2, size / 2, (size / 2) * 0.98);
     return clone(c, 'emblem', px);
   }
-  const key = `${race ?? '*'}|${size}`;
+  const key = `${race ? (RACES[race]?.ref ?? race) : '*'}|${size}`;
   let src = cache.get(key);
   if (!src) {
     src = document.createElement('canvas');

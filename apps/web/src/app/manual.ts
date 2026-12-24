@@ -31,7 +31,7 @@ const TABS = [
 type ManualTab = (typeof TABS)[number][0];
 const RIVALS = ['bears:flapjack', 'bears:slinger'] as const;
 
-const counterCache = new Map<string, CounterMatrix>();
+const counterCache = new WeakMap<EntityDef, CounterMatrix>();
 
 export function createManualScreen(
   app: App,
@@ -122,14 +122,14 @@ export function createManualScreen(
     };
 
     if (isCombat) {
-      const cached = counterCache.get(d.id);
+      const cached = counterCache.get(d);
       if (cached) {
         fillCounters(cached);
       } else {
         setTimeout(() => {
           if (disposed || inspected?.id !== d.id) return;
           const mat = computeUnitCounters(d.race, d.key);
-          counterCache.set(d.id, mat);
+          counterCache.set(d, mat);
           fillCounters(mat);
         }, 16);
       }
@@ -169,7 +169,7 @@ export function createManualScreen(
                     class: 'mbtn primary',
                     onclick: () => {
                       app.audio.ui('click');
-                      const cached = counterCache.get(d.id);
+                      const cached = counterCache.get(d);
                       openDuel(app, d.id, (cached?.strongAgainst[0] ?? cached?.weakAgainst[0])?.defB ?? RIVALS[1]);
                     },
                   },
