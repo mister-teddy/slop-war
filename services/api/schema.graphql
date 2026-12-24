@@ -17,6 +17,7 @@ enum CreationKind {
 enum MatchKind {
   RANKED
   SKIRMISH
+  TIMELINE
 }
 
 enum DigestPref {

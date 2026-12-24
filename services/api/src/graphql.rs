@@ -169,6 +169,8 @@ pub enum MatchKind {
     Ranked,
     #[graphql(name = "SKIRMISH")]
     Skirmish,
+    #[graphql(name = "TIMELINE")]
+    Timeline,
 }
 
 impl MatchKind {
@@ -176,6 +178,7 @@ impl MatchKind {
         match self {
             Self::Ranked => "ranked",
             Self::Skirmish => "skirmish",
+            Self::Timeline => "timeline",
         }
     }
 }
@@ -461,7 +464,8 @@ impl MutationRoot {
     }
 
     /// Queue a match for the daily job, which plays it into History: a ranked one, your bot against any bot,
-    /// or a Skirmish you played (the job re-runs your commands). `game` is a `QueuedMatch` of @slopwar/engine
+    /// or one you played yourself (the job re-runs your commands): a Skirmish, or a timeline, which is a recorded
+    /// match you took over partway. `game` is a `QueuedMatch` of @slopwar/engine
     /// without `kind` and `by`. Returns its id; a ranked match is seeded from it.
     async fn submit_match(&self, ctx: &Context<'_>, kind: MatchKind, game: async_graphql::Json<Value>) -> GqlResult<String> {
         let s = shared(ctx)?;
@@ -482,16 +486,22 @@ impl MutationRoot {
                     return Err(to_gql_error(ApiError::forbidden("field your own bot")));
                 }
             }
-            MatchKind::Skirmish => {
-                if seats.iter().filter(|b| b.is_none()).count() != 1 {
+            MatchKind::Skirmish | MatchKind::Timeline => {
+                if kind == MatchKind::Skirmish && seats.iter().filter(|b| b.is_none()).count() != 1 {
                     return Err(bad("a Skirmish is you against bots"));
                 }
                 let (Some(seed), Some(log), Some(ticks)) = (game["seed"].as_u64(), game["log"].as_array(), game["ticks"].as_u64()) else {
-                    return Err(bad("a Skirmish needs its seed, log and ticks"));
+                    return Err(bad("a match you played needs its seed, log and ticks"));
                 };
                 file["seed"] = json!(seed);
                 file["log"] = json!(log);
                 file["ticks"] = json!(ticks);
+                if kind == MatchKind::Timeline {
+                    if !validate::takeovers(&game["takeovers"], seats.len(), ticks) {
+                        return Err(bad("a timeline needs its takeovers"));
+                    }
+                    file["takeovers"] = game["takeovers"].clone();
+                }
             }
         }
         let me = s

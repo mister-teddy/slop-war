@@ -9,9 +9,9 @@ fn slug(s: &str, min: usize, max: usize) -> bool {
         && !s.contains("--")
 }
 
-/// Player handle: also the branch `users/<handle>`.
+/// Player handle: also the branch `users/<handle>`. The game signs its own bots and races as `@slop-war`.
 pub fn handle(s: &str) -> bool {
-    slug(s, 3, 32)
+    slug(s, 3, 32) && s != "slop-war"
 }
 
 /// Creation id (race, unit or bot).
@@ -65,6 +65,21 @@ pub fn match_seats(players: &serde_json::Value) -> Option<Vec<Option<&str>>> {
             }
         })
         .collect()
+}
+
+/// The takeovers of a timeline (`Takeover[]` in @slopwar/engine): a seat and a tick of the match, with pinned stand-in bots by seat.
+pub fn takeovers(list: &serde_json::Value, seats: usize, ticks: u64) -> bool {
+    let seated = |i: u64| i < seats as u64;
+    list.as_array().is_some_and(|l| {
+        (1..=32).contains(&l.len())
+            && l.iter().all(|t| {
+                t["tick"].as_u64().is_some_and(|n| n <= ticks)
+                    && t["seat"].as_u64().is_some_and(seated)
+                    && t["standIns"].as_object().is_some_and(|bots| {
+                        bots.iter().all(|(i, b)| i.parse().is_ok_and(seated) && b.as_str().and_then(content_ref).is_some())
+                    })
+            })
+    })
 }
 
 /// `v3.json` / `v3.ts` -> 3.
