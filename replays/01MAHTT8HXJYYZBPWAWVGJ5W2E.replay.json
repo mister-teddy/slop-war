@@ -11,7 +11,7 @@
       "color": 1,
       "name": "Mass Storm",
       "race": "fish",
-      "raceRef": "mister-teddy/fish@1",
+      "raceRef": "mister-teddy/fish@5",
       "team": 0
     },
     {
@@ -36,7 +36,7 @@
         "race": "fish",
         "botId": "shang-chi/mass-storm@1",
         "botHash": "7dccbc813581f516",
-        "faults": 1,
+        "faults": 0,
         "rejectedCommands": 0,
         "forfeited": false
       },
@@ -51,14 +51,50 @@
         "forfeited": false
       }
     ],
-    "stateHash": 2442367397,
+    "stateHash": 2961574083,
     "turningPointTick": 13200,
     "summary": "Draw after 20:00."
   },
   "milestones": [
     {
-      "tick": 4330,
-      "time": 216,
+      "tick": 1832,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 4016,
+      "y": 2000
+    },
+    {
+      "tick": 3438,
+      "time": 171,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 3478,
+      "time": 173,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 3824,
+      "y": 1584
+    },
+    {
+      "tick": 3797,
+      "time": 189,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 4144,
+      "y": 1968
+    },
+    {
+      "tick": 4494,
+      "time": 224,
       "kind": "expand",
       "player": 1,
       "text": "Vine Raid expanded (Great Tulip)",
@@ -66,8 +102,17 @@
       "y": 2800
     },
     {
-      "tick": 8554,
-      "time": 427,
+      "tick": 6630,
+      "time": 331,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 8594,
+      "time": 429,
       "kind": "expand",
       "player": 1,
       "text": "Vine Raid expanded (Great Tulip)",

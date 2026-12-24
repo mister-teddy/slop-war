@@ -16,19 +16,9 @@
       "version": 7,
       "name": "Captain",
       "race": "glitches",
-      "elo": 1255,
+      "elo": 1254,
       "wins": 7,
       "losses": 3
-    },
-    {
-      "owner": "mister-teddy",
-      "id": "vine-raid",
-      "version": 1,
-      "name": "Vine Raid",
-      "race": "plants",
-      "elo": 1231,
-      "wins": 2,
-      "losses": 0
     },
     {
       "owner": "amber-wren",
@@ -41,12 +31,32 @@
       "losses": 2
     },
     {
+      "owner": "mister-teddy",
+      "id": "mass-disruptor",
+      "version": 5,
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "elo": 1216,
+      "wins": 1,
+      "losses": 0
+    },
+    {
       "owner": "copper-moth",
       "id": "timber-blitz",
       "version": 2,
       "name": "Timber Blitz",
       "race": "bears",
       "elo": 1202,
+      "wins": 1,
+      "losses": 1
+    },
+    {
+      "owner": "mister-teddy",
+      "id": "vine-raid",
+      "version": 1,
+      "name": "Vine Raid",
+      "race": "plants",
+      "elo": 1201,
       "wins": 1,
       "losses": 1
     },
@@ -71,21 +81,21 @@
       "losses": 0
     },
     {
-      "owner": "fern-viper",
-      "id": "viper-brood",
-      "version": 1,
-      "name": "Viper Brood",
-      "race": "bugs",
-      "elo": 1199,
-      "wins": 1,
-      "losses": 1
-    },
-    {
       "owner": "mister-teddy",
       "id": "commander",
       "version": 7,
       "name": "Commander",
       "race": "druids",
+      "elo": 1199,
+      "wins": 1,
+      "losses": 1
+    },
+    {
+      "owner": "shang-chi",
+      "id": "mass-storm",
+      "version": 1,
+      "name": "Mass Storm",
+      "race": "fish",
       "elo": 1199,
       "wins": 1,
       "losses": 1
@@ -111,16 +121,6 @@
       "losses": 1
     },
     {
-      "owner": "mister-teddy",
-      "id": "mass-disruptor",
-      "version": 5,
-      "name": "Mass Disruptor",
-      "race": "fish",
-      "elo": 1184,
-      "wins": 0,
-      "losses": 1
-    },
-    {
       "owner": "iron-beagle",
       "id": "forge-pack",
       "version": 1,
@@ -131,12 +131,12 @@
       "losses": 2
     },
     {
-      "owner": "shang-chi",
-      "id": "mass-storm",
+      "owner": "fern-viper",
+      "id": "viper-brood",
       "version": 1,
-      "name": "Mass Storm",
-      "race": "fish",
-      "elo": 1169,
+      "name": "Viper Brood",
+      "race": "bugs",
+      "elo": 1168,
       "wins": 0,
       "losses": 2
     },

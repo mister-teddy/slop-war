@@ -11,7 +11,7 @@
       "color": 1,
       "name": "Mass Disruptor",
       "race": "fish",
-      "raceRef": "mister-teddy/fish@1",
+      "raceRef": "mister-teddy/fish@5",
       "team": 0
     },
     {
@@ -19,14 +19,14 @@
       "color": 0,
       "name": "Viper Brood",
       "race": "bugs",
-      "raceRef": "mister-teddy/bugs@1",
+      "raceRef": "mister-teddy/bugs@5",
       "team": 1
     }
   ],
   "log": [],
-  "ticks": 12481,
+  "ticks": 22831,
   "winners": [
-    1
+    0
   ],
   "meta": {
     "matchId": "01MAGD9ZVS8TM3YBC6YDY933AG",
@@ -49,36 +49,36 @@
         "botId": "fern-viper/viper-brood@1",
         "botHash": "d089ebf166221306",
         "faults": 0,
-        "rejectedCommands": 0,
+        "rejectedCommands": 1,
         "forfeited": false
       }
     ],
-    "stateHash": 1907742742,
-    "turningPointTick": 9438,
-    "summary": "Viper Brood won in 10:24. Turning point at 7:53: Mass Disruptor lost a Coral Throne."
+    "stateHash": 3440876982,
+    "turningPointTick": 14626,
+    "summary": "Mass Disruptor won in 19:01. Turning point at 12:23: Viper Brood lost a Hive Heart."
   },
   "milestones": [
     {
-      "tick": 2284,
-      "time": 114,
+      "tick": 2231,
+      "time": 111,
       "kind": "tech",
       "player": 0,
-      "text": "Mass Disruptor teched to Spawning Grotto",
+      "text": "Mass Disruptor teched to Moon Gate",
       "x": 816,
       "y": 464
     },
     {
-      "tick": 3760,
-      "time": 188,
+      "tick": 3930,
+      "time": 196,
       "kind": "tech",
       "player": 0,
-      "text": "Mass Disruptor teched to Tide Archive",
+      "text": "Mass Disruptor teched to Spiral Archive",
       "x": 816,
       "y": 624
     },
     {
-      "tick": 3957,
-      "time": 197,
+      "tick": 4530,
+      "time": 226,
       "kind": "expand",
       "player": 1,
       "text": "Viper Brood expanded (Hive Heart)",
@@ -86,17 +86,35 @@
       "y": 3248
     },
     {
-      "tick": 4934,
+      "tick": 4922,
       "time": 246,
       "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3248,
+      "y": 3568
+    },
+    {
+      "tick": 5002,
+      "time": 250,
+      "kind": "expand",
       "player": 0,
-      "text": "Mass Disruptor expanded (Coral Throne)",
+      "text": "Mass Disruptor expanded (Star Reef)",
       "x": 1520,
       "y": 464
     },
     {
-      "tick": 5504,
-      "time": 275,
+      "tick": 5868,
+      "time": 293,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 464,
+      "y": 816
+    },
+    {
+      "tick": 6190,
+      "time": 309,
       "kind": "expand",
       "player": 1,
       "text": "Viper Brood expanded (Hive Heart)",
@@ -104,128 +122,110 @@
       "y": 3280
     },
     {
-      "tick": 5734,
-      "time": 286,
+      "tick": 7116,
+      "time": 355,
       "kind": "tech",
       "player": 0,
-      "text": "Mass Disruptor teched to Leviathan Sanctum",
-      "x": 464,
-      "y": 816
-    },
-    {
-      "tick": 7122,
-      "time": 356,
-      "kind": "tech",
-      "player": 0,
-      "text": "Mass Disruptor teched to Skyreef Roost",
+      "text": "Mass Disruptor teched to Comet Roost",
       "x": 816,
       "y": 304
     },
     {
-      "tick": 8278,
-      "time": 413,
-      "kind": "battle",
-      "player": 0,
-      "text": "Major clash: Mass Disruptor lost ~535 value",
-      "x": 937.6011003817752,
-      "y": 714.9682307504893
-    },
-    {
-      "tick": 8458,
-      "time": 422,
+      "tick": 8651,
+      "time": 432,
       "kind": "tech",
       "player": 0,
-      "text": "Mass Disruptor teched to Abyss Forge",
+      "text": "Mass Disruptor teched to Star Forge",
       "x": 912,
       "y": 112
     },
     {
-      "tick": 8978,
-      "time": 448,
+      "tick": 9084,
+      "time": 454,
       "kind": "battle",
-      "player": 0,
-      "text": "Major clash: Mass Disruptor lost ~870 value",
-      "x": 659.8,
-      "y": 613.8
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 838.8721186257334,
+      "y": 788.129710860692
     },
     {
-      "tick": 9162,
-      "time": 458,
+      "tick": 9187,
+      "time": 459,
       "kind": "expand",
       "player": 0,
-      "text": "Mass Disruptor expanded (Coral Throne)",
+      "text": "Mass Disruptor expanded (Star Reef)",
       "x": 2480,
       "y": 400
     },
     {
-      "tick": 9461,
-      "time": 473,
-      "kind": "base_lost",
+      "tick": 9458,
+      "time": 472,
+      "kind": "tech",
       "player": 0,
-      "text": "Mass Disruptor lost a Coral Throne",
+      "text": "Mass Disruptor teched to Stardust Clam",
       "x": 464,
-      "y": 464
+      "y": 976
     },
     {
-      "tick": 9678,
-      "time": 483,
+      "tick": 10066,
+      "time": 503,
       "kind": "battle",
       "player": 0,
-      "text": "Major clash: Mass Disruptor lost ~1410 value",
-      "x": 645.5619693866468,
-      "y": 577.6924527660275
+      "text": "Major clash: Mass Disruptor lost ~273 value",
+      "x": 994.7770245434252,
+      "y": 687.1526937464462
     },
     {
-      "tick": 10390,
-      "time": 519,
-      "kind": "battle",
+      "tick": 13550,
+      "time": 677,
+      "kind": "expand",
       "player": 0,
-      "text": "Major clash: Mass Disruptor lost ~485 value",
-      "x": 832.6303599449475,
-      "y": 553.0322336899181
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 464,
+      "y": 1616
     },
     {
-      "tick": 11090,
-      "time": 554,
-      "kind": "battle",
-      "player": 0,
-      "text": "Major clash: Mass Disruptor lost ~595 value",
-      "x": 312.43073467719057,
-      "y": 130.46365724814217
-    },
-    {
-      "tick": 11350,
-      "time": 567,
+      "tick": 14866,
+      "time": 743,
       "kind": "base_lost",
-      "player": 0,
-      "text": "Mass Disruptor lost a Coral Throne",
-      "x": 1520,
-      "y": 464
+      "player": 1,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3568,
+      "y": 3248
     },
     {
-      "tick": 11954,
-      "time": 597,
-      "kind": "battle",
-      "player": 0,
-      "text": "Major clash: Mass Disruptor lost ~525 value",
-      "x": 2358.380826491591,
-      "y": 382.30329709114886
-    },
-    {
-      "tick": 12175,
-      "time": 608,
+      "tick": 15306,
+      "time": 765,
       "kind": "base_lost",
-      "player": 0,
-      "text": "Mass Disruptor lost a Coral Throne",
-      "x": 2480,
-      "y": 400
+      "player": 1,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3248,
+      "y": 3568
     },
     {
-      "tick": 12481,
-      "time": 624,
+      "tick": 16734,
+      "time": 836,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 18774,
+      "time": 938,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3920,
+      "y": 3280
+    },
+    {
+      "tick": 22831,
+      "time": 1141,
       "kind": "gg",
-      "player": 0,
-      "text": "Mass Disruptor was defeated"
+      "player": 1,
+      "text": "Viper Brood was defeated"
     }
   ]
 }
