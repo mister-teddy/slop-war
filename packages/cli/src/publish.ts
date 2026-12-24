@@ -41,7 +41,7 @@ function sameBehaviour(published: string, next: string, was: BotCatalogEntry | u
     const b = now[k];
     if (a === b) continue;
     if (!a || !b) return false;
-    back = back.split(JSON.stringify(b)).join(JSON.stringify(a));
+    for (const q of ['"', "'"]) back = back.split(q + b + q).join(q + a + q);
   }
   return back === published;
 }
