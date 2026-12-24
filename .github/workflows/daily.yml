@@ -43,9 +43,9 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Play queued challenges
+      - name: Play queued challenges and ladder matches
         if: steps.ledger.outputs.exists == 'true'
-        run: node packages/cli/src/cli.ts daily ../ledger --out=../played.json
+        run: node packages/cli/src/cli.ts daily ../ledger --out=../news.json
 
       - name: Push results
         if: steps.ledger.outputs.exists == 'true'
@@ -54,7 +54,7 @@ jobs:
           cd ../ledger
           git add -A
           git diff --cached --quiet && exit 0
-          git commit -q -m "daily: $(jq length ../played.json) matches"
+          git commit -q -m "daily: $(git diff --cached --name-only --diff-filter=A -- replays | wc -l) matches"
           for i in 1 2 3 4 5; do
             git push origin ledger && exit 0
             git pull --rebase -q origin ledger
@@ -69,4 +69,4 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM || 'Slop War <noreply@slop-war.com>' }}
           FRONTEND_URL: ${{ vars.FRONTEND_URL || 'https://slop-war.com' }}
-        run: node packages/cli/src/cli.ts digest ../played.json
+        run: node packages/cli/src/cli.ts digest ../news.json

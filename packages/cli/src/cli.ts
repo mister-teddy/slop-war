@@ -5,10 +5,11 @@
 //   slop replay <file> [--verify]
 //   slop duel <race:unit> [<race:unit>] [--budget=<n>] [--count=<n>]
 
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { HOUSE_OWNER, RESEARCH_COST, catalogRef, formatRef, parseRef, type RaceDef, type StandaloneUnitDef } from '@slopwar/api';
+import { HOUSE_OWNER, RESEARCH_COST, catalogRef, formatRef, parseRef, userBranch, type Catalog, type RaceDef, type StandaloneUnitDef } from '@slopwar/api';
 import {
   checkBotFile,
   checkRaceFile,
@@ -32,6 +33,8 @@ import {
   registerStandaloneUnit,
   runBotMatch,
   runDuelHeadless,
+  castsOf,
+  disposeDrivers,
   simulateReplay,
   type BotMatchSeat,
 } from '@slopwar/engine';
@@ -77,10 +80,10 @@ function usage(): void {
   slop publish <users/handle> <branch-dir>
       Write changed bots (bots/<id>/v<n>.ts, bundled) and races (races/<id>/v<n>.json) plus index.json into a user branch checkout.
 
-  slop daily <ledger-dir> --out=played.json
-      Play queued challenges into a ledger branch checkout.
+  slop daily <ledger-dir> --out=news.json
+      Play queued challenges into a ledger branch checkout, then the matches the published bots need for their rating.
 
-  slop digest <played.json>
+  slop digest <news.json>
       Email each verified player their matches (env API_URL, WORKER_SECRET, RESEND_API_KEY).
 
   slop mcp
@@ -182,6 +185,20 @@ async function cmdCheck(): Promise<number> {
 
 const contentSource = () => nodeSource(flag('local'));
 
+/** What everyone has published, by owner. */
+async function allCatalogs(): Promise<Map<string, Catalog>> {
+  const branches = execFileSync('git', ['ls-remote', '--heads', 'origin', userBranch('*')], { encoding: 'utf8' });
+  const found = new Map<string, Catalog>();
+  for (const [, owner] of branches.matchAll(/refs\/heads\/users\/(\S+)/g)) {
+    try {
+      found.set(owner!, await readCatalog(contentSource(), owner!));
+    } catch (e) {
+      console.error(`@${owner} sits out: ${(e as Error).message}`);
+    }
+  }
+  return found;
+}
+
 async function latestRef(owner: string, kind: 'bots' | 'races', id: string): Promise<string> {
   const cat = await readCatalog(contentSource(), owner);
   const e = cat[kind].find((x) => x.id === id);
@@ -205,7 +222,7 @@ async function seatRace(spec: string | undefined, fallback: string | undefined):
  * A seat is a bot and optionally its race after a colon:
  *   ./my-bot/index.ts[:race]     a bot on disk
  *   owner/id[@version][:race]    a published bot (latest version when none is given)
- *   id[:race]                    a house bot (cadet, captain, commander, vine-raid)
+ *   id[:race]                    a house bot (cadet, captain, commander)
  */
 async function resolveSeatSpec(spec: string, idx: number): Promise<BotMatchSeat> {
   const colon = spec.lastIndexOf(':');
@@ -308,9 +325,9 @@ async function cmdReplay(): Promise<number> {
     console.log(`  [${mm}:${ss}] ${m.text}`);
   }
   if (flag('verify')) {
-    const bots = await prepareNodeSeats(contentSource(), rep.players);
+    const bots = await Promise.all(castsOf(rep).map((seats) => prepareNodeSeats(contentSource(), seats)));
     const g = simulateReplay(rep, bots);
-    for (const d of Object.values(bots)) d.dispose();
+    disposeDrivers(bots);
     const h = g.hash();
     const ok = rep.meta?.stateHash === undefined || rep.meta.stateHash === h;
     console.log(`  re-simulated hash: 0x${(h >>> 0).toString(16).padStart(8, '0')} (${ok ? 'OK' : 'MISMATCH'})`);
@@ -405,9 +422,10 @@ switch (cmd) {
       usage();
       process.exit(1);
     }
-    const { playQueue } = await import('./daily.ts');
+    const { playMatches } = await import('./daily.ts');
     const repo = process.env.GITHUB_REPOSITORY ?? 'mister-teddy/slop-war';
-    writeFileSync(out, JSON.stringify(await playQueue(ledger, `https://raw.githubusercontent.com/${repo}/ledger`, (players) => prepareNodeSeats(contentSource(), players))));
+    const news = await playMatches(ledger, `https://raw.githubusercontent.com/${repo}/ledger`, await allCatalogs(), (seats) => prepareNodeSeats(contentSource(), seats));
+    writeFileSync(out, JSON.stringify(news));
     process.exit(0);
   }
   case 'digest': {
