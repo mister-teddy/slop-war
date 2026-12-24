@@ -1,5 +1,5 @@
 // The garden's bodies for the kit's `model`: big faces, leaves, petals, root feet and pots.
-import { add, gaze, mul, pens, shine, sub, TAU, unit, UP, type Fill, type V3, type View } from '@slopwar/api/kit';
+import { add, gaze, mul, pens, sub, TAU, unit, UP, type Fill, type V3, type View } from '@slopwar/api/kit';
 import { C, T } from './art.ts';
 
 type Hex = `#${string}`;
@@ -9,9 +9,6 @@ export interface Mood {
   /** Which way the face looks (default: ahead and a little up, cheated toward the camera). */
   n?: V3;
   part?: string;
-  iris?: Hex;
-  /** Shiny black beads instead of eyes with a white. */
-  bead?: boolean;
   /** Brows: above 0 angry, below 0 worried; 0 leaves them off. */
   brow?: number;
   /** Lids: 0 wide awake, 1 asleep (the eyes are two arcs). */
@@ -19,12 +16,11 @@ export interface Mood {
   /** Mouth width relative to the eyes (0 leaves it off), and its bend: above 0 smiles. */
   mouth?: number;
   smile?: number;
-  open?: boolean;
   cheeks?: boolean;
   /** Eyelids in this colour on the part `lids`, for `groove` to blink with. */
   skin?: Hex;
 }
-/** A cartoon face on the part painted at `host`: two big eyes `gap` apart around `front`, brows, cheeks and a mouth. */
+/** A cartoon face on the part painted at `host`: two shiny black beads for eyes `gap` apart around `front`, brows, cheeks and a mouth. */
 export function face(v: View, host: number, front: V3, r: number, gap: number, o: Mood = {}): void {
   const [at, n] = [o.n ? front : gaze(v, front), unit(o.n ?? gaze(v, [1, 0, 0.18]))];
   const part = o.part ?? 'head';
@@ -35,34 +31,24 @@ export function face(v: View, host: number, front: V3, r: number, gap: number, o
   for (const s of [1, -1]) {
     const m = unit(add(n, side(s * 0.42)));
     if (!see(m)) continue;
-    const c = put(s * gap, 0);
     if (o.lid === 1) {
       v.curve([put(s * (gap + r), r * 0.2), put(s * gap, -r * 0.7), put(s * (gap - r), r * 0.2)], v.ink, r * 0.3, { part, near: v.onto(host, m, 6) });
-    } else if (o.bead) {
+    } else {
       for (const z of [0.3, -0.3]) v.disc(put(s * gap, z * r), m, r * 0.78, C.black, { part, near: v.onto(host, m, 6) });
       v.disc(put(s * gap + r * 0.22, r * 0.46), m, r * 0.34, C.white, { part, near: v.onto(host, m, 8) });
       v.disc(put(s * gap - r * 0.24, -r * 0.5), m, r * 0.17, C.white, { part, near: v.onto(host, m, 8) });
-    } else {
-      v.disc(c, m, r, C.white, { part, near: v.onto(host, m, 5), stroke: v.ink, width: Math.max(0.018, r * 0.16) });
-      const look = add(c, add(mul(m, r * 0.1), side(-s * r * 0.16)));
-      v.disc(look, m, r * 0.62, o.iris ?? '#3c8f3a', { part, near: v.onto(host, m, 6) });
-      v.disc(look, m, r * 0.38, C.black, { part, near: v.onto(host, m, 7) });
-      v.disc(add(c, [0, 0, r * 0.3]), m, r * 0.2, C.white, { part, near: v.onto(host, m, 8) });
     }
     if (o.lid && o.lid < 1) v.curve([put(s * (gap + r * 1.05), r * (1 - o.lid)), put(s * gap, r * (1.5 - o.lid * 1.4)), put(s * (gap - r * 1.05), r * (1 - o.lid))], v.ink, r * 0.3, { part, near: v.onto(host, m, 9) });
     if (o.brow && v.sees(m) > 0.3) v.line(put(s * (gap - r * 0.8), r * (1.45 - o.brow * 0.55)), put(s * (gap + r * 0.95), r * (1.45 + o.brow * 0.45)), v.ink, r * 0.36, { part, near: v.onto(host, m, 10) });
     if (o.skin) {
-      v.disc(c, m, r * (o.bead ? 1.2 : 1.06), o.skin, { part: 'lids', near: v.onto(host, m, 11) });
+      v.disc(put(s * gap, 0), m, r * 1.2, o.skin, { part: 'lids', near: v.onto(host, m, 11) });
       v.curve([put(s * (gap + r * 0.95), 0), put(s * gap, -r * 0.45), put(s * (gap - r * 0.95), 0)], v.ink, r * 0.24, { part: 'lids', near: v.onto(host, m, 12) });
     }
     if (o.cheeks) v.disc(put(s * (gap + r * 0.9), -r * 1.25), m, r * 0.42, `${C.blush}c0`, { part, near: v.onto(host, m, 4) });
   }
   if (o.mouth && see(n)) {
-    const [w, b, z] = [o.mouth * gap, (o.smile ?? 0.5) * r, -r * 1.7];
-    if (o.open) {
-      v.face([put(-w, z + b * 0.5), put(-w * 0.4, z + b * 0.3), put(w * 0.4, z + b * 0.3), put(w, z + b * 0.5), put(w * 0.5, z - b * 1.3), put(-w * 0.5, z - b * 1.3)], C.mouth, { part, both: true, near: v.onto(host, n, 5), width: 0.03 });
-      v.disc(put(0, z - b * 0.8), n, w * 0.42, C.tongue, { part, near: v.onto(host, n, 6) });
-    } else v.curve([put(-w, z + b * 0.5), put(0, z - b), put(w, z + b * 0.5)], v.ink, r * 0.24, { part, near: v.onto(host, n, 6) });
+    const [w, b, z] = [o.mouth * gap, (o.smile ?? 0.7) * r, -r * 1.7];
+    v.curve([put(-w, z + b * 0.5), put(0, z - b), put(w, z + b * 0.5)], v.ink, r * 0.24, { part, near: v.onto(host, n, 6) });
   }
 }
 
@@ -98,20 +84,19 @@ export function stalk(v: View, top: V3, r: number, len: number, fill: Fill = T.l
   v.tube([[0, 0, 0.12], [top[0] - r * 0.9, top[1], top[2] * 0.55], top], [r * 1.3, r, r * 1.05], T.stem, { part: 'body', near: v.near([0, 0, top[2] * 0.5]) });
 }
 
-/** A flower for a head at `at`, facing `n`: `count` petals `len` long around a face `r` wide. Returns the face's paint order. */
-export function bloom(v: View, at: V3, n: V3, r: number, len: number, count: number, heart: Fill = T.honey): number {
+/** A flower for a head at `at`, facing `n`: two rings of `count` round petals, `len` long and `w` wide, around a heart `r` wide. Returns the face's paint order. */
+export function flower(v: View, at: V3, n: V3, r: number, count: number, fill: Fill, back: Fill, heart: Fill, len: number, w: number): number {
   const [m, host] = [unit(n), v.near(at) + 0.1];
   const [side, up]: [V3, V3] = [unit([-m[1], m[0], 0]), unit(sub([0, 0, 1], mul(m, m[2])))];
   const front = v.sees(m) > 0;
-  for (const back of [1, 0]) for (let i = 0; i < count; i++) {
-    const g = ((i + back * 0.5) / count) * TAU;
-    const u = add(mul(side, Math.cos(g)), mul(up, Math.sin(g)));
-    const l = len * (back ? 1 : 0.9);
-    v.blade(add(at, mul(u, r * 0.6)), add(at, add(mul(u, l), mul(m, 0.05))), len * 0.3, m, back ? 'team' : 'team-light', { part: 'head', at: 0.66, near: host + (front ? -0.01 - back * 0.01 : 0.01 + back * 0.01) + i * 1e-5 });
+  const ray = (g: number): V3 => add(mul(side, Math.cos(g)), mul(up, Math.sin(g)));
+  for (const b of [1, 0]) for (let i = 0; i < count; i++) {
+    const u = ray(((i + b * 0.5) / count) * TAU + 0.3);
+    const l = len * (b ? 1 : 0.94);
+    v.lathe(add(at, add(mul(u, r * 0.5), mul(m, b ? -0.05 : 0))), mul(u, l - r * 0.5), [[0, w * 0.4], [0.35, w * 0.8], [0.68, w], [0.9, w * 0.74], [1, w * 0.36]], b ? back : fill, { part: 'head', near: host + (front ? -0.02 - b * 0.01 : 0.02 + b * 0.01) + i * 1e-5, width: 0.026 });
   }
   if (front) v.mass([{ at, r }], heart, { part: 'head', near: host });
-  if (!front) v.mass([{ at: sub(at, mul(m, 0.1)), r: r * 0.62 }], T.moss, { part: 'head', near: host + 0.03 });
-  else shine(v, host + 1e-4, add(at, mul(m, 0.05)), r, 'head');
+  else v.mass([{ at: sub(at, mul(m, 0.12)), r: r * 0.7 }], T.moss, { part: 'head', near: host + 0.05 });
   return host + 1e-3;
 }
 
@@ -137,6 +122,15 @@ export function podHead(v: View, at: V3, k: number, skin: Fill, pea: Fill, mood:
   }
   v.disc(p(0.86, 0, -0.12), [1, 0, 0], 0.2 * k, C.mouth, { part: 'muzzle', near: flower + 2e-3, stroke: C.ink, width: 0.03 });
   return host;
+}
+
+/** `n` ribs down a round body (an onion, a pumpkin) painted at `host`: `line` lists [t, radius] from height `z` (t = 0) to `z + h` (t = 1). */
+export function ribs(v: View, host: number, z: number, h: number, line: readonly (readonly [number, number])[], n: number, ink: Hex, width: number, turn: number): void {
+  for (let i = 0; i < n; i++) {
+    const g = turn + (i / n) * TAU;
+    const [x, y] = [Math.cos(g), Math.sin(g)];
+    if (v.sees([x, y, 0.1]) > 0.08) v.curve(line.map(([t, r]): V3 => [x * r, y * r, z + h * t]), ink, width, { part: 'body', near: host + 1e-3 });
+  }
 }
 
 /** An arm from `a` through `b` to a mitten of a leaf at `c`. */

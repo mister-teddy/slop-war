@@ -235,7 +235,7 @@ function frostpodArt(v: View): Clips {
   }
   const host = v.mass([{ at: [0, 0.06, 1.0], r: [0.34, 0.32, 0.34] }], T.sky, { near: 4, part: 'body' });
   v.mass([{ at: [0, 0.02, 1.27], r: [0.3, 0.28, 0.13] }, { at: [0.1, 0.02, 1.4], r: [0.14, 0.14, 0.12] }], ['#ffffff', '#cfe9ff'], { near: host + 0.02, part: 'body' });
-  face(v, host + 0.03, [0, 0.36, 1.02], 0.1, 0.13, { part: 'body', n: [0, 1, 0.15], iris: '#3f7fe0', lid: 0.6, cheeks: true });
+  face(v, host + 0.03, [0, 0.36, 1.02], 0.1, 0.13, { part: 'body', n: [0, 1, 0.15], lid: 0.6, cheeks: true });
   const [x, y] = v.at([0, 0.4, 0.86]);
   v.paint(5, puffs(x, y + 0.02, 3, 'breath', 0.09).map((s) => ({ ...s, fill: '#ffffffb0' })));
   return { idle: [grow(v, 'body', 2.8, 3), sway('leaves', 3.2, 1.5), throb('light', 2.8, 1.1), ...steam(3, 2.6, [0.3, 0.12], 'breath')], attack: [v.dance('body', [0, 0, 0.3], 0.8, [{ t: 0 }, { t: 0.2, stretch: 1.14 }, { t: 0.34, stretch: 0.84 }, { t: 0.6, stretch: 1.04 }, { t: 0.8 }]), ...steam(3, 0.7, [0.6, 0.2], 'breath')] };
