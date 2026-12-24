@@ -3,6 +3,7 @@
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import { drawSprite } from '@slopwar/render';
 import { h } from '../app/ui.ts';
+import { fitRadius } from '../render/sprites.ts';
 import { stageTeam } from './team-picker.ts';
 
 /** The stylesheet's --ink. */
@@ -52,5 +53,6 @@ export function picture(cls: string, paint: Paint): HTMLCanvasElement {
 /** A unit or building at ease, in the previews' team colour. */
 export const defPicture = (cls: string, { sprite, kind }: EntityDef): HTMLCanvasElement =>
   picture(cls, (c, w, ht, time) => {
-    if (sprite) drawSprite(c, sprite, { x: w / 2, y: ht / 2, radius: Math.min(w, ht) / 3.5, team: stageTeam(), anim: 'idle', time, facing: kind === 'building' || sprite.view === '3/4' ? undefined : (time * 0.55) % (Math.PI * 2) });
+    const px = Math.min(w, ht);
+    if (sprite) drawSprite(c, sprite, { x: w / 2, y: ht / 2, radius: Math.min(px / 3.5, fitRadius(sprite, px)), team: stageTeam(), anim: 'idle', time, facing: kind === 'building' || sprite.view === '3/4' ? undefined : (time * 0.55) % (Math.PI * 2) });
   });
