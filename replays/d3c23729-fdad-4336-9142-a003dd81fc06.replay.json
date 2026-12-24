@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:53:11.444Z",
+  "map": "red-idol-pass",
+  "seed": 1907445453,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Medium",
+      "race": "polar",
+      "raceRef": "mister-teddy/polar@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/captain@8"
+    }
+  ],
+  "log": [],
+  "ticks": 10611,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "d3c23729-fdad-4336-9142-a003dd81fc06",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Medium",
+        "race": "polar",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3637815425,
+    "turningPointTick": 9531,
+    "summary": "Medium won in 8:50. Turning point at 8:15: Crimson Tide lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2084,
+      "time": 104,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 4304,
+      "y": 1136
+    },
+    {
+      "tick": 2091,
+      "time": 104,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 4080,
+      "y": 1104
+    },
+    {
+      "tick": 4180,
+      "time": 209,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Great Hearth)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 5476,
+      "time": 273,
+      "kind": "tech",
+      "player": 1,
+      "text": "Medium teched to Sled Works",
+      "x": 240,
+      "y": 1040
+    },
+    {
+      "tick": 5621,
+      "time": 281,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 4304,
+      "y": 1584
+    },
+    {
+      "tick": 5837,
+      "time": 291,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 4128,
+      "y": 1632
+    },
+    {
+      "tick": 6997,
+      "time": 349,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~340 value",
+      "x": 1273.5307964811932,
+      "y": 1303.1571851998158
+    },
+    {
+      "tick": 8371,
+      "time": 418,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~385 value",
+      "x": 3485.7270928878847,
+      "y": 1431.7481463160548
+    },
+    {
+      "tick": 8605,
+      "time": 430,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 4272,
+      "y": 976
+    },
+    {
+      "tick": 9071,
+      "time": 453,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~565 value",
+      "x": 4160,
+      "y": 1504
+    },
+    {
+      "tick": 9420,
+      "time": 471,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Aurora Court)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 9522,
+      "time": 476,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Hearth Hall)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 9771,
+      "time": 488,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~1030 value",
+      "x": 4627.821340736768,
+      "y": 1278.0243299007825
+    },
+    {
+      "tick": 9906,
+      "time": 495,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 10482,
+      "time": 524,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~530 value",
+      "x": 4272,
+      "y": 976
+    },
+    {
+      "tick": 10542,
+      "time": 527,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Hearth Hall)",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 10611,
+      "time": 530,
+      "kind": "gg",
+      "player": 0,
+      "text": "Crimson Tide was defeated"
+    }
+  ]
+}

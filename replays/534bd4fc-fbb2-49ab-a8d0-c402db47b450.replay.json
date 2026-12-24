@@ -1,0 +1,132 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:46:00.301Z",
+  "map": "skyreef-drift",
+  "seed": 1593966402,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2"
+    }
+  ],
+  "log": [],
+  "ticks": 18791,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "534bd4fc-fbb2-49ab-a8d0-c402db47b450",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3461434022,
+    "turningPointTick": 18546,
+    "summary": "Crimson Tide won in 15:39. Turning point at 15:39: Timber Blitz lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 2048,
+      "time": 102,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 3984,
+      "y": 1904
+    },
+    {
+      "tick": 2058,
+      "time": 102,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 3856,
+      "y": 1616
+    },
+    {
+      "tick": 6264,
+      "time": 313,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 3808,
+      "y": 1760
+    },
+    {
+      "tick": 8138,
+      "time": 406,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 3696,
+      "y": 1904
+    },
+    {
+      "tick": 12252,
+      "time": 612,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 3696,
+      "y": 1616
+    },
+    {
+      "tick": 18434,
+      "time": 921,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Black Hole",
+      "x": 4784,
+      "y": 1840
+    },
+    {
+      "tick": 18786,
+      "time": 939,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz lost a Lodge",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 18791,
+      "time": 939,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

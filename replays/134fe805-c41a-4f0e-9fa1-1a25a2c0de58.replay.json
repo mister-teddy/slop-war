@@ -1,0 +1,114 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:59:17.903Z",
+  "map": "frozen-ferry",
+  "seed": 1632070142,
+  "players": [
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "134fe805-c41a-4f0e-9fa1-1a25a2c0de58",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 1462,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3653112474,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 22612,
+      "time": 1130,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3728,
+      "y": 1520
+    },
+    {
+      "tick": 22633,
+      "time": 1131,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 4176,
+      "y": 1520
+    },
+    {
+      "tick": 22673,
+      "time": 1133,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 4240,
+      "y": 1264
+    },
+    {
+      "tick": 22896,
+      "time": 1144,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 23816,
+      "time": 1190,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Deep Hive)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 23821,
+      "time": 1191,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 208,
+      "y": 1488
+    }
+  ]
+}

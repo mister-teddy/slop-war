@@ -1,0 +1,204 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:46:36.971Z",
+  "map": "frostline",
+  "seed": 667029773,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Easy",
+      "race": "monsters",
+      "raceRef": "mister-teddy/monsters@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 12321,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "e8a81cd1-9221-4d9d-95b4-ac39180e1773",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 3,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "monsters",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2952380662,
+    "turningPointTick": 11591,
+    "summary": "Easy won in 10:16. Turning point at 10:04: Crimson Tide lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2072,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 720,
+      "y": 1296
+    },
+    {
+      "tick": 2078,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 720,
+      "y": 1136
+    },
+    {
+      "tick": 3442,
+      "time": 172,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Beached Hull)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4620,
+      "time": 231,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Broken Quarter)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 4963,
+      "time": 248,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 496,
+      "y": 1520
+    },
+    {
+      "tick": 5652,
+      "time": 282,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Demolition Site",
+      "x": 2768,
+      "y": 1552
+    },
+    {
+      "tick": 6226,
+      "time": 311,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 832,
+      "y": 1440
+    },
+    {
+      "tick": 6379,
+      "time": 318,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~428 value",
+      "x": 2077.877744425801,
+      "y": 599.9834276155021
+    },
+    {
+      "tick": 7867,
+      "time": 393,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 880,
+      "y": 1136
+    },
+    {
+      "tick": 8473,
+      "time": 423,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~558 value",
+      "x": 2025.9,
+      "y": 1222.8728642164526
+    },
+    {
+      "tick": 9390,
+      "time": 469,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Beached Hull)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 10431,
+      "time": 521,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~485 value",
+      "x": 923.1795102955979,
+      "y": 1899.827277900463
+    },
+    {
+      "tick": 11131,
+      "time": 556,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~575 value",
+      "x": 760.2289723921523,
+      "y": 1365.5519966359032
+    },
+    {
+      "tick": 11831,
+      "time": 591,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~2123 value",
+      "x": 308.21679389096545,
+      "y": 1220.7207169446888
+    },
+    {
+      "tick": 12098,
+      "time": 604,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 12321,
+      "time": 616,
+      "kind": "gg",
+      "player": 0,
+      "text": "Crimson Tide was defeated"
+    }
+  ]
+}

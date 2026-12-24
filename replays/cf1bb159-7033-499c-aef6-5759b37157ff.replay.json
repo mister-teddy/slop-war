@@ -1,0 +1,303 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:47:27.419Z",
+  "map": "red-canyon",
+  "seed": 1611465712,
+  "players": [
+    {
+      "name": "Hard",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@8"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 13421,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "cf1bb159-7033-499c-aef6-5759b37157ff",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Hard",
+        "race": "birds",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1306275833,
+    "turningPointTick": 12888,
+    "summary": "Hard won in 11:11. Turning point at 9:58: Reef Surge lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1688,
+      "time": 84,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 720,
+      "y": 1072
+    },
+    {
+      "tick": 2487,
+      "time": 124,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 720,
+      "y": 1232
+    },
+    {
+      "tick": 3982,
+      "time": 199,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 4018,
+      "time": 200,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Cannon Store",
+      "x": 4896,
+      "y": 1312
+    },
+    {
+      "tick": 4764,
+      "time": 238,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Two-Ring Tent)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 4870,
+      "time": 243,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 5329,
+      "time": 266,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Hall of Mirrors",
+      "x": 5040,
+      "y": 912
+    },
+    {
+      "tick": 5809,
+      "time": 290,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Trapeze Rig",
+      "x": 4752,
+      "y": 1200
+    },
+    {
+      "tick": 5841,
+      "time": 292,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 496,
+      "y": 912
+    },
+    {
+      "tick": 7414,
+      "time": 370,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 7882,
+      "time": 394,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 880,
+      "y": 1072
+    },
+    {
+      "tick": 8714,
+      "time": 435,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 8910,
+      "time": 445,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 4208,
+      "y": 912
+    },
+    {
+      "tick": 9433,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~345 value",
+      "x": 4000,
+      "y": 1824
+    },
+    {
+      "tick": 10133,
+      "time": 506,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Hard lost ~500 value",
+      "x": 4375.620958130105,
+      "y": 838.0979976496321
+    },
+    {
+      "tick": 10260,
+      "time": 513,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Three-Ring Tent)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 10408,
+      "time": 520,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 640,
+      "y": 1504
+    },
+    {
+      "tick": 11014,
+      "time": 550,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~605 value",
+      "x": 2349.9256491266947,
+      "y": 1254.808570201532
+    },
+    {
+      "tick": 11228,
+      "time": 561,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Parade Ring",
+      "x": 4272,
+      "y": 1744
+    },
+    {
+      "tick": 11728,
+      "time": 586,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~343 value",
+      "x": 1347.0943778098879,
+      "y": 1606.6642688106078
+    },
+    {
+      "tick": 11832,
+      "time": 591,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 656,
+      "y": 784
+    },
+    {
+      "tick": 11966,
+      "time": 598,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 12428,
+      "time": 621,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~965 value",
+      "x": 864,
+      "y": 1216
+    },
+    {
+      "tick": 13002,
+      "time": 650,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 13016,
+      "time": 650,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 13128,
+      "time": 656,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Reef Surge lost ~1025 value",
+      "x": 973.8915138053602,
+      "y": 997.6332716540879
+    },
+    {
+      "tick": 13421,
+      "time": 671,
+      "kind": "gg",
+      "player": 1,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

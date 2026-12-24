@@ -1,0 +1,150 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:35:21.756Z",
+  "map": "red-canyon",
+  "seed": 1988182424,
+  "players": [
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 14691,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "cf1cb192-cd90-40af-a867-c654168643aa",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2916,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 111757758,
+    "turningPointTick": 14235,
+    "summary": "Viper Brood won in 12:14. Turning point at 11:58: Ember Swarm lost a Deep Hive."
+  },
+  "milestones": [
+    {
+      "tick": 4747,
+      "time": 237,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 560,
+      "y": 848
+    },
+    {
+      "tick": 4836,
+      "time": 241,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 560,
+      "y": 1520
+    },
+    {
+      "tick": 4952,
+      "time": 247,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 784,
+      "y": 976
+    },
+    {
+      "tick": 6300,
+      "time": 315,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 7283,
+      "time": 364,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 5456,
+      "y": 912
+    },
+    {
+      "tick": 8270,
+      "time": 413,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~363 value",
+      "x": 4860.654895751093,
+      "y": 1426.7074349698717
+    },
+    {
+      "tick": 14374,
+      "time": 718,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 14475,
+      "time": 723,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 14545,
+      "time": 727,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~490 value",
+      "x": 5399.432933763913,
+      "y": 1176.0000001788594
+    },
+    {
+      "tick": 14691,
+      "time": 734,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

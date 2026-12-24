@@ -1,0 +1,258 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:25:51.801Z",
+  "map": "tallwood",
+  "seed": 1050296177,
+  "players": [
+    {
+      "name": "Medium",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@8"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13141,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "37d98bc0-ef2d-47e4-9347-72104ee7cb1e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Medium",
+        "race": "birds",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 5,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2395253802,
+    "turningPointTick": 10295,
+    "summary": "Medium won in 10:57. Turning point at 9:54: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 4061,
+      "time": 203,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Cannon Store",
+      "x": 3232,
+      "y": 1024
+    },
+    {
+      "tick": 4122,
+      "time": 206,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Ring Tent)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 4532,
+      "time": 226,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 752,
+      "y": 1072
+    },
+    {
+      "tick": 4612,
+      "time": 230,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 688,
+      "y": 560
+    },
+    {
+      "tick": 4710,
+      "time": 235,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 304,
+      "y": 1328
+    },
+    {
+      "tick": 4800,
+      "time": 240,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Two-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 5364,
+      "time": 268,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Hall of Mirrors",
+      "x": 3376,
+      "y": 624
+    },
+    {
+      "tick": 5852,
+      "time": 292,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Trapeze Rig",
+      "x": 3088,
+      "y": 912
+    },
+    {
+      "tick": 7365,
+      "time": 368,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Ring Tent)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 8240,
+      "time": 412,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Three-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 9232,
+      "time": 461,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Parade Ring",
+      "x": 3152,
+      "y": 2288
+    },
+    {
+      "tick": 9835,
+      "time": 491,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~363 value",
+      "x": 1693.4477237051913,
+      "y": 1508.1628104797232
+    },
+    {
+      "tick": 10535,
+      "time": 526,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~1450 value",
+      "x": 2902.3807561042295,
+      "y": 2099.3726267632874
+    },
+    {
+      "tick": 11235,
+      "time": 561,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~580 value",
+      "x": 681.4960849509117,
+      "y": 976.9497571154184
+    },
+    {
+      "tick": 11896,
+      "time": 594,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 752,
+      "y": 1072
+    },
+    {
+      "tick": 11935,
+      "time": 596,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~763 value",
+      "x": 448.72283956040417,
+      "y": 966.3
+    },
+    {
+      "tick": 12497,
+      "time": 624,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Ring Tent)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 12529,
+      "time": 626,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 12635,
+      "time": 631,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~520 value",
+      "x": 464,
+      "y": 1104
+    },
+    {
+      "tick": 12899,
+      "time": 644,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 688,
+      "y": 560
+    },
+    {
+      "tick": 13104,
+      "time": 655,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 304,
+      "y": 1328
+    },
+    {
+      "tick": 13141,
+      "time": 657,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:49:50.734Z",
+  "map": "frostline",
+  "seed": 1523938623,
+  "players": [
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@6"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 17291,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e1c1539d-690b-439c-8798-45d3cff0739e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 6800,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1716499625,
+    "turningPointTick": 14974,
+    "summary": "Mass Disruptor won in 14:24. Turning point at 12:40: Moss Vanguard lost a Royal Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2048,
+      "time": 102,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 2864,
+      "y": 1456
+    },
+    {
+      "tick": 3229,
+      "time": 161,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 2992,
+      "y": 1168
+    },
+    {
+      "tick": 3860,
+      "time": 193,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4270,
+      "time": 213,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4742,
+      "time": 237,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 5195,
+      "time": 259,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 2704,
+      "y": 1040
+    },
+    {
+      "tick": 6139,
+      "time": 306,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 2864,
+      "y": 1008
+    },
+    {
+      "tick": 6700,
+      "time": 335,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 2928,
+      "y": 1648
+    },
+    {
+      "tick": 8258,
+      "time": 412,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 2672,
+      "y": 1584
+    },
+    {
+      "tick": 8856,
+      "time": 442,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 9494,
+      "time": 474,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9674,
+      "time": 483,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 15214,
+      "time": 760,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 16359,
+      "time": 817,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 17287,
+      "time": 864,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 17291,
+      "time": 864,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

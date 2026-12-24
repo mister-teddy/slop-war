@@ -1,0 +1,195 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:36:49.939Z",
+  "map": "frostline",
+  "seed": 835988754,
+  "players": [
+    {
+      "name": "Ember Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@6"
+    },
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "fern-viper/viper-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13681,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "3f1c5945-e65c-488a-9144-541b898bc956",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Raid",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@6",
+        "botHash": "27decb243fe1cb88",
+        "faults": 0,
+        "rejectedCommands": 169,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2983808114,
+    "turningPointTick": 10392,
+    "summary": "Viper Brood won in 11:24. Turning point at 8:07: Ember Raid lost a Open Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4510,
+      "time": 225,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4568,
+      "time": 228,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 560,
+      "y": 912
+    },
+    {
+      "tick": 4592,
+      "time": 229,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 4658,
+      "time": 232,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 560,
+      "y": 1584
+    },
+    {
+      "tick": 5033,
+      "time": 251,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 784,
+      "y": 1040
+    },
+    {
+      "tick": 8332,
+      "time": 416,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~390 value",
+      "x": 3205.2499027747062,
+      "y": 613.4872876209346
+    },
+    {
+      "tick": 8994,
+      "time": 449,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 9032,
+      "time": 451,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~525 value",
+      "x": 3180.4319913661266,
+      "y": 1146.7907000859593
+    },
+    {
+      "tick": 9759,
+      "time": 487,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Open Tulip",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 9768,
+      "time": 488,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~500 value",
+      "x": 3291.442217432483,
+      "y": 1245.2126581887846
+    },
+    {
+      "tick": 10632,
+      "time": 531,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Great Tulip",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 10756,
+      "time": 537,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~500 value",
+      "x": 2344,
+      "y": 104
+    },
+    {
+      "tick": 12467,
+      "time": 623,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~435 value",
+      "x": 1468.5104788437052,
+      "y": 152.14469379609727
+    },
+    {
+      "tick": 13674,
+      "time": 683,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Great Tulip",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 13681,
+      "time": 684,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Raid was defeated"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:58:58.627Z",
+  "map": "frostline",
+  "seed": 1551863331,
+  "players": [
+    {
+      "name": "Shaman Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 13981,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "724a0310-2f79-4bd3-8dcb-c7809b5bb03a",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Shaman Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 2977,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1515389622,
+    "turningPointTick": 11570,
+    "summary": "Shaman Iron Kodiak won in 11:39. Turning point at 8:37: Moss Vanguard lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1614,
+      "time": 80,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Den",
+      "x": 2864,
+      "y": 1200
+    },
+    {
+      "tick": 3049,
+      "time": 152,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Armory",
+      "x": 2864,
+      "y": 1360
+    },
+    {
+      "tick": 3722,
+      "time": 186,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 3860,
+      "time": 193,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4726,
+      "time": 236,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 4749,
+      "time": 237,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Observatory",
+      "x": 2800,
+      "y": 1520
+    },
+    {
+      "tick": 5562,
+      "time": 278,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Foundry",
+      "x": 2928,
+      "y": 1008
+    },
+    {
+      "tick": 8222,
+      "time": 411,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 8920,
+      "time": 446,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 9614,
+      "time": 480,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 10357,
+      "time": 517,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 10410,
+      "time": 520,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~450 value",
+      "x": 2327.5903643279585,
+      "y": 2358.923593943352
+    },
+    {
+      "tick": 11110,
+      "time": 555,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~410 value",
+      "x": 1641.9,
+      "y": 1941.05482704281
+    },
+    {
+      "tick": 11587,
+      "time": 579,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 11810,
+      "time": 590,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~1453 value",
+      "x": 922.2745474945198,
+      "y": 1964.2373882203565
+    },
+    {
+      "tick": 13363,
+      "time": 668,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 13471,
+      "time": 673,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~728 value",
+      "x": 795.4519443336499,
+      "y": 1294.779955865037
+    },
+    {
+      "tick": 13975,
+      "time": 698,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 13981,
+      "time": 699,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

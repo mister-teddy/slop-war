@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:37:24.303Z",
+  "map": "frozen-ferry",
+  "seed": 1711820633,
+  "players": [
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1"
+    },
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@6"
+    }
+  ],
+  "log": [],
+  "ticks": 12991,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "97310170-b789-4ac6-b320-78cfeff71ba8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3970960475,
+    "turningPointTick": 10844,
+    "summary": "Mass Disruptor won in 10:49. Turning point at 8:26: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2047,
+      "time": 102,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 752,
+      "y": 1456
+    },
+    {
+      "tick": 3226,
+      "time": 161,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 592,
+      "y": 1712
+    },
+    {
+      "tick": 4314,
+      "time": 215,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 5237,
+      "time": 261,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 752,
+      "y": 1776
+    },
+    {
+      "tick": 6091,
+      "time": 304,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 880,
+      "y": 1616
+    },
+    {
+      "tick": 6702,
+      "time": 335,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 656,
+      "y": 1136
+    },
+    {
+      "tick": 8084,
+      "time": 404,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 176,
+      "y": 2064
+    },
+    {
+      "tick": 9154,
+      "time": 457,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 10139,
+      "time": 506,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3664,
+      "y": 1872
+    },
+    {
+      "tick": 10330,
+      "time": 516,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3728,
+      "y": 1680
+    },
+    {
+      "tick": 10554,
+      "time": 527,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3728,
+      "y": 1680
+    },
+    {
+      "tick": 10750,
+      "time": 537,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3728,
+      "y": 1680
+    },
+    {
+      "tick": 10994,
+      "time": 549,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3568,
+      "y": 1360
+    },
+    {
+      "tick": 11018,
+      "time": 550,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 11084,
+      "time": 554,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 11235,
+      "time": 561,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3696,
+      "y": 1136
+    },
+    {
+      "tick": 11980,
+      "time": 599,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 12402,
+      "time": 620,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3696,
+      "y": 1136
+    },
+    {
+      "tick": 12938,
+      "time": 646,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 12988,
+      "time": 649,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3920,
+      "y": 976
+    },
+    {
+      "tick": 12991,
+      "time": 649,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

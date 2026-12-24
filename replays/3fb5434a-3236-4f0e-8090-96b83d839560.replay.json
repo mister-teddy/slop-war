@@ -1,0 +1,141 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:30:43.195Z",
+  "map": "red-idol-pass",
+  "seed": 1271112767,
+  "players": [
+    {
+      "name": "Easy",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/cadet@8"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10971,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "3fb5434a-3236-4f0e-8090-96b83d839560",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Easy",
+        "race": "birds",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1079572216,
+    "turningPointTick": 10608,
+    "summary": "Easy won in 9:08. Turning point at 9:02: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2651,
+      "time": 132,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Cannon Store",
+      "x": 736,
+      "y": 1312
+    },
+    {
+      "tick": 3980,
+      "time": 199,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 5036,
+      "time": 251,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Hall of Mirrors",
+      "x": 752,
+      "y": 1648
+    },
+    {
+      "tick": 5503,
+      "time": 275,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Trapeze Rig",
+      "x": 752,
+      "y": 1168
+    },
+    {
+      "tick": 8982,
+      "time": 449,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 10142,
+      "time": 507,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 2000,
+      "y": 368
+    },
+    {
+      "tick": 10718,
+      "time": 535,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~490 value",
+      "x": 4482.651980641278,
+      "y": 1533.9281541318728
+    },
+    {
+      "tick": 10848,
+      "time": 542,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 10971,
+      "time": 548,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:26:55.449Z",
+  "map": "skyreef-drift",
+  "seed": 1004234641,
+  "players": [
+    {
+      "name": "Hard",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@8"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "03a97837-844a-4024-bf53-45dec2a00274",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Hard",
+        "race": "mecha",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1004597159,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1825,
+      "time": 91,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 4016,
+      "y": 2000
+    },
+    {
+      "tick": 3438,
+      "time": 171,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 3499,
+      "time": 174,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 3824,
+      "y": 1584
+    },
+    {
+      "tick": 3582,
+      "time": 179,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Mouse Hole)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 3808,
+      "time": 190,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 4144,
+      "y": 1968
+    },
+    {
+      "tick": 4660,
+      "time": 233,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Machine Hall)",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 6782,
+      "time": 339,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 7174,
+      "time": 358,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Mouse Hole)",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 7372,
+      "time": 368,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Mission Control)",
+      "x": 560,
+      "y": 1712
+    }
+  ]
+}

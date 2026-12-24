@@ -1,0 +1,159 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:31:38.499Z",
+  "map": "frozen-ferry",
+  "seed": 1943694442,
+  "players": [
+    {
+      "name": "Hard",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@8"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 13961,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "ebb4085d-584b-41ae-bdb6-ac6bf5561389",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Hard",
+        "race": "bugs",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 3,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 932596630,
+    "turningPointTick": 13500,
+    "summary": "Hard won in 11:38. Turning point at 11:27: Ember Swarm lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 3820,
+      "time": 191,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Deep Hive)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 4129,
+      "time": 206,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Bile Nest",
+      "x": 3808,
+      "y": 1408
+    },
+    {
+      "tick": 4416,
+      "time": 220,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Drone Chamber",
+      "x": 3792,
+      "y": 1232
+    },
+    {
+      "tick": 5720,
+      "time": 286,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Sinkhole",
+      "x": 3888,
+      "y": 1840
+    },
+    {
+      "tick": 9028,
+      "time": 451,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Hive Heart)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 9820,
+      "time": 491,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Elder Hive)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 11285,
+      "time": 564,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Hive Heart)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 12419,
+      "time": 620,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Hive Heart)",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 13740,
+      "time": 687,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 13780,
+      "time": 689,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~485 value",
+      "x": 421.09185209459855,
+      "y": 1555.608047042622
+    },
+    {
+      "tick": 13961,
+      "time": 698,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

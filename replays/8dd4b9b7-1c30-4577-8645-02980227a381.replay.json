@@ -1,0 +1,96 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:46:19.744Z",
+  "map": "red-canyon",
+  "seed": 779842074,
+  "players": [
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 23801,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "8dd4b9b7-1c30-4577-8645-02980227a381",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 3612,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2196603387,
+    "turningPointTick": 23556,
+    "summary": "Ember Swarm won in 19:50. Turning point at 19:49: Forge Pack lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 6324,
+      "time": 316,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 7352,
+      "time": 367,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 4944,
+      "y": 1296
+    },
+    {
+      "tick": 23796,
+      "time": 1189,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack lost a Lodge",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 23801,
+      "time": 1190,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

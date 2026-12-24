@@ -1,0 +1,159 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:44:33.287Z",
+  "map": "lantern-hollow",
+  "seed": 728805849,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10861,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e1f6544a-9fbe-4a71-aed2-69d74484a3c2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2612,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2286866977,
+    "turningPointTick": 10455,
+    "summary": "Crimson Tide won in 9:03. Turning point at 8:48: Ember Swarm lost a Deep Hive."
+  },
+  "milestones": [
+    {
+      "tick": 2230,
+      "time": 111,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 784,
+      "y": 432
+    },
+    {
+      "tick": 2316,
+      "time": 115,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 784,
+      "y": 592
+    },
+    {
+      "tick": 5704,
+      "time": 285,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 592,
+      "y": 816
+    },
+    {
+      "tick": 5968,
+      "time": 298,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 6962,
+      "time": 348,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 3184,
+      "y": 3440
+    },
+    {
+      "tick": 7028,
+      "time": 351,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 736,
+      "y": 288
+    },
+    {
+      "tick": 9574,
+      "time": 478,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 144,
+      "y": 752
+    },
+    {
+      "tick": 9851,
+      "time": 492,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~423 value",
+      "x": 2908.4790611820335,
+      "y": 2877.64691842265
+    },
+    {
+      "tick": 10576,
+      "time": 528,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 10695,
+      "time": 534,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 10861,
+      "time": 543,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

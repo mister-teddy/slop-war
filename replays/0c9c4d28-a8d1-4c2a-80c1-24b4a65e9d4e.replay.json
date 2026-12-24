@@ -1,0 +1,105 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:30:17.408Z",
+  "map": "frozen-ferry",
+  "seed": 1501318356,
+  "players": [
+    {
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@9"
+    },
+    {
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2"
+    }
+  ],
+  "log": [],
+  "ticks": 11541,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "0c9c4d28-a8d1-4c2a-80c1-24b4a65e9d4e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@9",
+        "botHash": "26ca925913f3db16",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 988572601,
+    "turningPointTick": 10540,
+    "summary": "Vine Raid won in 9:37. Turning point at 8:59: Vine Raid lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4530,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 8786,
+      "time": 439,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 10780,
+      "time": 539,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 11533,
+      "time": 576,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz lost a Lodge",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 11541,
+      "time": 577,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

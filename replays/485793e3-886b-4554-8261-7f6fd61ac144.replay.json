@@ -1,0 +1,240 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:33:26.642Z",
+  "map": "frostline",
+  "seed": 1998596771,
+  "players": [
+    {
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@9"
+    },
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@3"
+    }
+  ],
+  "log": [],
+  "ticks": 16071,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "485793e3-886b-4554-8261-7f6fd61ac144",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@9",
+        "botHash": "26ca925913f3db16",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 212,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2028215517,
+    "turningPointTick": 15210,
+    "summary": "Vine Raid won in 13:23. Turning point at 11:02: Sky Talon lost a Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 3936,
+      "time": 196,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 4526,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 4856,
+      "time": 242,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 2736,
+      "y": 1072
+    },
+    {
+      "tick": 4904,
+      "time": 245,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 3024,
+      "y": 1520
+    },
+    {
+      "tick": 5106,
+      "time": 255,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 7118,
+      "time": 355,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~348 value",
+      "x": 891.6933415187833,
+      "y": 1643.6262356629154
+    },
+    {
+      "tick": 8380,
+      "time": 419,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~305 value",
+      "x": 862.3728370847664,
+      "y": 1644.7510790838257
+    },
+    {
+      "tick": 9438,
+      "time": 471,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~350 value",
+      "x": 1240,
+      "y": 2456
+    },
+    {
+      "tick": 9646,
+      "time": 482,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 10568,
+      "time": 528,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 11535,
+      "time": 576,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 3056,
+      "y": 1712
+    },
+    {
+      "tick": 11739,
+      "time": 586,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~368 value",
+      "x": 1848.1793566041702,
+      "y": 1768.6203390149667
+    },
+    {
+      "tick": 12439,
+      "time": 621,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~693 value",
+      "x": 1818.532482734412,
+      "y": 1938.4683526726185
+    },
+    {
+      "tick": 13139,
+      "time": 656,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~615 value",
+      "x": 2011.8583690102585,
+      "y": 2092.9550167438897
+    },
+    {
+      "tick": 13256,
+      "time": 662,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 14009,
+      "time": 700,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~255 value",
+      "x": 2307.1917268595066,
+      "y": 1316.0683349893513
+    },
+    {
+      "tick": 14770,
+      "time": 738,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~540 value",
+      "x": 2736,
+      "y": 1072
+    },
+    {
+      "tick": 15450,
+      "time": 772,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 15470,
+      "time": 773,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~885 value",
+      "x": 2973.319216824684,
+      "y": 1186.2857590014573
+    },
+    {
+      "tick": 16071,
+      "time": 803,
+      "kind": "gg",
+      "player": 1,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:35:33.414Z",
+  "map": "salt-pan",
+  "seed": 1153561241,
+  "players": [
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 11151,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "a2244542-57a4-45cd-a41c-38d751277df9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 3878,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1686414342,
+    "turningPointTick": 10902,
+    "summary": "Moss Vanguard won in 9:17. Turning point at 9:17: Forge Pack lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 3912,
+      "time": 195,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 5062,
+      "time": 253,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1904,
+      "y": 880
+    },
+    {
+      "tick": 8884,
+      "time": 444,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 10418,
+      "time": 520,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 10976,
+      "time": 548,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Forge Pack lost ~500 value",
+      "x": 360.385353724902,
+      "y": 279.1187022347421
+    },
+    {
+      "tick": 11142,
+      "time": 557,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack lost a Lodge",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 11151,
+      "time": 557,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

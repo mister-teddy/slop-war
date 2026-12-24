@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:50:44.621Z",
+  "map": "red-canyon",
+  "seed": 1813002766,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Shaman Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    }
+  ],
+  "log": [],
+  "ticks": 15431,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "ebc329db-1952-4011-9e7f-e144658a418f",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Shaman Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1666684364,
+    "turningPointTick": 14366,
+    "summary": "Shaman Iron Kodiak won in 12:51. Turning point at 12:06: Crimson Tide lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1608,
+      "time": 80,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman Iron Kodiak teched to Den",
+      "x": 592,
+      "y": 1040
+    },
+    {
+      "tick": 2032,
+      "time": 101,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 5072,
+      "y": 944
+    },
+    {
+      "tick": 2065,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 4816,
+      "y": 1200
+    },
+    {
+      "tick": 3048,
+      "time": 152,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman Iron Kodiak teched to Armory",
+      "x": 752,
+      "y": 1008
+    },
+    {
+      "tick": 3706,
+      "time": 185,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 4010,
+      "time": 200,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman Iron Kodiak teched to Foundry",
+      "x": 528,
+      "y": 848
+    },
+    {
+      "tick": 5899,
+      "time": 294,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 4784,
+      "y": 1360
+    },
+    {
+      "tick": 5918,
+      "time": 295,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 5088,
+      "y": 1472
+    },
+    {
+      "tick": 5956,
+      "time": 297,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman Iron Kodiak teched to Observatory",
+      "x": 496,
+      "y": 1456
+    },
+    {
+      "tick": 6585,
+      "time": 329,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman Iron Kodiak lost ~550 value",
+      "x": 1489.8442939863098,
+      "y": 1980.8454903041998
+    },
+    {
+      "tick": 7475,
+      "time": 373,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman Iron Kodiak lost ~530 value",
+      "x": 1692.0149903868285,
+      "y": 1971.808819173553
+    },
+    {
+      "tick": 7734,
+      "time": 386,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 8175,
+      "time": 408,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~428 value",
+      "x": 2930.1663591499755,
+      "y": 1110.1
+    },
+    {
+      "tick": 8992,
+      "time": 449,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman Iron Kodiak lost ~438 value",
+      "x": 3592.5868703982933,
+      "y": 1450.9280910267828
+    },
+    {
+      "tick": 11306,
+      "time": 565,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~600 value",
+      "x": 3517.1780378780077,
+      "y": 1390.981006704874
+    },
+    {
+      "tick": 11502,
+      "time": 575,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 12877,
+      "time": 643,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~568 value",
+      "x": 4068.9680886997266,
+      "y": 1723.9983027482742
+    },
+    {
+      "tick": 13906,
+      "time": 695,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~528 value",
+      "x": 4734.118821412857,
+      "y": 1448.5713659183511
+    },
+    {
+      "tick": 14523,
+      "time": 726,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 14606,
+      "time": 730,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~1855 value",
+      "x": 5296,
+      "y": 1003
+    },
+    {
+      "tick": 15431,
+      "time": 771,
+      "kind": "gg",
+      "player": 0,
+      "text": "Crimson Tide was defeated"
+    }
+  ]
+}

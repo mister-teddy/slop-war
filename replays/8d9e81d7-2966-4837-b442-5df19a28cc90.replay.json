@@ -1,0 +1,312 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:34:53.958Z",
+  "map": "red-canyon",
+  "seed": 1714269067,
+  "players": [
+    {
+      "name": "Shaman Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 19251,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "8d9e81d7-2966-4837-b442-5df19a28cc90",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Shaman Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 11,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 997412063,
+    "turningPointTick": 14152,
+    "summary": "Shaman Iron Kodiak won in 16:02. Turning point at 10:06: Mass Storm lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1622,
+      "time": 81,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Den",
+      "x": 592,
+      "y": 1040
+    },
+    {
+      "tick": 1834,
+      "time": 91,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 4912,
+      "y": 1328
+    },
+    {
+      "tick": 3053,
+      "time": 152,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Armory",
+      "x": 752,
+      "y": 1008
+    },
+    {
+      "tick": 3486,
+      "time": 174,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 3686,
+      "time": 184,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 3803,
+      "time": 190,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 5072,
+      "y": 1360
+    },
+    {
+      "tick": 3850,
+      "time": 192,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 5040,
+      "y": 1040
+    },
+    {
+      "tick": 4522,
+      "time": 226,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Observatory",
+      "x": 592,
+      "y": 1328
+    },
+    {
+      "tick": 5536,
+      "time": 276,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Foundry",
+      "x": 528,
+      "y": 1520
+    },
+    {
+      "tick": 6622,
+      "time": 331,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 7810,
+      "time": 390,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 2320,
+      "y": 1904
+    },
+    {
+      "tick": 10379,
+      "time": 518,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 11462,
+      "time": 573,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~480 value",
+      "x": 4384,
+      "y": 1664
+    },
+    {
+      "tick": 12123,
+      "time": 606,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 12162,
+      "time": 608,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1385 value",
+      "x": 4647.040287931001,
+      "y": 1771.0414690659288
+    },
+    {
+      "tick": 12407,
+      "time": 620,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 12590,
+      "time": 629,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 4208,
+      "y": 912
+    },
+    {
+      "tick": 12937,
+      "time": 646,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~380 value",
+      "x": 4746.493855449353,
+      "y": 1762.38811502031
+    },
+    {
+      "tick": 13692,
+      "time": 684,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Shaman Iron Kodiak lost ~685 value",
+      "x": 4510.740621504671,
+      "y": 1572.700391786534
+    },
+    {
+      "tick": 14227,
+      "time": 711,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 4208,
+      "y": 912
+    },
+    {
+      "tick": 14392,
+      "time": 719,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Shaman Iron Kodiak lost ~795 value",
+      "x": 3943.2609012321673,
+      "y": 1454.0990507369668
+    },
+    {
+      "tick": 16067,
+      "time": 803,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 5038.891457956812,
+      "y": 1301.9963256940446
+    },
+    {
+      "tick": 16767,
+      "time": 838,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1080 value",
+      "x": 5223.998394951393,
+      "y": 266.5920373790448
+    },
+    {
+      "tick": 17677,
+      "time": 883,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~540 value",
+      "x": 5108.778682933916,
+      "y": 2154.630505160359
+    },
+    {
+      "tick": 18377,
+      "time": 918,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1455 value",
+      "x": 5321.464372227527,
+      "y": 1177.9134523743382
+    },
+    {
+      "tick": 18883,
+      "time": 944,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 19077,
+      "time": 953,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~935 value",
+      "x": 4799.547380667985,
+      "y": 1010.6184142305301
+    },
+    {
+      "tick": 19251,
+      "time": 962,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Storm was defeated"
+    }
+  ]
+}

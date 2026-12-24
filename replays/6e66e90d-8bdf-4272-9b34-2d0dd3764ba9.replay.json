@@ -1,0 +1,276 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:48:31.781Z",
+  "map": "frozen-ferry",
+  "seed": 756836631,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Ember Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@6"
+    }
+  ],
+  "log": [],
+  "ticks": 19221,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "6e66e90d-8bdf-4272-9b34-2d0dd3764ba9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 73,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Raid",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@6",
+        "botHash": "27decb243fe1cb88",
+        "faults": 0,
+        "rejectedCommands": 2394,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2946780374,
+    "turningPointTick": 15827,
+    "summary": "Ember Raid won in 16:01. Turning point at 9:03: Ember Raid lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1885,
+      "time": 94,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 3792,
+      "y": 1264
+    },
+    {
+      "tick": 2463,
+      "time": 123,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 3536,
+      "y": 1520
+    },
+    {
+      "tick": 4561,
+      "time": 228,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 3632,
+      "y": 1776
+    },
+    {
+      "tick": 4594,
+      "time": 229,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 4668,
+      "time": 233,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 5531,
+      "time": 276,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 3792,
+      "y": 1840
+    },
+    {
+      "tick": 6801,
+      "time": 340,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~493 value",
+      "x": 433.29834173390736,
+      "y": 1551.701884515807
+    },
+    {
+      "tick": 6862,
+      "time": 343,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 9096,
+      "time": 454,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~618 value",
+      "x": 888.2426939417863,
+      "y": 1293.454946437168
+    },
+    {
+      "tick": 9222,
+      "time": 461,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 10495,
+      "time": 524,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~530 value",
+      "x": 3524.0969211958736,
+      "y": 1661.8059823178926
+    },
+    {
+      "tick": 10876,
+      "time": 543,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Raid lost a Great Tulip",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 11252,
+      "time": 562,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 3664,
+      "y": 1104
+    },
+    {
+      "tick": 12157,
+      "time": 607,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~565 value",
+      "x": 3405.5926628660927,
+      "y": 1778.5481690105996
+    },
+    {
+      "tick": 13776,
+      "time": 688,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~540 value",
+      "x": 3268.237060656248,
+      "y": 1859.7433029222589
+    },
+    {
+      "tick": 15367,
+      "time": 768,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~480 value",
+      "x": 3378.5679941564113,
+      "y": 1772.2596842137586
+    },
+    {
+      "tick": 16067,
+      "time": 803,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~1810 value",
+      "x": 3701.200681673264,
+      "y": 1562.409691707984
+    },
+    {
+      "tick": 16491,
+      "time": 824,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 16767,
+      "time": 838,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~750 value",
+      "x": 4016,
+      "y": 1296
+    },
+    {
+      "tick": 17346,
+      "time": 867,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 17870,
+      "time": 893,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 19136,
+      "time": 956,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 19202,
+      "time": 960,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~500 value",
+      "x": 3335.598043320571,
+      "y": 432.84145905320514
+    },
+    {
+      "tick": 19221,
+      "time": 961,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

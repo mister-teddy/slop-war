@@ -1,0 +1,285 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:52:58.012Z",
+  "map": "frozen-ferry",
+  "seed": 1504206508,
+  "players": [
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@2"
+    },
+    {
+      "name": "Easy",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 12911,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "b332c0a8-0b9b-4d9f-85b9-2148c91dde3a",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "birds",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 88357731,
+    "turningPointTick": 11301,
+    "summary": "Easy won in 10:45. Turning point at 9:13: Reef Surge lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1646,
+      "time": 82,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 3792,
+      "y": 1264
+    },
+    {
+      "tick": 2478,
+      "time": 123,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 3536,
+      "y": 1520
+    },
+    {
+      "tick": 2651,
+      "time": 132,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Cannon Store",
+      "x": 736,
+      "y": 1440
+    },
+    {
+      "tick": 3980,
+      "time": 199,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 4834,
+      "time": 241,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 5022,
+      "time": 251,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Hall of Mirrors",
+      "x": 752,
+      "y": 1712
+    },
+    {
+      "tick": 5515,
+      "time": 275,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Trapeze Rig",
+      "x": 880,
+      "y": 1488
+    },
+    {
+      "tick": 5693,
+      "time": 284,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 3632,
+      "y": 1776
+    },
+    {
+      "tick": 7959,
+      "time": 397,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 3664,
+      "y": 1104
+    },
+    {
+      "tick": 8754,
+      "time": 437,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 9102,
+      "time": 455,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 9326,
+      "time": 466,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~513 value",
+      "x": 787.6046348467206,
+      "y": 1325.8509615575122
+    },
+    {
+      "tick": 9420,
+      "time": 471,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 3904,
+      "y": 1888
+    },
+    {
+      "tick": 10026,
+      "time": 501,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~620 value",
+      "x": 1456.3071684012716,
+      "y": 1410.3346016765906
+    },
+    {
+      "tick": 10062,
+      "time": 503,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 10817,
+      "time": 540,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 4176,
+      "y": 1296
+    },
+    {
+      "tick": 10841,
+      "time": 542,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~360 value",
+      "x": 3460.477667091769,
+      "y": 1115.4927002613072
+    },
+    {
+      "tick": 11070,
+      "time": 553,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 11180,
+      "time": 559,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Three-Ring Tent)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 11531,
+      "time": 576,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 11541,
+      "time": 577,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1850 value",
+      "x": 3884.5822802756434,
+      "y": 1428.943830392168
+    },
+    {
+      "tick": 11780,
+      "time": 589,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Star Forge",
+      "x": 3728,
+      "y": 2000
+    },
+    {
+      "tick": 12069,
+      "time": 603,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 12241,
+      "time": 612,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~910 value",
+      "x": 3888,
+      "y": 1104
+    },
+    {
+      "tick": 12911,
+      "time": 645,
+      "kind": "gg",
+      "player": 0,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

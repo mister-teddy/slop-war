@@ -1,0 +1,258 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:56:45.688Z",
+  "map": "salt-pan",
+  "seed": 780831866,
+  "players": [
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@6"
+    },
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "velvet-crab/crimson-tide@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "9dbcfa7a-e34d-499c-bf37-a8fbdedbbad8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 7,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3684008456,
+    "turningPointTick": 10616,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 2238,
+      "time": 111,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 720,
+      "y": 368
+    },
+    {
+      "tick": 2389,
+      "time": 119,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 2032,
+      "y": 1616
+    },
+    {
+      "tick": 2396,
+      "time": 119,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 1744,
+      "y": 1584
+    },
+    {
+      "tick": 3439,
+      "time": 171,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 720,
+      "y": 528
+    },
+    {
+      "tick": 4698,
+      "time": 234,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 4814,
+      "time": 240,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 368,
+      "y": 720
+    },
+    {
+      "tick": 5859,
+      "time": 292,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 1552,
+      "y": 1872
+    },
+    {
+      "tick": 5984,
+      "time": 299,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 592,
+      "y": 688
+    },
+    {
+      "tick": 6701,
+      "time": 335,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 2016,
+      "y": 1760
+    },
+    {
+      "tick": 7078,
+      "time": 353,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Disruptor lost ~323 value",
+      "x": 794.9374517423461,
+      "y": 495.9634890656199
+    },
+    {
+      "tick": 7778,
+      "time": 388,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Disruptor lost ~345 value",
+      "x": 977.0904671621868,
+      "y": 742.2448074015838
+    },
+    {
+      "tick": 8441,
+      "time": 422,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 656,
+      "y": 848
+    },
+    {
+      "tick": 8470,
+      "time": 423,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 912,
+      "y": 592
+    },
+    {
+      "tick": 9456,
+      "time": 472,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Disruptor lost ~745 value",
+      "x": 720,
+      "y": 528
+    },
+    {
+      "tick": 10156,
+      "time": 507,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Disruptor lost ~520 value",
+      "x": 576,
+      "y": 1312
+    },
+    {
+      "tick": 10856,
+      "time": 542,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Disruptor lost ~1095 value",
+      "x": 838.6713009994074,
+      "y": 1117.1498801338892
+    },
+    {
+      "tick": 11413,
+      "time": 570,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 14184,
+      "time": 709,
+      "kind": "tech",
+      "player": 1,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 2032,
+      "y": 1456
+    },
+    {
+      "tick": 18381,
+      "time": 919,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 18830,
+      "time": 941,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Crimson Tide lost a Star Reef",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 19544,
+      "time": 977,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 23058,
+      "time": 1152,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 368,
+      "y": 1936
+    }
+  ]
+}

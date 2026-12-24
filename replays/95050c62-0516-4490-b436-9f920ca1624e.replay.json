@@ -1,0 +1,132 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:38:17.700Z",
+  "map": "twin-craters",
+  "seed": 779248778,
+  "players": [
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@2"
+    },
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "iron-beagle/forge-pack@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9951,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "95050c62-0516-4490-b436-9f920ca1624e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2841389689,
+    "turningPointTick": 9707,
+    "summary": "Reef Surge won in 8:17. Turning point at 8:17: Forge Pack lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 1841,
+      "time": 92,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 2704,
+      "y": 2288
+    },
+    {
+      "tick": 2768,
+      "time": 138,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 2384,
+      "y": 2608
+    },
+    {
+      "tick": 5306,
+      "time": 265,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 8367,
+      "time": 418,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 2576,
+      "y": 2128
+    },
+    {
+      "tick": 9134,
+      "time": 456,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 9801,
+      "time": 490,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Forge Pack lost ~500 value",
+      "x": 392.4265416490843,
+      "y": 249.7
+    },
+    {
+      "tick": 9947,
+      "time": 497,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Forge Pack lost a Lodge",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9951,
+      "time": 497,
+      "kind": "gg",
+      "player": 1,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T08:00:17.169Z",
+  "map": "red-idol-pass",
+  "seed": 1601473336,
+  "players": [
+    {
+      "name": "Medium",
+      "race": "polar",
+      "raceRef": "mister-teddy/polar@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@8"
+    },
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "fern-viper/viper-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10941,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "61edcdea-25e7-48cb-9835-70903dd0a6dd",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Medium",
+        "race": "polar",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 168323364,
+    "turningPointTick": 10639,
+    "summary": "Medium won in 9:07. Turning point at 9:03: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 4180,
+      "time": 209,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Great Hearth)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 5458,
+      "time": 272,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Sled Works",
+      "x": 240,
+      "y": 1040
+    },
+    {
+      "tick": 8680,
+      "time": 434,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Aurora Court)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 8782,
+      "time": 439,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Hearth Hall)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 10757,
+      "time": 537,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~485 value",
+      "x": 4409.273398212001,
+      "y": 1569.6586170620617
+    },
+    {
+      "tick": 10879,
+      "time": 543,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 10941,
+      "time": 547,
+      "kind": "gg",
+      "player": 1,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

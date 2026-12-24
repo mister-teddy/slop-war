@@ -1,0 +1,276 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:31:17.432Z",
+  "map": "tallwood",
+  "seed": 1442196685,
+  "players": [
+    {
+      "name": "Medium",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@8"
+    },
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@3"
+    }
+  ],
+  "log": [],
+  "ticks": 15431,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "66ed15ac-8c67-4b43-a9ed-08648aeb9d04",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Medium",
+        "race": "druids",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 331,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 176,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4169163435,
+    "turningPointTick": 15013,
+    "summary": "Medium won in 12:51. Turning point at 10:41: Medium lost a Old Hollow."
+  },
+  "milestones": [
+    {
+      "tick": 2547,
+      "time": 127,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 3696,
+      "time": 184,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 4260,
+      "time": 213,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Moon Hollow)",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 4273,
+      "time": 213,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 3184,
+      "y": 624
+    },
+    {
+      "tick": 4696,
+      "time": 234,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 3376,
+      "y": 1072
+    },
+    {
+      "tick": 5293,
+      "time": 264,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Root Cradle",
+      "x": 688,
+      "y": 592
+    },
+    {
+      "tick": 6050,
+      "time": 302,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 7084,
+      "time": 354,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 7178,
+      "time": 358,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Medium lost ~345 value",
+      "x": 837.3521868878366,
+      "y": 1030.1330643712454
+    },
+    {
+      "tick": 8377,
+      "time": 418,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Rune Ring",
+      "x": 464,
+      "y": 496
+    },
+    {
+      "tick": 9780,
+      "time": 489,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Star Hollow)",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 10580,
+      "time": 529,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~408 value",
+      "x": 1245.8422675744873,
+      "y": 838.7284512074309
+    },
+    {
+      "tick": 12164,
+      "time": 608,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 12762,
+      "time": 638,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 12831,
+      "time": 641,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Medium lost a Old Hollow",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 13131,
+      "time": 656,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 3824,
+      "y": 592
+    },
+    {
+      "tick": 13144,
+      "time": 657,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~440 value",
+      "x": 2240.6140302294903,
+      "y": 1603.7560002264486
+    },
+    {
+      "tick": 13345,
+      "time": 667,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 13844,
+      "time": 692,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~938 value",
+      "x": 2920.384854084168,
+      "y": 1268.2019942391637
+    },
+    {
+      "tick": 14553,
+      "time": 727,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~528 value",
+      "x": 2288,
+      "y": 432
+    },
+    {
+      "tick": 14768,
+      "time": 738,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 15010,
+      "time": 750,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 15253,
+      "time": 762,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~2158 value",
+      "x": 3775.9999999999986,
+      "y": 853.3041889375462
+    },
+    {
+      "tick": 15431,
+      "time": 771,
+      "kind": "gg",
+      "player": 1,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

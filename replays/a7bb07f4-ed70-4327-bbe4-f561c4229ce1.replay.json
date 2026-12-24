@@ -1,0 +1,114 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:59:27.892Z",
+  "map": "frostline",
+  "seed": 702382105,
+  "players": [
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1"
+    },
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "iron-beagle/forge-pack@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10561,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "a7bb07f4-ed70-4327-bbe4-f561c4229ce1",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1307911462,
+    "turningPointTick": 10315,
+    "summary": "Moth Brood won in 8:48. Turning point at 8:47: Forge Pack lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 4608,
+      "time": 230,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 2960,
+      "y": 1328
+    },
+    {
+      "tick": 4711,
+      "time": 235,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 2864,
+      "y": 1552
+    },
+    {
+      "tick": 4860,
+      "time": 243,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 2800,
+      "y": 944
+    },
+    {
+      "tick": 9816,
+      "time": 490,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Deep Hive)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 10555,
+      "time": 527,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Forge Pack lost a Lodge",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 10561,
+      "time": 528,
+      "kind": "gg",
+      "player": 1,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T08:04:05.776Z",
+  "map": "red-idol-pass",
+  "seed": 255504331,
+  "players": [
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@6"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "e1a49898-4892-4049-9e64-9f8753f95b0e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 7,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 6093061,
+    "turningPointTick": 10822,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1642,
+      "time": 82,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 4304,
+      "y": 1136
+    },
+    {
+      "tick": 2035,
+      "time": 101,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 752,
+      "y": 1552
+    },
+    {
+      "tick": 2461,
+      "time": 123,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 4080,
+      "y": 1104
+    },
+    {
+      "tick": 3219,
+      "time": 160,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 592,
+      "y": 1584
+    },
+    {
+      "tick": 4453,
+      "time": 222,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 4320,
+      "y": 1568
+    },
+    {
+      "tick": 4672,
+      "time": 233,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 560,
+      "y": 1168
+    },
+    {
+      "tick": 4791,
+      "time": 239,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 720,
+      "y": 1168
+    },
+    {
+      "tick": 5220,
+      "time": 261,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 4080,
+      "y": 1648
+    },
+    {
+      "tick": 6518,
+      "time": 325,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 6699,
+      "time": 334,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 560,
+      "y": 1776
+    },
+    {
+      "tick": 9002,
+      "time": 450,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 4272,
+      "y": 976
+    },
+    {
+      "tick": 9394,
+      "time": 469,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 10350,
+      "time": 517,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 11062,
+      "time": 553,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 12994,
+      "time": 649,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 4208,
+      "y": 1840
+    },
+    {
+      "tick": 14145,
+      "time": 707,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 14186,
+      "time": 709,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 19682,
+      "time": 984,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 4464,
+      "y": 1392
+    }
+  ]
+}

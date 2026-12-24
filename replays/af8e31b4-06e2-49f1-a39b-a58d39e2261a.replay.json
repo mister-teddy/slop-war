@@ -1,0 +1,267 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:25:12.638Z",
+  "map": "mistwood",
+  "seed": 1548930661,
+  "players": [
+    {
+      "name": "Ember Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@6"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 19431,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "af8e31b4-06e2-49f1-a39b-a58d39e2261a",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Raid",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@6",
+        "botHash": "27decb243fe1cb88",
+        "faults": 0,
+        "rejectedCommands": 573,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 708212266,
+    "turningPointTick": 11989,
+    "summary": "Moth Brood won in 16:11. Turning point at 9:51: Ember Raid lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4390,
+      "time": 219,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3408,
+      "y": 3632
+    },
+    {
+      "tick": 4468,
+      "time": 223,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4468,
+      "time": 223,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3568,
+      "y": 3248
+    },
+    {
+      "tick": 4714,
+      "time": 235,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 5956,
+      "time": 297,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3792,
+      "y": 3280
+    },
+    {
+      "tick": 8862,
+      "time": 443,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 10704,
+      "time": 535,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Deep Hive)",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 11529,
+      "time": 576,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~500 value",
+      "x": 1328.7785844781743,
+      "y": 661.9877004694284
+    },
+    {
+      "tick": 11827,
+      "time": 591,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Great Tulip",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 12229,
+      "time": 611,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~1570 value",
+      "x": 1220.1914936335402,
+      "y": 588.3503234281529
+    },
+    {
+      "tick": 12475,
+      "time": 623,
+      "kind": "tech",
+      "player": 1,
+      "text": "Moth Brood teched to Sting Spire",
+      "x": 4016,
+      "y": 3472
+    },
+    {
+      "tick": 12963,
+      "time": 648,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~290 value",
+      "x": 817.755275716421,
+      "y": 758.5600470853135
+    },
+    {
+      "tick": 13663,
+      "time": 683,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~300 value",
+      "x": 846.4133590129013,
+      "y": 775.5623422589603
+    },
+    {
+      "tick": 13719,
+      "time": 685,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 14461,
+      "time": 723,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~450 value",
+      "x": 956.7063797717263,
+      "y": 707.7657075562893
+    },
+    {
+      "tick": 15161,
+      "time": 758,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~400 value",
+      "x": 640,
+      "y": 704
+    },
+    {
+      "tick": 15861,
+      "time": 793,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~435 value",
+      "x": 472.76429809283235,
+      "y": 550.3
+    },
+    {
+      "tick": 15901,
+      "time": 795,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Open Tulip",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 16932,
+      "time": 846,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Great Tulip",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 17355,
+      "time": 867,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~485 value",
+      "x": 2006.1467887814288,
+      "y": 359.83186039247255
+    },
+    {
+      "tick": 17716,
+      "time": 885,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Great Tulip",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 19259,
+      "time": 962,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~550 value",
+      "x": 864,
+      "y": 192
+    },
+    {
+      "tick": 19431,
+      "time": 971,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Raid was defeated"
+    }
+  ]
+}

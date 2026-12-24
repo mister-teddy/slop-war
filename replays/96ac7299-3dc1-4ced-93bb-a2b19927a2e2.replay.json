@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:39:06.371Z",
+  "map": "red-idol-pass",
+  "seed": 221490984,
+  "players": [
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "shang-chi/mass-storm@1"
+    },
+    {
+      "name": "Medium",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/captain@8"
+    }
+  ],
+  "log": [],
+  "ticks": 15121,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "96ac7299-3dc1-4ced-93bb-a2b19927a2e2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 3,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Medium",
+        "race": "druids",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3243555939,
+    "turningPointTick": 13730,
+    "summary": "Medium won in 12:36. Turning point at 11:57: Mass Storm lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1844,
+      "time": 92,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 752,
+      "y": 1552
+    },
+    {
+      "tick": 3272,
+      "time": 163,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 592,
+      "y": 1584
+    },
+    {
+      "tick": 4449,
+      "time": 222,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 624,
+      "y": 1840
+    },
+    {
+      "tick": 4740,
+      "time": 237,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Moon Hollow)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 5753,
+      "time": 287,
+      "kind": "tech",
+      "player": 1,
+      "text": "Medium teched to Rune Ring",
+      "x": 4336,
+      "y": 1744
+    },
+    {
+      "tick": 7931,
+      "time": 396,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 464,
+      "y": 1872
+    },
+    {
+      "tick": 8004,
+      "time": 400,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 8677,
+      "time": 433,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Medium lost ~525 value",
+      "x": 1522.2654336762232,
+      "y": 1443.9491518891384
+    },
+    {
+      "tick": 9272,
+      "time": 463,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 9599,
+      "time": 479,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 3770.0979668399887,
+      "y": 1287.3308514785688
+    },
+    {
+      "tick": 9633,
+      "time": 481,
+      "kind": "tech",
+      "player": 1,
+      "text": "Medium teched to Root Cradle",
+      "x": 4752,
+      "y": 1712
+    },
+    {
+      "tick": 10419,
+      "time": 520,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 4632,
+      "y": 1371.5199999999993
+    },
+    {
+      "tick": 12570,
+      "time": 628,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~560 value",
+      "x": 752,
+      "y": 1552
+    },
+    {
+      "tick": 13270,
+      "time": 663,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~570 value",
+      "x": 233.23844840433784,
+      "y": 1495.0092412765298
+    },
+    {
+      "tick": 13970,
+      "time": 698,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1180 value",
+      "x": 592,
+      "y": 1584
+    },
+    {
+      "tick": 14140,
+      "time": 707,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Star Hollow)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 14351,
+      "time": 717,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 14809,
+      "time": 740,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~500 value",
+      "x": 624,
+      "y": 1840
+    },
+    {
+      "tick": 15121,
+      "time": 756,
+      "kind": "gg",
+      "player": 0,
+      "text": "Mass Storm was defeated"
+    }
+  ]
+}

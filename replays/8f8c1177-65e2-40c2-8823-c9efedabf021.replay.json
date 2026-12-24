@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:35:54.013Z",
+  "map": "red-canyon",
+  "seed": 499459458,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Easy",
+      "race": "polar",
+      "raceRef": "mister-teddy/polar@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 13421,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "8f8c1177-65e2-40c2-8823-c9efedabf021",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "polar",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2030743559,
+    "turningPointTick": 12735,
+    "summary": "Easy won in 11:11. Turning point at 9:19: Prism Reef lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2371,
+      "time": 118,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 720,
+      "y": 1072
+    },
+    {
+      "tick": 2925,
+      "time": 146,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 496,
+      "y": 1360
+    },
+    {
+      "tick": 3402,
+      "time": 170,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Hearth Hall)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 3575,
+      "time": 178,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 1360
+    },
+    {
+      "tick": 4524,
+      "time": 226,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 496,
+      "y": 912
+    },
+    {
+      "tick": 4700,
+      "time": 235,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Great Hearth)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 5757,
+      "time": 287,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Sled Works",
+      "x": 4752,
+      "y": 1040
+    },
+    {
+      "tick": 6527,
+      "time": 326,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~273 value",
+      "x": 4264.003203245695,
+      "y": 1617.2348628439638
+    },
+    {
+      "tick": 8100,
+      "time": 405,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~318 value",
+      "x": 3840.01325850534,
+      "y": 1695.648222141795
+    },
+    {
+      "tick": 9206,
+      "time": 460,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~533 value",
+      "x": 4312.416981759424,
+      "y": 1192.4205231782917
+    },
+    {
+      "tick": 9465,
+      "time": 473,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 10825,
+      "time": 541,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~338 value",
+      "x": 1323.6368388408887,
+      "y": 922.4726322318222
+    },
+    {
+      "tick": 10940,
+      "time": 547,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Aurora Court)",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 11180,
+      "time": 559,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 11667,
+      "time": 583,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Hearth Hall)",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 12275,
+      "time": 613,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~518 value",
+      "x": 816,
+      "y": 1360
+    },
+    {
+      "tick": 12975,
+      "time": 648,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~1048 value",
+      "x": 377.66166523934857,
+      "y": 1284.5639489520834
+    },
+    {
+      "tick": 13180,
+      "time": 659,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 13421,
+      "time": 671,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

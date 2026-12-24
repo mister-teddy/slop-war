@@ -1,0 +1,294 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:32:57.069Z",
+  "map": "red-canyon",
+  "seed": 1666476654,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@6"
+    }
+  ],
+  "log": [],
+  "ticks": 15551,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e47dfef6-860f-4567-bfd1-2b624820cd52",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 254,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1506821359,
+    "turningPointTick": 11237,
+    "summary": "Sky Talon won in 12:57. Turning point at 10:49: Mass Disruptor lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2047,
+      "time": 102,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 4912,
+      "y": 1328
+    },
+    {
+      "tick": 3228,
+      "time": 161,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 5040,
+      "y": 1040
+    },
+    {
+      "tick": 4184,
+      "time": 209,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 4522,
+      "time": 226,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 4735,
+      "time": 236,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 496,
+      "y": 912
+    },
+    {
+      "tick": 5072,
+      "time": 253,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 5438,
+      "time": 271,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 848,
+      "y": 1360
+    },
+    {
+      "tick": 5634,
+      "time": 281,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 4752,
+      "y": 1328
+    },
+    {
+      "tick": 5758,
+      "time": 287,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 4848,
+      "y": 912
+    },
+    {
+      "tick": 6687,
+      "time": 334,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 5008,
+      "y": 1520
+    },
+    {
+      "tick": 7661,
+      "time": 383,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~390 value",
+      "x": 4705.698141493827,
+      "y": 1325.6726166753938
+    },
+    {
+      "tick": 8209,
+      "time": 410,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 5552,
+      "y": 880
+    },
+    {
+      "tick": 8653,
+      "time": 432,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~450 value",
+      "x": 5320,
+      "y": 1201.2160000000003
+    },
+    {
+      "tick": 9805,
+      "time": 490,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~635 value",
+      "x": 4848,
+      "y": 912
+    },
+    {
+      "tick": 10024,
+      "time": 501,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 10777,
+      "time": 538,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~450 value",
+      "x": 4361.8284782566325,
+      "y": 2078.653565163534
+    },
+    {
+      "tick": 11290,
+      "time": 564,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 11301,
+      "time": 565,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 976,
+      "y": 784
+    },
+    {
+      "tick": 11477,
+      "time": 573,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~960 value",
+      "x": 5251.510210461384,
+      "y": 1057.0700663964844
+    },
+    {
+      "tick": 12177,
+      "time": 608,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~475 value",
+      "x": 1706.1611885636562,
+      "y": 1753.998198560447
+    },
+    {
+      "tick": 12982,
+      "time": 649,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 13390,
+      "time": 669,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~540 value",
+      "x": 2484.291829899608,
+      "y": 1550.3844115640932
+    },
+    {
+      "tick": 14298,
+      "time": 714,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~550 value",
+      "x": 5104,
+      "y": 1712
+    },
+    {
+      "tick": 14946,
+      "time": 747,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Disruptor lost a Star Reef",
+      "x": 5232,
+      "y": 1168
+    },
+    {
+      "tick": 15098,
+      "time": 754,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Disruptor lost ~750 value",
+      "x": 5296,
+      "y": 944
+    },
+    {
+      "tick": 15551,
+      "time": 777,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Disruptor was defeated"
+    }
+  ]
+}

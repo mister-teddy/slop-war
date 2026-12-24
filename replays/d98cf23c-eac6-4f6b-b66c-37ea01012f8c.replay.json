@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:30:04.272Z",
+  "map": "mistwood",
+  "seed": 1919709922,
+  "players": [
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@6"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "d98cf23c-eac6-4f6b-b66c-37ea01012f8c",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 29,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2216609378,
+    "turningPointTick": 14094,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1981,
+      "time": 99,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 3536,
+      "y": 3312
+    },
+    {
+      "tick": 2419,
+      "time": 120,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 816,
+      "y": 464
+    },
+    {
+      "tick": 3614,
+      "time": 180,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 816,
+      "y": 624
+    },
+    {
+      "tick": 4110,
+      "time": 205,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 4283,
+      "time": 214,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 3216,
+      "y": 3536
+    },
+    {
+      "tick": 4664,
+      "time": 233,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 3344,
+      "y": 3696
+    },
+    {
+      "tick": 4766,
+      "time": 238,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 5151,
+      "time": 257,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 624,
+      "y": 816
+    },
+    {
+      "tick": 5384,
+      "time": 269,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 464,
+      "y": 816
+    },
+    {
+      "tick": 7934,
+      "time": 396,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 7971,
+      "time": 398,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 912,
+      "y": 176
+    },
+    {
+      "tick": 8807,
+      "time": 440,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 304,
+      "y": 80
+    },
+    {
+      "tick": 9098,
+      "time": 454,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 11005,
+      "time": 550,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Disruptor lost ~520 value",
+      "x": 2615.4053874888423,
+      "y": 2627.835098232216
+    },
+    {
+      "tick": 11498,
+      "time": 574,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 4016,
+      "y": 3792
+    },
+    {
+      "tick": 12590,
+      "time": 629,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 13453,
+      "time": 672,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~300 value",
+      "x": 2931.65868666578,
+      "y": 2970.2232163994404
+    },
+    {
+      "tick": 14334,
+      "time": 716,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 15380,
+      "time": 769,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 3262.173247199832,
+      "y": 3320.1681745043716
+    }
+  ]
+}

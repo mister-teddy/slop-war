@@ -1,0 +1,258 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:52:12.525Z",
+  "map": "mistwood",
+  "seed": 1524290652,
+  "players": [
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "moss-badger/moss-vanguard@2"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "7a884979-3b12-49d8-9391-9741a5c96525",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 6854,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 3,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 4104302627,
+    "turningPointTick": 23203,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 3944,
+      "time": 197,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4425,
+      "time": 221,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3408,
+      "y": 3632
+    },
+    {
+      "tick": 4531,
+      "time": 226,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3568,
+      "y": 3248
+    },
+    {
+      "tick": 5082,
+      "time": 254,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 5954,
+      "time": 297,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3920,
+      "y": 3280
+    },
+    {
+      "tick": 9144,
+      "time": 457,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10750,
+      "time": 537,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 11524,
+      "time": 576,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~470 value",
+      "x": 3653.341225790225,
+      "y": 3526.0364871360157
+    },
+    {
+      "tick": 12224,
+      "time": 611,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~2030 value",
+      "x": 3344.310759479582,
+      "y": 3336.908350186879
+    },
+    {
+      "tick": 13322,
+      "time": 666,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 13532,
+      "time": 676,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~563 value",
+      "x": 3401.9,
+      "y": 3359.135233909344
+    },
+    {
+      "tick": 15091,
+      "time": 754,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~450 value",
+      "x": 3221.678657191772,
+      "y": 3106.5301292248373
+    },
+    {
+      "tick": 15837,
+      "time": 791,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 3415.7935593065486,
+      "y": 3277.4904534808643
+    },
+    {
+      "tick": 16687,
+      "time": 834,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 3193.897070243669,
+      "y": 3164.7245846145815
+    },
+    {
+      "tick": 17422,
+      "time": 871,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 3441.8127854885797,
+      "y": 3256.0813883771166
+    },
+    {
+      "tick": 18430,
+      "time": 921,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~450 value",
+      "x": 3157.869298523483,
+      "y": 3142.0125532113498
+    },
+    {
+      "tick": 19130,
+      "time": 956,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~813 value",
+      "x": 3278.750738903181,
+      "y": 3214.975654789824
+    },
+    {
+      "tick": 20162,
+      "time": 1008,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~450 value",
+      "x": 3155.4236047820896,
+      "y": 3092.2149242554938
+    },
+    {
+      "tick": 21335,
+      "time": 1066,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~450 value",
+      "x": 2058.649396186297,
+      "y": 1932.5949272585492
+    },
+    {
+      "tick": 22043,
+      "time": 1102,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 877.4400056959581,
+      "y": 1065.563285479545
+    },
+    {
+      "tick": 22743,
+      "time": 1137,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moss Vanguard lost ~650 value",
+      "x": 1134.810147759412,
+      "y": 1177.3125023832595
+    },
+    {
+      "tick": 23443,
+      "time": 1172,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~2440 value",
+      "x": 804.2594210436963,
+      "y": 902.7037392810447
+    }
+  ]
+}

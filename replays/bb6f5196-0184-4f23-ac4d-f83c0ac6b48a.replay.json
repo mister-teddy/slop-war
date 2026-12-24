@@ -1,0 +1,114 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T08:03:00.780Z",
+  "map": "skyreef-drift",
+  "seed": 381952971,
+  "players": [
+    {
+      "name": "Ember Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@6"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "bb6f5196-0184-4f23-ac4d-f83c0ac6b48a",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Raid",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@6",
+        "botHash": "27decb243fe1cb88",
+        "faults": 0,
+        "rejectedCommands": 577,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 3475,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2143531545,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 3586,
+      "time": 179,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Hive Heart)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 4454,
+      "time": 222,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 4716,
+      "time": 235,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 560,
+      "y": 1712
+    },
+    {
+      "tick": 8630,
+      "time": 431,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 22648,
+      "time": 1132,
+      "kind": "expand",
+      "player": 1,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 23933,
+      "time": 1196,
+      "kind": "tech",
+      "player": 1,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 4496,
+      "y": 1936
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:32:23.536Z",
+  "map": "mistwood",
+  "seed": 1301872214,
+  "players": [
+    {
+      "name": "Ember Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@6"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 17061,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "1aae8032-edab-4802-91e8-353b8c7dfc5b",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Raid",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@6",
+        "botHash": "27decb243fe1cb88",
+        "faults": 0,
+        "rejectedCommands": 2330,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 4863,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 559889866,
+    "turningPointTick": 14842,
+    "summary": "Ember Raid won in 14:13. Turning point at 12:19: Moss Vanguard lost a Royal Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3944,
+      "time": 197,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4676,
+      "time": 233,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 4942,
+      "time": 247,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 5114,
+      "time": 255,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 8988,
+      "time": 449,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 8990,
+      "time": 449,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 10566,
+      "time": 528,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 11263,
+      "time": 563,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~370 value",
+      "x": 2127.6814094143815,
+      "y": 2056.0581517667297
+    },
+    {
+      "tick": 12240,
+      "time": 612,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~953 value",
+      "x": 2098.2007161034317,
+      "y": 2099.206359866049
+    },
+    {
+      "tick": 12940,
+      "time": 647,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~953 value",
+      "x": 909.5960149128308,
+      "y": 990.5228422663223
+    },
+    {
+      "tick": 13174,
+      "time": 658,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 3632,
+      "y": 2480
+    },
+    {
+      "tick": 13378,
+      "time": 668,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 13640,
+      "time": 682,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~928 value",
+      "x": 1023.6827978014911,
+      "y": 1033.1367535406434
+    },
+    {
+      "tick": 14382,
+      "time": 719,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 832,
+      "y": 480
+    },
+    {
+      "tick": 14780,
+      "time": 739,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 15082,
+      "time": 754,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~1700 value",
+      "x": 937.4995267741424,
+      "y": 729.592670006682
+    },
+    {
+      "tick": 15612,
+      "time": 780,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 15965,
+      "time": 798,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 2392.3921983522414,
+      "y": 222.77666091643988
+    },
+    {
+      "tick": 15988,
+      "time": 799,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 17056,
+      "time": 852,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 17061,
+      "time": 853,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

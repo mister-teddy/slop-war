@@ -1,0 +1,222 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T08:00:39.679Z",
+  "map": "mistwood",
+  "seed": 632066659,
+  "players": [
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1"
+    },
+    {
+      "name": "Hard",
+      "race": "mecha",
+      "raceRef": "mister-teddy/mecha@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/commander@8"
+    }
+  ],
+  "log": [],
+  "ticks": 13781,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "08a474fc-ee7a-451c-aba9-8a4dce388ca4",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Hard",
+        "race": "mecha",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 116897427,
+    "turningPointTick": 12530,
+    "summary": "Hard won in 11:29. Turning point at 10:38: Viper Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 4238,
+      "time": 211,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Mouse Hole)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 4619,
+      "time": 230,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3568,
+      "y": 3248
+    },
+    {
+      "tick": 4707,
+      "time": 235,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3792,
+      "y": 3280
+    },
+    {
+      "tick": 4996,
+      "time": 249,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Machine Hall)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 6168,
+      "time": 308,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 3248,
+      "y": 3568
+    },
+    {
+      "tick": 7902,
+      "time": 395,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Mouse Hole)",
+      "x": 2480,
+      "y": 400
+    },
+    {
+      "tick": 8876,
+      "time": 443,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~435 value",
+      "x": 866.0967624510598,
+      "y": 996.8868673096223
+    },
+    {
+      "tick": 10083,
+      "time": 504,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Hard lost ~463 value",
+      "x": 3124.3648784229267,
+      "y": 3077.200004997626
+    },
+    {
+      "tick": 11220,
+      "time": 561,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Mission Control)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 11263,
+      "time": 563,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 982.7053026861428,
+      "y": 871.6528820045683
+    },
+    {
+      "tick": 12119,
+      "time": 605,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 2926.8940035376286,
+      "y": 2801.055263535698
+    },
+    {
+      "tick": 12454,
+      "time": 622,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Mouse Hole)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 12770,
+      "time": 638,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3568,
+      "y": 3248
+    },
+    {
+      "tick": 12819,
+      "time": 640,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Viper Brood lost ~563 value",
+      "x": 3692.863672583272,
+      "y": 3801.2106219065186
+    },
+    {
+      "tick": 13409,
+      "time": 670,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3248,
+      "y": 3568
+    },
+    {
+      "tick": 13510,
+      "time": 675,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 13679,
+      "time": 683,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Viper Brood lost a Hive Heart",
+      "x": 3792,
+      "y": 3280
+    },
+    {
+      "tick": 13781,
+      "time": 689,
+      "kind": "gg",
+      "player": 0,
+      "text": "Viper Brood was defeated"
+    }
+  ]
+}

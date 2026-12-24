@@ -1,0 +1,195 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:43:05.688Z",
+  "map": "tallwood",
+  "seed": 1576634097,
+  "players": [
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1"
+    },
+    {
+      "name": "Mass Disruptor",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@6"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "7d7b3f45-f451-442a-b5c4-e6d9bb1ce4ae",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Disruptor",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@6",
+        "botHash": "46d3ea54dce03207",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3226182923,
+    "turningPointTick": 22486,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 2000,
+      "time": 100,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Moon Gate",
+      "x": 3248,
+      "y": 1040
+    },
+    {
+      "tick": 3175,
+      "time": 158,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Spiral Archive",
+      "x": 3376,
+      "y": 752
+    },
+    {
+      "tick": 4226,
+      "time": 211,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 4519,
+      "time": 225,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 752,
+      "y": 1072
+    },
+    {
+      "tick": 4597,
+      "time": 229,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 688,
+      "y": 560
+    },
+    {
+      "tick": 4686,
+      "time": 234,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 304,
+      "y": 1328
+    },
+    {
+      "tick": 5120,
+      "time": 256,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Black Hole",
+      "x": 3184,
+      "y": 624
+    },
+    {
+      "tick": 6030,
+      "time": 301,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Comet Roost",
+      "x": 3088,
+      "y": 1040
+    },
+    {
+      "tick": 6295,
+      "time": 314,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Star Forge",
+      "x": 3312,
+      "y": 1232
+    },
+    {
+      "tick": 8178,
+      "time": 408,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Disruptor teched to Stardust Clam",
+      "x": 3280,
+      "y": 464
+    },
+    {
+      "tick": 8490,
+      "time": 424,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 12399,
+      "time": 619,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 21930,
+      "time": 1096,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Disruptor expanded (Star Reef)",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 22726,
+      "time": 1136,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 304,
+      "y": 1328
+    },
+    {
+      "tick": 23466,
+      "time": 1173,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 752,
+      "y": 1072
+    }
+  ]
+}

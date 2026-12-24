@@ -1,0 +1,285 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:58:28.280Z",
+  "map": "frostline",
+  "seed": 2138316010,
+  "players": [
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "shang-chi/mass-storm@1"
+    },
+    {
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@9"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "8b085cd0-3a8f-42ed-b813-4dc6fa4f7430",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@9",
+        "botHash": "26ca925913f3db16",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1848048593,
+    "turningPointTick": 17165,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1827,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 2864,
+      "y": 1456
+    },
+    {
+      "tick": 3582,
+      "time": 179,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 3802,
+      "time": 190,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 2704,
+      "y": 1040
+    },
+    {
+      "tick": 3827,
+      "time": 191,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 2992,
+      "y": 1168
+    },
+    {
+      "tick": 4530,
+      "time": 226,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 6782,
+      "time": 339,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 8634,
+      "time": 431,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 12203,
+      "time": 610,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~585 value",
+      "x": 2544,
+      "y": 1264
+    },
+    {
+      "tick": 12627,
+      "time": 631,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 12903,
+      "time": 645,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1200 value",
+      "x": 1625.205481546365,
+      "y": 392.6656894429695
+    },
+    {
+      "tick": 12976,
+      "time": 648,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 13603,
+      "time": 680,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~1190 value",
+      "x": 2413.0964228362136,
+      "y": 473.9500459800672
+    },
+    {
+      "tick": 15305,
+      "time": 765,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~765 value",
+      "x": 1541.9506722348765,
+      "y": 1354.6144210558425
+    },
+    {
+      "tick": 16005,
+      "time": 800,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~380 value",
+      "x": 1441.1429839377056,
+      "y": 356.98684194904985
+    },
+    {
+      "tick": 16705,
+      "time": 835,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~725 value",
+      "x": 2389.4851404036285,
+      "y": 2412.4148070157835
+    },
+    {
+      "tick": 16721,
+      "time": 836,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 17405,
+      "time": 870,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1540 value",
+      "x": 1748.985895745823,
+      "y": 1996.7367064961259
+    },
+    {
+      "tick": 18001,
+      "time": 900,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 18310,
+      "time": 915,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~650 value",
+      "x": 1240,
+      "y": 2456
+    },
+    {
+      "tick": 19010,
+      "time": 950,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1210 value",
+      "x": 1781.5960581424445,
+      "y": 2090.828343370557
+    },
+    {
+      "tick": 19937,
+      "time": 996,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~745 value",
+      "x": 1859.616589826295,
+      "y": 2000.7071695516206
+    },
+    {
+      "tick": 20198,
+      "time": 1009,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 2544,
+      "y": 1264
+    },
+    {
+      "tick": 20637,
+      "time": 1031,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~270 value",
+      "x": 1524.7073467741538,
+      "y": 1867.2307723188555
+    },
+    {
+      "tick": 21498,
+      "time": 1074,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~420 value",
+      "x": 1473.0865229833735,
+      "y": 2014.747085195436
+    },
+    {
+      "tick": 22253,
+      "time": 1112,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~305 value",
+      "x": 2389.7150187612347,
+      "y": 2358.0958489676536
+    }
+  ]
+}

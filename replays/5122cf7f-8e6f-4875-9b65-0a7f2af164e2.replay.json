@@ -1,0 +1,123 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:36:05.546Z",
+  "map": "lantern-hollow",
+  "seed": 2107451219,
+  "players": [
+    {
+      "name": "Medium",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@8"
+    },
+    {
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/timber-blitz@2"
+    }
+  ],
+  "log": [],
+  "ticks": 12181,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "5122cf7f-8e6f-4875-9b65-0a7f2af164e2",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Medium",
+        "race": "druids",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 790694459,
+    "turningPointTick": 11937,
+    "summary": "Medium won in 10:09. Turning point at 10:08: Timber Blitz lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 4260,
+      "time": 213,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Moon Hollow)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 5242,
+      "time": 262,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Root Cradle",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 5269,
+      "time": 263,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Rune Ring",
+      "x": 592,
+      "y": 848
+    },
+    {
+      "tick": 8082,
+      "time": 404,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 10464,
+      "time": 523,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 12177,
+      "time": 608,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Timber Blitz lost a Lodge",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 12181,
+      "time": 609,
+      "kind": "gg",
+      "player": 1,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

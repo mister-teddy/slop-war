@@ -1,0 +1,204 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:41:02.265Z",
+  "map": "frostline",
+  "seed": 1091887363,
+  "players": [
+    {
+      "name": "Ember Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/ember-raid@6"
+    },
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@3"
+    }
+  ],
+  "log": [],
+  "ticks": 14231,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "cc9cbc55-e3c2-472f-9c00-094f6dde9ead",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Raid",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@6",
+        "botHash": "27decb243fe1cb88",
+        "faults": 0,
+        "rejectedCommands": 143,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 202,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3399824138,
+    "turningPointTick": 9870,
+    "summary": "Sky Talon won in 11:51. Turning point at 8:25: Ember Raid lost a Open Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3628,
+      "time": 181,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4232,
+      "time": 211,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 656,
+      "y": 944
+    },
+    {
+      "tick": 4534,
+      "time": 226,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Great Tulip)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4610,
+      "time": 230,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 496,
+      "y": 976
+    },
+    {
+      "tick": 4884,
+      "time": 244,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 6901,
+      "time": 345,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~400 value",
+      "x": 3305.2454490258624,
+      "y": 1274.5721728422886
+    },
+    {
+      "tick": 7601,
+      "time": 380,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~438 value",
+      "x": 2908.1349148690824,
+      "y": 957.4033855244658
+    },
+    {
+      "tick": 8374,
+      "time": 418,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~300 value",
+      "x": 2854.0176921199027,
+      "y": 1087.24979031229
+    },
+    {
+      "tick": 9074,
+      "time": 453,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~400 value",
+      "x": 3306.2654111313423,
+      "y": 1342.8530822262687
+    },
+    {
+      "tick": 10110,
+      "time": 505,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Open Tulip",
+      "x": 3184,
+      "y": 1328
+    },
+    {
+      "tick": 10480,
+      "time": 524,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 10920,
+      "time": 546,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~255 value",
+      "x": 3088,
+      "y": 1584
+    },
+    {
+      "tick": 13748,
+      "time": 687,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Raid expanded (Open Tulip)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 13995,
+      "time": 699,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Raid lost ~500 value",
+      "x": 2344,
+      "y": 104
+    },
+    {
+      "tick": 14139,
+      "time": 706,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Raid lost a Open Tulip",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 14231,
+      "time": 711,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Raid was defeated"
+    }
+  ]
+}

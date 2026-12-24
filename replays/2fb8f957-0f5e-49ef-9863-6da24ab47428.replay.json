@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:53:27.909Z",
+  "map": "red-idol-pass",
+  "seed": 877366390,
+  "players": [
+    {
+      "name": "Hard",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@8"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 10871,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "2fb8f957-0f5e-49ef-9863-6da24ab47428",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Hard",
+        "race": "bugs",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 3034,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 128927539,
+    "turningPointTick": 10372,
+    "summary": "Hard won in 9:03. Turning point at 7:22: Moss Vanguard lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3746,
+      "time": 187,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Bile Nest",
+      "x": 4320,
+      "y": 1280
+    },
+    {
+      "tick": 3864,
+      "time": 193,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 4516,
+      "time": 225,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Deep Hive)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 5181,
+      "time": 259,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Drone Chamber",
+      "x": 4400,
+      "y": 1712
+    },
+    {
+      "tick": 6338,
+      "time": 316,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 6520,
+      "time": 326,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Sinkhole",
+      "x": 4784,
+      "y": 1296
+    },
+    {
+      "tick": 8711,
+      "time": 435,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 933.1260968030061,
+      "y": 476.5749106421203
+    },
+    {
+      "tick": 8853,
+      "time": 442,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 848,
+      "y": 368
+    },
+    {
+      "tick": 8964,
+      "time": 448,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 9142,
+      "time": 457,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Hive Heart)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 9431,
+      "time": 471,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~438 value",
+      "x": 932.2265227743995,
+      "y": 1406.3158519031524
+    },
+    {
+      "tick": 9900,
+      "time": 495,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Elder Hive)",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 10166,
+      "time": 508,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Hive Heart)",
+      "x": 2864,
+      "y": 2448
+    },
+    {
+      "tick": 10167,
+      "time": 508,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 656,
+      "y": 1200
+    },
+    {
+      "tick": 10612,
+      "time": 530,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 10868,
+      "time": 543,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 464,
+      "y": 1680
+    },
+    {
+      "tick": 10871,
+      "time": 543,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:43:58.108Z",
+  "map": "frozen-ferry",
+  "seed": 812542533,
+  "players": [
+    {
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@9"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 23321,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "8b0ea803-776b-4f77-bf0e-b3b1ed27610e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@9",
+        "botHash": "26ca925913f3db16",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 12965,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2089885742,
+    "turningPointTick": 11890,
+    "summary": "Moss Vanguard won in 19:26. Turning point at 8:58: Vine Raid lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 3852,
+      "time": 192,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 4394,
+      "time": 219,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 4654,
+      "time": 232,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 8484,
+      "time": 424,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 9366,
+      "time": 468,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 9410,
+      "time": 470,
+      "kind": "expand",
+      "player": 0,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 10769,
+      "time": 538,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 10780,
+      "time": 539,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 11430,
+      "time": 571,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~728 value",
+      "x": 2351.9561817771378,
+      "y": 1552.0792182297453
+    },
+    {
+      "tick": 11750,
+      "time": 587,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 12130,
+      "time": 606,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~2805 value",
+      "x": 3484.3897568444318,
+      "y": 1769.4349697365167
+    },
+    {
+      "tick": 12203,
+      "time": 610,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 13461,
+      "time": 673,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~305 value",
+      "x": 829.7674095781589,
+      "y": 1517.106781359833
+    },
+    {
+      "tick": 15613,
+      "time": 780,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~550 value",
+      "x": 2499.258079980568,
+      "y": 1583.5108652442839
+    },
+    {
+      "tick": 16313,
+      "time": 815,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~2040 value",
+      "x": 3399.6447911112505,
+      "y": 1793.4045251621117
+    },
+    {
+      "tick": 17013,
+      "time": 850,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~710 value",
+      "x": 1931.2163849421813,
+      "y": 1657.3567680553117
+    },
+    {
+      "tick": 17713,
+      "time": 885,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~925 value",
+      "x": 614.3544329072097,
+      "y": 1759.8483326873277
+    },
+    {
+      "tick": 18713,
+      "time": 935,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~385 value",
+      "x": 623.6137382979064,
+      "y": 1069.8094565663075
+    },
+    {
+      "tick": 19388,
+      "time": 969,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 19422,
+      "time": 971,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~300 value",
+      "x": 234.17217156566096,
+      "y": 1606.711800058394
+    },
+    {
+      "tick": 19557,
+      "time": 977,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 19800,
+      "time": 990,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 20367,
+      "time": 1018,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 20787,
+      "time": 1039,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~485 value",
+      "x": 60.19046913066386,
+      "y": 1681.985762799033
+    },
+    {
+      "tick": 20800,
+      "time": 1040,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 21081,
+      "time": 1054,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 2704,
+      "y": 2672
+    },
+    {
+      "tick": 21158,
+      "time": 1057,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 21487,
+      "time": 1074,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Vine Raid lost ~800 value",
+      "x": 1066.4391931541031,
+      "y": 2911.8064417280534
+    },
+    {
+      "tick": 21878,
+      "time": 1093,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 23122,
+      "time": 1156,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1648,
+      "y": 400
+    },
+    {
+      "tick": 23321,
+      "time": 1166,
+      "kind": "gg",
+      "player": 0,
+      "text": "Vine Raid was defeated"
+    }
+  ]
+}

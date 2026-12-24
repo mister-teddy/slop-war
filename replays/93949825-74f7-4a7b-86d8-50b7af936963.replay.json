@@ -1,0 +1,168 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:50:06.214Z",
+  "map": "red-idol-pass",
+  "seed": 737624116,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@9"
+    }
+  ],
+  "log": [],
+  "ticks": 11101,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "93949825-74f7-4a7b-86d8-50b7af936963",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@9",
+        "botHash": "26ca925913f3db16",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1168132372,
+    "turningPointTick": 9792,
+    "summary": "Crimson Tide won in 9:15. Turning point at 8:21: Vine Raid lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2072,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 720,
+      "y": 1296
+    },
+    {
+      "tick": 2085,
+      "time": 104,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 720,
+      "y": 1520
+    },
+    {
+      "tick": 5293,
+      "time": 264,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 496,
+      "y": 1168
+    },
+    {
+      "tick": 6431,
+      "time": 321,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 864,
+      "y": 1536
+    },
+    {
+      "tick": 6442,
+      "time": 322,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 7441,
+      "time": 372,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Crimson Tide lost ~428 value",
+      "x": 4137.152231916613,
+      "y": 1763.5801921528955
+    },
+    {
+      "tick": 8584,
+      "time": 429,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~450 value",
+      "x": 4421.012682228257,
+      "y": 1657.6626112962088
+    },
+    {
+      "tick": 9284,
+      "time": 464,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~550 value",
+      "x": 4472.489855576746,
+      "y": 1516.1384733815091
+    },
+    {
+      "tick": 10005,
+      "time": 500,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~385 value",
+      "x": 4288.208929398685,
+      "y": 1696.3909809977195
+    },
+    {
+      "tick": 10032,
+      "time": 501,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 4464,
+      "y": 1392
+    },
+    {
+      "tick": 11097,
+      "time": 554,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 4016,
+      "y": 2448
+    },
+    {
+      "tick": 11101,
+      "time": 555,
+      "kind": "gg",
+      "player": 1,
+      "text": "Vine Raid was defeated"
+    }
+  ]
+}

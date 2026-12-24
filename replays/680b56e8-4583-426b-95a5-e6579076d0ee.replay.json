@@ -1,0 +1,276 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T08:04:42.667Z",
+  "map": "frostline",
+  "seed": 1158177263,
+  "players": [
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@2"
+    },
+    {
+      "name": "Vine Raid",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@6",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@9"
+    }
+  ],
+  "log": [],
+  "ticks": 17491,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "680b56e8-4583-426b-95a5-e6579076d0ee",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Vine Raid",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@9",
+        "botHash": "26ca925913f3db16",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2765196814,
+    "turningPointTick": 15372,
+    "summary": "Vine Raid won in 14:34. Turning point at 10:18: Vine Raid lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1639,
+      "time": 81,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 720,
+      "y": 1136
+    },
+    {
+      "tick": 2484,
+      "time": 124,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 720,
+      "y": 1296
+    },
+    {
+      "tick": 4506,
+      "time": 225,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 4894,
+      "time": 244,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 5833,
+      "time": 291,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 496,
+      "y": 976
+    },
+    {
+      "tick": 8094,
+      "time": 404,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 880,
+      "y": 1136
+    },
+    {
+      "tick": 8578,
+      "time": 428,
+      "kind": "expand",
+      "player": 1,
+      "text": "Vine Raid expanded (Great Tulip)",
+      "x": 1296,
+      "y": 368
+    },
+    {
+      "tick": 8998,
+      "time": 449,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 9549,
+      "time": 477,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~343 value",
+      "x": 1796.091369537505,
+      "y": 575.6147972729748
+    },
+    {
+      "tick": 10098,
+      "time": 504,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 480,
+      "y": 1568
+    },
+    {
+      "tick": 10249,
+      "time": 512,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~430 value",
+      "x": 2287.247964512083,
+      "y": 564.6974443263541
+    },
+    {
+      "tick": 11808,
+      "time": 590,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~255 value",
+      "x": 2479.1522030525193,
+      "y": 328.1474208775712
+    },
+    {
+      "tick": 12369,
+      "time": 618,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Vine Raid lost a Great Tulip",
+      "x": 2352,
+      "y": 272
+    },
+    {
+      "tick": 12508,
+      "time": 625,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Vine Raid lost ~640 value",
+      "x": 2390.4554415537373,
+      "y": 384.1362382469859
+    },
+    {
+      "tick": 13427,
+      "time": 671,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 624,
+      "y": 1584
+    },
+    {
+      "tick": 13512,
+      "time": 675,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~563 value",
+      "x": 1328.5212745833078,
+      "y": 2035.1386527374311
+    },
+    {
+      "tick": 13808,
+      "time": 690,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 14212,
+      "time": 710,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~760 value",
+      "x": 1251.2817621341896,
+      "y": 2256.8721980163577
+    },
+    {
+      "tick": 14912,
+      "time": 745,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~610 value",
+      "x": 511.7549959244461,
+      "y": 1548.4294199612214
+    },
+    {
+      "tick": 15319,
+      "time": 765,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 15612,
+      "time": 780,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~1950 value",
+      "x": 324.9514164099715,
+      "y": 1284.6172768526274
+    },
+    {
+      "tick": 16387,
+      "time": 819,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Reef Surge lost ~568 value",
+      "x": 880,
+      "y": 1136
+    },
+    {
+      "tick": 17441,
+      "time": 872,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 17491,
+      "time": 874,
+      "kind": "gg",
+      "player": 0,
+      "text": "Reef Surge was defeated"
+    }
+  ]
+}

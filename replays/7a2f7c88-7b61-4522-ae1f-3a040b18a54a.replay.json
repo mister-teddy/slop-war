@@ -1,0 +1,141 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-24T07:30:31.719Z",
+  "map": "salt-pan",
+  "seed": 1567601945,
+  "players": [
+    {
+      "name": "Shaman Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9951,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "7a2f7c88-7b61-4522-ae1f-3a040b18a54a",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Shaman Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 8337683,
+    "turningPointTick": 9614,
+    "summary": "Shaman Iron Kodiak won in 8:17. Turning point at 8:12: Ember Swarm lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 1656,
+      "time": 82,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Den",
+      "x": 432,
+      "y": 592
+    },
+    {
+      "tick": 3211,
+      "time": 160,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Armory",
+      "x": 688,
+      "y": 336
+    },
+    {
+      "tick": 3966,
+      "time": 198,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 4491,
+      "time": 224,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Foundry",
+      "x": 624,
+      "y": 752
+    },
+    {
+      "tick": 4654,
+      "time": 232,
+      "kind": "tech",
+      "player": 0,
+      "text": "Shaman Iron Kodiak teched to Observatory",
+      "x": 720,
+      "y": 496
+    },
+    {
+      "tick": 8030,
+      "time": 401,
+      "kind": "expand",
+      "player": 0,
+      "text": "Shaman Iron Kodiak expanded (Lodge)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 9656,
+      "time": 482,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~490 value",
+      "x": 2068.229616918863,
+      "y": 2026.804649501368
+    },
+    {
+      "tick": 9854,
+      "time": 492,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 9951,
+      "time": 497,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}
