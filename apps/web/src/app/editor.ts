@@ -12,7 +12,8 @@ import { ABILITY_DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data
 import { adaptRace, raceFx, type AdaptedRace } from '@slopwar/engine/data/adapter.ts';
 import { entityInfo } from '../components/entity-panel.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
-import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, SceneArgs } from '@slopwar/mcp/protocol.ts';
+import type { ArtRef, EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileKind, FileRef, Json, MatchArgs, ReportArgs, SceneArgs } from '@slopwar/mcp/protocol.ts';
+import { artSheet } from '../render/art-sheet.ts';
 import { drawIcon } from '../render/sprites.ts';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
 import { ownContent } from '../net/content.ts';
@@ -31,7 +32,7 @@ import { renderTechTree } from './techtree.ts';
 import { tabs } from '../components/tabs.ts';
 import { openMenu } from '../components/context-menu.ts';
 import { copyable } from '../components/copyable.ts';
-import { entityStage, stageKeyOf, type StageDef, type StageKey } from '../components/entity-stage.ts';
+import { entityStage, radiusOf, stageKeyOf, type StageDef, type StageKey } from '../components/entity-stage.ts';
 import { dropNew, dropdown, pickFace, type DropItem } from '../components/dropdown.ts';
 import { newButton } from '../components/new-button.ts';
 import { publishButton } from '../components/publish-button.ts';
@@ -121,27 +122,28 @@ function getPath(obj: unknown, path: string): unknown {
 function setPath<T extends object>(def: T, path: string, value: Json): T {
   const keys = splitPath(path);
   if (!keys.length) throw new Error('Empty path.');
-  if (keys[0] === 'art' || keys[0] === 'sound') throw new Error('Art and sound are edited in code, not here.');
   const out = clone(def);
   let cur = out as Record<string | number, unknown>;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const k = keys[i]!;
-    let next = cur[k];
-    if (next === undefined || next === null) {
-      if (value === null) return out;
-      next = typeof keys[i + 1] === 'number' ? [] : {};
-      cur[k] = next;
+  for (const [i, k] of keys.entries()) {
+    if (Array.isArray(cur) && !(Number(k) <= cur.length)) throw new Error(`'${joinPath(keys.slice(0, i))}' has ${cur.length} items, counted from 0: '${k}' is none of them.`);
+    if (i === keys.length - 1) {
+      if (value !== null) cur[k] = value;
+      else if (Array.isArray(cur)) cur.splice(Number(k), 1);
+      else delete cur[k];
+      break;
     }
+    if (value === null && (cur[k] ?? null) === null) break;
+    const next = (cur[k] ??= typeof keys[i + 1] === 'number' ? [] : {});
     if (typeof next !== 'object') throw new Error(`'${joinPath(keys.slice(0, i + 1))}' is ${JSON.stringify(next)}, not an object.`);
     cur = next as Record<string | number, unknown>;
   }
-  const last = keys[keys.length - 1]!;
-  if (value === null) {
-    if (Array.isArray(cur) && typeof last === 'number') cur.splice(last, 1);
-    else delete cur[last];
-  } else cur[last] = value;
   return out;
 }
+
+const onLine = (text: string, e: Span & { message: string }): string => `Line ${text.slice(0, e.from).split('\n').length}: ${e.message}`;
+
+/** How large an emblem is next to a name. */
+const EMBLEM_PX = 12;
 
 // ------------------------------------------------------------------ evaluation (real checks + pricing)
 
@@ -893,21 +895,31 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       }
       await typed;
       const out = openedFile(false);
-      return problem ? { ...out, source: text, issues: [{ code: 'SW0000', severity: 'error', message: problem, path: [] }, ...out.issues] } : out;
+      return problem ? { ...out, issues: [{ code: 'SW0000', severity: 'error', message: problem, path: [] }, ...out.issues] } : out;
     },
+    picture: async (f: ArtRef) => {
+      const r = f.race ?? raceId;
+      const house = races.has(r) ? undefined : RACES[r]?.data;
+      if (!house) await openFile(f);
+      const race = house ?? composed(r);
+      const def = f.kind === 'race' ? null : (inRace(race, f) as StageDef);
+      return { png: artSheet(def?.art ?? race.emblem, def ? radiusOf(def) : EMBLEM_PX).toDataURL('image/png').split(',')[1]! };
+    },
+  };
+
+  /** What `f` is in `race`. */
+  const inRace = (race: RaceDef, f: { kind: Exclude<FileKind, 'race' | 'bot'>; id: string }): object => {
+    const have: Readonly<Record<string, object>> = f.kind === 'unit' ? race.units : f.kind === 'building' ? race.buildings : race.research;
+    const def = have[f.id];
+    if (!def) throw new Error(`Race '${race.id}' has no ${f.kind} '${f.id}'. Ids: ${Object.keys(have).join(', ')}.`);
+    return def;
   };
 
   /** A file of a race that is not yours (a house race to copy from): its source, not opened. */
   const readOnly = (r: string, f: Exclude<FileRef, { kind: 'bot' }>, look: boolean): EditorFile => {
-    const rd = RACES[r]!.data;
-    if (f.kind === 'unit') {
-      const def = rd.units[f.id];
-      if (!def) throw new Error(`Race '${r}' has no unit '${f.id}'. Units: ${Object.keys(rd.units).join(', ')}.`);
-      return { file: `${r}/units/${f.id}.ts`, source: unitSource(r, f.id, undefined, look ? (def as Def) : withoutLook(def as Def)), issues: [] };
-    }
     if (f.kind === 'race') return { file: `${r}/index.ts`, source: partSource(raceFile(r), r, look), issues: [] };
-    const have = f.kind === 'building' ? rd.buildings : rd.research;
-    if (!have[f.id]) throw new Error(`Race '${r}' has no ${f.kind} '${f.id}'. Ids: ${Object.keys(have).join(', ')}.`);
+    const def = inRace(RACES[r]!.data, f);
+    if (f.kind === 'unit') return { file: `${r}/units/${f.id}.ts`, source: unitSource(r, f.id, undefined, look ? (def as Def) : withoutLook(def as Def)), issues: [] };
     return { file: `${r}/${f.kind === 'building' ? 'buildings' : 'research'}/${f.id}.ts`, source: partSource({ kind: f.kind, id: f.id }, r, look), issues: [] };
   };
 
@@ -1061,7 +1073,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const u = o.id;
     const res = markCode(m, text, u);
     if (!res) return 'The Code tab closed.';
-    if (!res.ok) return res.error.message;
+    if (!res.ok) return onLine(text, res.error);
     const f = res.file;
     const fail = (at: string, message: string) => {
       code!.ed.setDiagnostics([{ ...(res.spans.get(at) ?? { from: 0, to: 0 }), severity: 'error', message }]);
@@ -1167,7 +1179,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     if (!code || code.key !== viewKey() || p.kind === 'unit') return 'The Code tab closed.';
     const res = markPartCode(m, text, p);
     if (!res) return 'The Code tab closed.';
-    if (!res.ok) return res.error.message;
+    if (!res.ok) return onLine(text, res.error);
     const next = keep ? keepLook(res.value as PartDef, partCur(p)) : (res.value as PartDef);
     if (same(next, partBase(p))) partEdits.delete(partKey(p));
     else partEdits.set(partKey(p), next);

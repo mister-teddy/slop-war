@@ -110,8 +110,6 @@ export function warp(s: Shape, amp: number, seed = 1): Shape {
 
 export class MapBuilder {
   id: string;
-  name: string;
-  desc = '';
   w: number;
   h: number;
   tileset: Tileset;
@@ -130,9 +128,8 @@ export class MapBuilder {
   bases: CanonBase[] = [];
   warnings: string[] = [];
 
-  constructor(id: string, name: string, w: number, h: number, sym: Sym, tileset: Tileset, seed = 1) {
+  constructor(id: string, w: number, h: number, sym: Sym, tileset: Tileset, seed = 1) {
     this.id = id;
-    this.name = name;
     this.w = w;
     this.h = h;
     this.tileset = tileset;
@@ -285,8 +282,7 @@ export class MapBuilder {
 
   build(): GameMap {
     const { w, h } = this;
-    const map = new GameMap(this.id, this.name, w, h, this.tileset, this.seed);
-    map.desc = this.desc;
+    const map = new GameMap(this.id, w, h, this.tileset, this.seed);
     const elev = this.elev;
     const blocked = (i: number) => this.rock[i] || this.water[i];
 

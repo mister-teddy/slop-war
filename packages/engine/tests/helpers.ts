@@ -38,7 +38,7 @@ export async function newBotGame(r1: string, r2: string, seed: number, bot: stri
 
 /** An open arena with both players' workers removed and plenty of supply. */
 export function arena(r0: string, r1: string, plateau = false): Game {
-  const b = new MapBuilder('arena', 'Arena', 64, 40, 'none', 'badlands', 1);
+  const b = new MapBuilder('arena', 64, 40, 'none', 'badlands', 1);
   b.fillElev(0);
   if (plateau) b.setElev(rect(30, 4, 42, 14), 2);
   b.base(6.5, 6.5, -2.3, { start: true });

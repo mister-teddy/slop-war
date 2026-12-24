@@ -47,7 +47,7 @@ afterEach(async () => {
 
 describe('editor bridge', () => {
   it('pairs with the editor showing the code and round-trips requests', async () => {
-    bridge = await startBridge(0);
+    bridge = await startBridge([0]);
     const seen: string[] = [];
     const ed = await fakeEditor(bridge.port, 'K7Q4', (op, args) => {
       seen.push(`${op} ${JSON.stringify(args)}`);
@@ -62,20 +62,20 @@ describe('editor bridge', () => {
   });
 
   it('rejects a code no editor is showing', async () => {
-    bridge = await startBridge(0);
+    bridge = await startBridge([0]);
     await expect(bridge.pair('ZZZZ', 'Claude', 200)).rejects.toThrow(/No Editor with code ZZZZ/);
     await expect(bridge.pair('nope!', 'Claude', 200)).rejects.toThrow(/not a pair code/);
   });
 
   it('refuses requests before pairing', async () => {
-    bridge = await startBridge(0);
+    bridge = await startBridge([0]);
     await expect(bridge.request('state', {})).rejects.toThrow(/Not paired/);
   });
 });
 
 describe('mcp protocol', () => {
   it('answers initialize and lists tools', async () => {
-    const mcp = new SlopMcp(0);
+    const mcp = new SlopMcp([0]);
     const init = (await mcp.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', clientInfo: { name: 'claude-code' } } })) as {
       result: { serverInfo: { name: string } };
     };

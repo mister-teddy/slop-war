@@ -2,7 +2,7 @@
 // checker's own schema (types, ranges, choices, required) plus the JSDoc in @slopwar/api's
 // types.ts (meaning). Browser-safe: the caller passes the types.ts source text.
 
-import { ABILITY, AURA, BUILDING, DRAWING, EFFECT, FX, MODE, PICTURE, RACE, REF_NOUN, RESEARCH, SOUNDS, SPRITE, STATUS, UNIT, WEAPON, literal, variantOf, type Obj, type Spec } from './schema.ts';
+import { BUILDING, RACE, REF_NOUN, RESEARCH, UNIT, literal, variantOf, type Obj, type Spec } from './schema.ts';
 
 /** Interface name -> field (or Effect kind) -> doc text. */
 export type Docs = Record<string, Record<string, string>>;
@@ -187,28 +187,30 @@ export function defaultFor(spec: Spec): unknown {
   }
 }
 
+/** The named types of `roots` and of everything in them, so a type a field mentions always has its own entry. */
+function namedTypes(...roots: Spec[]): { title: string; spec: Spec }[] {
+  const found = new Map<string, Spec>();
+  const visit = (spec: Spec): void => {
+    const s = resolve(spec);
+    if (s.t === 'array' || s.t === 'record') visit(s.of);
+    else if (s.t === 'tuple') s.of.forEach(visit);
+    if (s.t !== 'object' && s.t !== 'tagged') return;
+    if (s.name) {
+      if (found.has(s.name)) return;
+      found.set(s.name, s);
+    }
+    for (const o of s.t === 'object' ? [s] : Object.values(s.variants)) for (const f of Object.values(o.fields)) visit(f.spec);
+  };
+  roots.forEach(visit);
+  return [...found].map(([name, spec]) => ({ title: name.replace(/Def$/, ''), spec }));
+}
+
 /** Every kind of content, by the name the codex shows it under. */
-export const CODEX: { title: string; spec: Spec }[] = [
-  { title: 'Unit', spec: UNIT },
-  { title: 'Weapon', spec: WEAPON },
-  { title: 'Ability', spec: ABILITY },
-  { title: 'Effect', spec: EFFECT },
-  { title: 'Status', spec: STATUS },
-  { title: 'Aura', spec: AURA },
-  { title: 'Fx', spec: FX },
-  { title: 'Mode', spec: MODE },
-  { title: 'Sprite', spec: SPRITE },
-  { title: 'Drawing', spec: DRAWING },
-  { title: 'Picture', spec: PICTURE },
-  { title: 'Sounds', spec: SOUNDS },
-  { title: 'Building', spec: BUILDING },
-  { title: 'Research', spec: RESEARCH },
-  { title: 'Race', spec: RACE },
-];
+export const CODEX = namedTypes(UNIT, BUILDING, RESEARCH, RACE);
 
 /** The whole codex as plain text: one line per field, `*` = required. */
 export function describeApi(docs: Docs, only?: string): string {
-  const out: string[] = ['Units of measure: distances in tiles, speeds in tiles/s, times in seconds, percentages 0..1. Costs are computed, never written.', ''];
+  const out: string[] = ['Units of measure: distances in tiles, speeds in tiles/s, times in seconds, percentages 0..1. Costs are computed, never written.', "A gradient is { kind: 'linear', from: [x, y], to: [x, y], stops: [colour, colour] } or { kind: 'radial', x, y, r, stops: [colour, colour] }; its colours are '#rrggbb' or team ones.", ''];
   const line = (f: FieldInfo) => `  ${f.key}${f.required ? '*' : ''}: ${f.type}${f.doc ? `. ${f.doc}` : ''}`;
   for (const { title, spec } of CODEX) {
     if (only && only.toLowerCase() !== title.toLowerCase()) continue;

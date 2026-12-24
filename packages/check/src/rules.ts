@@ -5,7 +5,7 @@
 import { ART_LIMITS, BUILDING_COST, BUILDING_HP, HERO, TECH_COST, TIER_LIMITS, UPROOT_VALUE, heroTier, shapeReach, type Ability, type Aura, type BuildingDef, type Cost, type Effect, type Drawing, type Paint, type RaceDef, type Sprite, type Tier, type UnitDef, type UnitLimits, type Weapon } from '@slopwar/api';
 import { Issues, suggest } from './issues.ts';
 import { K, priceDefense, priceRace, priceUnit, type Price } from './pricing.ts';
-import { BUILDING, FACINGS, RACE, REF_NOUN, RESEARCH, UNIT, refsIn, type RefTo, type Spec } from './schema.ts';
+import { BUILDING, CLIPS, FACINGS, RACE, REF_NOUN, RESEARCH, UNIT, refsIn, type RefTo, type Spec } from './schema.ts';
 
 export interface RaceReport {
   prices: Map<string, Price>;
@@ -302,8 +302,7 @@ export function checkRace(race: RaceDef, issues: Issues): RaceReport {
     }
     if (b.field !== undefined && race.mechanics?.placement !== 'field') issues.warn('SW5004', b, ['field'], `${label} has a power field, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove field.`);
     if (b.spread !== undefined && race.mechanics?.placement !== 'ground') issues.warn('SW5004', b, ['spread'], `${label} spreads ground, but race '${race.id}' uses placement: '${race.mechanics?.placement}', so it has no effect.`, `Remove spread.`);
-    spriteCheck(b.art, b, label, issues, 1, ['art'], true);
-    spriteCheck(b.art, b, label, issues, ART_LIMITS.buildingReach);
+    spriteCheck(b.art, b, label, issues, ART_LIMITS.buildingReach, ['art'], 1);
     soundCheck(b, label, issues);
   }
   if (race.mechanics?.placement === 'field' && !bIds.some((id) => (Bd(id).field ?? 0) > 0 && Bd(id).role === 'supply')) {
@@ -453,27 +452,28 @@ function usesTeam(p: Paint | undefined): boolean {
   return Array.isArray(p.stops) && p.stops.some((s) => s === 'team' || s === 'team-dark' || s === 'team-light');
 }
 
-// Past the footprint edge is a warning, not an error: published race versions are immutable and older ones overshoot.
-function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, lim: number, basePath: (string | number)[] = ['art'], footprint = false): void {
+// Past the footprint `edge` is a warning, not an error: published race versions are immutable and older ones overshoot.
+function spriteCheck(art: Sprite | undefined, owner: object, label: string, issues: Issues, lim: number, basePath: (string | number)[] = ['art'], edge = lim): void {
   if (!art) return;
   const drawings: [Drawing | undefined, (string | number)[], string][] =
     art.view === '3/4' ? FACINGS.map((f) => [art.facings?.[f], [...basePath, 'facings', f], `${label} facing ${f}`]) : [[art, basePath, label]];
-  for (const [d, at, name] of drawings) if (d?.parts) drawingCheck(d, art.scale ?? 1, owner, name, issues, at, lim, footprint);
+  for (const [d, at, name] of drawings) if (d?.parts) drawingCheck(d, art.scale ?? 1, owner, name, issues, at, lim, edge);
 }
 
-function drawingCheck(art: Drawing, scale: number, owner: object, label: string, issues: Issues, basePath: (string | number)[], lim: number, footprint: boolean): void {
+function drawingCheck(art: Drawing, scale: number, owner: object, label: string, issues: Issues, basePath: (string | number)[], lim: number, edge: number): void {
   let worst = { ext: 0, i: -1 };
   art.parts.forEach((p, i) => {
     const ext = shapeReach(p) * scale;
     if (ext > worst.ext) worst = { ext, i };
   });
-  if (worst.ext > lim + 1e-9) {
+  if (worst.ext > edge + 1e-9) {
     const p = art.parts[worst.i]!;
+    const footprint = worst.ext <= lim + 1e-9;
     issues[footprint ? 'warn' : 'error'](footprint ? 'SW4007' : 'SW4002', owner, [...basePath, 'parts', worst.i], `Part ${worst.i} (${p.shape}${p.part ? ` '${p.part}'` : ''}) of ${label} reaches ${worst.ext.toFixed(2)} from the centre; art must stay within ${footprint ? '1 (the footprint edge)' : lim}${scale !== 1 ? ` (after scale ${scale})` : ''}.`,
-      `Set scale: ${Math.floor((lim / (worst.ext / scale)) * 100) / 100} on the art to shrink the whole sprite, or move this part inward.`);
+      `Set scale: ${Math.floor((edge / (worst.ext / scale)) * 100) / 100} on the art to shrink the whole sprite, or move this part inward.`);
   }
   const names = new Set(art.parts.map((p) => p.part).filter((p): p is string => !!p));
-  for (const kind of ['idle', 'move', 'attack', 'death'] as const) {
+  for (const kind of CLIPS) {
     art.anim?.[kind]?.forEach((tr, i) => {
       if (!names.has(tr.part)) {
         issues.error('SW4004', owner, [...basePath, 'anim', kind, i, 'part'], `Animation '${kind}' of ${label} moves part '${tr.part}', which no shape is named.`,

@@ -3,8 +3,9 @@
 // Editor tab connects to it (Server-Sent Events down, POST replies up). Every agent edit runs
 // inside the Editor, so the player sees it happen.
 
-export const BRIDGE_PORT = 47717;
-export const BRIDGE_ORIGIN = `http://127.0.0.1:${BRIDGE_PORT}`;
+/** An MCP server takes the first free one, so several agents can run at a time. The Editor looks for its agent on all of them. */
+export const BRIDGE_PORTS: readonly number[] = [47717, 47718, 47719, 47720, 47721];
+export const bridgeOrigin = (port: number) => `http://127.0.0.1:${port}`;
 /** Pair codes: 4 characters from this alphabet (no look-alikes). */
 export const PAIR_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const PAIR_CODE_LENGTH = 4;
@@ -76,9 +77,9 @@ export interface EditorState {
 }
 
 export interface FieldChange {
-  /** Dot path into the unit definition: 'hp', 'tier', 'weapons.0.damage', 'abilities.blink.cooldown'. */
+  /** Dot path into the unit definition: 'hp', 'tier', 'weapons.0.damage', 'art.facings.se.parts.12.fill'. */
   path: string;
-  /** New value; null removes an optional field. */
+  /** New value; null removes an optional field or a list item. */
   value: Json;
 }
 
@@ -87,11 +88,10 @@ type NoArgs = Record<string, never>;
 type UnitRef = { race?: string; unit?: string };
 
 /** A file the Code tab can open: a unit, building or research of a race, the race's own fields, or a bot. */
-export type FileRef =
-  | { kind: 'unit' | 'building' | 'research'; race?: string; id: string }
-  | { kind: 'race'; race: string }
-  | { kind: 'bot'; id: string };
+export type FileRef = ArtRef | { kind: 'research'; race?: string; id: string } | { kind: 'bot'; id: string };
 export type FileKind = FileRef['kind'];
+/** The files with art: a unit, a building, or a race with its emblem. */
+export type ArtRef = { kind: 'unit' | 'building'; race?: string; id: string } | { kind: 'race'; race: string };
 
 export interface EditorFile {
   file: string;
@@ -160,6 +160,8 @@ export interface EditorOps {
   /** `look`: include art, sound and emblem (left out by default). */
   read: { args: FileRef & { look?: boolean }; result: EditorFile };
   write: { args: { file: FileRef; source: string }; result: EditorFile };
+  /** A PNG in base64. */
+  picture: { args: ArtRef; result: { png: string } };
   match: { args: MatchArgs; result: MatchReport };
   /** Also says which tab it played. */
   scene: { args: SceneArgs; result: MatchReport & { scene: number } };
@@ -173,6 +175,7 @@ export type EditorReply = { id: number; ok: true; result: EditorOps[EditorOp]['r
 
 /** Events the bridge streams to the Editor. */
 export type BridgeEvent =
+  /** Connected, and no agent has paired with this code yet. */
   | { type: 'hello' }
   | { type: 'paired'; agent: string }
   | { type: 'request'; req: EditorRequest }

@@ -92,7 +92,7 @@ export function matchRow(m: ArenaMatch): Node[] {
   const { players, winner = -1 } = m;
   // the ledger knows one winner, who may have had allies in a bigger match
   const sides: Node[] = players.map((p, i) => matchSide(p, winner === i ? 'won' : winner >= 0 && players.length === 2 ? 'lost' : ''));
-  return sides.toSpliced(Math.ceil(sides.length / 2), 0, h('span', { class: 'match-mid' }, matchKind(m), matchMeta(m)));
+  return sides.toSpliced(Math.ceil(sides.length / 2), 0, h('span', { class: players.length === 2 ? 'match-mid duel' : 'match-mid' }, matchKind(m), matchMeta(m)));
 }
 
 /** Downloads a replay file. */

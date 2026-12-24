@@ -77,7 +77,7 @@ export interface CounterMatrix {
 let cachedDuelMap: GameMap | null = null;
 export function duelArenaMap(): GameMap {
   if (cachedDuelMap) return cachedDuelMap;
-  const b = new MapBuilder('battle-lab', 'Battle Lab Arena', 56, 36, 'none', 'tropic', 29);
+  const b = new MapBuilder('battle-lab', 56, 36, 'none', 'tropic', 29);
   b.fillElev(0);
   b.base(5.5, 5.5, -2.3, { start: true });
   b.base(50.5, 30.5, 0.8, { start: true });

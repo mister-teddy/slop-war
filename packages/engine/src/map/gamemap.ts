@@ -10,7 +10,7 @@ export const F_EDGE = 64;
 export const F_ROUGH = 128; // walkable, not buildable (decorative rubble)
 export const F_TREE = 256; // blocks walking and building until it is felled (see Game.trees)
 
-export type Tileset = 'badlands' | 'frost' | 'ash' | 'verdant' | 'jungle' | 'lava' | 'tropic' | 'desert' | 'salt' | 'savanna' | 'autumn' | 'pine' | 'highland' | 'moor' | 'sky' | 'tallwood';
+export type Tileset = 'badlands' | 'frost' | 'ash' | 'verdant' | 'jungle' | 'lava' | 'tropic' | 'desert' | 'salt' | 'savanna' | 'autumn' | 'pine' | 'highland' | 'moor' | 'sky' | 'tallwood' | 'garden' | 'hive';
 
 export interface ResourceSpawn {
   kind: 'mineral' | 'geyser';
@@ -40,8 +40,6 @@ export interface CampSpot {
 
 export class GameMap {
   id: string;
-  name: string;
-  desc: string;
   w: number;
   h: number;
   tileset: Tileset;
@@ -58,10 +56,8 @@ export class GameMap {
   /** seed for purely visual variation */
   seed: number;
 
-  constructor(id: string, name: string, w: number, h: number, tileset: Tileset, seed: number) {
+  constructor(id: string, w: number, h: number, tileset: Tileset, seed: number) {
     this.id = id;
-    this.name = name;
-    this.desc = '';
     this.w = w;
     this.h = h;
     this.tileset = tileset;

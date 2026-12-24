@@ -40,6 +40,13 @@ export const curve = (c: Ctx, x0: number, y0: number, cx: number, cy: number, x1
   c.quadraticCurveTo(cx, cy, x1, y1);
   c.stroke();
 };
+/** A small open flower. */
+export const blossom = (c: Ctx, x: number, y: number, k: number, col: string): void => {
+  for (let i = 0; i < 5; i++) disc(c, x + Math.cos((i / 5) * TAU) * 0.17 * k, y + Math.sin((i / 5) * TAU) * 0.15 * k, 0.15 * k, shade(col, i > 2 ? -0.12 : 0.1));
+  disc(c, x, y, 0.1 * k, '#ffd84a');
+};
+/** The outline of a cell standing on a corner. */
+export const hexagon = (c: Ctx, x: number, y: number, rx: number, ry: number): void => poly(c, [[x, y - ry], [x + rx, y - ry / 2], [x + rx, y + ry / 2], [x, y + ry], [x - rx, y + ry / 2], [x - rx, y - ry / 2]]);
 /** A stone lit from the top left. */
 const stone = (c: Ctx, pts: readonly (readonly [number, number])[], col: string, ridge: readonly [number, number]): void => {
   poly(c, pts);
@@ -130,8 +137,80 @@ const SMALL = {
       const col = pick(rnd, p.bloom);
       for (const [x, y] of [[-0.45, -0.1], [0.35, -0.42], [0.5, 0.25]] as const) {
         line(c, [[x * 0.4, 0.8], [x, y]], 0.08, shade(p.cover, -0.2));
-        for (let i = 0; i < 5; i++) disc(c, x + Math.cos((i / 5) * TAU) * 0.17, y + Math.sin((i / 5) * TAU) * 0.15, 0.15, shade(col, i > 2 ? -0.12 : 0.1));
-        disc(c, x, y, 0.1, '#ffd84a');
+        blossom(c, x, y, 1, col);
+      }
+    },
+  },
+  daisy: {
+    r: [6, 9],
+    draw: (c, rnd, p) => {
+      blades(c, rnd, 4, p.cover, 0.6);
+      for (const [x, y, k] of [[-0.42, 0.05, 0.8], [0.32, -0.32, 1]] as const) {
+        line(c, [[x * 0.4, 0.8], [x, y]], 0.07, shade(p.cover, -0.25));
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * TAU;
+          disc(c, x + Math.cos(a) * 0.24 * k, y + Math.sin(a) * 0.2 * k, 0.17 * k, i % 2 ? '#ffffff' : '#e8eef6', 0.09 * k, a);
+        }
+        disc(c, x, y, 0.13 * k, '#ffc62e', 0.11 * k);
+      }
+    },
+  },
+  clover: {
+    r: [6, 10], flat: true,
+    draw: (c, rnd, p) => {
+      for (const [x, y] of [[-0.4, -0.25], [0.35, -0.35], [0, 0.42]] as const) {
+        const turn = rnd() * TAU;
+        for (let i = 0; i < 3; i++) {
+          const a = turn + (i / 3) * TAU;
+          disc(c, x + Math.cos(a) * 0.17, y + Math.sin(a) * 0.17, 0.16, shade(p.cover, -0.32));
+          disc(c, x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.15, 0.09, shade(p.cover, 0.12));
+        }
+      }
+    },
+  },
+  ladybird: {
+    r: [3, 4], flat: true,
+    draw: (c) => {
+      disc(c, 0.62, 0, 0.3, '#231a1c');
+      disc(c, 0, 0, 0.72, '#231a1c', 0.64);
+      disc(c, -0.04, 0, 0.66, '#e2382c', 0.58);
+      line(c, [[-0.68, 0], [0.6, 0]], 0.09, '#231a1c');
+      for (const [x, y] of [[-0.3, -0.3], [0.2, -0.28], [-0.3, 0.3], [0.2, 0.28]] as const) disc(c, x, y, 0.13, '#231a1c');
+    },
+  },
+  pollen: {
+    r: [4, 7],
+    draw: (c, _, p) => {
+      for (const [x, y, k] of [[-0.42, 0.45, 0.38], [0.4, 0.42, 0.42], [0, 0.05, 0.46]] as const) {
+        const col = k > 0.4 ? p.bloom[1]! : p.bloom[2]!;
+        for (let i = 0; i < 9; i++) disc(c, x + Math.cos((i / 9) * TAU) * k * 0.82, y + Math.sin((i / 9) * TAU) * k * 0.82, k * 0.3, shade(col, -0.2));
+        disc(c, x, y, k * 0.86, col);
+        disc(c, x - k * 0.28, y - k * 0.3, k * 0.36, shade(col, 0.45));
+      }
+    },
+  },
+  drip: {
+    r: [8, 15], flat: true,
+    draw: (c, rnd, p) => {
+      const blobs = Array.from({ length: 5 }, (_, i) => [(rnd() - 0.5) * 1.1, (rnd() - 0.5) * 0.9, i ? 0.16 + rnd() * 0.2 : 0.46] as const);
+      for (const [grow, fill] of [[0.07, alpha(p.deep, 0.75)], [0, p.water]] as const) for (const [x, y, k] of blobs) disc(c, x, y, k + grow, fill, (k + grow) * 0.86);
+      const [x, y, k] = blobs[0]!;
+      disc(c, x - k * 0.3, y - k * 0.3, k * 0.34, '#ffe9a0', k * 0.18, -0.5);
+    },
+  },
+  crumbs: {
+    r: [10, 14], flat: true,
+    draw: (c, rnd, p) => {
+      const col = p.leaf[0]!;
+      hexagon(c, 0, 0, 0.72, 0.8);
+      c.fillStyle = alpha(p.deep, 0.7);
+      c.fill();
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU + rnd() * 0.5;
+        const [x, y, k] = [Math.cos(a) * 0.68, Math.sin(a) * 0.72, 0.1 + rnd() * 0.14];
+        poly(c, [[x - k, y + k * 0.4], [x - k * 0.2, y - k], [x + k, y - k * 0.2], [x + k * 0.5, y + k]]);
+        c.fillStyle = shade(col, -0.25 + rnd() * 0.5);
+        c.fill();
       }
     },
   },
@@ -396,6 +475,142 @@ const SMALL = {
 } satisfies Record<string, PropArt>;
 
 const TALL = {
+  sunflower: {
+    r: [15, 21],
+    draw: (c, rnd, p) => {
+      const lean = (rnd() - 0.5) * 0.3;
+      const stem = shade(p.leaf[0]!, -0.1);
+      curve(c, 0, 0.88, -lean, 0.3, lean, -0.35, 0.1, stem);
+      for (const [s, y] of [[-1, 0.42], [1, 0.2]] as const) {
+        disc(c, s * 0.3, y, 0.28, shade(stem, -0.15), 0.12, s * -0.5);
+        disc(c, s * 0.28, y - 0.03, 0.2, shade(stem, 0.25), 0.05, s * -0.5);
+      }
+      for (const [n, r, col] of [[13, 0.4, '#e8980f'], [13, 0.33, '#ffc928']] as const) for (let i = 0; i < n; i++) {
+        const a = ((i + (r < 0.4 ? 0.5 : 0)) / n) * TAU;
+        disc(c, lean + Math.cos(a) * r, -0.42 + Math.sin(a) * r, 0.17, col, 0.085, a);
+      }
+      disc(c, lean, -0.42, 0.27, '#5b3216');
+      disc(c, lean - 0.04, -0.46, 0.18, '#7d4a22');
+      for (let i = 0; i < 8; i++) disc(c, lean + Math.cos(i * 2.4) * 0.05 * Math.sqrt(i + 1), -0.44 + Math.sin(i * 2.4) * 0.05 * Math.sqrt(i + 1), 0.022, '#e8b45a');
+    },
+  },
+  tulips: {
+    r: [12, 17],
+    draw: (c, rnd, p) => {
+      for (const [x, top] of [[-0.5, 0.02], [0.48, -0.1], [0, -0.38]] as const) {
+        curve(c, x * 0.35, 0.88, x * 0.6, 0.5, x, top, 0.075, shade(p.leaf[0]!, -0.05));
+        curve(c, x * 0.35, 0.88, x * 0.4 + 0.22, 0.5, x * 0.8 + 0.3, 0.3, 0.11, shade(p.leaf[0]!, 0.18));
+        const col = pick(rnd, p.bloom.slice(1));
+        for (const [s, tone] of [[1, -0.2], [-1, 0.08]] as const) {
+          c.beginPath();
+          c.moveTo(x, top + 0.16);
+          c.bezierCurveTo(x + s * 0.32, top + 0.12, x + s * 0.26, top - 0.2, x + s * 0.2, top - 0.36);
+          c.quadraticCurveTo(x + s * 0.06, top - 0.2, x, top + 0.16);
+          c.fillStyle = shade(col, tone);
+          c.fill();
+        }
+        c.beginPath();
+        c.moveTo(x, top + 0.17);
+        c.bezierCurveTo(x - 0.24, top, x - 0.1, top - 0.26, x, top - 0.4);
+        c.bezierCurveTo(x + 0.1, top - 0.26, x + 0.24, top, x, top + 0.17);
+        c.fillStyle = shade(col, 0.28);
+        c.fill();
+      }
+    },
+  },
+  flowerpot: {
+    r: [12, 16],
+    draw: (c, rnd, p) => {
+      const clay = '#c8673a';
+      crown(c, rnd, p.leaf[0]!, -0.3, 0.62, 0.62, [pick(rnd, p.bloom), pick(rnd, p.bloom)]);
+      poly(c, [[-0.46, 0.12], [0.46, 0.12], [0.32, 0.88], [-0.32, 0.88]]);
+      c.fillStyle = shade(clay, -0.12);
+      c.fill();
+      poly(c, [[0.14, 0.12], [0.46, 0.12], [0.32, 0.88], [0.1, 0.88]]);
+      c.fillStyle = shade(clay, -0.36);
+      c.fill();
+      c.fillStyle = clay;
+      c.beginPath();
+      c.roundRect(-0.56, -0.02, 1.12, 0.22, 0.06);
+      c.fill();
+      line(c, [[-0.46, 0.05], [0.3, 0.05]], 0.05, shade(clay, 0.35));
+    },
+  },
+  gnome: {
+    r: [12, 15],
+    draw: (c) => {
+      for (const s of [-1, 1]) disc(c, s * 0.2, 0.8, 0.2, '#4a2f20', 0.1);
+      c.beginPath();
+      c.moveTo(-0.26, 0.05);
+      c.bezierCurveTo(-0.62, 0.45, -0.5, 0.78, 0, 0.78);
+      c.bezierCurveTo(0.5, 0.78, 0.62, 0.45, 0.26, 0.05);
+      c.fillStyle = '#3f78c8';
+      c.fill();
+      line(c, [[-0.46, 0.58], [0.46, 0.58]], 0.1, '#3a2a22');
+      disc(c, 0, 0.58, 0.08, '#ffd23f');
+      disc(c, 0, 0.02, 0.3, '#f2bd96', 0.24);
+      c.beginPath();
+      c.moveTo(-0.32, 0.02);
+      c.quadraticCurveTo(-0.26, 0.42, 0, 0.56);
+      c.quadraticCurveTo(0.26, 0.42, 0.32, 0.02);
+      c.quadraticCurveTo(0, 0.2, -0.32, 0.02);
+      c.fillStyle = '#f7f4ec';
+      c.fill();
+      disc(c, 0, 0.06, 0.09, '#e59a72');
+      c.beginPath();
+      c.moveTo(-0.4, -0.06);
+      c.quadraticCurveTo(-0.16, -0.5, 0.1, -0.95);
+      c.quadraticCurveTo(0.22, -0.45, 0.4, -0.06);
+      c.quadraticCurveTo(0, 0.06, -0.4, -0.06);
+      c.fillStyle = '#e0403a';
+      c.fill();
+      curve(c, -0.22, -0.16, -0.06, -0.45, 0.06, -0.72, 0.07, '#ff8a7a');
+    },
+  },
+  combs: {
+    r: [19, 27],
+    draw: (c, rnd, p) => {
+      for (const [x, foot, h] of [[0.06, 0.5, 1.05], [-0.42, 0.68, 0.6], [0.44, 0.72, 0.42]] as const) {
+        const top = foot - h * (0.85 + rnd() * 0.25);
+        for (const [s, tone] of [[-1, -0.2], [1, -0.46]] as const) {
+          poly(c, [[x + s * 0.36, top + 0.1], [x, top + 0.22], [x, foot + 0.2], [x + s * 0.36, foot + 0.08]]);
+          c.fillStyle = shade(p.water, tone);
+          c.fill();
+        }
+        hexagon(c, x, top, 0.36, 0.22);
+        c.fillStyle = shade(p.leaf[0]!, 0.35);
+        c.fill();
+        hexagon(c, x, top + 0.01, 0.25, 0.15);
+        c.fillStyle = p.water;
+        c.fill();
+        disc(c, x - 0.07, top - 0.03, 0.07, '#ffe9a0', 0.03);
+        curve(c, x - 0.2, top + 0.13, x - 0.2, top + 0.2, x - 0.2, top + 0.3 + rnd() * 0.12, 0.09, p.water);
+      }
+    },
+  },
+  queencell: {
+    r: [17, 23],
+    draw: (c, _, p) => {
+      const col = shade(p.water, -0.1);
+      c.beginPath();
+      c.moveTo(-0.5, 0.84);
+      c.bezierCurveTo(-0.72, 0.1, -0.44, -0.85, 0, -0.9);
+      c.bezierCurveTo(0.44, -0.85, 0.72, 0.1, 0.5, 0.84);
+      c.quadraticCurveTo(0, 1, -0.5, 0.84);
+      c.fillStyle = shade(col, -0.3);
+      c.fill();
+      c.save();
+      c.clip();
+      disc(c, -0.16, 0, 0.5, col, 1);
+      for (let row = 0; row < 7; row++) for (let i = -2; i <= 2; i++) {
+        const x = (i + (row % 2 ? 0.5 : 0)) * 0.27;
+        disc(c, x, -0.66 + row * 0.24, 0.1, shade(col, -0.42), 0.085);
+        disc(c, x - 0.02, -0.68 + row * 0.24, 0.05, shade(col, x < 0 ? 0.3 : 0), 0.03);
+      }
+      c.restore();
+      disc(c, -0.24, -0.5, 0.09, shade(col, 0.6), 0.16, 0.4);
+    },
+  },
   boulder: {
     r: [11, 17],
     draw: (c, rnd, p) => {

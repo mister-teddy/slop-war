@@ -5,8 +5,8 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
-  BRIDGE_PORT,
   REQUEST_TIMEOUT_MS,
+  bridgeOrigin,
   isPairCode,
   type BridgeEvent,
   type EditorOp,
@@ -35,7 +35,36 @@ export interface Bridge {
 
 export class BridgeError extends Error {}
 
-export function startBridge(port = BRIDGE_PORT): Promise<Bridge> {
+/** What a bridge says about itself to the next MCP server that finds its port taken. */
+interface Holder {
+  pid: number;
+  agent: string;
+}
+
+/** Who has `port`, for the player to find and close. */
+async function holderOf(port: number): Promise<string> {
+  try {
+    const res = await fetch(bridgeOrigin(port), { signal: AbortSignal.timeout(500) });
+    const { pid, agent } = (await res.json()) as Holder;
+    return `${port}: process ${pid}, the Slop War MCP server of ${agent || 'an agent that has not paired'}`;
+  } catch {
+    return `${port}: another program`;
+  }
+}
+
+/** Opens a bridge on the first free port. */
+export async function startBridge(ports: readonly number[]): Promise<Bridge> {
+  for (const port of ports) {
+    try {
+      return await listen(port);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw e;
+    }
+  }
+  throw new BridgeError(`Every port of the Editor bridge is in use. Stop one of these and retry.\n${(await Promise.all(ports.map(holderOf))).join('\n')}`);
+}
+
+function listen(port: number): Promise<Bridge> {
   const sessions = new Map<string, Session>();
   const pending = new Map<number, Pending>();
   let paired: string | null = null;
@@ -55,8 +84,14 @@ export function startBridge(port = BRIDGE_PORT): Promise<Bridge> {
   };
 
   const server = http.createServer((req, res) => {
-    cors(res);
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    // no CORS headers here: other programs may read this, websites may not
+    if (req.method === 'GET' && url.pathname === '/') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ pid: process.pid, agent: agentName } satisfies Holder));
+      return;
+    }
+    cors(res);
     const code = (url.searchParams.get('code') ?? '').toUpperCase();
     if (req.method === 'OPTIONS') {
       res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' });
@@ -79,8 +114,7 @@ export function startBridge(port = BRIDGE_PORT): Promise<Bridge> {
       const keepAlive = setInterval(() => res.write(': ping\n\n'), 15_000);
       const session: Session = { res, keepAlive };
       sessions.set(code, session);
-      send(code, { type: 'hello' });
-      if (paired === code) send(code, { type: 'paired', agent: agentName });
+      send(code, paired === code ? { type: 'paired', agent: agentName } : { type: 'hello' });
       req.on('close', () => {
         clearInterval(keepAlive);
         if (sessions.get(code) === session) sessions.delete(code);

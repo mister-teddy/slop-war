@@ -6,9 +6,9 @@ import { F_TREE, F_WATER, type GameMap, type Tileset } from '@slopwar/engine/map
 import { Scout } from '@slopwar/engine/scout.ts';
 import type { Camera } from './camera.ts';
 import type { Effects } from './effects.ts';
-import { stamp, type Stamp } from './matter.ts';
+import { poly, stamp, type Stamp } from './matter.ts';
 import { hash2, mulberry, shade } from './noise.ts';
-import { branch, crown, curve, disc, line, plant, type Ctx, type Rnd } from './scenery.ts';
+import { blossom, branch, crown, curve, disc, hexagon, line, plant, type Ctx, type Rnd } from './scenery.ts';
 import { TILESETS, type Palette } from './tilesets.ts';
 
 /** Painted in -1..1 space with the foot at (0, 0.86). */
@@ -133,11 +133,59 @@ const TREES = {
       disc(c, x, y, 0.06, '#eaffd8');
     }
   },
+  /** A block of a clipped hedge, as wide and deep as a tile in a row. */
+  hedge: (c, rnd, p) => {
+    const col = leafOf(rnd, p);
+    const [half, back, front] = [TILE / ROW_R / 2, -0.86, 0.24];
+    const leaves = (n: number, y0: number, y1: number, tone: number): void => {
+      for (let i = 0; i < n; i++) disc(c, (rnd() * 2 - 1) * half, y0 + rnd() * (y1 - y0), 0.05 + rnd() * 0.04, shade(col, tone + (rnd() - 0.5) * 0.3), 0.045, rnd() * 3);
+    };
+    const block = (y0: number, y1: number, tone: number): void => {
+      c.fillStyle = shade(col, tone);
+      c.fillRect(-half - 0.03, y0, half * 2 + 0.06, y1 - y0);
+    };
+    block(front - 0.2, 0.88, -0.5);
+    leaves(34, front + 0.05, 0.82, -0.42);
+    block(back, front, 0.02);
+    leaves(64, back + 0.04, front - 0.02, 0.08);
+    c.fillStyle = shade(col, 0.24);
+    c.fillRect(-half - 0.03, front - 0.05, half * 2 + 0.06, 0.05);
+    if (rnd() < 0.3) for (let i = 0; i < 3; i++) blossom(c, (rnd() * 2 - 1) * 0.36, back + 0.2 + rnd() * 0.7, 0.3, p.bloom[Math.floor(rnd() * 2)]!);
+  },
+  /** A cell of a comb, open and full of honey or closed with a lid. Its corners meet those of its neighbours. */
+  wax: (c, rnd, p) => {
+    const col = leafOf(rnd, p);
+    const half = TILE / ROW_R / 2 + 0.012;
+    const [top, tall] = [-0.2, 0.5];
+    for (const [side, tone] of [[-1, -0.16], [1, -0.4]] as const) {
+      poly(c, [[side * half, top + half * 0.667], [0, top + half * 1.333], [0, top + half * 1.333 + tall], [side * half, top + half * 0.667 + tall]]);
+      c.fillStyle = shade('#de8c1e', tone);
+      c.fill();
+    }
+    const cell = (k: number, dy: number, fill: string): void => {
+      hexagon(c, 0, top + dy, half * k, half * k * 1.333);
+      c.fillStyle = fill;
+      c.fill();
+    };
+    cell(1, 0, shade(col, 0.42));
+    if (rnd() < 0.4) {
+      cell(0.8, 0.015, shade(col, -0.08));
+      cell(0.68, -0.02, shade(col, 0.14));
+      disc(c, -0.1, top - 0.16, 0.13, shade(col, 0.5), 0.08, -0.5);
+    } else {
+      cell(0.78, 0, '#7a420c');
+      cell(0.66, 0.06, p.water);
+      disc(c, -0.1, top - 0.08, 0.11, '#ffe9a0', 0.06, -0.5);
+      disc(c, 0.12, top + 0.2, 0.05, '#ffd676');
+    }
+  },
 } satisfies Record<string, TreeArt>;
 export type TreeKind = keyof typeof TREES;
 
 /** Share of the trees that are giants, on tilesets that have them. */
 const GIANTS = 0.4;
+/** Half the size a tree in a row is drawn at, px: neighbours touch, and each row hides the foot of the one behind. */
+export const ROW_R = 31;
 /** How much of a giant is seen to fall, px. */
 const LOG = 420;
 const VARIANTS = 6;
@@ -216,6 +264,8 @@ export class Forest {
     const { w } = this.map;
     const tx = i % w;
     const ty = (i - tx) / w;
+    const { rows } = this.pal;
+    if (rows !== undefined) return [(tx + 0.5 + (ty % 2 ? rows : -rows)) * TILE, (ty + 1.02) * TILE];
     return [(tx + 0.5 + (ty % 2 ? 0.22 : -0.22) + (hash2(tx, ty, 3) - 0.5) * 0.5) * TILE, (ty + 0.7 + (hash2(tx, ty, 4) - 0.5) * 0.7) * TILE];
   }
 
@@ -241,8 +291,9 @@ export class Forest {
     }
   }
 
+  /** Which way it topples. One in a row sinks where it stands. */
   private side(i: number): number {
-    return hash2(i, 5, 9) < 0.5 ? -1 : 1;
+    return this.pal.rows !== undefined ? 0 : hash2(i, 5, 9) < 0.5 ? -1 : 1;
   }
 
   private art(i: number): [img: Stamp, r: number] {
@@ -253,7 +304,7 @@ export class Forest {
     const patch = hash2(tx >> 2, ty >> 2, 11) * 0.75 + hash2(tx, ty, 12) * 0.25;
     const kind = kinds[Math.floor(patch * kinds.length)]!;
     const v = Math.floor(hash2(tx, ty, 13) * VARIANTS);
-    return [treeStamp(kind, this.tileset, v), 22 + hash2(tx, ty, 14) * 14];
+    return [treeStamp(kind, this.tileset, v), this.pal.rows === undefined ? 22 + hash2(tx, ty, 14) * 14 : ROW_R];
   }
 
   drawStumps(ctx: Ctx, cam: Camera): void {
@@ -261,7 +312,7 @@ export class Forest {
       const [x, y] = this.foot(i);
       if (x < cam.x - 20 || y < cam.y - 20 || x > cam.x + cam.viewW + 20 || y > cam.y + cam.viewH + 30) continue;
       ctx.globalAlpha = 0.95;
-      plant(ctx, 'stump', x, y, mulberry(i), this.tileset, this.pal);
+      plant(ctx, this.pal.stump ?? 'stump', x, y, mulberry(i), this.tileset, this.pal);
     }
     ctx.globalAlpha = 1;
   }
@@ -281,6 +332,7 @@ export class Forest {
     const y0 = Math.max(0, Math.floor(cam.y / TILE));
     const y1 = Math.min(h - 1, Math.floor((cam.y + cam.viewH) / TILE) + 6);
     const m = ctx.getTransform();
+    const row = this.pal.rows !== undefined;
     for (let ty = y0; ty <= y1; ty++) {
       for (let tx = x0; tx <= x1; tx++) {
         const i = ty * w + tx;
@@ -289,10 +341,13 @@ export class Forest {
         const [x, y] = this.foot(i);
         const [img, r] = this.art(i);
         let turn = 0;
-        let lean = Math.sin(time * 1.1 + tx * 0.7 + ty * 0.4) * 0.035;
+        let lean = row ? 0 : Math.sin(time * 1.1 + tx * 0.7 + ty * 0.4) * 0.035;
+        let tall = 1;
         ctx.globalAlpha = 1;
         if (t !== undefined) {
-          turn = Math.min(1, t / FALL) ** 2.6 * 1.5 * this.side(i);
+          const down = Math.min(1, t / FALL) ** 2.6;
+          turn = down * 1.5 * this.side(i);
+          if (row) tall = 1 - down * 0.85;
           lean = 0;
           ctx.globalAlpha = Math.min(1, (FALL + LIE - t) / (LIE * 0.6));
         } else if (behind.has(i - w) || behind.has(i - w - 1) || behind.has(i - w + 1) || behind.has(i - 2 * w)) ctx.globalAlpha = 0.42;
@@ -304,7 +359,7 @@ export class Forest {
         }
         const c = Math.cos(turn) * m.a * r;
         const s = Math.sin(turn) * m.a * r;
-        ctx.setTransform(c, s, -s - lean * m.a * r, c, m.e + x * m.a, m.f + y * m.a);
+        ctx.setTransform(c, s, -s - lean * m.a * r, c * tall, m.e + x * m.a, m.f + y * m.a);
         ctx.drawImage(img, -1, -1 - FOOT, 2, 2);
       }
     }

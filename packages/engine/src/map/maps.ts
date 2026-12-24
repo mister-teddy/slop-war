@@ -18,8 +18,7 @@ function path(pts: [number, number][], width: number): Shape {
 }
 
 function twinCraters(): MapBuilder {
-  const b = new MapBuilder('twin-craters', 'Twin Craters', 96, 96, 'rot2', 'badlands', 7);
-  b.desc = '1v1. Elevated mains overlook a shared shelf with two expansions and two exits.';
+  const b = new MapBuilder('twin-craters', 96, 96, 'rot2', 'badlands', 7);
   b.fillElev(0);
   // mid-level shelf around the main
   b.setElev(warp(poly([[-2, -2], [60, -2], [60, 16], [45, 30], [30, 45], [16, 60], [-2, 60]]), 1.6, 3), 1);
@@ -44,8 +43,7 @@ function twinCraters(): MapBuilder {
 }
 
 function frostline(): MapBuilder {
-  const b = new MapBuilder('frostline', 'Frostline', 112, 80, 'rot2', 'frost', 21);
-  b.desc = '1v1. A wide frozen front: the central lake splits the battlefield into a northern and southern lane.';
+  const b = new MapBuilder('frostline', 112, 80, 'rot2', 'frost', 21);
   b.fillElev(0);
   // natural shelf south-east of the main, running to the map edge (painted first)
   b.setElev(warp(poly([[22, 50], [44, 48], [54, 52], [56, 62], [54, 84], [22, 84]]), 1.2, 32), 1);
@@ -64,8 +62,7 @@ function frostline(): MapBuilder {
 }
 
 function fourCorners(): MapBuilder {
-  const b = new MapBuilder('four-corners', 'Four Corners', 128, 128, 'rot4', 'ash', 41);
-  b.desc = '4 players (FFA or 2v2). Corner fortresses, edge expansions and a rocky crater in the middle.';
+  const b = new MapBuilder('four-corners', 128, 128, 'rot4', 'ash', 41);
   b.fillElev(0);
   b.setElev(warp(poly([[-2, -2], [31, -2], [31, 18], [25, 27], [16, 31], [-2, 31]]), 1.2, 42), 2);
   b.setElev(warp(union(disc(45, 14, 11.5), rect(33, -3, 57, 14)), 1.2, 43), 1);
@@ -83,8 +80,7 @@ function fourCorners(): MapBuilder {
 }
 
 function saltPan(): MapBuilder {
-  const b = new MapBuilder('salt-pan', 'Salt Pan', 72, 72, 'rot2', 'salt', 53);
-  b.desc = '1v1. A tiny flat salt pan: no ramps, a short rush and one natural each.';
+  const b = new MapBuilder('salt-pan', 72, 72, 'rot2', 'salt', 53);
   b.fillElev(0);
   b.addRough(warp(ellipse(36, 36, 13, 9), 1.6, 54));
   b.addWater(warp(ellipse(36, 36, 6, 3.5), 1.2, 55));
@@ -98,8 +94,7 @@ function saltPan(): MapBuilder {
 }
 
 function mistwood(): MapBuilder {
-  const b = new MapBuilder('mistwood', 'Mistwood', 128, 128, 'rot2', 'jungle', 61);
-  b.desc = '1v1. Dense jungle with narrow trails, split by a rocky stream that can be forded in three places.';
+  const b = new MapBuilder('mistwood', 128, 128, 'rot2', 'jungle', 61);
   b.fillElev(0);
   b.addRock(rect(-2, -2, 130, 130));
   const stream = warp(path([[-4, 132], [18, 106], [36, 96], [50, 76], [64, 64]], 8), 1.4, 62);
@@ -149,8 +144,7 @@ function mistwood(): MapBuilder {
 }
 
 function caldera(): MapBuilder {
-  const b = new MapBuilder('caldera', 'Caldera', 132, 132, 'rot3', 'lava', 71);
-  b.desc = '3 players. A round volcano: lava rivers split the rim into three realms joined by basalt bridges.';
+  const b = new MapBuilder('caldera', 132, 132, 'rot3', 'lava', 71);
   const c = 66;
   b.fillElev(1);
   b.setElev(warp(disc(c, c, 23), 1.4, 72), 0);
@@ -172,8 +166,7 @@ function caldera(): MapBuilder {
 }
 
 function coralIsles(): MapBuilder {
-  const b = new MapBuilder('coral-isles', 'Coral Isles', 144, 144, 'rot4', 'tropic', 81);
-  b.desc = '4 players. Islands in a warm sea joined by narrow sandbars, with a lagoon atoll in the middle.';
+  const b = new MapBuilder('coral-isles', 144, 144, 'rot4', 'tropic', 81);
   b.fillElev(0);
   b.addWater(rect(-2, -2, 146, 146));
   b.clearWater(
@@ -198,8 +191,7 @@ function coralIsles(): MapBuilder {
 }
 
 function redCanyon(): MapBuilder {
-  const b = new MapBuilder('red-canyon', 'Red Canyon', 176, 72, 'mirrorX', 'desert', 91);
-  b.desc = '1v1. A long desert canyon: one narrow gate on the floor and a high road along the northern rim.';
+  const b = new MapBuilder('red-canyon', 176, 72, 'mirrorX', 'desert', 91);
   b.fillElev(0);
   b.setElev(warp(rect(28, -2, 148, 17), 2.2, 92), 1);
   b.setElev(warp(poly([[22, 46], [60, 50], [70, 45], [106, 45], [116, 50], [154, 46], [180, 74], [-4, 74]]), 2.2, 93), 1);
@@ -220,8 +212,7 @@ function redCanyon(): MapBuilder {
 }
 
 function goldenSteppe(): MapBuilder {
-  const b = new MapBuilder('golden-steppe', 'Golden Steppe', 168, 168, 'rot6', 'savanna', 101);
-  b.desc = '6 players. A wide open grassland with low rises, tall grass and scattered kopjes; few cliffs anywhere.';
+  const b = new MapBuilder('golden-steppe', 168, 168, 'rot6', 'savanna', 101);
   const c = 84;
   b.fillElev(0);
   b.addRock(warp(minus(rect(-2, -2, 170, 170), disc(c, c, 80)), 2.4, 102));
@@ -239,8 +230,7 @@ function goldenSteppe(): MapBuilder {
 }
 
 function eightKingdoms(): MapBuilder {
-  const b = new MapBuilder('eight-kingdoms', 'Eight Kingdoms', 192, 192, 'rot4mirror', 'verdant', 111);
-  b.desc = '8 players. A huge realm: eight hill keeps split by forests and ponds around a sunken heartland lake.';
+  const b = new MapBuilder('eight-kingdoms', 192, 192, 'rot4mirror', 'verdant', 111);
   b.fillElev(1);
   b.setElev(warp(disc(96, 96, 42), 2, 112), 0);
   b.setElev(warp(union(disc(65, 18, 15), rect(50, -2, 80, 8)), 1.4, 113), 2);
@@ -269,8 +259,7 @@ function wooded(b: MapBuilder, open: Shape, amp: number, seed: number): void {
 }
 
 function lanternHollow(): MapBuilder {
-  const b = new MapBuilder('lantern-hollow', 'Lantern Hollow', 112, 112, 'rot2', 'autumn', 121);
-  b.desc = '1v1. Old autumn woods with a guarded clearing in the middle and a short cut behind thin trees.';
+  const b = new MapBuilder('lantern-hollow', 112, 112, 'rot2', 'autumn', 121);
   b.fillElev(0);
   b.setElev(warp(poly([[-2, -2], [33, -2], [34, 14], [28, 27], [15, 34], [-2, 33]]), 1.2, 122), 1);
   b.addRamp(capsule(26, 26, 33, 33, 6));
@@ -301,8 +290,7 @@ function lanternHollow(): MapBuilder {
 }
 
 function frozenFerry(): MapBuilder {
-  const b = new MapBuilder('frozen-ferry', 'Frozen Ferry', 136, 96, 'rot2', 'pine', 131);
-  b.desc = '1v1. A frozen river with three crossings, each with somebody living on it.';
+  const b = new MapBuilder('frozen-ferry', 136, 96, 'rot2', 'pine', 131);
   b.fillElev(0);
   b.setElev(warp(poly([[-2, 26], [22, 27], [30, 36], [30, 60], [22, 70], [-2, 71]]), 1.2, 132), 1);
   b.addRamp(capsule(27, 40, 35, 38, 6));
@@ -336,8 +324,7 @@ function frozenFerry(): MapBuilder {
 }
 
 function redIdolPass(): MapBuilder {
-  const b = new MapBuilder('red-idol-pass', 'Red Idol Pass', 152, 88, 'rot2', 'highland', 141);
-  b.desc = '1v1. One narrow gorge straight through the hills, or the long ring road around them.';
+  const b = new MapBuilder('red-idol-pass', 152, 88, 'rot2', 'highland', 141);
   b.fillElev(1);
   b.setElev(warp(union(path([[50, 43], [56, 42], [76, 44]], 9), ellipse(76, 44, 11, 8)), 1, 142), 0);
   b.setElev(warp(poly([[-2, 24], [20, 24], [29, 34], [29, 54], [20, 64], [-2, 64]]), 1, 143), 2);
@@ -365,8 +352,7 @@ function redIdolPass(): MapBuilder {
 }
 
 function moonlitMoor(): MapBuilder {
-  const b = new MapBuilder('moonlit-moor', 'Moonlit Moor', 144, 144, 'rot4', 'moor', 151);
-  b.desc = '4 players. Willow swamps and old graveyards around an open moor.';
+  const b = new MapBuilder('moonlit-moor', 144, 144, 'rot4', 'moor', 151);
   b.fillElev(0);
   b.setElev(warp(poly([[-2, -2], [32, -2], [32, 17], [26, 27], [17, 32], [-2, 32]]), 1.2, 152), 1);
   b.addRamp(capsule(25, 25, 32, 32, 6));
@@ -393,8 +379,7 @@ function moonlitMoor(): MapBuilder {
 }
 
 function fourShrines(): MapBuilder {
-  const b = new MapBuilder('four-shrines', 'Four Shrines', 152, 152, 'rot4', 'verdant', 161);
-  b.desc = '4 players. Every side has a walled shrine, rich and well guarded.';
+  const b = new MapBuilder('four-shrines', 152, 152, 'rot4', 'verdant', 161);
   b.fillElev(0);
   b.setElev(warp(poly([[-2, -2], [33, -2], [33, 18], [27, 28], [18, 33], [-2, 33]]), 1.2, 162), 1);
   b.addRamp(capsule(26, 26, 33, 33, 6));
@@ -424,8 +409,7 @@ function fourShrines(): MapBuilder {
 }
 
 function sleepingGiants(): MapBuilder {
-  const b = new MapBuilder('sleeping-giants', 'Sleeping Giants', 208, 208, 'rot4mirror', 'jungle', 171);
-  b.desc = '8 players. Ruins of giants deep in the forest, joined by long roads.';
+  const b = new MapBuilder('sleeping-giants', 208, 208, 'rot4mirror', 'jungle', 171);
   b.fillElev(0);
   b.setElev(warp(union(disc(68, 17, 15), rect(53, -2, 83, 8)), 1.2, 172), 1);
   b.addRamp(capsule(70, 28, 72, 36, 6));
@@ -453,8 +437,7 @@ function sleepingGiants(): MapBuilder {
 }
 
 function skyreefDrift(): MapBuilder {
-  const b = new MapBuilder('skyreef-drift', 'Skyreef Drift', 152, 112, 'rot2', 'sky', 181);
-  b.desc = '1v1. Stones adrift above the clouds. No road leads to the enemy, only wings.';
+  const b = new MapBuilder('skyreef-drift', 152, 112, 'rot2', 'sky', 181);
   b.fillElev(0);
   b.addWater(rect(-2, -2, 154, 114));
   b.clearWater(warp(union(
@@ -482,8 +465,7 @@ function skyreefDrift(): MapBuilder {
 
 function tallwood(): MapBuilder {
   // left and right mirror each other: the woods stand on the northern rims, where a tall trunk hides nothing
-  const b = new MapBuilder('tallwood', 'Tallwood', 128, 96, 'mirrorX', 'tallwood', 191);
-  b.desc = '1v1. Mossy floors and thin roads high between giant trees. Whoever holds the towers gets paid.';
+  const b = new MapBuilder('tallwood', 128, 96, 'mirrorX', 'tallwood', 191);
   b.fillElev(0);
   b.addWater(rect(-2, -2, 130, 98));
   const main = poly([[5, 13], [27, 9], [34, 18], [34, 36], [25, 47], [6, 45]]);
@@ -517,6 +499,93 @@ function tallwood(): MapBuilder {
   return b;
 }
 
+function backyard(): MapBuilder {
+  const b = new MapBuilder('backyard', 120, 96, 'mirrorX', 'garden', 201);
+  b.fillElev(0);
+  // the raised bed of the main, its way down and a side door shut by a hedge
+  b.setElev(warp(poly([[-2, -2], [34, -2], [35, 12], [33, 24], [25, 31], [-2, 31]]), 0.8, 202), 1);
+  b.addRamp(rect(12, 27, 20, 36));
+  b.addRamp(rect(30, 10, 39, 16));
+  b.trees(union(
+    // around the whole yard
+    rect(0, 0, 120, 2), rect(0, 94, 120, 96), rect(0, 0, 2, 96),
+    // outside the side door
+    rect(42, 5, 45, 21), rect(34, 5, 45, 7), rect(34, 19, 45, 21),
+    // the natural's garden wall, open in the middle
+    rect(28, 31, 31, 43), rect(28, 52, 31, 65), rect(12, 62, 31, 65),
+    // corners of the flower garden around the pond
+    rect(44, 29, 55, 31), rect(44, 29, 46, 39), rect(44, 61, 55, 63), rect(44, 53, 46, 63),
+    // the bottom lawn
+    rect(41, 76, 44, 90),
+  ));
+  b.addWater(warp(minus(ellipse(60, 46, 11, 9), union(ellipse(60, 46, 6.2, 4.8), rect(57, 30, 63, 62))), 0.7, 203));
+  // garden paths
+  b.addRough(warp(union(
+    ellipse(60, 46, 5, 4), path([[60, 19], [60, 76]], 4),
+    path([[16, 37], [21, 42], [22, 47.5], [49, 46.5]], 3.4), path([[22, 47.5], [21, 56], [7, 60], [7, 67], [24, 71], [60, 72]], 3.4),
+  ), 0.5, 205));
+  // flower beds
+  b.addRock(warp(union(ellipse(37, 27, 2.6, 1.8), ellipse(37, 67, 3, 1.8), ellipse(51, 24, 2.4, 1.5), ellipse(51, 67, 2.6, 1.6), ellipse(37.5, 39.5, 1.6, 2.4), ellipse(37.5, 55, 1.6, 2.4)), 0.5, 204));
+  b.beacon(60, 46);
+  b.base(13.5, 13.5, NW, { start: true });
+  b.base(12.5, 47.5, PI);
+  b.base(15.5, 80.5, deg(135));
+  b.base(60, 11.5, deg(-90));
+  b.base(60, 83.5, deg(90), { small: true, geysers: 1 });
+  b.camp(24, 73, 'small');
+  b.camp(52, 18, 'medium');
+  return b;
+}
+
+/** A cell of the comb: column and row from the middle of a 112 x 112 hive. */
+type Cell = readonly [number, number];
+const cellAt = ([k, j]: Cell): [number, number] => [56 + 18 * k, 56 + 20.785 * (j + (k % 2 ? 0.5 : 0))];
+/** Cells side by side without the walls between them. */
+function chamber(...cells: Cell[]): Shape {
+  const inner = 10.4;
+  return union(
+    ...cells.map((at) => {
+      const [x, y] = cellAt(at);
+      return poly([[x + inner, y], [x + inner / 2, y + inner * 0.866], [x - inner / 2, y + inner * 0.866], [x - inner, y], [x - inner / 2, y - inner * 0.866], [x + inner / 2, y - inner * 0.866]]);
+    }),
+    ...cells.slice(1).map((at) => passage(cells[0]!, at, 11)),
+  );
+}
+const passage = (a: Cell, b: Cell, width: number): Shape => capsule(...cellAt(a), ...cellAt(b), width);
+
+function beehive(): MapBuilder {
+  const b = new MapBuilder('beehive', 112, 112, 'rot2', 'hive', 211);
+  b.fillElev(0);
+  b.trees(rect(-2, -2, 114, 114));
+  b.clearTrees(union(
+    chamber([-2, -2], [-3, -3], [-3, -2], [-1, -3]),
+    chamber([-2, -1], [-3, -1]),
+    chamber([-1, -1]), chamber([0, -1]), chamber([1, -1]), chamber([0, 0]),
+    chamber([-1, -2]), chamber([1, -2]),
+    chamber([0, -2], [0, -3], [1, -3]),
+    chamber([2, -2], [3, -3], [3, -2]),
+    chamber([2, -1], [3, -1], [2, 0]),
+    // doors
+    passage([-2, -2], [-2, -1], 7), passage([-2, -1], [-1, -1], 7),
+    passage([-1, -1], [0, 0], 6), passage([0, -1], [0, 0], 6), passage([-1, -1], [0, -1], 6), passage([0, -1], [1, -1], 6),
+    passage([-1, -1], [-1, -2], 6), passage([-1, -2], [0, -2], 6), passage([0, -1], [0, -2], 6),
+    passage([0, -2], [1, -2], 6), passage([1, -2], [2, -2], 6), passage([1, -2], [1, -1], 6),
+    passage([1, -1], [2, -1], 6), passage([2, -2], [2, -1], 6),
+  ));
+  b.addWater(warp(union(ellipse(42.5, 24, 2.6, 3.4), ellipse(56, 38.5, 3.6, 2), ellipse(80, 21, 2.4, 3)), 0.6, 212));
+  b.addRock(union(disc(50, 50.5, 1.6), disc(33.5, 50.5, 1.4), disc(66, 21, 1.4), disc(90, 36, 1.4)));
+  b.beacon(56, 56);
+  b.base(16.5, 14.5, NW, { start: true });
+  b.base(13.5, 39.5, PI);
+  b.base(59.5, 11.5, deg(-90));
+  b.base(95.5, 14.5, deg(-45));
+  b.base(97.5, 45.5, 0, { small: true, geysers: 1 });
+  b.camp(38, 22, 'small');
+  b.camp(74, 25, 'medium');
+  b.camp(90, 44, 'small');
+  return b;
+}
+
 export interface MapInfo {
   id: string;
   name: string;
@@ -527,6 +596,8 @@ export interface MapInfo {
 
 export const MAPS: MapInfo[] = [
   { id: 'tallwood', name: 'Tallwood', players: 2, desc: '1v1: mossy floors between giant trees and three towers to hold.', build: tallwood },
+  { id: 'backyard', name: 'Backyard', players: 2, desc: '1v1: a sunny lawn where hedges open into short cuts.', build: backyard },
+  { id: 'beehive', name: 'Beehive', players: 2, desc: '1v1: chambers of comb where every wax wall breaks.', build: beehive },
   { id: 'frostline', name: 'Frostline', players: 2, desc: '1v1: a frozen lake splits the front into two lanes.', build: frostline },
   { id: 'salt-pan', name: 'Salt Pan', players: 2, desc: '1v1: a tiny flat pan built for fast rushes.', build: saltPan },
   { id: 'mistwood', name: 'Mistwood', players: 2, desc: '1v1: jungle trails and a rocky stream with three fords.', build: mistwood },
@@ -551,18 +622,14 @@ const cache = new Map<string, GameMap>();
 export function loadMap(id: string): GameMap {
   let m = cache.get(id);
   if (!m) {
-    const info = MAPS.find((x) => x.id === id) ?? MAPS[0];
-    const b = info.build();
-    m = b.build();
-    for (const w of b.warnings) console.warn(w);
-    cache.set(id, m);
+    const { map, warnings } = buildMapWithWarnings(id);
+    for (const w of warnings) console.warn(w);
+    cache.set(id, (m = map));
   }
   return m;
 }
 
 export function buildMapWithWarnings(id: string): { map: GameMap; warnings: string[] } {
-  const info = MAPS.find((x) => x.id === id) ?? MAPS[0];
-  const b = info.build();
-  const map = b.build();
-  return { map, warnings: b.warnings };
+  const b = (MAPS.find((x) => x.id === id) ?? MAPS[0]).build();
+  return { map: b.build(), warnings: b.warnings };
 }

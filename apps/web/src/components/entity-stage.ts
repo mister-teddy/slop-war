@@ -84,7 +84,8 @@ type Act = { t: number } & ({ kind: 'ready' } | { kind: 'death'; effects: Effect
 const NOBODY: Scene = { get: () => undefined, byId: new Map(), players: [] };
 
 const walkTime = (u: StageDef): number => ('footprint' in u ? 0 : Math.min(6, WALK / Math.max(u.speed, 0.1)));
-const radiusOf = (u: StageDef): number => ('footprint' in u ? (FOOTPRINT_TILES[u.footprint] * TILE) / 2 : SIZE_RADIUS[u.size]);
+/** Px of one unit of its art in the world. */
+export const radiusOf = (u: StageDef): number => ('footprint' in u ? (FOOTPRINT_TILES[u.footprint] * TILE) / 2 : SIZE_RADIUS[u.size]);
 
 function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDef, t: number, round: number, act: Act | null, team: string, glow: (k: StageKey) => number): void {
   const unit = 'footprint' in u ? null : u;

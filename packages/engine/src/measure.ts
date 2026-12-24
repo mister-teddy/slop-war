@@ -53,7 +53,7 @@ const REFERENCES: RefArchetype[] = [
 let cachedArena: GameMap | null = null;
 function arenaMap(): GameMap {
   if (cachedArena) return cachedArena;
-  const b = new MapBuilder('measure-arena', 'Measure Arena', 64, 40, 'none', 'badlands', 11);
+  const b = new MapBuilder('measure-arena', 64, 40, 'none', 'badlands', 11);
   b.fillElev(0);
   b.base(5.5, 5.5, -2.3, { start: true });
   b.base(58.5, 34.5, 0.8, { start: true });

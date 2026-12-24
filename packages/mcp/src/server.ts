@@ -2,11 +2,12 @@
 // browser and edits units, buildings, research, races and bots there: every change shows in the Editor, is checked and priced
 // live, and can be paused by the player. Nothing here talks to the Slop War backend.
 
+import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { CODEX, describeApi, parseDocs } from '@slopwar/check/codex.ts';
 import { apiTypesSource, botApiSource } from './api-docs.ts';
 import { BridgeError, startBridge, type Bridge } from './bridge.ts';
-import { BRIDGE_PORT, type EditorOp, type EditorOps, type FileKind, type FileRef, type Json } from './protocol.ts';
+import { BRIDGE_PORTS, type ArtRef, type EditorOp, type EditorOps, type FileKind, type FileRef, type Json } from './protocol.ts';
 
 export const SERVER_NAME = 'slop-war';
 const VERSION = '0.1.0';
@@ -23,6 +24,7 @@ const INSTRUCTIONS = `Slop War Editor bridge. The player has the Slop War Editor
 3. Races: call describe_api once to learn every field, its range and meaning. Tune a unit with set_unit_fields. Units are priced from their stats:
    never write costs. A unit fails SW3007 when price.budget > 1 (worth more than 115 value per supply).
    Unit art comes in 2 looks: view 'top' (quick, 1 drawing) or view '3/4' (high quality, 5 facings). Keep one look across a race.
+   Draw in a file on disk (a script of yours may print it) and pass write_file its path. Look at the result with preview_art, then fix single shapes with set_unit_fields.
 4. Bots: call describe_api with topic Bot once, and read the house bots (Easy, Medium and Hard: ids cadet, captain, commander) for examples.
    Try how a bot handles its units with play_scene: a small fight, done in seconds and the same every time, so a change in the result comes from your change.
    Then test_match for the whole game. Pass the map and seed of a report to play the same match again with your new code.
@@ -36,6 +38,8 @@ const FILE_KINDS: Record<FileKind, string> = {
   race: "a race's own fields: name, mechanics, economy (id: race id)",
   bot: 'a bot, TypeScript against @slopwar/api; `brain(ctx)` from @slopwar/ai/v1 plays whatever the bot leaves to it',
 };
+/** The files with art, for preview_art. */
+const ART_KINDS = Object.keys({ unit: 1, building: 1, race: 1 } satisfies Record<ArtRef['kind'], 1>);
 const RACE_PROP = { type: 'string', description: 'Race id. Default: the race open in the Editor.' };
 const UNIT_PROPS = { race: RACE_PROP, unit: { type: 'string', description: 'Unit id, e.g. crawler. Default: the unit open in the Editor.' } };
 const FILE_PROPS = {
@@ -65,6 +69,22 @@ function fileRef(a: ToolArgs): FileRef {
     default:
       throw new BridgeError(`'kind' is one of ${Object.keys(FILE_KINDS).join(', ')}.`);
   }
+}
+
+function artRef(a: ToolArgs): ArtRef {
+  const ref = fileRef(a);
+  if (ref.kind === 'bot' || ref.kind === 'research') throw new BridgeError(`A ${ref.kind} has no art: 'kind' is one of ${ART_KINDS.join(', ')}.`);
+  return ref;
+}
+
+/** The text of write_file: sent along, or read from the agent's disk. */
+function fileSource(a: ToolArgs): string {
+  const { source, path } = given<{ source?: unknown; path?: unknown }>(a, 'source', 'path');
+  if ((source === undefined) === (path === undefined)) throw new BridgeError("Pass either 'source' or 'path'.");
+  if (path === undefined) return str(source, 'source');
+  const file = str(path, 'path');
+  if (!file.endsWith('.ts')) throw new BridgeError(`'path' is a .ts file, not ${file}.`);
+  return readFileSync(file, 'utf8');
 }
 
 interface ToolDef {
@@ -98,8 +118,8 @@ const TOOLS: ToolDef[] = [
     name: 'set_unit_fields',
     description:
       'Change fields of a unit (default: the open one). Paths are dot paths into the unit definition: hp, armor, speed, sight, supply, tier, size, shields, ' +
-      'weapons.0.damage, weapons.0.cooldown, weapons.0.range, weapons.0.bonus.armored, abilities.<id>.cooldown, ... A null value removes an optional field. ' +
-      'Art and sound: write_file the unit. Returns its source, new price, budget and issues.',
+      'weapons.0.damage, weapons.0.cooldown, weapons.0.range, weapons.0.bonus.armored, abilities.<id>.cooldown, art.parts.3.fill, art.facings.se.parts.12, sound.attack.0.gain, ... ' +
+      'Lists count from 0. A null value removes an optional field or a list item. Returns its source without art and sound, new price, budget and issues.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -190,11 +210,29 @@ const TOOLS: ToolDef[] = [
     name: 'write_file',
     description:
       'Replace the whole source of a unit, building, research, race or bot, as if the player typed it in the Code tab. ' +
+      'Pass the text as source, or the path of a file that has it: better for art, which is long. ' +
+      'Only a bot is code that runs. The others are read as plain values: numbers, strings, true/false, null, [ ] and { }, without constants, helpers or spreads. To compute art, run your own script and let it print the finished file. ' +
       'Leave out art, sound or emblem to keep the current ones. Returns the source as it is now and its issues: SWxxxx with a fix, or for a bot its type errors by line. Read a file first (for a new id, one of the same kind) and keep its shape.',
     inputSchema: {
       type: 'object',
-      properties: { ...FILE_PROPS, source: { type: 'string', description: 'The whole file.' } },
-      required: ['kind', 'id', 'source'],
+      properties: {
+        ...FILE_PROPS,
+        source: { type: 'string', description: 'The whole file. Leave out when you pass path.' },
+        path: { type: 'string', description: 'Absolute path of a .ts file on this computer with the whole file.' },
+      },
+      required: ['kind', 'id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'preview_art',
+    description:
+      'See the art of a unit, building or race emblem as the game draws it: a picture with every facing, 5 frames of each animation, and its real size in a match in two team colours. ' +
+      'Look after every change to art. House races work too, to compare with.',
+    inputSchema: {
+      type: 'object',
+      properties: { ...FILE_PROPS, kind: { type: 'string', enum: ART_KINDS }, id: { type: 'string', description: 'Its id; for an emblem the race id.' } },
+      required: ['kind', 'id'],
       additionalProperties: false,
     },
   },
@@ -215,13 +253,12 @@ const str = (v: unknown, name: string): string => {
 };
 
 export class SlopMcp {
-  private bridge: Bridge | null = null;
-  private bridgeError: string | null = null;
+  private bridge: Promise<Bridge> | null = null;
   private agent = '';
-  private readonly port: number;
+  private readonly ports: readonly number[];
 
-  constructor(port = BRIDGE_PORT) {
-    this.port = port;
+  constructor(ports = BRIDGE_PORTS) {
+    this.ports = ports;
   }
 
   /** Open the bridge right away so the Editor can connect before the first tool call. */
@@ -233,20 +270,11 @@ export class SlopMcp {
     }
   }
 
-  private async getBridge(): Promise<Bridge> {
-    if (this.bridge) return this.bridge;
-    try {
-      this.bridge = await startBridge(this.port);
-      this.bridgeError = null;
-      return this.bridge;
-    } catch (e) {
-      const code = (e as NodeJS.ErrnoException).code;
-      this.bridgeError =
-        code === 'EADDRINUSE'
-          ? `Port ${this.port} on 127.0.0.1 is in use (another Slop War MCP server?). Close it and retry.`
-          : `Could not open the Editor bridge: ${(e as Error).message}`;
-      throw new BridgeError(this.bridgeError);
-    }
+  private getBridge(): Promise<Bridge> {
+    return (this.bridge ??= startBridge(this.ports).catch((e: unknown) => {
+      this.bridge = null;
+      throw e;
+    }));
   }
 
   private ask<K extends EditorOp>(op: K, args: EditorOps[K]['args']): Promise<EditorOps[K]['result']> {
@@ -284,7 +312,7 @@ export class SlopMcp {
       case 'read_file':
         return this.ask('read', { ...fileRef(args), ...(args.look === true ? { look: true } : {}) });
       case 'write_file':
-        return this.ask('write', { file: fileRef(args), source: str(args.source, 'source') });
+        return this.ask('write', { file: fileRef(args), source: fileSource(args) });
       default:
         throw new BridgeError(`Unknown tool '${name}'.`);
     }
@@ -319,8 +347,13 @@ export class SlopMcp {
         return ok({ contents: [{ uri: API_URI, mimeType: 'text/plain', text: codex() }] });
       case 'tools/call': {
         const p = msg.params ?? {};
+        const args = (p.arguments ?? {}) as ToolArgs;
         try {
-          const result = await this.callTool(String(p.name), (p.arguments ?? {}) as ToolArgs);
+          if (p.name === 'preview_art') {
+            const { png } = await this.ask('picture', artRef(args));
+            return ok({ content: [{ type: 'image', data: png, mimeType: 'image/png' }] });
+          }
+          const result = await this.callTool(String(p.name), args);
           return ok({ content: [{ type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result, null, 1) }] });
         } catch (e) {
           return ok({ content: [{ type: 'text', text: (e as Error).message }], isError: true });
@@ -332,13 +365,13 @@ export class SlopMcp {
   }
 
   async close(): Promise<void> {
-    await this.bridge?.close();
+    await (await this.bridge)?.close();
   }
 }
 
 /** Run over stdio until stdin closes. Logs go to stderr (stdout is the protocol). */
-export async function runMcp(port = BRIDGE_PORT): Promise<void> {
-  const mcp = new SlopMcp(port);
+export async function runMcp(): Promise<void> {
+  const mcp = new SlopMcp();
   void mcp.warmUp();
   const rl = createInterface({ input: process.stdin });
   const write = (o: object) => process.stdout.write(JSON.stringify(o) + '\n');

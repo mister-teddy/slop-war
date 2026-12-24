@@ -1,11 +1,11 @@
 // The armies of a match on a floating piece of its map: in the lobby, while it loads and on the result.
 
-import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
+import { TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
 import { RACES, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { h } from '../app/ui.ts';
-import { FOOT, treeStamp } from '../render/forest.ts';
+import { FOOT, ROW_R, treeStamp } from '../render/forest.ts';
 import { bit } from '../render/matter.ts';
 import { mulberry, shade } from '../render/noise.ts';
 import { plant, type Prop } from '../render/scenery.ts';
@@ -129,11 +129,14 @@ function paintLand(mapId: string, w: number, h: number, dpr: number): HTMLCanvas
     plant(c, prop, 0, 0, rnd, tileset, pal);
     c.restore();
   };
-  const trees = Math.round(w / 58);
+  // trees in a row are all alike, and as many as it takes to close it
+  const row = pal.rows !== undefined;
+  const vary = row ? () => 0.5 : rnd;
+  const trees = row ? Math.ceil((1.68 * rx * ROW_R) / (h * 0.145 * TILE)) + 1 : Math.round(w / 58);
   for (let i = 0; i < trees; i++) {
-    const u = -0.84 + (i * 1.68) / (trees - 1) + (rnd() - 0.5) * 0.1;
-    const r = h * (0.12 + rnd() * 0.05);
-    const [x, y] = [cx + u * rx, cy - ry * Math.sqrt(1 - u * u) * (0.8 + rnd() * 0.12)];
+    const u = -0.84 + (i * 1.68) / (trees - 1) + (vary() - 0.5) * 0.1;
+    const r = h * (0.12 + vary() * 0.05);
+    const [x, y] = [cx + u * rx, cy - ry * Math.sqrt(1 - u * u) * (0.8 + vary() * 0.12)];
     c.fillStyle = 'rgba(8,8,14,0.24)';
     c.beginPath();
     c.ellipse(x + r * 0.2, y, r * 0.6, r * 0.2, 0, 0, TAU);

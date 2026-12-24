@@ -19,8 +19,12 @@ export interface Palette {
   cover: string;
   /** Share of the ground it takes. */
   covered: number;
+  /** What is worked into the ground: mown stripes, or the cells of a comb. */
+  pattern?: 'mown' | 'comb';
   rock: string;
-  liquid: 'water' | 'lava' | 'sky' | 'trunks';
+  /** Rough ground, laid out as paths. Default: strewn with rock. */
+  path?: string;
+  liquid: 'water' | 'lava' | 'sky' | 'trunks' | 'honey';
   water: string;
   deep: string;
   edge: string;
@@ -36,6 +40,10 @@ export interface Palette {
   tall: readonly Prop[];
   /** The woods, on maps that have them. */
   trees: readonly TreeKind[];
+  /** They stand close in even rows, every other row shifted by this many tiles. */
+  rows?: number;
+  /** What is left of a felled one. Default: a stump. */
+  stump?: Prop;
   /** Barks of the trunks among them that run up out of sight. For woods with nothing but an abyss to their north. */
   giants?: readonly Hex[];
   leaf: readonly Hex[];
@@ -189,5 +197,21 @@ export const TILESETS: Record<Tileset, Palette> = {
     tall: ['boulder', 'stump'],
     trees: ['fern'], giants: ['#ddd2a6', '#a9ad78', '#6f7648', '#c4bd8e'], leaf: ['#4fb03a', '#6cc644', '#3a9440'], leafMatter: 'leaves',
     air: { fx: { matter: 'embers', color: '#fffbd0', glow: '#e8ff9a' }, n: 2.2, vx: 5, vy: 3, sway: 18, size: 2.4, alpha: 0.85, blinks: true }, clouds: 0,
+  },
+  garden: {
+    low: '#c4a468', mid: '#d2b67c', high: '#e0c892', tintA: '#dcc48e', tintB: '#a98a52', cover: '#84d83a', covered: 1, pattern: 'mown', rock: '#80583a', path: '#e3cc98',
+    liquid: 'water', water: '#3fa9cf', deep: '#176a96', edge: '#0c1608', pebble: '#f0e6cc', bloom: ['#ffffff', '#ff8fb8', '#ffd23f', '#b98cff', '#ff6a5a'],
+    grows: { tuft: 0.3, daisy: 0.07, clover: 0.09, flower: 0.05, ladybird: 0.012 }, bare: { pebble: 0.4, tuft: 0.1 }, shore: { reed: 0.45, pebble: 0.5 }, afloat: { lily: 0.26 },
+    tall: ['sunflower', 'tulips', 'sunflower', 'tulips', 'flowerpot', 'gnome'],
+    trees: ['hedge'], rows: 0, leaf: ['#3a9034', '#378b32'], leafMatter: 'leaves',
+    air: { fx: { matter: 'petals', color: '#ffd9ea' }, n: 1.2, vx: 16, vy: 9, sway: 24, size: 2.6, alpha: 0.85 }, clouds: 0.13,
+  },
+  hive: {
+    low: '#8a521c', mid: '#9a6022', high: '#ac702c', tintA: '#96561c', tintB: '#7a4816', cover: '#c48630', covered: 0.62, pattern: 'comb', rock: '#a8661e',
+    liquid: 'honey', water: '#eb9a12', deep: '#a85a08', edge: '#160b03', pebble: '#f0cf7c', bloom: ['#ffe9a0', '#ffc93a', '#ff9a3a'],
+    grows: { pollen: 0.07, drip: 0.03 }, bare: { pollen: 0.04, drip: 0.05 }, shore: { drip: 0.4 }, afloat: {},
+    tall: ['combs', 'queencell'],
+    trees: ['wax'], rows: 0.25, stump: 'crumbs', leaf: ['#f0b32e', '#f4bb3a'], leafMatter: 'wax',
+    air: { fx: { matter: 'embers', color: '#fff3c0', glow: '#ffc93a' }, n: 2.4, vx: 5, vy: -4, sway: 22, size: 2.2, alpha: 0.85, blinks: true }, clouds: 0,
   },
 };

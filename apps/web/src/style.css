@@ -1430,11 +1430,20 @@ kbd {
     flex: none;
   }
 
+  .bot-rank + & {
+    --art: 43px;
+  }
+
+  /* as large as the room beside the emblem allows, on one line; the divisor is how many em wide a letter is */
+  b {
+    --letter: calc((100cqi - var(--art, 29px) - var(--by, 0px) - 2 * var(--laurel, 0px)) / var(--n));
+    --size: clamp(9px, calc(var(--letter) / 0.6), 15px);
+  }
+
   &:is(.won, .lost) b {
     position: relative;
     isolation: isolate;
-    /* as large as the room beside the emblem allows; a letter is about 0.66em wide */
-    font: 900 clamp(10px, calc((100cqi - 29px - 2 * var(--laurel, 0px)) / var(--n) / 0.66), 14px) / 20px Cinzel, serif;
+    font: 900 clamp(9px, calc(var(--letter) / 0.66), 14px) / 20px Cinzel, serif;
     color: #1a1030;
     -webkit-text-stroke: 2.5px #1a1030;
 
@@ -1456,19 +1465,8 @@ kbd {
   &.won {
     --fill: linear-gradient(#fff2b8 25%, #f7c948 55%, #c98410 90%) 0 0 / 100% 20px;
 
-    /* on a line without .match-mid, the laurels don't cost the name its room */
-    @container rows (max-width: 520px) {
-      flex-basis: 30px;
-    }
-
-    .match-side-name {
-      align-items: center;
-      text-align: center;
-    }
-
     b {
-      /* gone where four sides share a row */
-      --laurel: clamp(0px, 48cqi - 45px, 15px);
+      --laurel: 15px;
       padding-inline: var(--laurel);
       border-image: url('./art/laurels.svg') 0 28 / 0 var(--laurel) / 1px 0;
     }
@@ -1476,15 +1474,6 @@ kbd {
 
   &.lost {
     --fill: url('./art/stone.svg');
-  }
-
-  .match-mid ~ & {
-    flex-direction: row-reverse;
-  }
-
-  .match-mid ~ &:not(.won) .match-side-name {
-    align-items: flex-end;
-    text-align: right;
   }
 }
 
@@ -1503,7 +1492,7 @@ kbd {
   }
 
   b {
-    font-size: 15px;
+    font-size: var(--size, 15px);
   }
 
   small {
@@ -1516,14 +1505,84 @@ kbd {
   display: grid;
   justify-items: center;
   gap: 4px;
+}
 
-  @container rows (max-width: 520px) {
-    order: -1;
-    flex: 100%;
+/* a match gives each player a line */
+.split-row:has(.match-mid) {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding-block: 9px;
 
-    .split-row:has(&) {
-      flex-wrap: wrap;
-      padding-block: 9px;
+  .split-group {
+    position: absolute;
+  }
+
+  .match-mid {
+    grid-row: 1;
+  }
+
+  .match-side {
+    --by: 32cqi;
+  }
+
+  .match-side-name {
+    display: contents;
+  }
+
+  small {
+    flex: none;
+    max-width: calc(var(--by) - 8px);
+    margin-left: auto;
+  }
+}
+
+/* two players face each other where there is room */
+@container rows (min-width: 521px) {
+  .split-row:has(.duel) {
+    display: flex;
+    gap: 10px;
+    padding-block: 5px;
+
+    .split-group {
+      position: static;
+    }
+
+    .duel {
+      align-self: flex-end;
+      width: 120px;
+    }
+
+    /* reaches under the names instead of taking their room */
+    .match-meta {
+      width: 0;
+    }
+
+    .match-side {
+      --by: 0px;
+    }
+
+    .match-side-name {
+      display: flex;
+    }
+
+    .won .match-side-name {
+      align-items: center;
+      text-align: center;
+    }
+
+    .duel ~ .match-side {
+      flex-direction: row-reverse;
+
+      &:not(.won) .match-side-name {
+        align-items: flex-end;
+        text-align: right;
+      }
+    }
+
+    small {
+      max-width: calc(100cqi - 79px);
+      margin: 0;
     }
   }
 }
@@ -1531,8 +1590,8 @@ kbd {
 .match-kind {
   font-size: 13px;
   line-height: 1.15;
+  text-align: center;
   text-transform: uppercase;
-  white-space: nowrap;
 
   &.waiting {
     color: var(--accent);
@@ -1547,6 +1606,7 @@ kbd {
 
 .match-meta {
   display: flex;
+  justify-content: center;
   gap: 7px;
   font-size: 11px;
   color: var(--muted);

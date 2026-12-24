@@ -68,6 +68,11 @@ const TEXELS: Record<Palette['liquid'], readonly [Texel, Texel]> = {
     (u, v) => stem(u, v, 9, 61, [240, 238, 208], [168, 176, 118]),
     (u, v) => stem(u, v, 4, 81, [214, 203, 158], [58, 60, 32]),
   ],
+  /** Thick and slow: broad soft shines over darker folds. */
+  honey: [
+    (u, v) => [255, 232, 150, ramp(vnoise(u * 4, v * 7, 13, 4), 0.62, 0.86) * 0.55],
+    (u, v) => [120, 52, 0, ramp(vnoise(u * 5, v * 5, 17, 5), 0.5, 0.9) * 0.4],
+  ],
   lava: [
     (u, v) => {
       const crack = ramp(web(u, v, 9, 21), 0.72, 0.97);
@@ -79,13 +84,14 @@ const TEXELS: Record<Palette['liquid'], readonly [Texel, Texel]> = {
 /** px/s of each texture. */
 const FLOW: Record<Palette['liquid'], readonly [readonly [number, number], readonly [number, number]]> = {
   water: [[9, 4], [-6, 7]],
+  honey: [[2, 1], [-1.5, 1.5]],
   lava: [[3, 1.5], [-2.5, 2]],
   sky: [[7, 1], [13, 3]],
   trunks: [[0, 0], [0, 0]],
 };
 /** Share of the camera's way each texture keeps up with: far things seem to stand still. */
-const FAR: Record<Palette['liquid'], readonly [number, number]> = { water: [0, 0], lava: [0, 0], sky: [0.72, 0.5], trunks: [0.6, 0.25] };
-const GRAIN: Record<Palette['liquid'], readonly [number, number]> = { water: [1, 1.35], lava: [1, 1.35], sky: [2.6, 3.7], trunks: [2.4, 2.8] };
+const FAR: Record<Palette['liquid'], readonly [number, number]> = { water: [0, 0], honey: [0, 0], lava: [0, 0], sky: [0.72, 0.5], trunks: [0.6, 0.25] };
+const GRAIN: Record<Palette['liquid'], readonly [number, number]> = { water: [1, 1.35], honey: [1, 1.35], lava: [1, 1.35], sky: [2.6, 3.7], trunks: [2.4, 2.8] };
 
 export class Liquid {
   private layers: { pattern: CanvasPattern; flow: readonly [number, number]; scale: number; far: number }[];

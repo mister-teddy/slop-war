@@ -161,6 +161,7 @@ const TRACK = shape<Track>('Track', {
   keys: req(arr(shape<Keyframe>('Keyframe', { t: req(num(0, 1)), dx: num(-0.5, 0.5), dy: num(-0.5, 0.5), rotate: num(-360, 360), scale: num(0.05, 2.5), stretch: num(0.4, 2.5), alpha: num(0, 1) }), 2, ART_LIMITS.keysPerTrack)),
 });
 const clips = arr(TRACK, 0, ART_LIMITS.tracksPerAnim);
+export const CLIPS = Object.keys({ idle: 1, move: 1, attack: 1, death: 1 } satisfies Record<keyof Clips, 1>) as (keyof Clips)[];
 const drawing = { parts: req(arr(SHAPE, 1, ART_LIMITS.parts)), anim: shape<Clips>('Clips', { idle: clips, move: clips, attack: clips, death: clips }) };
 const scale = num(0.1, ART_LIMITS.reach.massive);
 export const DRAWING: Obj = shape<Drawing>('Drawing', drawing);

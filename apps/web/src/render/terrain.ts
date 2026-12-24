@@ -9,7 +9,7 @@ import type { Comb } from '@slopwar/engine/systems/comb.ts';
 import { COMB_CHUNK } from '@slopwar/engine/systems/comb.ts';
 import type { Camera } from './camera.ts';
 import { Liquid } from './liquid.ts';
-import { fbm, hex, mix, mulberry, ramp, rgb, vnoise, type RGB } from './noise.ts';
+import { fbm, hash2, hex, mix, mulberry, ramp, rgb, vnoise, type RGB } from './noise.ts';
 import { drawRaceGround } from './race-ground.ts';
 import { plant, sow } from './scenery.ts';
 import { TILESETS, type Palette } from './tilesets.ts';
@@ -31,6 +31,22 @@ interface Chunk {
   wet: boolean;
   combVer: number;
   used: number;
+}
+
+const CELL = 44; // px across a cell of a comb
+/** How far a spot lies from the middle (0) to the wall (1) of its cell, and a value of its own for each cell. */
+function cellAt(wx: number, wy: number): [out: number, own: number] {
+  const row = CELL * 0.866;
+  let best: [i: number, j: number, d: number] = [0, 0, Infinity];
+  const j0 = Math.floor(wy / row);
+  for (const j of [j0, j0 + 1]) {
+    const shift = j % 2 ? 0.5 : 0;
+    const i = Math.round(wx / CELL - shift);
+    const [dx, dy] = [Math.abs(wx - (i + shift) * CELL), Math.abs(wy - j * row)];
+    const d = Math.max(dx, dx * 0.5 + dy * 0.866);
+    if (d < best[2]) best = [i, j, d];
+  }
+  return [best[2] / (CELL / 2), hash2(best[0], best[1], 31)];
 }
 
 /** Fine speckle laid over the soft shading. */
@@ -92,7 +108,7 @@ export class TerrainRenderer {
     this.woods = mask(F_TREE);
     this.liquid = new Liquid(this.pal);
     this.seed = map.seed * 131 + 7;
-    this.bareBelow = 0.5 + (0.5 - this.pal.covered) * 0.42;
+    this.bareBelow = this.pal.covered < 1 ? 0.5 + (0.5 - this.pal.covered) * 0.42 : -1;
   }
 
   private newCanvas(): HTMLCanvasElement {
@@ -167,6 +183,7 @@ export class TerrainRenderer {
         const k = j * S + i;
         // cover has a thickness, so its rim catches the light
         cover[k] = f & (F_WATER | F_EDGE) ? 0 : this.coverAt(wx, wy) * (f & (F_CLIFF | F_RAMP) ? 0.35 : 1) * Math.max(0, 1 - rm * 1.6);
+        if (pal.pattern === 'comb' && !(f & (F_WATER | F_EDGE))) h += ramp(cellAt(wx, wy)[0], 0.76, 0.95) * 2.6;
         hbuf[k] = h + cover[k]! * 1.7;
         rockMask[k] = rm;
       }
@@ -182,12 +199,13 @@ export class TerrainRenderer {
     const cTA = hex(pal.tintA);
     const cTB = hex(pal.tintB);
     const cCover = hex(pal.cover);
+    const cBright = hex(pal.pebble);
     const cHot: RGB = [255, 110, 30];
     const lava = pal.liquid === 'lava';
     const sky = pal.liquid === 'sky';
     const { floats } = this;
     const foamAt = [new ImageData(HALF, HALF), new ImageData(HALF, HALF)];
-    const cFoam: RGB = lava ? [255, 214, 110] : [240, 252, 255];
+    const cFoam: RGB = lava ? [255, 214, 110] : pal.liquid === 'honey' ? [255, 226, 140] : [240, 252, 255];
     let wetChunk = false;
     // light direction (from top-left, above)
     const lx = -0.55;
@@ -236,6 +254,10 @@ export class TerrainRenderer {
         col = mix(col, cTB, Math.max(0, t2 - 0.5) * 1.3);
         const cv = cover[k]!;
         if (cv > 0) col = mix(col, mix(cCover, t1 > 0.5 ? WHITE : BLACK, Math.abs(t1 - 0.5) * 0.55 + (vnoise(wx / 5, wy / 5, seed + 52) - 0.5) * 0.12), cv * (1 - steep * 0.8) * 0.92);
+        if (pal.pattern) {
+          const tone = pal.pattern === 'mown' ? ramp(Math.sin((wx * Math.PI) / 64), -0.25, 0.25) * 0.2 - 0.1 : (cellAt(wx, wy)[1] - 0.5) * 0.22;
+          col = mix(col, tone > 0 ? cBright : BLACK, Math.abs(tone) * (pal.pattern === 'mown' ? cv : 1));
+        }
         const wood = this.blend(this.woods, wx, wy);
         if (wood > 0) {
           // shade and old leaves under the trees
@@ -258,7 +280,7 @@ export class TerrainRenderer {
         const rm = rockMask[k]!;
         if (rm > 0) col = mix(col, cRock, Math.min(0.92, rm * 1.6));
         const rough = this.blend(this.rough, wx, wy);
-        if (rough > 0) col = mix(col, cRock, ramp(rough + (t1 - 0.5) * 0.8, 0.3, 0.6) * (0.2 + vnoise(wx / 8, wy / 8, seed + 16) * 0.3));
+        if (rough > 0) col = pal.path ? mix(col, hex(pal.path), ramp(rough + (t1 - 0.5) * 0.3, 0.42, 0.5) * Math.max(0, 1 - rm * 2)) : mix(col, cRock, ramp(rough + (t1 - 0.5) * 0.8, 0.3, 0.6) * (0.2 + vnoise(wx / 8, wy / 8, seed + 16) * 0.3));
         // high ground to the top left shades what lies below it
         const above = this.blend(this.heights, wx - 18, wy - 24) - this.blend(this.heights, wx, wy);
         if (above > 0.12) sh -= Math.min(0.3, (above - 0.12) * 0.55);
@@ -431,7 +453,7 @@ export class TerrainRenderer {
         } else {
           const dry = (px: number, py: number) => this.wetAt(px, py) < 0.4;
           if (this.wetAt(x + 16, y + 16) > 0.02) here(pal.shore, dry);
-          here(this.coverAt(x + 16, y + 16) > 0.5 ? pal.grows : pal.bare, dry);
+          here(this.coverAt(x + 16, y + 16) > 0.5 && !(pal.path && f & F_ROUGH) ? pal.grows : pal.bare, dry);
         }
       }
     }
@@ -616,7 +638,7 @@ export function minimapImage(m: GameMap, scale = 2): HTMLCanvasElement {
       if (f & F_CLIFF) col = mix(col, [0, 0, 0], 0.45);
       if (f & F_ROCK) col = hex(pal.rock);
       if (f & F_WATER) col = hex(pal.water);
-      if (f & F_TREE) col = mix(hex(pal.leaf[0]!), [0, 0, 0], 0.25 + ((tx * 7 + ty * 13) % 5) * 0.05);
+      if (f & F_TREE) col = mix(hex(pal.leaf[0]!), BLACK, pal.rows === undefined ? 0.25 + ((tx * 7 + ty * 13) % 5) * 0.05 : 0);
       if (f & F_EDGE) col = hex(pal.edge);
       if (f & F_RAMP) col = mix(col, [255, 255, 255], 0.08);
       const o = (y * c.width + x) * 4;
