@@ -12,7 +12,7 @@ import type { Command } from '@slopwar/engine/types.ts';
 import { registerCheckedRace } from '@slopwar/sandbox/loader';
 import type { MatchReport } from '@slopwar/mcp/protocol.ts';
 import { fmtDur } from '../components/match.ts';
-import { prepareReplay, seatGame } from '../net/content.ts';
+import { openReplay, seatGame } from '../net/content.ts';
 import { advance, ticksIn, winnerOf, type Practice } from '../net/practice.ts';
 import { BUILD } from '../net/builds.ts';
 
@@ -153,17 +153,20 @@ function follow(g: Game, pi: number) {
 }
 
 /** Replay a recorded match (a ranked one) and report on seat `pi`. Matches are deterministic, so the bot does exactly what it did then. */
-export async function replayReport(replay: ReplayFile, pi: number, winner: number): Promise<MatchReport> {
-  const play = new Playback(replay, await prepareReplay(replay));
-  const { game: g } = play;
-  const seat = follow(g, pi);
-  await runThrough(() => {
-    if (g.tick >= replay.ticks) return true;
-    play.step();
-    seat.observe();
-    return false;
+export const replayReport = (replay: ReplayFile, pi: number, winner: number): Promise<MatchReport> =>
+  openReplay(replay, async (bots, release) => {
+    const play = new Playback(replay, bots);
+    const { game: g } = play;
+    const seat = follow(g, pi);
+    await runThrough(() => {
+      if (g.tick >= replay.ticks) return true;
+      play.step();
+      seat.observe();
+      return false;
+    });
+    const same = replay.meta?.stateHash === undefined || replay.meta.stateHash === g.hash();
+    const report = seat.report(`${replay.meta?.summary ?? ''}${same ? '' : ' (The game changed since this match: the replay may differ from what happened.)'}`.trim(), winner);
+    play.dispose();
+    release();
+    return report;
   });
-  play.dispose();
-  const same = replay.meta?.stateHash === undefined || replay.meta.stateHash === g.hash();
-  return seat.report(`${replay.meta?.summary ?? ''}${same ? '' : ' (The game changed since this match: the replay may differ from what happened.)'}`.trim(), winner);
-}

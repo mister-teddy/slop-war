@@ -3,7 +3,7 @@
 // loader as `slop match`. The service worker caches them for offline play.
 
 import { HOUSE_OWNER, botFilePath, isHouse, catalogRef, contentKey, formatRef, parseRef, userBranch, type BotCatalogEntry, type Catalog, type RaceDef } from '@slopwar/api';
-import { RACES } from '@slopwar/engine/data/index.ts';
+import { RACES, installRace, type RaceId } from '@slopwar/engine/data/index.ts';
 import { Game, type SeatDrivers } from '@slopwar/engine/game.ts';
 import type { GameMap } from '@slopwar/engine/map/gamemap.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
@@ -65,13 +65,21 @@ export const botSourceText = (ref: string): Promise<string> => {
 /** All HOUSE_OWNER has published: the house content and their own. */
 let account: Catalog = { bots: [], races: [] };
 
+/** The newest version of each race, for new matches and every page. A replay swaps in the ones it was recorded with while it is open. */
+const newest = new Map<RaceId, { ref: string; data: RaceDef }>();
+async function loadNewest(owner: string, races: Catalog['races']): Promise<void> {
+  const fresh = races.map(({ id, version }) => ({ owner, id, version })).filter((r) => newest.get(r.id)?.ref !== formatRef(r));
+  await loadRaces(source, fresh);
+  for (const r of fresh) newest.set(r.id, { ref: formatRef(r), data: RACES[r.id]!.data });
+}
+
 /**
  * Load the account's catalog and register its races before anything reads the race registry. Returns an error message when it could not (offline on first visit).
  */
 export async function bootContent(): Promise<string | null> {
   try {
     account = await readCatalog(source, HOUSE_OWNER);
-    await loadRaces(source, account.races.map((r) => parseRef(catalogRef(HOUSE_OWNER, r))!));
+    await loadNewest(HOUSE_OWNER, account.races);
     return null;
   } catch (e) {
     return (e as Error).message;
@@ -88,8 +96,8 @@ export const isOwnRace = (owner: string | undefined, id: string): boolean =>
 export async function ownContent(owner: string): Promise<{ races: RaceDef[]; bots: BotCatalogEntry[] }> {
   const cat = await userCatalog(owner);
   const own = cat.races.filter((r) => isOwnRace(owner, r.id));
-  await loadRaces(source, own.filter((r) => !RACES[r.id]).map((r) => parseRef(catalogRef(owner, r))!));
-  return { races: own.map((r) => RACES[r.id]!.data), bots: cat.bots.filter((b) => !isHouse(owner, 'bots', b.id)) };
+  await loadNewest(owner, own);
+  return { races: own.map((r) => newest.get(r.id)!.data), bots: cat.bots.filter((b) => !isHouse(owner, 'bots', b.id)) };
 }
 
 /** A bot a game can seat, pinned by `ref`. */
@@ -121,14 +129,31 @@ export function botInfo(ref: string | null | undefined): BotCatalogEntry | undef
 }
 export const botName = (ref: string | null | undefined): string => botInfo(ref)?.name ?? (ref ? parseRef(ref)?.id ?? ref : 'Bot');
 
-/** Pin each seat's user race to the version this page has registered. */
+export const newestRef = (race: RaceId): string | undefined => newest.get(race)?.ref;
+/** Pin each seat's race to its newest version. */
 export const pinRaces = <T extends PlayerSetup>(players: T[]): T[] =>
-  players.map((p) => (p.raceRef || !RACES[p.race]?.ref ? p : { ...p, raceRef: RACES[p.race]!.ref! }));
+  players.map((p) => ({ raceRef: newestRef(p.race), ...p }));
 
 /** Load the seats' pinned races and start their bots. */
 export const prepareSeatsFor = (players: BotSeats): Promise<Record<number, SandboxedBot>> => prepareSeats(compiler, seatSource, players);
 /** The same for everyone who plays in a replay. */
 export const prepareReplay = (r: ReplayFile): Promise<SeatDrivers[]> => Promise.all(castsOf(r).map(prepareSeatsFor));
+
+const openReplays = new Set<symbol>();
+let lastOpened: Promise<unknown> = Promise.resolve();
+/** Runs `start` on the races a replay was recorded with, one replay after another. Once every open one is released, the newest races are back. */
+export function openReplay<T>(r: ReplayFile, start: (bots: SeatDrivers[], release: () => void) => T | Promise<T>): Promise<T> {
+  const self = Symbol();
+  openReplays.add(self);
+  const release = (): void => {
+    openReplays.delete(self);
+    if (openReplays.size) return;
+    for (const [id, { ref, data }] of newest) if (RACES[id]!.ref !== ref) installRace(data).ref = ref;
+  };
+  const opened = lastOpened.then(async () => start(await prepareReplay(r), release));
+  lastOpened = opened.catch(release);
+  return opened;
+}
 
 /** The one way the client builds a game: pinned races registered, every bot running in the sandbox. */
 export async function seatGame(init: { map: GameMap; players: PlayerSetup[]; seed: number }): Promise<{ game: Game; bots: Record<number, SandboxedBot> }> {

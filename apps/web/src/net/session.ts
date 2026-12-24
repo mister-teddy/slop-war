@@ -45,12 +45,14 @@ export class LocalSession implements Session {
   private pending: Command[] = [];
   private acc = 0;
   private events: GameEvent[] = [];
+  private readonly onDispose?: () => void;
 
-  constructor(game: Game, localPlayer: number, initialLog?: [number, number, Command][], timeline?: Timeline) {
+  constructor(game: Game, localPlayer: number, initialLog?: [number, number, Command][], timeline?: Timeline, onDispose?: () => void) {
     this.game = game;
     this.localPlayer = localPlayer;
     if (initialLog) this.log = initialLog.slice();
     this.timeline = timeline;
+    this.onDispose = onDispose;
   }
 
   issue(cmd: Command): void {
@@ -87,6 +89,7 @@ export class LocalSession implements Session {
 
   dispose(): void {
     disposeBots(this.game);
+    this.onDispose?.();
   }
 }
 

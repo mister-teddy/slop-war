@@ -1,7 +1,6 @@
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
-import { RACES } from '@slopwar/engine/data/index.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
-import { playableBots, startGame } from '../net/content.ts';
+import { newestRef, playableBots, startGame } from '../net/content.ts';
 import { NetClient, defaultServerUrl } from '../net/client.ts';
 import { NetSession } from '../net/netsession.ts';
 import type { C2S, RoomInfo, RoomState, S2C } from '../net/protocol.ts';
@@ -200,7 +199,7 @@ class Lobby {
         : editable ? select(this.app, TEAM_COLORS.map((col, ci) => ({ value: String(ci), label: col.name, art: () => swatch(ci) })), String(s.color), (v) => set({ color: Number(v) }), 'Color of this player')
         : swatch(s.color),
         who,
-        taken ? racePicker(this.app, s.race, (race) => set({ race, ...(race !== 'random' && RACES[race]?.ref ? { raceRef: RACES[race]!.ref } : {}) }), { disabled: !editable || !!s.botRace }) : null,
+        taken ? racePicker(this.app, s.race, (race) => set({ race, raceRef: newestRef(race) }), { disabled: !editable || !!s.botRace }) : null,
         !taken ? null : editable ? teamSelect(this.app, r.slots.length, s.team, (team) => set({ team })) : h('span', { class: 'muted' }, `Team ${s.team + 1}`),
         isHost && s.kind === 'human' && !mine ? h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Remove', onclick: () => set({ kind: 'open' }) }, icon('cancel', 14)) : null,
       );

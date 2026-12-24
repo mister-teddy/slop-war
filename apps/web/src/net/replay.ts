@@ -5,7 +5,7 @@
 import type { Game, SeatDrivers } from '@slopwar/engine/game.ts';
 import { Playback, TranscriptRecorder, disposeDrivers, makeReplay, seatsNeedingBots, standInSeats, takeControlOfSeat, type ReplayFile, type ReplayMilestone, type Takeover } from '@slopwar/engine/replay.ts';
 import { BUILD } from './builds.ts';
-import { defaultBotRef, prepareReplay, prepareSeatsFor } from './content.ts';
+import { defaultBotRef, openReplay, prepareReplay, prepareSeatsFor } from './content.ts';
 import { SeekSession } from './seek.ts';
 import { LocalSession, type Session } from './session.ts';
 
@@ -26,13 +26,15 @@ export class ReplaySession extends SeekSession {
   /** Fresh bot drivers for the next rewind (bots keep state, so a rewind needs new ones). */
   private spare: Promise<SeatDrivers[]>;
   private handedOver = false;
+  private readonly release: () => void;
   /** Finds the milestones of a match that has none yet (a ranked one being played for the first time), up to `seen`. */
   private recorder: TranscriptRecorder | null;
   private seen = 0;
 
-  private constructor(replay: ReplayFile, bots: SeatDrivers[], sourceRef?: string) {
+  private constructor(replay: ReplayFile, bots: SeatDrivers[], release: () => void, sourceRef?: string) {
     super();
     this.replay = replay;
+    this.release = release;
     this.sourceRef = sourceRef;
     this.log = replay.log;
     this.playback = new Playback(replay, bots);
@@ -47,8 +49,8 @@ export class ReplaySession extends SeekSession {
   }
 
   /** Load the replay's pinned races and bots, then build its first frame. */
-  static async open(replay: ReplayFile, sourceRef?: string): Promise<ReplaySession> {
-    return new ReplaySession(replay, await prepareReplay(replay), sourceRef);
+  static open(replay: ReplayFile, sourceRef?: string): Promise<ReplaySession> {
+    return openReplay(replay, (bots, release) => new ReplaySession(replay, bots, release, sourceRef));
   }
 
   get game(): Game {
@@ -117,12 +119,15 @@ export class ReplaySession extends SeekSession {
     return new LocalSession(g, seat, this.log.filter(([t]) => t < g.tick), {
       from: this.replay.meta?.matchId ?? this.sourceRef,
       takeovers: [...(this.replay.takeovers ?? []).filter((t) => t.tick < g.tick), takeover],
-    });
+    }, this.release);
   }
 
   override dispose(): void {
     super.dispose();
-    if (!this.handedOver) this.playback.dispose();
+    if (!this.handedOver) {
+      this.playback.dispose();
+      this.release();
+    }
     this.spare.then(disposeDrivers, () => {});
   }
 }
