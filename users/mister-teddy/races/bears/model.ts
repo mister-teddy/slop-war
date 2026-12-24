@@ -8,10 +8,11 @@ export interface Head {
   s?: number;
   part?: string;
   iris?: PaintColor;
-  /** Above 0 angry, below 0 worried. */
-  brow?: number;
+  worried?: boolean;
+  /** Small bright eyes in this colour, ringed in the second, instead of big ones. */
+  beads?: readonly [PaintColor, PaintColor?];
   /** What the mouth does (default: smiles). */
-  mouth?: 'smile' | 'grit' | 'roar';
+  mouth?: 'smile' | 'grin' | 'laugh';
   /** False: hidden under a hat. */
   ears?: boolean;
   /** False: hidden behind goggles. */
@@ -30,7 +31,6 @@ export function bearHead(v: View, H: V3, o: Head): HeadFrame {
   const at = (x: number, y: number, z: number): V3 => add(H, mul(way([x, y, z]), s));
   const blob = (x: number, y: number, z: number, r: V3, fill?: Tones) => ({ at: at(x, y, z), r: mul(r, s), pitch: lift, yaw, ...(fill ? { fill } : {}) });
   const front = v.sees(way([1, 0, 0.1])) > 0.02;
-  const roar = mouth === 'roar';
   if (o.ears !== false) for (const y of [1, -1]) {
     const ear = v.mass([blob(-0.05, 0.235 * y, 0.215, [0.07, 0.115, 0.115])], ears, { part, near: v.near(at(-0.08, 0.2 * y, 0.1)) });
     const n = way([1, 0.35 * y, 0.1]);
@@ -40,7 +40,7 @@ export function bearHead(v: View, H: V3, o: Head): HeadFrame {
   const near = v.mass([
     blob(0, 0, 0.02, [0.29, 0.32, 0.28]),
     ...(plain ? [blob(0.07, 0, -0.12, [0.2, 0.34, 0.15])] : [1, -1].map((y) => blob(0.07, 0.165 * y, -0.12, [0.2, 0.17, 0.15]))),
-    ...(front ? [...(roar ? [blob(0.2, 0, -0.29, [0.14, 0.14, 0.07], muzzle)] : []), blob(0.27, 0, -0.1, [0.15, 0.175, 0.13], muzzle), blob(0.4, 0, -0.025, [0.05, 0.085, 0.056], [C.nose, C.nose])] : []),
+    ...(front ? [...(mouth === 'laugh' ? [blob(0.2, 0, -0.29, [0.14, 0.14, 0.07], muzzle)] : []), blob(0.27, 0, -0.1, [0.15, 0.175, 0.13], muzzle), blob(0.4, 0, -0.025, [0.05, 0.085, 0.056], [C.nose, C.nose])] : []),
   ], fur, { part });
   const on = (n: V3, k: number): number => v.onto(near, way(n), k);
   if (!front) return { near, s, at, way, on };
@@ -50,29 +50,33 @@ export function bearHead(v: View, H: V3, o: Head): HeadFrame {
     const n = way(m);
     if (v.sees(n) < 0.05) continue;
     const eye = at(0.245, 0.135 * y, 0.085);
+    if (o.beads) {
+      const [color, ring] = o.beads;
+      v.disc(eye, n, 0.068 * s, color, { part, near: on(m, 2), ...(ring ? { stroke: ring, width: 0.03 * s } : {}) });
+      v.disc(at(0.26, 0.135 * y + 0.018, 0.112), n, 0.024 * s, C.white, { part, near: on(m, 3) });
+      continue;
+    }
     if (mask) v.mass([{ at: at(0.225, 0.155 * y, 0.065), r: [0.05 * s, 0.115 * s, 0.14 * s], pitch: lift, yaw: yaw + 18 * y }], mask, { part, near: on(m, 1), outline: false });
     v.disc(eye, n, 0.088 * s, C.white, { part, near: on(m, 2), stroke: v.ink, width: 0.022 * s });
-    v.disc(at(0.25, 0.126 * y, 0.08), n, 0.055 * s, C.nose, { part, near: on(m, 4) });
+    v.disc(at(0.25, 0.126 * y, 0.08), n, 0.062 * s, C.nose, { part, near: on(m, 4) });
     if (!plain) {
-      v.disc(at(0.25, 0.126 * y, 0.08), n, 0.053 * s, `${C.nose}00`, { part, near: on(m, 4), stroke: o.iris ?? '#7a4420', width: 0.02 * s });
-      v.disc(at(0.26, 0.126 * y + 0.024, 0.112), n, 0.022 * s, C.white, { part, near: on(m, 5) });
+      v.disc(at(0.25, 0.126 * y, 0.08), n, 0.06 * s, `${C.nose}00`, { part, near: on(m, 4), stroke: o.iris ?? '#7a4420', width: 0.02 * s });
+      v.disc(at(0.26, 0.126 * y + 0.024, 0.112), n, 0.028 * s, C.white, { part, near: on(m, 5) });
       v.disc(eye, n, 0.098 * s, fur[1], { part: 'lids', near: on(m, 6), stroke: v.ink, width: 0.016 * s });
     }
-    if (o.brow !== undefined && v.sees(n) > 0.25) v.tube([at(0.28, 0.045 * y, 0.195 - o.brow * 0.06), at(0.25, 0.14 * y, 0.21), at(0.19, 0.225 * y, 0.19 + o.brow * 0.045)], [0.032 * s, 0.034 * s, 0.012 * s], v.ink, { part, near: on(m, 7), stroke: false });
+    if (o.worried && v.sees(n) > 0.25) v.tube([at(0.28, 0.045 * y, 0.24), at(0.25, 0.14 * y, 0.21), at(0.19, 0.225 * y, 0.16)], [0.032 * s, 0.034 * s, 0.012 * s], v.ink, { part, near: on(m, 7), stroke: false });
   }
   const k = on([1, 0, 0], 7);
   const lip = (y: number, z: number): V3 => at(0.415 - Math.abs(y) * 0.55, y, z);
   if (mouth === 'smile') {
     if (!plain) v.line(lip(0, -0.07), lip(0, -0.14), v.ink, 0.022 * s, { part, near: k });
     v.curve([lip(0.13, -0.11), lip(0, -0.2), lip(-0.13, -0.11)], v.ink, 0.026 * s, { part, near: k });
-  } else if (mouth === 'grit') {
-    v.face([lip(0.13, -0.1), lip(0, -0.125), lip(-0.13, -0.1), lip(-0.11, -0.18), lip(0, -0.215), lip(0.11, -0.18)], C.white, { part, both: true, near: k, width: 0.026 * s });
-    if (!plain) for (const y of [0.05, 0, -0.05]) v.line(lip(y, -0.11), lip(y, -0.21), v.ink, 0.016 * s, { part, near: k });
+  } else if (mouth === 'grin') {
+    v.face([lip(0.13, -0.1), lip(0, -0.125), lip(-0.13, -0.1), lip(-0.08, -0.19), lip(0, -0.215), lip(0.08, -0.19)], C.white, { part, both: true, near: k, width: 0.026 * s });
   } else {
     const jaw = (y: number, z: number): V3 => at(0.35 - Math.abs(y) * 0.4, y, z);
     v.face([jaw(0.14, -0.15), jaw(0, -0.18), jaw(-0.14, -0.15), jaw(-0.12, -0.28), jaw(0, -0.33), jaw(0.12, -0.28)], '#7c2433', { part, both: true, near: k, width: 0.026 * s });
     v.disc(jaw(0, -0.265), way([1, 0, 0.5]), 0.05 * s, '#ee7f86', { part, near: k });
-    for (const y of [0.09, -0.09]) v.face([jaw(y + 0.028, -0.155), jaw(y - 0.028, -0.16), jaw(y, -0.25)], C.white, { part, both: true, near: k, width: 0.014 * s });
   }
   return { near, s, at, way, on };
 }
@@ -110,3 +114,45 @@ export function patch(v: View, host: number, at: V3, r: V3, fill: Tones, part = 
 
 /** `k` to the camera's right: flat things (an axe, a screen) keep their width from every side. */
 export const facing = (v: View, k: number): V3 => [k * v.c, -k * v.s, 0];
+
+/** Overlapping plates of armour in the team's colour along `spine`, tail to neck: [x, z, radius]. Plates that end behind `tail` go with that part. */
+export function plates(v: View, spine: readonly (readonly [number, number, number])[], host: number, tail = -Infinity): void {
+  spine.slice(1).map((b, i) => ({ a: spine[i]!, b })).sort((p, q) => v.near([p.a[0], 0, 0]) - v.near([q.a[0], 0, 0])).forEach(({ a: [x, z, r], b: [X, Z, R] }, k) => {
+    const [near, part] = [host + k * 1e-3, X < tail ? 'tail' : 'body'];
+    v.lathe([x, 0, z], [(X - x) * 1.3, 0, (Z - z) * 1.3], [[0, r * 0.9], [0.2, r * 1.03], [0.5, (r + R) * 0.525], [0.8, R * 1.03], [1, R * 0.88]], T.team, { part, near });
+    for (const g of [0.75, 2.39]) {
+      const n: V3 = [0, Math.cos(g), Math.sin(g)];
+      v.disc(add([(x + X) / 2 + 0.06, 0, (z + Z) / 2], mul(n, (r + R) * 0.52)), n, 0.042, C.brass, { part, near: near + 5e-4, stroke: v.ink, width: 0.016 });
+    }
+  });
+}
+
+export const PLATE: Tones = ['#f6f9fd', '#66738c'];
+const VISOR: Tones = ['#4a6fa8', '#0d1630'];
+
+/** A bear's head in steel from its neck at `H`: round ears, and two lit eyes, `[light, glow]`, behind a dark visor. */
+export function steelHead(v: View, H: V3, near: number, s: number, [light, glow]: readonly [PaintColor, `#${string}`]): void {
+  const part = 'head';
+  const at = (x: number, y: number, z: number): V3 => add(H, mul([x, y, z], s));
+  const turned = (profile: readonly (readonly [number, number])[]): [number, number][] => profile.map(([t, r]) => [t, r * s]);
+  v.lathe(H, mul([0.86, 0, -0.24], s), turned([[0, 0.44], [0.2, 0.55], [0.46, 0.52], [0.62, 0.38], [0.86, 0.34], [1, 0.24]]), PLATE, { part, near });
+  for (const y of [1, -1]) {
+    const ear = near + (v.sees([-0.6, y * 0.5, 0.2]) > 0 ? 2e-3 : -2e-3);
+    v.mass([{ at: at(0.14, 0.42 * y, 0.44), r: mul([0.16, 0.21, 0.22], s) }], T.team, { part, near: ear });
+    v.disc(at(0.24, 0.43 * y, 0.46), [0.9, 0.25 * y, 0.2], 0.13 * s, C.iron, { part, near: ear + 1e-4 });
+  }
+  v.lathe(at(0.4, 0, -0.38), mul([0.42, 0, -0.04], s), turned([[0, 0.28], [0.5, 0.29], [1, 0.18]]), T.iron, { part, near: near - 1e-3 });
+  if (v.sees([1, 0, 0.4]) > 0) {
+    v.mass([{ at: at(0.34, 0, 0.2), r: mul([0.34, 0.42, 0.18], s), pitch: -14 }], VISOR, { part, near: near + 3e-3 });
+    for (const y of [1, -1]) {
+      const n: V3 = [0.95, 0.2 * y, 0.3];
+      if (v.sees(n) < 0.05) continue;
+      v.glow(at(0.57, 0.19 * y, 0.22), 0.24 * s, glow, { part, near: near + 4e-3 });
+      v.disc(at(0.57, 0.19 * y, 0.22), n, 0.115 * s, light, { part, near: near + 5e-3, stroke: glow, width: 0.04 * s });
+    }
+  }
+  if (v.sees([1, 0, 0]) > 0) {
+    v.mass([{ at: at(0.87, 0, -0.12), r: mul([0.1, 0.16, 0.11], s) }], C.nose, { part, near: near + 6e-3 });
+    v.curve([at(0.68, 0.3, -0.28), at(0.86, 0.13, -0.38), at(0.88, 0, -0.33), at(0.86, -0.13, -0.38), at(0.68, -0.3, -0.28)], v.ink, 0.034 * s, { part, near: near + 5e-3 });
+  }
+}

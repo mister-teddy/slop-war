@@ -1,40 +1,54 @@
-// Aerie flyers: a balloon with a nurse, a flapping plane, a moon bear on a cape of night sky, a cub under a kite
-// with its jar of bees, and the flagship.
+// Aerie flyers: a jet bear with a tank of honey, a flapping plane, a moon bear on a cape of night sky, a bear on steel
+// wings, a honey jar full of bees, and the Great Bear around its star.
 import { blink as jump, damage, delay, heal, mode, status, type Clips, type Track } from '@slopwar/api';
 import { b } from '../ids.ts';
-import { UP, add, along, drift, flash, flash3, groove, lunge3, model, mul, pulse, sub, throb, wings3, type Tones, type V3, type View } from '@slopwar/api/kit';
+import { UP, add, drift, flash, flash3, groove, lunge3, model, mul, pulse, sub, unit, wings3, type Tones, type V3, type View } from '@slopwar/api/kit';
 import { C, FX, KIND, S, T } from '../art.ts';
-import { aviator, bearHead, bee } from '../model.ts';
+import { PLATE, aviator, bearHead, bee, claws, plates, steelHead } from '../model.ts';
 
 // --- Ambulloon ---------------------------------------------------------------------
 
+/** A flying ambulance in bear-shaped armour, two jets on its back and a tank of honey in its arms. */
 function ambulloonArt(v: View): Clips {
-  // the balloon: a bear's head full of hot air
-  const h = bearHead(v, [-0.06, 0, 1.62], { kind: { fur: T.team, muzzle: T.canvas }, s: 1.66, part: 'body', lift: 0 });
-  for (const y of [0.42, -0.42]) if (v.sees(h.way([-0.2, y * 1.6, 1])) > 0) v.curve([h.at(0.2, y * 0.28, 0.24), h.at(0, y * 0.4, 0.29), h.at(-0.24, y * 0.44, 0.16)], T.canvas[0], 0.08, { part: 'body', near: h.on([0, y, 1], 1) });
-  const neck = v.lathe([-0.02, 0, 0.98], [0, 0, 0.24], [[0, 0.17], [0.5, 0.2], [1, 0.3]], T.canvas, { part: 'body', near: h.near - 0.1 });
-  v.hoop([-0.02, 0, 1.0], UP, 0.18, v.ink, 0.09, { part: 'body', near: neck + 1e-3 });
-  v.hoop([-0.02, 0, 1.0], UP, 0.18, C.brass, 0.05, { part: 'body', near: neck + 2e-3 });
-  for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) v.line([0.26 * x, 0.28 * y, 0.36], [0.24 * x, 0.36 * y, 1.3], C.darkWood, 0.03, { part: 'basket', near: -1 });
-  v.glow([-0.04, 0, 0.92], 0.26, C.flame, { part: 'burner', near: neck - 0.2 });
-  // the nurse, and a pot that drips
-  const n = bearHead(v, [0.0, 0, 0.6], { kind: KIND.panda, s: 0.94, part: 'basket', plain: true });
-  const cap = n.near + 6e-3;
-  v.lathe(n.at(-0.02, 0, 0.19), mul(n.way([-0.1, 0, 1]), 0.17), [[0, 0.21], [0.55, 0.25], [1, 0.2]], [C.white, '#c9d3e0'], { part: 'basket', near: cap });
-  if (v.sees(n.way([1, 0, 0.2])) > 0) v.mass([{ at: n.at(0.25, 0, 0.29), r: [0.03, 0.055, 0.07] }], T.honey, { part: 'basket', near: cap + 1e-3, outline: false });
-  const rim = v.lathe([0, 0, 0.0], [0, 0, 0.38], [[0, 0.25], [0.4, 0.33], [1, 0.37]], T.wood, { part: 'basket', near: v.near([0, 0, 0.2]) + 0.3 });
-  for (const [z, r] of [[0.13, 0.315], [0.25, 0.35]] as const) v.hoop([0, 0, z], UP, r, C.darkWood, 0.03, { part: 'basket', near: rim + 1e-3 });
-  v.hoop([0, 0, 0.38], UP, 0.37, v.ink, 0.13, { part: 'basket', near: rim + 2e-3 });
-  v.hoop([0, 0, 0.38], UP, 0.37, 'team', 0.08, { part: 'basket', near: rim + 3e-3 });
-  if (v.sees([1, 0, 0]) > 0) for (const y of [0.17, -0.17]) v.mass([{ at: [0.33, y, 0.36], r: [0.075, 0.075, 0.07] }], KIND.panda.limbs, { part: 'basket', near: rim + 4e-3 });
-  v.mass([{ at: [v.s * 0.36, v.c * 0.36, 0.2], r: [0.05, 0.05, 0.075] }], T.honey, { part: 'drip', near: rim + 5e-3 });
-  const drip = v.track('drip', 1.6, [{ t: 0, move: [0, 0, 0.1], alpha: 1 }, { t: 0.3, move: [0, 0, 0], alpha: 1 }, { t: 1, move: [0, 0, -0.45], alpha: 0 }]);
-  return groove(v, [{ part: 'basket', at: [0, 0, 1.2], loose: -2.2 }], { air: 1.6, beat: 3.2, step: 1.3, sway: 3.5, force: 0.3, eyes: 'body', idle: [drip, pulse('burner', 1.2, 0.4)], move: [drip, pulse('burner', 0.5, 0.5)] });
+  const host = v.near([-0.1, 0, 0.9]);
+  const behind = v.sees([-1, 0, 0]) > 0.05;
+  plates(v, [[-1.24, 1.06, 0.12], [-0.98, 0.98, 0.25], [-0.62, 0.95, 0.42], [-0.2, 0.98, 0.54], [0.2, 1.0, 0.5], [0.44, 0.96, 0.38]], host, -0.6);
+  for (const y of [1, -1]) {
+    v.blade([-0.86, 0.08 * y, 1.0], [-1.42, 0.5 * y, 1.12], 0.19, UP, PLATE, { part: 'tail', near: host + (behind || v.sees([0, y, 0.3]) > 0.3 ? 0.02 : -0.4), at: 0.62, width: 0.028 });
+    const near = host + (v.sees([0, y, 0.55]) > 0.1 ? 0.03 : -0.45);
+    const [w, z] = [0.76 * y, 1.2];
+    v.glow([-0.84, w, z], 0.38, '#54c8ff', { part: 'body', near: near - 3e-3 });
+    v.lathe([-0.62, w, z], [-0.42, 0, 0], [[0, 0.15], [0.35, 0.13], [1, 0.02]], ['#f4fdff', '#3fb4ff'], { part: 'body', near: near - 2e-3, stroke: false });
+    v.lathe([-0.66, w, z], [0.8, 0, 0], [[0, 0.16], [0.12, 0.2], [0.5, 0.25], [0.85, 0.21], [1, 0.1]], PLATE, { part: 'body', near });
+    for (const x of [-0.5, 0]) v.hoop([x, w, z], [1, 0, 0], 0.215, C.brass, 0.06, { part: 'body', near: near + 1e-3, rim: 0.11 });
+    if (behind) v.disc([-0.67, w, z], [-1, 0, 0], 0.13, '#e6fbff', { part: 'body', near: near + 2e-3, stroke: '#3fb4ff', width: 0.06 });
+    const n: V3 = [0, 0.55 * y, 0.83];
+    if (v.sees(n) > 0.1) v.face(([[-0.14, 0], [0, 0.15], [0.09, 0.14], [0.12, 0.07], [0.07, 0], [0.12, -0.07], [0.09, -0.14], [0, -0.15]] as const).map(([x, k]) => add([-0.25 + x, w, z], add(mul(n, 0.24), [0, 0.83 * k * y, -0.55 * k]))), '#ff4d62', { part: 'body', both: true, near: near + 3e-3, width: 0.026 });
+    // windows of the cabin
+    if (v.sees([0, y, 0]) > 0.1) for (const [x, r] of [[-0.44, 0.47], [-0.12, 0.535]] as const) v.disc([x, r * y, 0.86], [0, y, 0.1], 0.085, '#fff0b8', { part: 'body', near: host + 0.012, stroke: C.iron, width: 0.05 });
+  }
+  // the honey, and the paws around it
+  const tank = host + (v.sees([1, 0, 0]) > 0.1 ? 0.12 : -0.3);
+  const [root, axis]: V3[] = [[-0.2, 0, 0.48], [1.34, 0, -0.08]];
+  v.lathe(root!, axis!, [[0, 0.12], [0.08, 0.26], [0.4, 0.31], [0.74, 0.29], [0.84, 0.23], [1, 0.25]], T.honey, { part: 'tank', near: tank });
+  for (const [t, r] of [[0.2, 0.3], [0.97, 0.26]] as const) v.hoop(add(root!, mul(axis!, t)), axis!, r, C.brass, 0.055, { part: 'tank', near: tank + 1e-3, rim: 0.1 });
+  const mouth = add(root!, axis!);
+  if (v.sees(axis!) > 0.05) v.disc(mouth, axis!, 0.2, '#fff3b0', { part: 'tank', near: tank + 2e-3, stroke: C.honey, width: 0.07 });
+  v.mass([{ at: add(mouth, [0.02, 0, -0.2]), r: [0.075, 0.075, 0.11] }], T.honey, { part: 'drip', near: tank + 3e-3 });
+  for (const y of [1, -1]) {
+    const near = tank + (v.sees([0.1, y, 0]) > 0 ? 0.05 : -0.05);
+    claws(v, [0.6, 0.24 * y, 0.44], [0.5, -0.75 * y, -0.4], 0.26, near + 4e-3, 'tank');
+    v.lathe([0.22, 0.52 * y, 0.76], [0.36, -0.22 * y, -0.3], [[0, 0.15], [0.3, 0.17], [0.75, 0.22], [1, 0.16]], PLATE, { part: 'tank', near: near + 5e-3 });
+    v.lathe([0.14, 0.44 * y, 0.7], [0, -0.07 * y, 0.42], [[0, 0.26], [0.14, 0.28], [0.6, 0.22], [1, 0.08]], PLATE, { part: 'body', near: near + 6e-3 });
+  }
+  steelHead(v, [0.42, 0, 1.12], v.near([0.66, 0, 1.02]) + 0.2, 0.74, ['#e6fbff', '#3fb4ff']);
+  const drip = v.track('drip', 1.6, [{ t: 0, move: [0, 0, 0.08], alpha: 1 }, { t: 0.3, move: [0, 0, 0], alpha: 1 }, { t: 1, move: [0, 0, -0.45], alpha: 0 }]);
+  return groove(v, [{ part: 'head', at: [0.3, 0, 1.0], loose: 1.4 }, { part: 'tank', at: [0, 0, 0.7], loose: 0.6 }, { part: 'tail', at: [-0.6, 0, 0.95], loose: -3 }], { air: 0.9, beat: 3.2, step: 1.3, sway: 1.8, force: 0.3, idle: [drip], move: [drip] });
 }
 
 export const ambulloon = b.unit({
   name: 'Ambulloon',
-  desc: 'Hot-air ambulance. Carries 8 slots (infantry 1, Firecarts 2, Crawlers 4) and drips honey on hurt living allies to heal them. Afterburner: a short burst of speed.',
+  desc: 'Flying ambulance. Carries 8 slots (infantry 1, Firecarts 2, Crawlers 4) and drips honey on hurt living allies to heal them. Afterburner: a short burst of speed.',
   tier: 2, from: 'aerie', requires: ['armory'], gas: 'low',
   supply: 2, hp: 150, armor: 1, speed: 3.5, sight: 9, size: 'large', air: true, attributes: ['armored', 'mech'],
   energy: { max: 200, start: 50 },
@@ -49,7 +63,7 @@ export const ambulloon = b.unit({
       effect: status({ speed: 0.7 }, 4),
     },
   },
-  art: model(ambulloonArt, 1.72),
+  art: model(ambulloonArt, 1.56),
   sound: { death: S.crash, ready: S.whistle, ability: { mend: S.heal, afterburner: S.steam } },
 });
 
@@ -68,8 +82,7 @@ function plane(v: View): void {
   }
   const seat = v.lathe([0.08, 0, 0.74], [0.02, 0, 0.3], [[0, 0.21], [0.6, 0.2], [1, 0.12]], T.leather, { part: 'body', near: v.near([0.08, 0, 0.8]) + 0.12 });
   v.tube([[0, 0, 0.98], [-0.24, 0.05, 1.04], [-0.5, -0.04, 0.94]], [0.05, 0.06, 0.085], T.team, { part: 'scarf', near: seat - 1e-3 });
-  v.hoop([0.09, 0, 0.98], UP, 0.15, v.ink, 0.12, { part: 'body', near: seat + 1e-3 });
-  v.hoop([0.09, 0, 0.98], UP, 0.15, 'team', 0.075, { part: 'body', near: seat + 2e-3 });
+  v.hoop([0.09, 0, 0.98], UP, 0.15, 'team', 0.075, { part: 'body', near: seat + 1e-3, rim: 0.12 });
   aviator(v, bearHead(v, [0.14, 0, 1.2], { kind: KIND.polar, s: 0.94 }));
 }
 /** One canvas wing from its shoulder to its tip, ribs and all. */
@@ -169,7 +182,7 @@ function nightgliderArt(v: View): Clips {
     const hive = v.lathe(add(hang, [0, 0, -0.14]), [0, 0, 0.32], [[0, 0.06], [0.35, 0.16], [0.75, 0.13], [1, 0.03]], T.honey, { part: 'bombs' });
     for (const z of [-0.03, 0.06]) v.hoop(add(hang, [0, 0, z]), UP, 0.145, C.darkBrass, 0.022, { part: 'bombs', near: hive + 1e-3 });
   }
-  bearHead(v, [0.66, 0, 0.94], { kind: KIND.moon, s: 1.06, brow: 0.7, iris: '#ffd75e' });
+  bearHead(v, [0.66, 0, 0.94], { kind: KIND.moon, s: 1.06 });
   const glide = (p: number, a: number): Track[] => wings3(v, [0, 0.18, 0.8], [0, 1.1, 0.86], p, a, -a);
   const drop = v.track('bombs', 1.25, [{ t: 0, move: [0, 0, 0], alpha: 1 }, { t: 0.4, move: [0, 0, -0.45], alpha: 0 }, { t: 0.7, move: [0, 0, 0], alpha: 0 }, { t: 1, move: [0, 0, 0], alpha: 1 }]);
   return groove(v, [{ part: 'head', at: [0.4, 0, 0.88], loose: 1.4 }], { air: 0.8, beat: 2.6, step: 1.1, sway: 2.6, eyes: 'head', hit: 1.25, force: 0.6, idle: [...glide(1.6, 9), pulse('stars', 2.2, 0.4)], move: [...glide(0.7, 13), pulse('stars', 2.2, 0.4)], attack: [drop, ...glide(0.7, 10)] });
@@ -194,49 +207,45 @@ export const nightglider = b.unit({
 
 // --- Lookout -----------------------------------------------------------------------
 
+/** A great bear on wings of steel feathers, a spyglass strapped to one eye. */
 function lookoutArt(v: View): Clips {
-  // a kite with a face, nearly flat so it reads from every side
-  const [k, down, n]: [V3, V3, V3] = [[-0.16, 0, 1.6], [0.95, 0, -0.31], [0.31, 0, 0.95]];
-  const K = (up: number, y: number, lift = 0): V3 => add(add(k, mul(down, -up)), add([0, y, 0], mul(n, lift)));
-  const near = v.near(k) + 0.2;
+  const { fur } = KIND.kodiak;
+  const host = v.near([0, 0, 0.7]);
   for (const y of [1, -1]) {
-    v.disc(K(0.34, 0.4 * y), n, 0.19, 'team-dark', { part: 'kite', both: true, near: near - 1e-3, stroke: v.ink, width: 0.034 });
-    v.disc(K(0.34, 0.4 * y), n, 0.09, '#e59a86', { part: 'kite', both: true, near: near - 9e-4 });
+    const near = host + (v.sees([0, y, 0]) > 0 ? 0.08 : -0.4);
+    v.tube([[-0.36, 0.2 * y, 0.62], [-0.62, 0.25 * y, 0.5], [-0.84, 0.24 * y, 0.58]], [0.23, 0.17, 0.11], fur, { part: 'body', near: near - 0.02 });
+    const arm = y > 0 ? 'arm-r' : 'arm-l';
+    claws(v, [0.76, 0.33 * y, 0.4], [0.9, 0, -0.3], 0.22, near + 1e-3, arm, T.canvas);
+    v.tube([[0.24, 0.26 * y, 0.7], [0.44, 0.33 * y, 0.51], [0.73, 0.33 * y, 0.44]], [0.21, 0.16, 0.155], fur, { part: arm, near: near + 2e-3 });
+    v.hoop([0.54, 0.33 * y, 0.48], [1, 0, -0.2], 0.155, C.brass, 0.075, { part: arm, near: near + 3e-3, rim: 0.125 });
   }
-  v.face([K(0.56, 0), K(0.2, 0.6), K(-0.62, 0), K(0.2, -0.6)], T.team, { part: 'kite', both: true, near, width: 0.036 });
-  for (const y of [1, -1]) v.disc(K(0.2, 0.21 * y, 0.01), n, 0.085, C.white, { part: 'kite', both: true, near: near + 2e-4, stroke: v.ink, width: 0.024 });
-  for (const y of [1, -1]) v.disc(K(0.17, 0.2 * y, 0.02), n, 0.045, C.nose, { part: 'kite', both: true, near: near + 3e-4 });
-  v.disc(K(-0.1, 0, 0.01), n, 0.2, T.canvas[0], { part: 'kite', both: true, near: near + 3e-4, stroke: v.ink, width: 0.026 });
-  v.disc(K(-0.03, 0, 0.02), n, 0.075, C.nose, { part: 'kite', both: true, near: near + 4e-4 });
-  v.curve([K(-0.14, 0.09, 0.02), K(-0.2, 0, 0.02), K(-0.14, -0.09, 0.02)], v.ink, 0.03, { part: 'kite', near: near + 4e-4 });
-  // bows on its tail
-  const tail = [K(0.54, 0), add(K(0.54, 0), [-0.16, 0.12, -0.12]), add(K(0.54, 0), [-0.24, -0.1, -0.36]), add(K(0.54, 0), [-0.34, 0.08, -0.62])];
-  v.curve(tail, C.canvas, 0.035, { part: 'tail', near: near - 2e-3 });
-  for (const t of [0.5, 0.95]) {
-    const p = along(tail, t);
-    for (const y of [1, -1]) v.blade(p, add(p, [0.02, 0.18 * y, 0.05]), 0.075, UP, T.team, { part: 'tail', at: 0.7, near: near - 1e-3 });
-  }
-  // the lookout on its swing
-  for (const y of [-0.27, 0.27]) v.line(K(-0.05, y * 1.2), [0, y, 0.34], '#5a4632', 0.028, { part: 'swing', near: v.near([0, y, 0.8]) - 0.1 });
-  const plank = v.cyl([0, -0.36, 0.3], [0, 0.36, 0.3], 0.06, T.wood, { part: 'swing', cap: C.plank });
-  const { fur } = KIND.golden;
-  const cub = v.lathe([-0.02, 0, 0.34], [0.02, 0, 0.4], [[0, 0.22], [0.4, 0.25], [0.8, 0.19], [1, 0.12]], T.team, { part: 'swing', near: plank + 0.05 });
+  v.lathe([-0.56, 0, 0.62], [0.96, 0, 0.16], [[0, 0.18], [0.2, 0.31], [0.5, 0.34], [0.78, 0.39], [1, 0.28]], fur, { part: 'body', near: host });
+  plates(v, [[-0.2, 0.71, 0.35], [0.1, 0.75, 0.4], [0.38, 0.78, 0.34]], host + 4e-3);
   for (const y of [1, -1]) {
-    const leg = v.tube([[0.08, 0.13 * y, 0.38], [0.28, 0.15 * y, 0.32], [0.3, 0.15 * y, 0.16]], [0.09, 0.09, 0.09], fur, { part: 'swing', near: v.onto(cub, [1, 0.4 * y, 0], 30), width: 0.028 });
-    v.mass([{ at: [0.34, 0.15 * y, 0.12], r: [0.12, 0.1, 0.09] }], fur, { part: 'swing', near: leg + 1e-3 });
+    const part = y > 0 ? 'wing-r' : 'wing-l';
+    const near = host + (v.sees([0.1, y, 0.5]) > 0.1 ? 0.2 : -0.6);
+    const [root, elbow, tip]: V3[] = [[0.12, 0.26 * y, 1.0], [0.36, 0.7 * y, 1.2], [0.24, 1.16 * y, 1.18]];
+    const n: V3 = unit([-0.25, 0.12 * y, 1]);
+    const bone = (t: number): V3 => (t < 0.5 ? add(root!, mul(sub(elbow!, root!), t * 2)) : add(elbow!, mul(sub(tip!, elbow!), t * 2 - 1)));
+    for (const [k, t] of [1, 0.84, 0.67, 0.5, 0.33, 0.17].entries()) v.blade(bone(t), add(bone(t), [-0.72 - 0.26 * Math.sin(t * 2.6), (0.04 + 0.3 * t * t) * y, -0.2 + 0.12 * t]), 0.135, n, PLATE, { part, near: near + k * 1e-3, at: 0.66 });
+    for (const [k, t] of [0.93, 0.74, 0.55, 0.36, 0.18].entries()) v.blade(bone(t), add(bone(t), [-0.46, (0.03 + 0.12 * t) * y, -0.1 + 0.06 * t]), 0.125, n, T.team, { part, near: near + 0.02 + k * 1e-3, at: 0.6 });
+    v.tube([root!, elbow!, tip!], [0.1, 0.085, 0.045], T.brass, { part, near: near + 0.04 });
   }
-  const h = bearHead(v, [0.04, 0, 0.92], { kind: KIND.golden, s: 1.02, part: 'swing' });
-  const eye = h.at(0.24, 0.13, 0.09);
-  const glass = h.on([1, 0, 0], 30);
-  v.cyl(eye, add(eye, mul(h.way([1, 0.1, 0.05]), 0.36)), 0.08, T.brass, { part: 'swing', near: glass, cap: C.glass });
-  v.tube([[0.06, 0.2, 0.66], [0.22, 0.32, 0.72], add(eye, mul(h.way([1, 0.1, -0.2]), 0.16))], [0.08, 0.075, 0.085], fur, { part: 'swing', near: glass - 1e-4, width: 0.028 });
-  v.glow(add(eye, mul(h.way([1, 0.1, 0.05]), 0.4)), 0.16, C.glass, { part: 'lens', near: glass + 1e-3 });
-  return groove(v, [{ part: 'kite', at: k, loose: -0.8 }, { part: 'swing', at: k, loose: 2.6 }, { part: 'tail', at: K(0.54, 0), loose: 5 }], { air: 1.6, beat: 2.4, step: 1, sway: 3, force: 0.3, eyes: 'swing', idle: [pulse('lens', 1.6, 0.3)] });
+  const h = bearHead(v, [0.6, 0, 0.94], { kind: KIND.kodiak, s: 1.0, beads: ['#1d130f'] });
+  const [eye, out]: V3[] = [h.at(0.2, 0.135, 0.08), h.way([1, 0.12, 0.02])];
+  const glass = v.sees(out!) > 0 ? h.on([1, 0, 0], 30) : h.near - 0.1;
+  if (v.sees(out!) > 0) v.curve([h.at(0.24, -0.05, 0.13), h.at(0.27, 0.06, 0.1), h.at(0.17, 0.26, 0.09), h.at(0, 0.32, 0.08)], C.darkWood, 0.05, { part: 'head', near: glass });
+  v.lathe(eye!, mul(out!, 0.44), [[0, 0.1], [0.46, 0.1], [0.5, 0.13], [1, 0.14]], T.brass, { part: 'head', near: glass + 1e-3, sharp: true });
+  const lens = add(eye!, mul(out!, 0.45));
+  v.glow(lens, 0.24, '#54c8ff', { part: 'lens', near: glass + 2e-3 });
+  v.disc(lens, out!, 0.115, C.glass, { part: 'head', near: glass + 3e-3, stroke: C.darkBrass, width: 0.035 });
+  const flap = (p: number, a: number): Track[] => wings3(v, [0.12, 0.26, 1.0], [0.24, 1.16, 1.18], p, a, -a);
+  return groove(v, [{ part: 'head', at: [0.36, 0, 0.8], loose: 1.8 }, { part: 'arm-r', at: [0.24, 0, 0.7], loose: 2.4 }, { part: 'arm-l', at: [0.24, 0, 0.7], loose: -1.4 }], { air: 0.7, beat: 2.4, step: 1, sway: 2, force: 0.3, idle: [...flap(1.3, 14), pulse('lens', 1.6, 0.3)], move: [...flap(0.7, 22), pulse('lens', 1.6, 0.3)] });
 }
 
 export const lookout = b.unit({
   name: 'Lookout',
-  desc: 'A cub on a team kite with a brass spyglass: a detector. Drops a Stinger Box that shoots at anything near it; Static Net jams a machine for 6 seconds.',
+  desc: 'A bear on steel wings with a brass spyglass: a detector. Drops a Stinger Box that shoots at anything near it; Static Net jams a machine for 6 seconds.',
   tier: 2, from: 'aerie', requires: ['armory'], gas: 'high',
   supply: 2, hp: 140, armor: 1, speed: 3.85, sight: 11, size: 'medium', air: true, attributes: ['light', 'mech'],
   energy: { max: 200, start: 50 },
@@ -264,9 +273,8 @@ function stingerBoxArt(v: View): Clips {
   }
   // the way in and out
   v.disc([0.4, 0, 0.36], [1, 0, 0.1], 0.13, '#4a2a10', { part: 'body', near: near + 1e-3, stroke: 'team', width: 0.06 });
-  v.hoop([0, 0, 0.7], UP, 0.25, v.ink, 0.13, { part: 'body', near: near + 0.02 });
-  v.hoop([0, 0, 0.7], UP, 0.25, 'team', 0.085, { part: 'body', near: near + 0.021 });
-  const h = bearHead(v, [0.02, 0, 0.98], { kind: { fur: T.honey, muzzle: ['#fff0b8', '#e9b13c'] }, s: 1.08, brow: 0.9 });
+  v.hoop([0, 0, 0.7], UP, 0.25, 'team', 0.085, { part: 'body', near: near + 0.02, rim: 0.13 });
+  const h = bearHead(v, [0.02, 0, 0.98], { kind: { fur: T.honey, muzzle: ['#fff0b8', '#e9b13c'] }, s: 1.08 });
   const cap = h.near + 6e-3;
   v.lathe(h.at(0, 0, 0.24), mul(h.way([-0.1, 0, 1]), 0.32), [[0, 0.19], [0.3, 0.19], [0.36, 0.1], [0.8, 0.07], [1, 0.03]], T.team, { part: 'head', near: cap, sharp: true });
   for (const [i, p] of ([[0.5, 0.42, 0.9], [-0.3, 0.6, 1.1], [0.2, -0.64, 1.0]] as const).entries()) bee(v, p, `bee${i}`);
@@ -286,55 +294,66 @@ export const stingerBox = b.unit({
 
 // --- Ursa Major --------------------------------------------------------------------
 
-const NAVY: Tones = ['#5f6c94', '#181d33'];
-const GOLD: Tones = ['#ffe9a0', '#a8741c'];
+const STARLIT: Tones = ['#4d62b8', '#141a45'];
 
+/** The Great Bear: night-blue steel turning around the star in its chest. */
 function ursaMajorArt(v: View): Clips {
-  // a hull with a bear's shoulders
-  const hull = v.lathe([-1.06, 0, 0.66], [1.9, 0, 0.04], [[0, 0.16], [0.2, 0.4], [0.5, 0.44], [0.78, 0.48], [1, 0.28]], NAVY, { part: 'body', flat: 0.9 });
-  for (const [x, r] of [[-0.66, 0.4], [-0.04, 0.45], [0.56, 0.45]] as const) {
-    v.hoop([x, 0, 0.68], [1, 0, 0], r, v.ink, 0.13, { part: 'body', near: hull + 1e-3, flat: 0.92 });
-    v.hoop([x, 0, 0.68], [1, 0, 0], r, 'team', 0.085, { part: 'body', near: hull + 2e-3, flat: 0.92 });
+  const O: V3 = [-0.3, 0, 1.3];
+  const host = v.near(O);
+  const front = v.sees([1, 0, 0]) > 0.05;
+  const rings = ([[[1, 0, 0.12], 0.98, C.brass, 0.12], [[0.15, 1, 0.25], 0.92, C.brass, 0.1], [[-0.35, -0.25, 1], 1.14, 'team', 0.17]] as const).map(([n, r, color, width]) => {
+    const [x, y, z] = unit([...n]);
+    const a = unit(z > 0.9 ? [z, 0, -x] : [y, -x, 0]);
+    const b: V3 = [y * a[2] - z * a[1], z * a[0] - x * a[2], x * a[1] - y * a[0]];
+    return { on: (g: number): V3 => add(O, add(mul(a, r * Math.cos(g)), mul(b, r * Math.sin(g)))), closest: Math.atan2(v.near(b), v.near(a)), color, width };
+  });
+  /** The halves of the rings on one side of the star. The ink of the near ones stops short, so the halves join without a seam. */
+  const half = (far: boolean, near: number): void => rings.forEach(({ on, closest, color, width }, k) => {
+    const arc = (span: number): V3[] => Array.from({ length: 12 }, (_, i) => on(closest + (far ? Math.PI : 0) + (i / 11 - 0.5) * span * Math.PI));
+    v.curve(arc(far ? 1.04 : 0.93), v.ink, width + 0.075, { part: 'rings', near: near + k * 1e-3 });
+    v.curve(arc(1.03), color, width, { part: 'rings', near: near + k * 1e-3 + 1e-4 });
+  });
+  half(true, host - 0.7);
+  v.glow(O, 1.05, '#ffb43a', { part: 'star', near: host - 0.3 });
+  v.mass([{ at: O, r: 0.5 }], ['#fffdf0', '#ffb01e'], { part: 'body', near: host - 0.2 });
+  v.glow(O, 0.5, '#ffffff', { part: 'star', near: host - 0.19 });
+  half(false, host + 0.3);
+  for (const [g, r, tones] of [[0.5, 0.13, ['#ff9a8a', '#a83a3a']], [2.5, 0.17, ['#bfe8ff', '#3f7fc0']], [4.4, 0.11, ['#fff0c0', '#c08a3a']]] as const) {
+    const at = rings[2]!.on(g);
+    v.mass([{ at, r }], tones, { part: 'rings', near: host + (v.near(at) > host ? 0.31 : -0.68) });
+  }
+  // the bear around it: chest and paws ahead, rump and hind paws behind
+  v.lathe([0.42, 0, 1.36], [0.42, 0, 0.1], [[0, 0.72], [0.35, 0.66], [1, 0.4]], STARLIT, { part: 'body', near: host + (front ? 0.4 : -0.8) });
+  const back = host + (front ? -0.8 : 0.4);
+  for (const y of [1, -1]) {
+    v.tube([[-1.2, 0.36 * y, 1.02], [-1.5, 0.42 * y, 0.76], [-1.86, 0.4 * y, 0.86]], [0.32, 0.22, 0.18], STARLIT, { part: 'rump', near: back - 1e-3 });
+    v.hoop([-1.62, 0.41 * y, 0.79], [1, 0, -0.2], 0.2, 'team', 0.11, { part: 'rump', near: back - 5e-4, rim: 0.16 });
+  }
+  v.mass([{ at: [-1.34, 0, 1.3], r: [0.42, 0.66, 0.56] }], STARLIT, { part: 'rump', near: back });
+  v.mass([{ at: [-1.74, 0, 1.62], r: 0.13 }], STARLIT, { part: 'rump', near: back + (front ? -1e-3 : 1e-3) });
+  if (v.sees([-1, 0, 0]) > 0.2) {
+    const dipper = DIPPER.map(([x, z]): V3 => [-1.34 - 0.43 * Math.sqrt(1 - (0.95 * x) ** 2 - (1.6 * z) ** 2), 0.62 * x, 1.26 + 0.9 * z]);
+    v.curve([...dipper, dipper[3]!], '#cfdcff', 0.02, { part: 'rump', near: back + 2e-3 });
+    for (const at of dipper) v.disc(at, [-1, 0, 0.3], 0.05, C.white, { part: 'rump', near: back + 3e-3 });
   }
   for (const y of [1, -1]) {
-    const side = (x: number, w: number, z: number): V3 => [x, w * y, z];
-    // sails that catch the solar wind
-    const [part, back] = [y > 0 ? 'wing-r' : 'wing-l', v.near(side(-0.4, 0.6, 0.7)) - 0.06];
-    v.face([side(-0.06, 0.4, 0.76), side(-0.24, 1.02, 1.06), side(-0.74, 1.16, 1.04), side(-0.7, 0.86, 0.92), side(-0.92, 0.68, 0.86), side(-0.66, 0.36, 0.72)], T.team, { part, both: true, near: back, width: 0.03 });
-    v.curve([side(-0.06, 0.4, 0.77), side(-0.24, 1.02, 1.07), side(-0.74, 1.16, 1.05)], T.brass[0], 0.055, { part, near: back + 1e-3 });
-    v.line(side(-0.2, 0.42, 0.75), side(-0.7, 0.86, 0.93), 'team-dark', 0.03, { part, near: back + 1e-3 });
-    // a golden paw on each side, a gun in every claw
-    const paw = side(0.3, 0.6, 0.4);
-    const near = v.near(paw) + 0.12;
-    v.tube([side(0.0, 0.34, 0.66), side(0.08, 0.6, 0.6), paw], [0.2, 0.2, 0.17], NAVY, { part: 'paws', near: near - 2e-3 });
-    for (const d of [-0.12, 0, 0.12]) {
-      const [root, tip]: [V3, V3] = [add(paw, [0.1, d, -0.02]), add(paw, [0.46, d * 1.25, -0.02])];
-      v.tube([root, tip], [0.05, 0.045], T.iron, { part: 'paws', near: near - 1e-3 + d * 1e-4 * v.c, width: 0.026 });
-      v.disc(tip, [1, 0, 0], 0.034, '#bff2ff', { part: 'paws', near: near - 9e-4 + d * 1e-4 * v.c });
-    }
-    v.mass([{ at: paw, r: [0.23, 0.22, 0.17] }], GOLD, { part: 'paws', near });
-    flash3(v, add(paw, [0.6, 0, -0.02]), 1.3);
-    v.cyl(side(-1.2, 0.2, 0.66), side(-0.92, 0.2, 0.66), 0.14, T.iron, { part: 'body', cap: '#bff2ff', edges: false });
-    v.glow(side(-1.26, 0.2, 0.66), 0.28, '#7fd4ff', { part: 'engines' });
+    const part = y > 0 ? 'arm-r' : 'arm-l';
+    const near = host + (front ? 0.45 : -0.9) + (v.sees([0, y, 0]) > 0 ? 0.05 : -0.1);
+    claws(v, [1.34, 0.66 * y, 0.66], [0.95, 0, -0.2], 0.36, near, part, T.brass);
+    v.tube([[0.52, 0.58 * y, 1.22], [0.84, 0.72 * y, 0.86], [1.28, 0.66 * y, 0.72]], [0.36, 0.25, 0.27], STARLIT, { part, near: near + 1e-3 });
+    v.hoop([0.98, 0.7 * y, 0.8], [1, 0, -0.25], 0.26, 'team', 0.13, { part, near: near + 2e-3, rim: 0.18 });
   }
-  // the bridge, and the stars it is named after
-  const deck = v.near([-0.34, 0, 1.06]) + 0.1;
-  v.lathe([-0.36, 0, 1.04], [-0.02, 0, 0.32], [[0, 0.24], [0.5, 0.21], [0.9, 0.12], [1, 0.03]], T.steel, { part: 'body', near: deck });
-  v.hoop([-0.36, 0, 1.14], UP, 0.225, v.ink, 0.11, { part: 'body', near: deck + 1e-3 });
-  v.hoop([-0.36, 0, 1.14], UP, 0.225, C.glass, 0.06, { part: 'body', near: deck + 2e-3 });
-  for (const [x, y] of DIPPER) v.disc([x * 0.5 + 0.28, y * 1.3, 1.12 - y * y], UP, 0.038, '#fff3b8', { part: 'stars', near: hull + 3e-3 });
-  const h = bearHead(v, [1.0, 0, 0.8], { kind: { fur: GOLD, muzzle: ['#fff3c4', '#c9962e'] }, s: 1.36, brow: 1, mouth: 'roar', iris: '#4fb6ff', lift: 6 });
-  if (v.sees(h.way([1, 0, 0])) > 0) v.glow(h.at(0.36, 0, -0.25), 0.3, '#9fe0ff', { part: 'fire', near: h.on([1, 0, 0], 20) });
-  const sail = (p: number, a: number): Track[] => wings3(v, [-0.3, 0.36, 0.74], [-0.5, 1.16, 1.04], p, a, -a);
-  return groove(v, [{ part: 'head', at: [0.8, 0, 0.74], loose: 1.3 }, { part: 'paws', at: [0, 0, 0.74], loose: 1.6 }], {
-    air: 0.7, beat: 4, step: 1.8, sway: 1.4, eyes: 'head', hit: 0.5, force: 0.25, hidden: ['flash'],
-    idle: [...sail(4, 5), pulse('stars', 2.4, 0.4)], move: [...sail(1.8, 7), throb('engines', 0.3, 1.3)], attack: [flash('flash', 0.25), pulse('stars', 2.4, 0.4)],
+  bearHead(v, [1.12, 0, 1.52], { kind: { fur: STARLIT, muzzle: ['#8fa3ea', '#3a4a96'] }, s: 1.35, beads: ['#fff6cf', '#ffb43a'] });
+  v.glow(O, 1.2, '#fff3b0', { part: 'flash', near: host + 0.35 });
+  const chest: V3 = [0.4, 0, 1.2];
+  return groove(v, [{ part: 'head', at: chest, loose: 1.8 }, { part: 'rings', at: O, loose: 5 }, { part: 'rump', at: O, loose: -1.5 }, { part: 'arm-r', at: chest, loose: 2.4 }, { part: 'arm-l', at: chest, loose: -1.4 }], {
+    air: 1.1, beat: 4, step: 1.8, sway: 1.6, hit: 0.5, force: 0.2, hidden: ['flash'], idle: [pulse('star', 1.4, 0.55)], attack: [flash('flash', 0.25)],
   });
 }
 
 export const ursaMajor = b.unit({
   name: 'Ursa Major',
-  desc: 'The flagship: an armored sky-cruiser with a golden bear at its prow and a gun in every claw. Hits ground and air. Star Jump crosses 14 tiles in a flash; Big Dipper (researched) fires a giant shell that lands 1.5 seconds later.',
+  desc: 'The flagship: the Great Bear, with a star burning in its chest. Hits ground and air. Star Jump crosses 14 tiles in a flash; Big Dipper (researched) hurls starfire that lands 1.5 seconds later.',
   tier: 3, from: 'aerie', requires: ['observatory'], limit: 1, gas: 'high',
   supply: 8, hp: 820, armor: 3, speed: 2.6, sight: 12, size: 'massive', air: true, attributes: ['armored', 'mech', 'massive'],
   weapons: [{ name: 'Broadside', damage: 8, cooldown: 0.25, range: 6, targets: 'both' }],
@@ -344,10 +363,10 @@ export const ursaMajor = b.unit({
       effect: jump(14),
     },
     'big-dipper': {
-      name: 'Big Dipper', desc: 'Charges the great cannon: 240 damage to one target, landing 1.5 seconds later.',
+      name: 'Big Dipper', desc: 'Charges the star in its chest: 240 damage to one target, landing 1.5 seconds later.',
       target: 'enemy', range: 10, cooldown: 60, research: 'big-dipper', effect: delay(1.5, damage(240)),
     },
   },
-  art: model(ursaMajorArt, 2),
+  art: model(ursaMajorArt, 1.46),
   sound: { attack: S.broadside, death: S.crash, ready: S.horn, ability: { 'star-jump': S.aurora, 'big-dipper': S.mortar } },
 });

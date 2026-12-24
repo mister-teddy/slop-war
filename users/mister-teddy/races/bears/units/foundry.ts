@@ -4,7 +4,7 @@ import { area, damage, mode, sequence, status, type Clips } from '@slopwar/api';
 import { b } from '../ids.ts';
 import { UP, add, beast, flame3, flash, flash3, flicker, folk, groove, model, mul, pulse, steam, steam3, sway, wheel3, type Tones, type V3, type View } from '@slopwar/api/kit';
 import { C, FX, KIND, S, T } from '../art.ts';
-import { aviator, bearHead, claws, facing } from '../model.ts';
+import { PLATE, aviator, bearHead, claws, facing, plates, steelHead } from '../model.ts';
 
 // --- Firecart ----------------------------------------------------------------------
 
@@ -14,7 +14,7 @@ function hotrod(v: View, at: V3): (V3)[] {
   const hood = v.lathe(P(-0.7, 0, 0), [1.16, 0, 0.04], [[0, 0.2], [0.3, 0.33], [0.72, 0.38], [1, 0.3]], T.team, { part: 'body', flat: 1.12 });
   v.hoop(P(-0.1, 0, 0.02), [1, 0, 0.04], 0.37, 'team-light', 0.06, { part: 'body', near: hood + 1e-3, flat: 1.12 });
   for (const y of [1, -1]) if (v.sees([0, y, 0.3]) > 0) v.tube([P(0.16, 0.4 * y, 0), P(-0.36, 0.44 * y, -0.02), P(-0.84, 0.4 * y, 0.16)], [0.055, 0.055, 0.075], T.steel, { part: 'body', near: hood + 2e-3 });
-  const f = bearHead(v, P(0.56, 0, 0.12), { kind: { fur: T.team, muzzle: T.brass }, s: 1.16, part: 'head', iris: '#ffd23c', brow: 0.9, mouth: 'roar', lift: 6 });
+  const f = bearHead(v, P(0.56, 0, 0.12), { kind: { fur: T.team, muzzle: T.brass }, s: 1.16, part: 'head', mouth: 'laugh', lift: 6 });
   // the driver, scarf in the wind
   const seat = v.lathe(P(-0.32, 0, 0.2), [0, 0, 0.44], [[0, 0.24], [0.5, 0.24], [1, 0.13]], T.leather, { part: 'driver', near: v.near(P(-0.32, 0, 0.44)) + 0.05 });
   v.tube([P(-0.42, 0, 0.62), P(-0.7, 0.06, 0.74), P(-0.98, -0.05, 0.62)], [0.06, 0.07, 0.1], T.canvas, { part: 'scarf', near: v.near(P(-0.5, 0, 0.6)) });
@@ -77,10 +77,9 @@ export const firecart = b.unit({
 
 function snaptrapArt(v: View): Clips {
   for (const [x, y, part] of [[1, 1, 'legs-a'], [1, -1, 'legs-b'], [-1, -1, 'legs-a'], [-1, 1, 'legs-b']] as const) v.mass([{ at: [0.24 * x, 0.32 * y, 0.1], r: [0.19, 0.15, 0.11] }], T.brass, { part });
-  const h = bearHead(v, [-0.04, 0, 0.6], { kind: { fur: T.team, muzzle: T.steel }, s: 1.62, part: 'body', iris: '#ffb02e', brow: 1.1, mouth: 'roar', lift: 8 });
+  const h = bearHead(v, [-0.04, 0, 0.6], { kind: { fur: T.team, muzzle: T.steel }, s: 1.62, part: 'body', mouth: 'laugh', lift: 8 });
   // all jaw: a band of steel, and in front its teeth
-  v.hoop(h.at(0, 0, -0.27), h.way([-0.1, 0, 1]), 0.33 * h.s, v.ink, 0.17 * h.s, { part: 'body', near: h.on([-1, 0, 0], 1) });
-  v.hoop(h.at(0, 0, -0.27), h.way([-0.1, 0, 1]), 0.33 * h.s, T.steel[0], 0.125 * h.s, { part: 'body', near: h.on([-1, 0, 0], 1) + 1e-5 });
+  v.hoop(h.at(0, 0, -0.27), h.way([-0.1, 0, 1]), 0.33 * h.s, T.steel[0], 0.125 * h.s, { part: 'body', near: h.on([-1, 0, 0], 1), rim: 0.17 * h.s });
   const arc = (k: number, r: number, z: number): V3 => h.at(0.02 + 0.43 * r * Math.cos(k * 1.3), 0.36 * r * Math.sin(k * 1.3), z);
   if (v.sees(h.way([1, 0, 0])) > -0.2) v.face([...Array.from({ length: 9 }, (_, i) => arc(1 - i / 4, 1.05, -0.38)), ...Array.from({ length: 13 }, (_, i) => arc(i / 6 - 1, 1, i % 2 ? -0.15 : -0.28))], T.steel, { part: 'body', both: true, near: h.on([1, 0, 0], 12), width: 0.03 });
   for (const y of [1, -1]) if (v.sees(h.way([0.3, y, 0.2])) > 0) v.disc(h.at(0.1, 0.35 * y, -0.27), h.way([0.4, y, 0.1]), 0.12, C.brass, { part: 'body', near: h.on([0, y, 0], 14), stroke: v.ink, width: 0.03 });
@@ -137,12 +136,11 @@ export const snaptrap = b.unit({
 
 // --- Siege Crawler -----------------------------------------------------------------
 
-/** A gunner's head: ear muffs and a grim look. */
+/** A gunner's head, in ear muffs. */
 function gunner(v: View, at: V3, s: number): void {
-  const h = bearHead(v, at, { kind: KIND.black, s, brow: 0.8, mouth: 'grit', ears: false });
+  const h = bearHead(v, at, { kind: KIND.black, s, mouth: 'grin', ears: false });
   const up = h.way([-0.1, 0, 1]);
-  v.hoop(h.at(-0.06, 0, 0.06), h.way([1, 0, 0.1]), 0.345 * s, v.ink, 0.1 * s, { part: 'head', near: h.near + (v.sees(up) > 0 ? 6e-3 : -6e-3) });
-  v.hoop(h.at(-0.06, 0, 0.06), h.way([1, 0, 0.1]), 0.345 * s, C.brass, 0.055 * s, { part: 'head', near: h.near + 6.1e-3 });
+  v.hoop(h.at(-0.06, 0, 0.06), h.way([1, 0, 0.1]), 0.345 * s, C.brass, 0.055 * s, { part: 'head', near: h.near + (v.sees(up) > 0 ? 6e-3 : -6e-3), rim: 0.1 * s });
   for (const y of [1, -1]) {
     const cup = h.at(-0.04, 0.31 * y, 0.08);
     v.mass([{ at: cup, r: [0.15 * s, 0.09 * s, 0.17 * s] }], T.team, { part: 'head', near: v.onto(h.near, h.way([0.1, y, 0]), 70) });
@@ -153,8 +151,7 @@ function crawlerArt(v: View): Clips {
   const f = folk(v, { skin: T.iron, torso: T.steel, legs: T.iron, feet: T.steel, hands: T.iron, s: 1.12, hip: 0.46, hunch: 0.24, bulk: 1.5, belly: 1.02, arm: 1.16, grip: [[0.34, 0.68, -0.44], [0.4, -0.66, -0.4]] });
   // plate over plate, a furnace for a heart
   v.lathe(add(f.hips, [0, 0, -0.06]), [0.14, 0, 0.72], [[0, 0.44], [0.4, 0.55], [0.8, 0.56], [1, 0.34]], T.team, { part: 'body', near: f.body + 1e-3, flat: 1.16 });
-  v.hoop(add(f.hips, [0.02, 0, 0.06]), UP, 0.5, v.ink, 0.16, { part: 'body', near: f.body + 2e-3, flat: 1.16 });
-  v.hoop(add(f.hips, [0.02, 0, 0.06]), UP, 0.5, T.steel[0], 0.1, { part: 'body', near: f.body + 3e-3, flat: 1.16 });
+  v.hoop(add(f.hips, [0.02, 0, 0.06]), UP, 0.5, T.steel[0], 0.1, { part: 'body', near: f.body + 2e-3, flat: 1.16, rim: 0.16 });
   if (v.sees([1, 0, 0]) > 0) {
     const heart = add(f.chest, [0.5, 0, -0.2]);
     v.disc(heart, [1, 0, 0.05], 0.17, C.fire, { part: 'body', near: f.body + 4e-3, stroke: C.darkBrass, width: 0.07 });
@@ -195,8 +192,7 @@ function bracedArt(v: View): Clips {
   const near = v.near(f.back) + 0.16;
   v.cyl(add(f.back, [-0.24, 0, -0.06]), add(f.back, [-0.24, 0, 0.12]), 0.36, T.brass, { part: 'gun', near: near - 1e-3, cap: C.darkBrass });
   v.cyl(B(0), B(0.98), 0.27, T.iron, { part: 'gun', near, cap: C.nose });
-  v.hoop(B(0.36), d, 0.28, v.ink, 0.17, { part: 'gun', near: near + 1e-3 });
-  v.hoop(B(0.36), d, 0.28, 'team', 0.12, { part: 'gun', near: near + 2e-3 });
+  v.hoop(B(0.36), d, 0.28, 'team', 0.12, { part: 'gun', near: near + 1e-3, rim: 0.17 });
   v.cyl(B(0.84), B(1.08), 0.33, T.brass, { part: 'gun', near: near + 3e-3, cap: C.nose });
   flash3(v, B(1.22), 2);
   return groove(v, [{ part: 'head', at: f.head, loose: 1.4 }, { part: 'gun', at: seat, loose: 1.6 }], { beat: 3, sway: 1, eyes: 'head', hit: 2.14, force: -0.7, hidden: ['flash'], attack: [flash('flash', 2.14)] });
@@ -269,7 +265,7 @@ function harpoonerArt(v: View): Clips {
   const seat = add(m.back, [-0.2, 0, -0.04]);
   const coat = v.lathe(add(seat, [0, 0, -0.06]), [0.04, 0, 0.62], [[0, 0.4], [0.4, 0.34], [0.8, 0.27], [1, 0.16]], T.team, { part: 'rider', near: v.near(add(seat, [0, 0, 0.3])) + 0.1 });
   for (const y of [1, -1]) v.tube([add(seat, [0.06, 0.24 * y, 0.38]), add(seat, [0.24, 0.32 * y, 0.22]), add(seat, [0.44, 0.16 * y, 0.2])], [0.12, 0.1, 0.09], T.team, { part: 'rider', near: v.onto(coat, [0.4, y, 0], 20) });
-  const h = bearHead(v, add(seat, [0.12, 0, 0.82]), { kind: KIND.polar, s: 1.0, part: 'rider', brow: 0.4, plain: true, ears: false });
+  const h = bearHead(v, add(seat, [0.12, 0, 0.82]), { kind: KIND.polar, s: 1.0, part: 'rider', plain: true, ears: false });
   const [hat, up] = [h.near + 6e-3, h.way([-0.14, 0, 1])];
   v.disc(h.at(-0.08, 0, 0.17), h.way([-0.42, 0, 1]), 0.47, 'team-dark', { part: 'rider', both: true, near: v.sees(h.way([1, 0, 0.2])) > 0 ? hat - 1e-4 : hat, stroke: v.ink, width: 0.03 });
   v.lathe(h.at(-0.02, 0, 0.16), mul(up, 0.3), [[0, 0.33], [0.5, 0.3], [0.85, 0.18], [1, 0.05]], T.team, { part: 'rider', near: hat + 1e-4 });
@@ -297,42 +293,52 @@ export const harpooner = b.unit({
 
 const IRON_CLAWS = 1.1;
 
+/** Along its back, rump to neck: [x, z, radius]. */
+const SPINE = [[-1.24, 0.94, 0.44], [-0.86, 1.02, 0.62], [-0.42, 1.14, 0.7], [0.04, 1.3, 0.78], [0.44, 1.32, 0.72], [0.78, 1.24, 0.54]] as const;
+
+/** A walking furnace in the shape of a bear: plate over plate, fire behind the portholes, somebody behind the visor. */
 function ironKodiakArt(v: View): Clips {
-  const f = beast(v, { fur: T.steel, legs: T.iron, paws: T.steel, s: 1.0, hip: 0.56, len: 0.42, girth: 0.42, chest: 1.18, rump: 1.02, leg: 0.19, neck: [0.46, 0, 0.0], neckR: 0.32 });
-  f.paws.forEach((paw, i) => claws(v, add(paw, [0.18, 0, 0.04]), [0.95, 0, -0.16], 0.4, v.near([0.44, i ? -0.27 : 0.27, 0.28]) + 2e-3, i ? 'legs-b' : 'legs-a', T.brass));
-  const band = (at: V3, n: V3, r: number, near: number): void => {
-    v.hoop(at, n, r, v.ink, 0.1, { part: 'body', near });
-    v.hoop(at, n, r, C.brass, 0.055, { part: 'body', near: near + 1e-4 });
-  };
-  // enamel over iron: a plate for the back, one for each shoulder
-  v.lathe([-0.62, 0, 0.7], [0.62, 0, 0.05], [[0, 0.42], [0.5, 0.45], [1, 0.47]], T.team, { part: 'body', near: f.body + 1e-3 });
-  band([-0.6, 0, 0.7], [1, 0, 0.08], 0.43, f.body + 2e-3);
-  band([-0.02, 0, 0.75], [1, 0, 0.08], 0.475, f.body + 2e-3);
-  for (const y of [1, -1]) {
-    const [sh, axis]: [V3, V3] = [[0.4, 0.3 * y, 0.86], [-0.04, 0.26 * y, 0.3]];
-    const over = (k: number): number => v.onto(f.body, [0.2, y, 0.5], 60 + k);
-    v.lathe(sh, axis, [[0, 0.38], [0.5, 0.34], [0.85, 0.21], [1, 0.05]], T.team, { part: 'body', near: over(0) });
-    band(add(sh, mul(axis, 0.06)), axis, 0.375, over(1));
-    for (const x of [-0.18, 0, 0.18]) v.disc(add(sh, [x, 0.24 * y, 0.2 - x * x * 2]), [x * 2, y, 0.8], 0.042, C.brass, { part: 'body', near: over(4), stroke: v.ink, width: 0.018 });
-    // chimneys
-    const pipe: V3 = [-0.1, 0.24 * y, 1.06];
-    v.cyl(pipe, add(pipe, [-0.12, 0.03 * y, 0.4]), 0.09, T.iron, { part: 'body', near: v.near(pipe) + 0.1, cap: C.fire });
+  const host = v.near([-0.2, 0, 1.1]);
+  plates(v, SPINE, host);
+  const skin = host + 6e-3;
+  // the fire inside
+  for (const y of [1, -1]) if (v.sees([0, y, 0]) > 0.1) {
+    v.glow([-0.3, 0.74 * y, 1.14], 0.55, '#ff9a2e', { part: 'fire', near: skin });
+    for (const [x, z, r, R] of [[-0.62, 1.12, 0.11, 0.68], [-0.27, 1.2, 0.13, 0.75], [0.09, 1.27, 0.11, 0.78]] as const) {
+      const [at, n]: [V3, V3] = [[x, R * y, z], [0, y, 0.12]];
+      v.disc(at, n, r * 1.4, C.iron, { part: 'body', near: skin + 1e-4, stroke: v.ink, width: 0.022 });
+      v.disc(at, n, r, C.flame, { part: 'body', near: skin + 2e-4, stroke: C.fire, width: 0.055 });
+    }
   }
-  steam3(v, [-0.24, 0.27, 1.54], 1);
-  const h = bearHead(v, add(f.head, [0.06, 0, 0.0]), { kind: { fur: T.steel, muzzle: T.iron }, s: 1.36, iris: '#ffb02e', brow: 1, mouth: 'roar', lift: 12 });
-  // a crest of enamel and a furnace behind the teeth
-  if (v.sees(h.way([0.3, 0, 1])) > 0) v.face([h.at(0.29, 0.05, 0.13), h.at(0.29, -0.05, 0.13), h.at(0.16, -0.15, 0.27), h.at(-0.12, -0.13, 0.28), h.at(-0.12, 0.13, 0.28), h.at(0.16, 0.15, 0.27)], T.team, { part: 'head', both: true, near: h.on([0.4, 0, 1], 9), width: 0.034 });
-  if (v.sees(h.way([1, 0, 0])) > 0) v.glow(h.at(0.36, 0, -0.26), 0.32, '#ff9a3a', { part: 'fire', near: h.on([1, 0, 0], 20) });
-  // where the paw went through
-  for (const k of [-0.16, 0, 0.16]) v.curve([add([1.1, 0, 0.9], facing(v, k + 0.26)), add([1.3, 0, 0.5], facing(v, k + 0.06)), add([1.14, 0, 0.06], facing(v, k - 0.26))], '#fff6da', 0.07, { part: 'slash', near: 9 });
+  // pipes off its back
+  for (const y of [1, -1]) {
+    v.cyl([-0.82, 0.26 * y, 1.5], [-1.12, 0.32 * y, 2.0], 0.12, T.copper, { part: 'body', near: v.sees([-1, 0, 0]) > 0.1 ? skin + 3e-4 : host - 1e-3, cap: C.nose });
+    v.glow([-1.14, 0.32 * y, 2.04], 0.2, '#ff9a2e', { part: 'fire', near: skin + 4e-4 });
+  }
+  for (const [x, y, part] of [[1, 1, 'legs-a'], [1, -1, 'legs-b'], [-1, -1, 'legs-a'], [-1, 1, 'legs-b']] as const) {
+    const near = host + (v.sees([x * 0.25, y, 0]) > 0 ? 0.1 : -0.5) + v.near([x * 0.1, y * 0.1, 0]);
+    const [X, w, k] = x > 0 ? [0.48, 0.74, 1] : [-0.86, 0.56, 0.74];
+    const P = (a: number, z: number): V3 => [X + a, w * y, z];
+    v.tube([P(0, 0.95 * k + 0.1), P(-0.06 * k, 0.62 * k), P(0.04, 0.2)], [0.24 * k, 0.2 * k, 0.17 * k], T.iron, { part, near });
+    claws(v, P(0.4 * k, 0.11), [0.95, 0, -0.2], 0.4 * k, near + 1e-3, part, T.brass);
+    v.mass([{ at: P(0.14 * k, 0.16 * k), r: [0.36 * k, 0.29 * k, 0.18 * k] }], T.iron, { part, near: near + 2e-3 });
+    // gauntlet, elbow ring, shoulder plate
+    v.lathe(P(0.05, 0.16), [-0.08 * k, 0, 0.52 * k], [[0, 0.36 * k], [0.25, 0.37 * k], [0.8, 0.27 * k], [1, 0.22 * k]], PLATE, { part, near: near + 3e-3 });
+    v.hoop(P(-0.03, 0.16 + 0.54 * k), UP, 0.24 * k, C.brass, 0.085 * k, { part, near: near + 4e-3, rim: 0.14 * k });
+    v.lathe([X, w * y, 0.72 * k + 0.04], [0, -0.06 * y, 0.5 * k], [[0, 0.3 * k], [0.4, 0.35 * k], [1, 0.3 * k]], T.steel, { part, near: near + 5e-3 });
+    v.lathe([X, (w - 0.02) * y, 0.98 * k + 0.02], [-0.06, -0.16 * y, 0.6 * k], [[0, 0.41 * k], [0.12, 0.42 * k], [0.55, 0.35 * k], [1, 0.1 * k]], PLATE, { part, near: near + 6e-3 });
+    v.disc([X - 0.02, (w + 0.3 * k) * y, 1.2 * k + 0.04], [0, y, 0.3], 0.11 * k, C.brass, { part, near: near + 7e-3, stroke: v.ink, width: 0.024 });
+  }
+  steelHead(v, [0.76, 0, 1.36], v.near([1.1, 0, 1.2]) + 0.12, 1, ['#fff0b8', '#ff9a2e']);
+  for (const k of [-0.16, 0, 0.16]) v.curve([add([1.65, 0, 1.35], facing(v, k * 1.5 + 0.39)), add([1.95, 0, 0.75], facing(v, k * 1.5 + 0.09)), add([1.7, 0, 0.1], facing(v, k * 1.5 - 0.39))], '#fff6da', 0.1, { part: 'slash', near: 9 });
   const slash = { part: 'slash', period: IRON_CLAWS, keys: [{ t: 0, alpha: 0, scale: 0.7 }, { t: 0.28, alpha: 0, scale: 0.7 }, { t: 0.36, alpha: 1, scale: 1 }, { t: 0.62, alpha: 0, scale: 1.2 }, { t: 1, alpha: 0, scale: 0.7 }] };
-  const swipe = v.track('legs-a', IRON_CLAWS, [{ t: 0, move: [0, 0, 0] }, { t: 0.2, move: [-0.06, 0, 0.34] }, { t: 0.36, move: [0.34, 0, 0.04] }, { t: 0.6, move: [0.2, 0, 0] }, { t: 1, move: [0, 0, 0] }]);
-  return groove(v, [{ part: 'head', at: f.head, loose: 1.3 }], { beat: 3, step: 0.8, hop: 0.05, sway: 1.4, eyes: 'head', hit: IRON_CLAWS, force: 1.3, hidden: ['slash'], idle: [pulse('fire', 1.4, 0.4), ...steam(1, 1.8)], move: [pulse('fire', 0.8, 0.4)], attack: [slash, swipe] });
+  const swipe = v.track('legs-a', IRON_CLAWS, [{ t: 0, move: [0, 0, 0] }, { t: 0.2, move: [-0.09, 0, 0.5] }, { t: 0.36, move: [0.5, 0, 0.06] }, { t: 0.6, move: [0.3, 0, 0] }, { t: 1, move: [0, 0, 0] }]);
+  return groove(v, [{ part: 'head', at: [0.6, 0, 1.2], loose: 1.3 }, { part: 'fire', at: [0, 0, 0], loose: 0 }], { beat: 3, step: 0.8, hop: 0.05, sway: 1.4, hit: IRON_CLAWS, force: 1, hidden: ['slash'], idle: [pulse('fire', 2, 0.5)], move: [pulse('fire', 0.8, 0.5)], attack: [slash, swipe] });
 }
 
 export const ironKodiak = b.unit({
   name: 'Iron Kodiak',
-  desc: 'A massive steel bear built to stand in front. Quake Stomp stuns everything close.',
+  desc: 'A walking furnace in bear-shaped armour, built to stand in front. Quake Stomp stuns everything close.',
   tier: 3, from: 'foundry', requires: ['observatory'], gas: 'high',
   supply: 6, hp: 780, armor: 5, speed: 2.8, sight: 11, size: 'massive', attributes: ['armored', 'mech', 'massive'],
   weapons: [{ name: 'Iron Claws', damage: 23, hits: 2, cooldown: IRON_CLAWS, range: 1, targets: 'ground' }],
@@ -342,6 +348,6 @@ export const ironKodiak = b.unit({
       target: 'self', cooldown: 30, effect: area(2.5, 'enemies', sequence(damage(30), status({ stun: true }, 1.5))),
     },
   },
-  art: model(ironKodiakArt, 2),
+  art: model(ironKodiakArt, 1.36),
   sound: { attack: S.punch, death: S.crash, ready: S.horn, ability: { quake: S.punch } },
 });

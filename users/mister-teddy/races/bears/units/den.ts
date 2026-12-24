@@ -59,7 +59,7 @@ function slingerArt(v: View): Clips {
   // the one who drew the short straw
   for (const [x, y, part] of [[1, 1, 'legs-a'], [1, -1, 'legs-b'], [-1, -1, 'legs-a'], [-1, 1, 'legs-b']] as const) v.lathe([0.26 * x, 0.2 * y, 0.36], [0.06, 0.03 * y, -0.34], [[0, 0.1], [0.6, 0.12], [0.85, 0.15], [1, 0.09]], KIND.black.fur, { part });
   v.lathe([-0.5, 0, 0.42], [0.86, 0, 0.06], [[0, 0.16], [0.28, 0.34], [0.7, 0.34], [1, 0.2]], KIND.black.fur, { part: 'body' });
-  bearHead(v, [0.56, 0, 0.5], { kind: KIND.black, s: 0.96, part: 'body', brow: -0.8, mouth: 'grit', plain: true });
+  bearHead(v, [0.56, 0, 0.5], { kind: KIND.black, s: 0.96, part: 'body', worried: true, mouth: 'grin', plain: true });
   // the one with the stones
   const m = cub(v, [-0.14, 0, 0.62], 0.78, KIND.panda.limbs, T.team, 'mid');
   const [near, paw] = [v.near(m.head) + (v.sees([0, -1, 0.3]) > 0 ? 0.1 : -0.1), add(m.head, [0.12, -0.5, 0.14])];
@@ -68,7 +68,7 @@ function slingerArt(v: View): Clips {
   bearHead(v, m.head, { kind: KIND.panda, s: 0.96, part: 'mid', plain: true });
   // the one having fun
   const t = cub(v, add(m.head, [-0.08, 0, 0.13]), 0.68, KIND.golden.fur, T.leather, 'head');
-  const h = bearHead(v, t.head, { kind: KIND.golden, s: 1.02, brow: 0.6 });
+  const h = bearHead(v, t.head, { kind: KIND.golden, s: 1.02, mouth: 'laugh' });
   const cap = h.near + 6e-3;
   v.lathe(h.at(-0.02, 0, 0.14), mul(h.way([-0.12, 0, 1]), 0.24 * h.s), [[0, 0.315 * h.s], [0.5, 0.28 * h.s], [1, 0.08 * h.s]], T.team, { part: 'head', near: cap });
   v.blade(h.at(-0.2, 0, 0.15), h.at(-0.56, 0, 0.07), 0.2 * h.s, h.way([0, 0, 1]), 'team-dark', { part: 'head', at: 0.45, near: cap + (v.sees(h.way([-1, 0, 0])) > 0 ? 1e-4 : -8e-3) });
@@ -122,16 +122,14 @@ function timberjackArt(v: View): Clips {
   const f = folk(v, { skin: T.team, torso: T.team, hands: limbs, legs: null, at: [0.36, 0, 0.42], hip: 0.08, s: 0.98, bulk: 1.2, belly: 0.96, arm: 1.05, grip: [[-0.04, 0.72, 0.06], [0.36, -0.56, -0.38]] });
   for (const z of [0.06, -0.2]) v.hoop(add(f.chest, [-0.01, 0, z]), UP, 0.4 - z * z * 0.6, 'team-dark', 0.05, { part: 'body', near: f.body + 1e-3, flat: 1.12 });
   if (v.sees([1, 0, 0]) > 0) for (const y of [0.3, -0.3]) v.curve([add(f.chest, [0.16, y, 0.2]), add(f.chest, [0.36, y * 0.72, -0.12]), add(f.hips, [0.3, y * 0.7, 0])], C.darkWood, 0.075, { part: 'body', near: f.body + 2e-3 });
-  v.hoop(add(f.hips, [0, 0, 0.0]), UP, 0.37, v.ink, 0.16, { part: 'body', near: f.body + 3e-3 });
-  v.hoop(add(f.hips, [0, 0, 0.0]), UP, 0.37, T.leather[0], 0.11, { part: 'body', near: f.body + 4e-3 });
+  v.hoop(add(f.hips, [0, 0, 0.0]), UP, 0.37, T.leather[0], 0.11, { part: 'body', near: f.body + 3e-3, rim: 0.16 });
   if (v.sees([1, 0, 0]) > 0) v.disc(add(f.hips, [0.38, 0, 0]), [1, 0, 0], 0.09, C.brass, { part: 'body', near: f.body + 5e-3, stroke: v.ink, width: 0.024 });
-  const h = bearHead(v, add(f.head, [0.04, 0, 0.02]), { kind: KIND.panda, s: 1.2, brow: 0.5 });
+  const h = bearHead(v, add(f.head, [0.04, 0, 0.02]), { kind: KIND.panda, s: 1.2 });
   // a knitted hat with a bobble, pulled down between the ears
   const hat = h.near + 6e-3;
   const up = h.way([-0.1, 0, 1]);
   v.lathe(h.at(-0.02, 0, 0.16), mul(up, 0.32 * h.s), [[0, 0.27 * h.s], [0.4, 0.26 * h.s], [0.8, 0.16 * h.s], [1, 0.05 * h.s]], T.team, { part: 'head', near: hat });
-  v.hoop(h.at(-0.01, 0, 0.2), up, 0.275 * h.s, v.ink, 0.15 * h.s, { part: 'head', near: hat + 1e-4 });
-  v.hoop(h.at(-0.01, 0, 0.2), up, 0.275 * h.s, T.canvas[0], 0.1 * h.s, { part: 'head', near: hat + 2e-4 });
+  v.hoop(h.at(-0.01, 0, 0.2), up, 0.275 * h.s, T.canvas[0], 0.1 * h.s, { part: 'head', near: hat + 1e-4, rim: 0.15 * h.s });
   v.mass([{ at: h.at(-0.06, 0, 0.51), r: 0.09 * h.s }], T.canvas, { part: 'head', near: hat + 3e-4 });
   // the axe, both edges sharp
   const [r] = f.hands;
@@ -167,7 +165,7 @@ function prowlerArt(v: View): Clips {
   const hump = v.mass([{ at: [0.24, 0, 1.0], r: [0.36, 0.3, 0.3], pitch: -10 }], kind.fur, { part: 'body', near: f.body - 1e-3 });
   v.tube([[0.46, 0, 1.08], [0.22, 0, 1.2], [-0.1, 0, 1.0], [-0.44, 0, 0.98], [-0.72, 0, 0.78]], [0.08, 0.13, 0.11, 0.1, 0.04], T.team, { part: 'body', near: Math.max(f.body, hump) + 2e-3, stroke: false });
   f.paws.forEach((paw, i) => claws(v, add(paw, [0.14, 0, 0.04]), [0.95, 0, -0.12], 0.26, v.near([0.4, i ? -0.2 : 0.2, 0.3]) + 2e-3, i ? 'legs-b' : 'legs-a', ['#fff3dc', '#8f7c66']));
-  bearHead(v, add(f.head, [0.02, 0, 0.04]), { kind, s: 1.14, brow: 1.1, mouth: 'roar', iris: '#e8a02e' });
+  bearHead(v, add(f.head, [0.02, 0, 0.04]), { kind, s: 1.14, mouth: 'laugh' });
   return groove(v, [{ part: 'head', at: f.head, loose: 1.6 }], { beat: 1.7, step: 0.32, hop: 0.12, sway: 2.2, eyes: 'head', hit: 0.38, force: 1.5 });
 }
 
@@ -192,8 +190,7 @@ function bruinArt(v: View): Clips {
   // a kilt in its colours, held up by the last buckle that still fits
   v.lathe(add(f.hips, [0, 0, -0.3]), [0, 0, 0.32], [[0, 0.6], [0.5, 0.58], [1, 0.5]], T.team, { part: 'body', near: f.body + 1e-3, flat: 1.1 });
   v.hoop(add(f.hips, [0, 0, -0.24]), UP, 0.6, 'team-light', 0.05, { part: 'body', near: f.body + 2e-3, flat: 1.1 });
-  v.hoop(add(f.hips, [0, 0, 0.0]), UP, 0.53, v.ink, 0.16, { part: 'body', near: f.body + 3e-3, flat: 1.1 });
-  v.hoop(add(f.hips, [0, 0, 0.0]), UP, 0.53, T.leather[0], 0.11, { part: 'body', near: f.body + 4e-3, flat: 1.1 });
+  v.hoop(add(f.hips, [0, 0, 0.0]), UP, 0.53, T.leather[0], 0.11, { part: 'body', near: f.body + 3e-3, flat: 1.1, rim: 0.16 });
   if (v.sees([1, 0, 0]) > 0) v.disc(add(f.hips, [0.55, 0, 0]), [1, 0, 0.1], 0.13, C.brass, { part: 'body', near: f.body + 5e-3, stroke: v.ink, width: 0.03 });
   // supper
   const pot = add(f.hips, [0.1, -0.68, -0.12]);
@@ -203,7 +200,7 @@ function bruinArt(v: View): Clips {
   const guard = f.near[1] + 2e-3;
   v.lathe(add(f.shoulders[1], [0, -0.02, -0.04]), [0, -0.14, 0.26], [[0, 0.3], [0.5, 0.27], [1, 0.12]], T.wood, { part: 'arm-l', near: guard });
   v.hoop(add(f.shoulders[1], [0, -0.05, 0.04]), [0, -0.47, 0.88], 0.295, v.ink, 0.07, { part: 'arm-l', near: guard + 1e-3 });
-  bearHead(v, add(f.head, [0.1, 0, 0.02]), { kind: KIND.kodiak, s: 1.42, brow: 0.9, mouth: 'grit' });
+  bearHead(v, add(f.head, [0.1, 0, 0.02]), { kind: KIND.kodiak, s: 1.42, mouth: 'grin' });
   // a tree, minus the tree
   const [r] = f.hands;
   const near = f.near[0] + (v.sees([0, 1, 0.2]) > 0 ? 6e-3 : -6e-3);
@@ -254,7 +251,7 @@ function shamanArt(v: View): Clips {
   fir(v, ground(-0.42, -0.12), 0.62, order(-0.42, -0.12), 'trees');
   fir(v, ground(-0.16, 0.16), 0.86, order(-0.16, 0.16), 'trees');
   fir(v, ground(0.12, -0.06), 0.56, order(0.12, -0.06), 'trees');
-  const h = bearHead(v, add(f.head, [0.06, 0, 0.02]), { kind: KIND.spirit, s: 1.18, brow: -0.7, iris: '#3f8f86' });
+  const h = bearHead(v, add(f.head, [0.06, 0, 0.02]), { kind: KIND.spirit, s: 1.18, worried: true, iris: '#3f8f86' });
   if (v.sees(h.way([1, 0, 0.1])) > 0) {
     const beard = v.lathe(h.at(0.16, 0, -0.12), mul(h.way([0.3, 0, -1]), 0.62), [[0, 0.2], [0.3, 0.25], [0.6, 0.17], [1, 0.01]], ['#ffffff', '#c4b8a8'], { part: 'head', near: v.near(f.head) + 0.03 });
     for (const y of [0.1, 0, -0.1]) v.curve([h.at(0.36, y, -0.28), h.at(0.38, y * 0.8, -0.4), h.at(0.36, y * 0.3, -0.52)], '#a89a8a', 0.028, { part: 'head', near: beard + 1e-3 });
@@ -330,8 +327,7 @@ function shadeArt(v: View): Clips {
   const h = bearHead(v, add(f.head, [0.02, 0, 0.0]), { kind: KIND.sun, s: 1.08, lift: 10, eyes: false });
   // night goggles with four eyes
   const strap = h.near + 5e-3;
-  v.hoop(h.at(0, 0, 0.09), h.way([0.02, 0, 1]), 0.315 * h.s, v.ink, 0.13 * h.s, { part: 'head', near: strap });
-  v.hoop(h.at(0, 0, 0.09), h.way([0.02, 0, 1]), 0.315 * h.s, 'team', 0.08 * h.s, { part: 'head', near: strap + 5e-5 });
+  v.hoop(h.at(0, 0, 0.09), h.way([0.02, 0, 1]), 0.315 * h.s, 'team', 0.08 * h.s, { part: 'head', near: strap, rim: 0.13 * h.s });
   if (v.sees(h.way([1, 0, 0.1])) > 0) {
     for (const y of [0.16, -0.16]) v.glow(h.at(0.36, y, 0.12), 0.24 * h.s, '#6dffc4', { part: 'head', near: strap + 1e-4 });
     for (const [y, r] of [[0.25, 0.075], [-0.25, 0.075], [0.095, 0.095], [-0.095, 0.095]] as const) {
