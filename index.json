@@ -23,24 +23,24 @@
     },
     {
       "id": "ember-raid",
-      "name": "Ember Raid",
-      "desc": "Tearjerkers taunt, Firepips burn",
+      "name": "Firepip Hit & Run",
+      "desc": "Tearjerkers taunt, Firepips burn and run",
       "race": "plants",
       "avatar": "cinderpod",
       "version": 7
     },
     {
       "id": "mass-disruptor",
-      "name": "Mass Disruptor",
-      "desc": "Pearl blasts behind flyingfish and waterspouts",
+      "name": "Mass Planet Oyster",
+      "desc": "Neutron Pearl blasts, Meteor Skimmer escort",
       "race": "fish",
       "avatar": "oyster",
       "version": 6
     },
     {
       "id": "vine-raid",
-      "name": "Vine Raid",
-      "desc": "Tearjerkers taunt, Pipsqueaks shoot",
+      "name": "Pipsqueak Hit & Run",
+      "desc": "Tearjerkers taunt, Pipsqueaks shoot and run",
       "race": "plants",
       "avatar": "tumblepea",
       "version": 10
