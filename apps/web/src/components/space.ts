@@ -256,6 +256,7 @@ export class Space {
   private last = 0;
   private raf = 0;
   private hidden = false;
+  private bare = false;
 
   constructor() {
     this.el.className = 'space';
@@ -283,6 +284,13 @@ export class Space {
   /** Point at a place: it rises and hurries. */
   wake(place: PlaceId | null): void {
     this.woken = place;
+    this.request();
+  }
+
+  /** `bare`: only the sky, with none of the places, for the island of a match to float in. */
+  clear(bare: boolean): void {
+    this.bare = bare;
+    this.hidden = false;
     this.request();
   }
 
@@ -398,6 +406,7 @@ export class Space {
       c.rotate(t * (i % 2 ? 0.1 : -0.07) + i);
       put(c, SCENERY.rock, 0, 0, 0, r * Math.min(1, w / 900));
     }
+    if (this.bare) return;
     const view = at(1);
     for (const id of PLACE_IDS) this.place(id, view, zoom);
   }

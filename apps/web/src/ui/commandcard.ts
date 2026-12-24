@@ -332,7 +332,18 @@ export function layout(buttons: CmdButton[]): (CmdButton | null)[] {
   }
   for (let i = 0; i < grid.length; i++) {
     const b = grid[i];
-    if (b) b.hotkey = gridLabel(i);
+    if (!b) continue;
+    b.slot = i;
+    b.hotkey = gridLabel(i);
   }
   return grid;
+}
+
+/** What a thumb wants close by, and what it can stretch for. A type's own skills come in between. */
+const REACH: Record<string, number> = { b1: -3, attack: -2, b2: -1, hold: 20, stop: 21, patrol: 22, move: 23 };
+
+/** The same buttons by how close they belong to the right thumb: the first one gets the corner. */
+export function byReach(buttons: CmdButton[]): CmdButton[] {
+  const rank = (b: CmdButton): number => REACH[b.key] ?? b.slot ?? 12;
+  return buttons.filter((b) => !ABILITY_DEFS[b.key.slice(3)]?.passive).sort((a, b) => rank(a) - rank(b)).slice(0, 12);
 }

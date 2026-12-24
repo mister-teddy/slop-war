@@ -1,16 +1,39 @@
 import { ART_LIMITS, spriteReach } from '@slopwar/api';
-import { CELLS_PER_TILE, TILE } from '@slopwar/engine/constants.ts';
+import { CELL, CELLS_PER_TILE, TILE } from '@slopwar/engine/constants.ts';
 import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
 import { ABILITY_DEFS, DEFS, RACES, family, mechanicsOf } from '@slopwar/engine/data/index.ts';
-import type { EntityDef } from '@slopwar/engine/data/types.ts';
+import type { AbilityDef, EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
+import { clearanceFor } from '@slopwar/engine/grid.ts';
 import type { Command } from '@slopwar/engine/types.ts';
+import { abilityError, targetError } from '@slopwar/engine/systems/abilities.ts';
+import { canBoard } from '@slopwar/engine/systems/cargo.ts';
+import { canSee, fellingWeapon } from '@slopwar/engine/systems/combat.ts';
 import { canPlace } from '@slopwar/engine/systems/placement.ts';
+import { planCast, shapeOf } from '@slopwar/engine/systems/spells.ts';
+import type { Push } from '../components/joypad.ts';
 import type { Session } from '../net/session.ts';
 import type { Renderer, ViewState } from '../render/renderer.ts';
 import type { Action, Page, TargetMode } from './commandcard.ts';
 import { Selection } from './selection.ts';
+
+/** Units further than this from the one that leads are stragglers: they catch up, and the camera leaves them be. */
+const PACK = 9 * TILE;
+/** How long casters are left alone after a skill, ms: its order takes a moment to reach them. */
+const CAST_GRACE = 400;
+/** How far a finger pulls off a skill's button to aim at full range, px. */
+const PULL = 90;
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+const nearest = (es: Entity[], { x, y }: Point): Entity | undefined =>
+  es.reduce<Entity | undefined>((a, b) => (a && Math.hypot(a.x - x, a.y - y) <= Math.hypot(b.x - x, b.y - y) ? a : b), undefined);
+
+const middle = (es: Entity[]): Point => ({ x: es.reduce((s, e) => s + e.x, 0) / es.length, y: es.reduce((s, e) => s + e.y, 0) / es.length });
 
 export interface Feedback {
   ack(kind: 'move' | 'attack' | 'select' | 'build' | 'error' | 'click', e?: Entity): void;
@@ -29,12 +52,17 @@ export class Controller {
   placing: EntityDef | null = null;
   placeTx = 0;
   placeTy = 0;
-  /** mobile: placement ghost waits for explicit confirmation */
-  placeConfirm = false;
   lastAlert: { x: number; y: number } | null = null;
   private idleCursor = 0;
   private baseCursor = 0;
   version = 0;
+  /** The way the joypad last sent the selection; `told` once it got another order with the thumb still on the pad. */
+  private heading: number | 'told' | null = null;
+  private steeredAt = 0;
+  private castAt = 0;
+  private lead: Entity | undefined;
+  /** How far a finger has pulled off a skill's button, px. */
+  private pull: Point | null = null;
 
   constructor(g: Game, session: Session, r: Renderer, fb: Feedback) {
     this.g = g;
@@ -62,6 +90,8 @@ export class Controller {
 
   issue(cmd: Command): void {
     if (this.player < 0) return;
+    if (cmd.c === 'ability') this.castAt = performance.now();
+    else if (this.heading !== null && 'ids' in cmd && cmd.ids.some((id) => this.sel.has(id))) this.heading = 'told';
     this.session.issue(cmd);
   }
 
@@ -111,8 +141,8 @@ export class Controller {
     this.select([e]);
   }
 
-  /** Box in world coords. */
-  boxSelect(x0: number, y0: number, x1: number, y1: number, shift: boolean): void {
+  /** Box in world coords. Returns false when nothing of yours is in it. */
+  boxSelect(x0: number, y0: number, x1: number, y1: number, shift: boolean): boolean {
     const minX = Math.min(x0, x1);
     const maxX = Math.max(x0, x1);
     const minY = Math.min(y0, y1);
@@ -127,20 +157,20 @@ export class Controller {
       else if (e.def.kind !== 'cocoon') units.push(e);
     }
     const pick = units.length ? units : blds;
-    if (!pick.length) {
-      if (!shift) this.clickSelect((x0 + x1) / 2, (y0 + y1) / 2, false, false, 12);
-      return;
-    }
-    this.select(pick, shift);
+    if (pick.length) this.select(pick, shift);
+    return pick.length > 0;
+  }
+
+  private onScreen(ok: (e: Entity) => boolean): Entity[] {
+    const cam = this.r.cam;
+    return this.g.entities.filter(
+      (e) => e.alive && !e.inside && e.x >= cam.x && e.x <= cam.x + cam.viewW && e.y >= cam.y && e.y <= cam.y + cam.viewH && ok(e),
+    );
   }
 
   onScreenOfType(defId: string): Entity[] {
-    const cam = this.r.cam;
     const fam = family(DEFS[defId]);
-    return this.g.entities.filter(
-      (e) => e.alive && e.owner === this.player && family(e.def) === fam && !e.inside &&
-        e.x >= cam.x && e.x <= cam.x + cam.viewW && e.y >= cam.y && e.y <= cam.y + cam.viewH,
-    );
+    return this.onScreen((e) => e.owner === this.player && family(e.def) === fam);
   }
 
   pickVisible(wx: number, wy: number, slack: number): Entity | undefined {
@@ -170,9 +200,21 @@ export class Controller {
 
   // ------------------------------------------------------------------ commands
 
-  /** Right-click / tap with a selection. */
-  smart(wx: number, wy: number, target: Entity | undefined, queue: boolean): void {
-    const own = this.ownSelected();
+  /** Is there something at this spot that the selection can get to work on? */
+  canAct(wx: number, wy: number, t: Entity | undefined): boolean {
+    const { g } = this;
+    const units = this.movers();
+    if (!t) return g.treeAt(Math.floor(wx / TILE), Math.floor(wy / TILE)) && units.some((e) => !e.air && fellingWeapon(e) >= 0);
+    if (g.isEnemy(this.player, t.owner)) return units.length > 0;
+    const workers = units.filter((e) => e.def.worker);
+    if (t.isResource) return workers.length > 0;
+    if (t.owner !== this.player || this.sel.has(t.id)) return false;
+    if (t.isBuilding && workers.length && (!t.built || t.def.refinery || (t.def.depot && workers.some((e) => e.carry > 0)))) return true;
+    return units.some((e) => canBoard(g, e, t));
+  }
+
+  /** Right-click, or a tap on something the units can act on. */
+  smart(wx: number, wy: number, target: Entity | undefined, queue: boolean, own = this.ownSelected()): void {
     if (!own.length) return;
     const ids = own.map((e) => e.id);
     this.issue({ c: 'smart', ids, x: wx, y: wy, t: target?.id, q: queue || undefined });
@@ -182,15 +224,92 @@ export class Controller {
   }
 
   startTargeting(mode: TargetMode): void {
+    this.cancelModes();
     this.targeting = mode;
-    this.placing = null;
-    this.view.placement = null;
-    if (mode.t === 'ability') {
-      const ab = ABILITY_DEFS[mode.ab];
-      const caster = this.sel.activeEntities(this.g)[0];
-      this.view.rangeRing = caster && ab.range ? { x: caster.x, y: caster.y, r: ab.range * TILE } : null;
-    }
     this.bump();
+  }
+
+  /** Selected units that know a skill, those that can use it now first. */
+  private casters(ab: AbilityDef): Entity[] {
+    const own = this.ownSelected().filter((e) => e.def.abilities?.includes(ab.id));
+    const ready = own.filter((e) => !abilityError(this.g, e, ab));
+    return ready.length ? ready : own;
+  }
+
+  private foes(): Entity[] {
+    const team = this.g.players[this.player]!.team;
+    return this.onScreen((e) => this.g.isEnemy(this.player, e.owner) && canSee(this.g, team, e));
+  }
+
+  /** Where a skill does the most good. The engine holds out for a crowd; a thumb takes whoever is in reach. */
+  private bestCast(ab: AbilityDef): (Point & { t?: Entity }) | undefined {
+    const casters = this.casters(ab);
+    for (const e of casters) {
+      const plan = planCast(this.g, e, ab, 3 * TILE);
+      if (plan) return plan;
+    }
+    const e = casters[0];
+    if (!e || !shapeOf(ab).harm) return;
+    const reach = ((ab.range ?? 0) + 3) * TILE;
+    const t = nearest(this.foes().filter((f) => !targetError(this.g, e, ab, f) && Math.hypot(f.x - e.x, f.y - e.y) <= reach), e);
+    return t && { x: t.x, y: t.y, t };
+  }
+
+  /** A tap on a button that asks for a spot: it finds its own if there is a good one, or waits for a tap on the map. */
+  auto(mode: TargetMode): void {
+    const own = this.ownSelected();
+    let spot: (Point & { t?: Entity }) | undefined;
+    if (mode.t === 'ability') spot = this.bestCast(ABILITY_DEFS[mode.ab]!);
+    else if (mode.t === 'amove' && own.length) {
+      const foe = nearest(this.foes(), middle(own));
+      spot = foe && { x: foe.x, y: foe.y };
+    }
+    this.startTargeting(mode);
+    if (spot) this.targetAt(spot.x, spot.y, spot.t, false);
+    else this.fb.ack('click');
+  }
+
+  /** A finger pulls off such a button to aim: the further it goes, the further it points. */
+  aim(mode: TargetMode, x: number, y: number): void {
+    if (this.targeting !== mode) this.startTargeting(mode);
+    this.pull = { x, y };
+  }
+
+  /** Called every frame: the range ring stays on the caster, and the aim at the end of the pull. */
+  trackAim(): void {
+    const { targeting: mode, pull, view } = this;
+    const ab = mode?.t === 'ability' ? ABILITY_DEFS[mode.ab] : undefined;
+    const caster = ab && this.casters(ab)[0];
+    view.rangeRing = caster && ab.range ? { x: caster.x, y: caster.y, r: ab.range * TILE } : null;
+    const from = caster ?? (pull && middle(this.ownSelected()));
+    if (!pull || !from) return;
+    const k = ((ab?.range || 10) * TILE) / Math.max(PULL, Math.hypot(pull.x, pull.y));
+    view.aim = { from, x: from.x + pull.x * k, y: from.y + pull.y * k, r: (ab?.radius || 1) * TILE };
+  }
+
+  /** The finger that aimed lets go. A skill for one target takes the nearest that fits. */
+  fire(): void {
+    const { targeting: mode, view: { aim }, g } = this;
+    if (!mode || !aim) return;
+    const ab = mode.t === 'ability' ? ABILITY_DEFS[mode.ab] : undefined;
+    const caster = ab && this.casters(ab)[0];
+    const reach = 3 * TILE;
+    const t = caster && ab.target !== 'point'
+      ? nearest([...g.unitsNear(aim.x, aim.y, reach, []), ...g.structuresNear(aim.x, aim.y, reach, [])].filter((e) => canSee(g, g.players[this.player]!.team, e) && !targetError(g, caster, ab, e)), aim)
+      : undefined;
+    this.targetAt(aim.x, aim.y, t, false);
+  }
+
+  /** Order a control group about while something else stays selected. */
+  send(i: number, wx: number, wy: number, target: Entity | undefined): void {
+    const es = this.sel.loadGroup(i, this.g);
+    this.smart(wx, wy, target && es.includes(target) ? undefined : target, false, es);
+  }
+
+  /** Point at where a control group is about to go. */
+  aimGroup(i: number, to: Point | null): void {
+    const es = this.sel.loadGroup(i, this.g);
+    this.view.aim = to && es.length ? { from: middle(es), ...to, r: 1.4 * TILE } : null;
   }
 
   /** Execute the pending targeted command at a world point. */
@@ -235,10 +354,8 @@ export class Controller {
         this.fb.ack('move', own[0]);
         break;
       case 'ability': {
-        const ab = ABILITY_DEFS[mode.ab];
         color = '#9ad0ff';
-        this.issue({ c: 'ability', ids: act, a: mode.ab, x: wx, y: wy, t: target?.id, q: queue || undefined });
-        void ab;
+        this.issue({ c: 'ability', ids, a: mode.ab, x: wx, y: wy, t: target?.id, q: queue || undefined });
         break;
       }
     }
@@ -272,10 +389,91 @@ export class Controller {
   cancelModes(): void {
     this.targeting = null;
     this.placing = null;
-    this.placeConfirm = false;
+    this.pull = null;
     this.view.placement = null;
     this.view.rangeRing = null;
+    this.view.aim = null;
     this.view.showPower = false;
+  }
+
+  // ------------------------------------------------------------------ joypad
+
+  /** Selected units that can walk or fly. */
+  private movers(): Entity[] {
+    return this.ownSelected().filter((e) => e.isUnit && e.def.kind === 'unit' && (e.def.speed ?? 0) > 0 && !e.morphTo);
+  }
+
+  /** Who the joypad moves; nobody means the camera. */
+  get steers(): Entity | undefined {
+    return this.placing ? undefined : this.movers()[0];
+  }
+
+  get steering(): boolean {
+    return this.heading !== null;
+  }
+
+  /** Called every frame: walks the selection the way the joypad points, camera in tow. With nothing to walk, the camera goes alone. */
+  steer(push: Push, dt: number): void {
+    const { cam } = this.r;
+    const units = this.placing ? [] : this.movers();
+    const now = performance.now();
+    const casting = now - this.castAt < CAST_GRACE;
+    const free = units.filter((e) => e.orders[0]?.t !== 'ability');
+    const ids = (es: Entity[]): number[] => es.map((e) => e.id);
+    if (!push.x && !push.y) {
+      if (this.heading === null || casting) return;
+      if (this.heading !== 'told' && free.length) this.session.issue({ c: 'stop', ids: ids(free) });
+      this.heading = null;
+      return;
+    }
+    if (!units.length) {
+      this.heading = null;
+      cam.pan(push.x * 900 * dt, push.y * 900 * dt);
+      return;
+    }
+    if (this.heading === null || !this.lead || !units.includes(this.lead)) this.lead = nearest(units, { x: cam.centerX, y: cam.centerY })!;
+    const { lead } = this;
+    const pack = units.filter((e) => Math.hypot(e.x - lead.x, e.y - lead.y) <= PACK);
+    const mid = middle(pack);
+    const ease = 1 - Math.exp(-6 * dt);
+    cam.centerOn(cam.centerX + (mid.x - cam.centerX) * ease, cam.centerY + (mid.y - cam.centerY) * ease);
+    if (casting || this.heading === 'told' || !free.length) return;
+    const angle = Math.atan2(push.y, push.x);
+    const turned = this.heading === null || Math.cos(angle - this.heading) < 0.98;
+    if (now - this.steeredAt < (turned ? 110 : 400)) return;
+    this.heading = angle;
+    this.steeredAt = now;
+    // past the front of the pack, or those in front would turn back
+    const far = Math.max(...pack.map((e) => Math.hypot(e.x - mid.x, e.y - mid.y))) + 3 * TILE;
+    const { from, step } = this.wayAhead(mid, lead, angle, far, pack);
+    // side by side where the ground allows; whoever has a wall ahead or fell behind makes for the middle
+    const abreast = free.filter((e) => pack.includes(e) && (e.air || this.g.grid.lineClear(e.x, e.y, e.x + step.x, e.y + step.y, clearanceFor(e.r))));
+    const rest = free.filter((e) => !abreast.includes(e));
+    for (const [es, at] of [[abreast, middle(abreast)], [rest, from]] as const) {
+      if (es.length) this.session.issue({ c: 'move', ids: ids(es), x: at.x + step.x, y: at.y + step.y });
+    }
+  }
+
+  /** The longest open way within `far` px towards `angle`. A wall in between bends it along itself. */
+  private wayAhead(mid: Point, lead: Entity, angle: number, far: number, pack: Entity[]): { from: Point; step: Point } {
+    const { map, grid } = this.g;
+    const walkers = pack.filter((e) => !e.air);
+    const room = clearanceFor(Math.max(0, ...walkers.map((e) => e.r)));
+    const open = (x: number, y: number): boolean =>
+      walkers.length ? grid.passableAt(x, y, room) : x > 0 && y > 0 && x < map.w * TILE && y < map.h * TILE;
+    const from = open(mid.x, mid.y) ? mid : lead;
+    let step: Point = { x: 0, y: 0 };
+    let gain = 0;
+    for (const bend of [0, 0.5, -0.5, 1, -1]) {
+      const dx = Math.cos(angle + bend) * CELL;
+      const dy = Math.sin(angle + bend) * CELL;
+      let n = 0;
+      while (n * CELL < far && open(from.x + dx * (n + 1), from.y + dy * (n + 1))) n++;
+      if (n * Math.cos(bend) <= gain + 1) continue;
+      gain = n * Math.cos(bend);
+      step = { x: dx * n, y: dy * n };
+    }
+    return { from, step };
   }
 
   /** Escape: leave the innermost mode. */
@@ -431,13 +629,8 @@ export class Controller {
   centerOnSelection(): void {
     const es = this.selected();
     if (!es.length) return;
-    let x = 0;
-    let y = 0;
-    for (const e of es) {
-      x += e.x;
-      y += e.y;
-    }
-    this.r.cam.centerOn(x / es.length, y / es.length);
+    const { x, y } = middle(es);
+    this.r.cam.centerOn(x, y);
   }
 
   selectArmy(): void {

@@ -57,6 +57,8 @@ export interface ViewState {
   showAllBars: boolean;
   /** world-space range circle for targeting */
   rangeRing: { x: number; y: number; r: number } | null;
+  /** where a finger aims a skill or sends a squad, and who from */
+  aim?: { from: { x: number; y: number }; x: number; y: number; r: number } | null;
 }
 
 interface Memory {
@@ -108,7 +110,7 @@ export class Renderer {
 
   /** `team`: whose eyes it is seen with (-1: everyone's). */
   setGame(g: Game, team = -1): void {
-    this.terrain = new TerrainRenderer(g.map);
+    if (this.terrain?.map !== g.map) this.terrain = new TerrainRenderer(g.map);
     this.forest = new Forest(g.map, team);
     this.cam.worldW = g.map.w * TILE;
     this.cam.worldH = g.map.h * TILE;
@@ -302,6 +304,22 @@ export class Renderer {
       ctx.arc(v.rangeRing.x, v.rangeRing.y, v.rangeRing.r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+    if (v.aim) {
+      const { from, x, y, r } = v.aim;
+      ctx.strokeStyle = '#fff';
+      ctx.fillStyle = 'rgba(120,220,255,0.22)';
+      ctx.lineWidth = 3 / cam.zoom;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
     this.drawMarkers(v.markers, dt);
 

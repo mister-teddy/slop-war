@@ -1,7 +1,7 @@
 // The race picker every player slot uses: emblem, name and author, and a way into the Editor to
 // make your own. A list, so it grows with the races.
 
-import { isHouse, parseRef } from '@slopwar/api';
+import { byline, parseRef } from '@slopwar/api';
 import { RACES, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import type { App } from '../app/app.ts';
@@ -9,11 +9,6 @@ import { dropNew, dropdown, pickFace } from './dropdown.ts';
 import { emblemCanvas } from './emblem.ts';
 
 export type RacePick = RaceId | 'random';
-
-const author = (r: RaceId): string | undefined => {
-  const p = parseRef(RACES[r]?.ref ?? '');
-  return p && !isHouse(p.owner, 'races', p.id) ? p.owner : undefined;
-};
 
 interface PickerOpts {
   disabled?: boolean;
@@ -31,10 +26,11 @@ export function racePicker(app: App, cur: RacePick, pick: (r: RaceId) => void, o
   const keys: RacePick[] = [...baseRaceIds(), ...(opts.random === false ? [] : ['random' as const])];
   return dropdown(
     app,
-    keys.map((r) => ({
-      key: r,
-      face: (px: number) => (r === 'random' ? pickFace(emblemCanvas(null, px), opts.anyLabel ?? 'Random') : pickFace(emblemCanvas(r, px), RACES[r].name, author(r) && `@${author(r)}`)),
-    })),
+    keys.map((r) => {
+      const race = r === 'random' ? null : RACES[r];
+      const ref = parseRef(race?.ref ?? '');
+      return { key: r, face: (px: number) => pickFace(emblemCanvas(race && r, px), race?.name ?? opts.anyLabel ?? 'Random', ref ? byline('races', ref) : undefined) };
+    }),
     cur,
     pick as (r: RacePick) => void,
     { label: opts.label ?? 'Race this player plays', disabled: opts.disabled, footer: opts.create ? dropNew(app, 'Create race', opts.create) : undefined },

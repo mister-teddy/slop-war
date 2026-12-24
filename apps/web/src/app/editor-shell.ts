@@ -8,6 +8,9 @@ import { externalLink } from '../components/external-link.ts';
 import { icon } from '../components/icon.ts';
 import type { IconId } from '../ui/icons.ts';
 
+/** Fields that only make the look: long, shown on the stage, and left out of an agent's read unless it asks. */
+export const LOOK: readonly string[] = ['art', 'sound', 'emblem'];
+
 /** The title, then the open file's bar at the end. */
 export const edHead = (title: HTMLElement, bar: HTMLElement): HTMLElement => h('div', { class: 'ed-tabs' }, title, bar);
 
@@ -96,6 +99,8 @@ export interface FileSpec {
   /** Renames the file; returns why not, or null. */
   rename?: (next: string) => string | null;
   text: () => string;
+  /** Buttons that work on the code, before copy. */
+  tools?: HTMLElement[];
 }
 
 /** The bar over every code file: its path (a click renames it), its GitHub link once published, and copy. */
@@ -134,7 +139,7 @@ export const codeBar = (f: FileSpec, renamed: () => void): HTMLElement => {
     ? h('button', { type: 'button', class: 'chip-btn ed-file', 'data-tip': 'Rename', onclick: startRename }, icon('code', 14), path(f.name))
     : h('span', { class: 'chip-btn ed-file' }, icon('code', 14), path(f.name));
   const copy = h('button', { type: 'button', class: 'chip-btn', 'data-tip': 'Copy', onclick: () => void navigator.clipboard?.writeText(f.text()).then(() => copy.replaceChildren(icon('check', 14))) }, icon('copy', 14));
-  bar.append(file, copy);
+  bar.append(file, ...(f.tools ?? []), copy);
   void f.url?.then((url) => url && bar.isConnected && copy.before(externalLink(url, { class: 'chip-btn', 'data-tip': 'Open on GitHub' }, icon('link', 14))));
   return bar;
 };

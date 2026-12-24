@@ -1,21 +1,22 @@
 import { drawSprite } from '@slopwar/render';
 import { canCarry, cargoUsed } from '@slopwar/engine/systems/cargo.ts';
-import { DEFS, RACES, RESEARCH_DEFS } from '@slopwar/engine/data/index.ts';
+import { DEFS, RACES, RESEARCH_DEFS, family } from '@slopwar/engine/data/index.ts';
 import { HERO } from '@slopwar/api';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
-import type { ReplayMilestone } from '@slopwar/engine/replay.ts';
 import type { ReplaySession } from '../net/replay.ts';
 import { armorOf, maxHp, maxShields, weaponRangePx } from '@slopwar/engine/stats.ts';
-import { HALF_DAY, TEAM_COLORS, TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
-import { picture } from '../components/picture.ts';
+import { HALF_DAY, TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
+import { joypad, type Push } from '../components/joypad.ts';
+import { INK, picture } from '../components/picture.ts';
 import { shade } from '../render/noise.ts';
 import { fitRadius, teamHex, type SpriteCache } from '../render/sprites.ts';
-import { GRID_CODES, buildCard, layout, watchGridLabels, type CmdButton } from './commandcard.ts';
+import { GRID_CODES, buildCard, byReach, layout, watchGridLabels, type CmdButton } from './commandcard.ts';
 import type { Controller } from './controller.ts';
 import { iconSvg, researchIcon } from './icons.ts';
-import { icon } from '../components/icon.ts';
+import { fmtDur } from '../components/match.ts';
+import { pace, timeline } from '../components/replay-controls.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', parent?: HTMLElement): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -24,15 +25,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', parent?: HT
   return e;
 }
 
-function fmtTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
 export interface ReplayHudInfo {
   /** Read as it plays: a match watched for the first time learns its milestones and its length on the way. */
-  session: Pick<ReplaySession, 'totalTicks' | 'milestones' | 'heading'>;
+  session: ReplaySession;
   seek(tick: number, focus?: { x?: number; y?: number }): void;
   onTakeControl(): void;
 }
@@ -44,15 +39,31 @@ export interface HudCallbacks {
   togglePause?(): boolean;
   /** online chat; undefined in offline games */
   chat?(text: string): void;
-  boxMode(): boolean;
-  setBoxMode(on: boolean): void;
-  touch(): boolean;
   replayInfo?: ReplayHudInfo;
-  alternateTimeline?: { seatName: string; startedAtTick: number };
+  /** What kind of game this is, shown on top. */
+  badge: HTMLElement | null;
+}
+
+interface Gestures {
+  tap(): void;
+  /** The press has lasted long enough to mean something else. */
+  hold?(): void;
+  /** Let go after such a press, without having dragged. */
+  held(e: PointerEvent): void;
+  /** The finger left with it, (x, y) px from where it went down. Returns false when there is nothing to drag. */
+  drag?(e: PointerEvent, x: number, y: number): boolean;
+  drop?(e: PointerEvent, x: number, y: number): void;
+  /** The browser took the finger away mid-drag. */
+  abort?(): void;
 }
 
 export class Hud {
   root: HTMLElement;
+  /** Steers the selection, or the camera when nothing can walk. */
+  push: Push;
+  /** Whether fingers play. They get a joypad and thumb buttons, a mouse gets the command card. */
+  touch = matchMedia('(pointer: coarse)').matches;
+  onDragSquad: ((i: number, e: PointerEvent, drop: boolean) => void) | null = null;
   g: Game;
   ctl: Controller;
   sprites: SpriteCache;
@@ -76,6 +87,8 @@ export class Hud {
   private elHint: HTMLElement;
   private elGroups: HTMLElement;
   private elAlerts: HTMLElement;
+  private elKnob: HTMLElement;
+  private knobKey = '';
   private cardBtns: HTMLButtonElement[] = [];
   /** current innerHTML of each command button */
   private cardInner: string[] = [];
@@ -106,11 +119,7 @@ export class Hud {
       if ((e.target as HTMLElement).closest('button')) e.preventDefault();
     });
 
-    if (cb.alternateTimeline) {
-      const badge = el('div', 'hud-alt-badge panel', root);
-      badge.append(icon('tree', 14), cb.alternateTimeline.seatName);
-      badge.dataset.tip = 'Live takeover: official result unchanged';
-    }
+    if (cb.badge) root.append(cb.badge);
     const topWrap = el('div', 'hud-top-wrap', root);
     const top = el('div', 'hud-top panel', topWrap);
     const res = (cls: string, label: string) => {
@@ -173,26 +182,37 @@ export class Hud {
     this.elCard = el('div', 'hud-card panel none', bottom);
     for (let i = 0; i < 12; i++) {
       const b = el('button', 'cbtn empty', this.elCard);
-      b.dataset.i = String(i);
+      b.style.setProperty('--i', String(i));
       this.attachButton(b, i);
       this.cardBtns.push(b);
     }
     this.stopGridLabels = watchGridLabels(() => this.refreshCard(true));
+
+    this.elKnob = el('span');
+    const pad = joypad(this.elKnob);
+    root.append(pad.el);
+    this.push = pad.push;
+    this.setTouch(this.touch);
+  }
+
+  setTouch(on: boolean): void {
+    this.touch = on;
+    this.root.classList.toggle('thumbs', this.thumbs);
+    this.hideTip();
+    this.refreshCard(true);
+  }
+
+  /** Watching takes no joypad. */
+  private get thumbs(): boolean {
+    return this.touch && this.ctl.player >= 0;
   }
 
   // ------------------------------------------------------------------ spectator
 
   private specRows: HTMLElement[] = [];
-  private speedSel?: HTMLSelectElement;
-  private autoBtn?: HTMLElement;
+  private pace?: ReturnType<typeof pace>;
   private pauseBtn?: HTMLButtonElement;
-  private scrubInput?: HTMLInputElement;
-  private scrubTime?: HTMLElement;
-  private trail?: HTMLElement;
-  private scrubbing = false;
-  private pins?: HTMLElement;
-  private pinsKey = '';
-  private calm = 0;
+  private timeline?: ReturnType<typeof timeline>;
 
   private buildSpectatorBar(root: HTMLElement): void {
     const bar = el('div', 'hud-spec panel', root);
@@ -203,16 +223,8 @@ export class Hud {
       pb.addEventListener('click', () => this.cb.togglePause!());
     }
     if (this.cb.setSpeed) {
-      const sel = (this.speedSel = el('select', 'spec-speed', ctrl) as HTMLSelectElement);
-      for (const sp of [0.5, 1, 2, 4, 8, 16, 32]) sel.add(new Option(`${sp}×`, String(sp), sp === 1, sp === 1));
-      sel.addEventListener('change', () => {
-        this.autoBtn!.classList.remove('on');
-        this.cb.setSpeed!(Number(sel.value));
-      });
-      const auto = (this.autoBtn = el('button', 'mbtn compact', ctrl));
-      auto.textContent = 'Auto';
-      auto.dataset.tip = 'Fast-forward quiet moments, slow down for fights';
-      auto.addEventListener('click', () => auto.classList.toggle('on'));
+      this.pace = pace(this.cb.setSpeed);
+      ctrl.append(...this.pace.el);
     }
     const rep = this.cb.replayInfo;
     if (rep) {
@@ -223,22 +235,8 @@ export class Hud {
     }
 
     if (rep) {
-      const scrubWrap = el('div', 'spec-scrub', bar);
-      const trackWrap = el('div', 'spec-track-wrap', scrubWrap);
-      const inp = (this.scrubInput = el('input', 'spec-range', trackWrap) as HTMLInputElement);
-      inp.type = 'range';
-      inp.min = '0';
-      inp.addEventListener('pointerdown', () => (this.scrubbing = true));
-      const commit = () => {
-        this.scrubbing = false;
-        rep.seek(Number(inp.value));
-      };
-      inp.addEventListener('change', commit);
-      inp.addEventListener('pointerup', () => (this.scrubbing = false));
-
-      this.trail = el('div', 'spec-trail', el('div', 'spec-pins', trackWrap));
-      this.pins = el('div', 'spec-pins', trackWrap);
-      this.scrubTime = el('div', 'spec-clock', scrubWrap);
+      this.timeline = timeline(rep.seek);
+      bar.append(this.timeline.el, this.timeline.clock);
     }
 
     for (const p of this.g.seats) {
@@ -255,42 +253,8 @@ export class Hud {
     }
   }
 
-  /** Key turning-point pins on the timeline (battles & base losses prioritized, spaced cleanly). */
-  private renderPins(rep: ReplayHudInfo): void {
-    const { totalTicks, milestones } = rep.session;
-    const key = `${totalTicks}|${milestones.length}`;
-    if (key === this.pinsKey) return;
-    this.pinsKey = key;
-    this.scrubInput!.max = String(totalTicks);
-    const pins = this.pins!;
-    pins.replaceChildren();
-    const major = milestones.filter((m) => m.kind === 'battle' || m.kind === 'base_lost');
-    const shown = major.length ? major.slice(0, 8) : milestones.filter((m) => m.kind !== 'gg').slice(0, 5);
-    for (const ms of shown) {
-      const pct = Math.max(3, Math.min(97, (ms.tick / totalTicks) * 100));
-      const pin = el('button', `spec-pin ${ms.kind}`, pins);
-      pin.style.left = `${pct.toFixed(1)}%`;
-      pin.dataset.tip = `${fmtTime(ms.time)} · ${ms.text}`;
-      pin.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        rep.seek(Math.max(0, ms.tick - 120), ms);
-      });
-    }
-  }
-
   private updateSpectator(dt: number): void {
-    const sel = this.speedSel;
-    if (sel && this.autoBtn!.classList.contains('on')) {
-      const fighting = this.g.entities.filter((e) => e.alive && e.cds.some((c) => c > 0)).length;
-      const want = fighting > 12 ? 0.5 : fighting ? 1 : this.g.entities.some((e) => e.alive && e.wantMove && e.def.weapons && !e.def.worker) ? 4 : 32;
-      const cur = Number(sel.value);
-      // slow down at once, speed up only after 3 calm seconds so volleys don't flicker the speed
-      if (want <= cur) this.calm = 3;
-      if (want < cur || (want > cur && (this.calm -= dt) <= 0)) {
-        sel.value = String(want);
-        this.cb.setSpeed!(want);
-      }
-    }
+    this.pace?.step(this.g, dt);
     if (this.pauseBtn) {
       const glyph = this.ctl.session.paused ? 'play' : 'pause';
       if (this.pauseBtn.dataset.glyph !== glyph) {
@@ -298,19 +262,7 @@ export class Hud {
         this.pauseBtn.innerHTML = iconSvg(glyph, 16);
       }
     }
-    const rep = this.cb.replayInfo;
-    if (rep) {
-      this.renderPins(rep);
-      if (!this.scrubbing) this.scrubInput!.value = String(this.g.tick);
-      const { heading, totalTicks } = rep.session;
-      const trail = this.trail!;
-      trail.hidden = heading === null;
-      if (heading !== null) {
-        trail.style.left = `${(Math.min(this.g.tick, heading) / totalTicks) * 100}%`;
-        trail.style.right = `${(1 - heading / totalTicks) * 100}%`;
-      }
-      setText(this.scrubTime!, `${fmtTime(this.g.time)} ${heading === null ? '/' : '→'} ${fmtTime((heading ?? totalTicks) / TICK_RATE)}`);
-    }
+    if (this.cb.replayInfo) this.timeline?.draw(this.cb.replayInfo.session);
     this.g.seats.forEach((p, i) => {
       const row = this.specRows[i];
       if (!row) return;
@@ -324,20 +276,11 @@ export class Hud {
   // ------------------------------------------------------------------ quick buttons
 
   private buildGroups(): void {
-    const box = el('button', 'qbtn rts-alert-btn', this.elAlerts);
-    box.innerHTML = iconSvg('select', 16);
-    box.dataset.tip = 'Box select mode (touch)';
-    box.addEventListener('click', () => {
-      this.cb.setBoxMode(!this.cb.boxMode());
-      box.classList.toggle('on', this.cb.boxMode());
-    });
-    if (!this.cb.touch()) box.style.display = 'none';
-
     const idle = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     this.idleBtn = idle;
     idle.innerHTML = `<span class="hk">F1</span>${iconSvg('worker', 16)}<span class="n"></span>`;
     idle.dataset.tip = 'Idle worker (F1). Long-press: all idle workers';
-    this.longPress(idle, () => this.ctl.selectIdleWorker(false), () => this.ctl.selectIdleWorker(true));
+    this.gestures(idle, { tap: () => this.ctl.selectIdleWorker(false), held: () => this.ctl.selectIdleWorker(true) });
 
     const army = el('button', 'qbtn rts-alert-btn', this.elAlerts);
     this.armyBtn = army;
@@ -351,46 +294,72 @@ export class Hud {
       cbtn.dataset.tip = 'Chat (Enter)';
       cbtn.addEventListener('click', () => this.openChat());
     }
-    const maxGroups = this.cb.touch() ? 5 : 9;
-    for (let i = 1; i <= maxGroups; i++) {
+    for (let i = 1; i <= 9; i++) {
       const b = el('button', 'qbtn cg-tab empty', this.elGroups);
+      b.style.setProperty('--i', String(i));
       b.innerHTML = `<span class="hk">${i}</span><span class="cg-ico"></span><span class="n"></span>`;
-      b.dataset.tip = `Control group ${i}: tap to select (double-tap to jump), long-press to assign. Keys: ${i} / Ctrl+${i}`;
+      b.dataset.tip = `Control group ${i}: click to select (double-click to jump), hold to assign. Keys: ${i} / Ctrl+${i}`;
       let lastTap = 0;
-      this.longPress(
-        b,
-        () => {
+      const dragged = (e: PointerEvent, drop: boolean): boolean => {
+        const full = this.ctl.sel.groups[i]!.length > 0;
+        if (full) this.onDragSquad?.(i, e, drop);
+        return full;
+      };
+      this.gestures(b, {
+        tap: () => {
           const now = performance.now();
           if (this.ctl.groupSelect(i) && now - lastTap < 350) this.ctl.centerOnSelection();
           lastTap = now;
         },
-        () => {
-          this.ctl.groupSet(i);
-          navigator.vibrate?.(20);
-        },
-      );
+        hold: () => navigator.vibrate?.(20),
+        held: () => this.ctl.groupSet(i),
+        drag: (e) => dragged(e, false),
+        drop: (e) => dragged(e, true),
+        abort: () => this.ctl.aimGroup(i, null),
+      });
       this.groupBtns.push(b);
       this.groupKeys.push('');
     }
   }
 
-  private longPress(b: HTMLElement, tap: () => void, hold: () => void): void {
+  /** One finger on a button can tap it, hold it, or drag something off it. */
+  private gestures(b: HTMLElement, on: Gestures): void {
     let timer = 0;
-    let held = false;
-    b.addEventListener('pointerdown', () => {
-      held = false;
+    let from: { id: number; x: number; y: number } | null = null;
+    let state: 'press' | 'hold' | 'drag' | 'off' = 'press';
+    b.addEventListener('pointerdown', (ev) => {
+      if (from) return;
+      from = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      state = 'press';
       timer = window.setTimeout(() => {
-        held = true;
-        hold();
-      }, 450);
+        state = 'hold';
+        b.classList.add('held');
+        on.hold?.();
+      }, 420);
     });
-    const end = () => window.clearTimeout(timer);
-    b.addEventListener('pointerup', end);
-    b.addEventListener('pointerleave', end);
-    b.addEventListener('pointercancel', end);
+    b.addEventListener('pointermove', (ev) => {
+      if (ev.pointerId !== from?.id || ev.pointerType === 'mouse' || state === 'off') return;
+      const x = ev.clientX - from.x;
+      const y = ev.clientY - from.y;
+      if (state !== 'drag' && Math.hypot(x, y) < 12) return;
+      window.clearTimeout(timer);
+      b.classList.remove('held');
+      state = on.drag?.(ev, x, y) ? 'drag' : 'off';
+    });
+    const end = (ev: PointerEvent): void => {
+      if (ev.pointerId !== from?.id) return;
+      window.clearTimeout(timer);
+      b.classList.remove('held');
+      if (state === 'hold' && ev.type === 'pointerup') on.held(ev);
+      else if (state === 'drag' && ev.type === 'pointerup') on.drop?.(ev, ev.clientX - from.x, ev.clientY - from.y);
+      else if (state !== 'press') on.abort?.();
+      from = null;
+    };
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) b.addEventListener(type, end);
     b.addEventListener('click', (ev) => {
       ev.preventDefault();
-      if (!held) tap();
+      if (state === 'press') on.tap();
+      state = 'press';
     });
     b.addEventListener('contextmenu', (ev) => ev.preventDefault());
   }
@@ -426,40 +395,39 @@ export class Hud {
   // ------------------------------------------------------------------ command card
 
   private attachButton(b: HTMLButtonElement, i: number): void {
-    let timer = 0;
-    let held = false;
-    b.addEventListener('pointerdown', (ev) => {
-      held = false;
-      if (ev.pointerType !== 'mouse') {
-        timer = window.setTimeout(() => {
-          held = true;
-          const cb = this.buttons[i];
-          if (cb) this.showTip(cb, b);
-        }, 420);
-      }
-    });
-    const clear = () => {
-      window.clearTimeout(timer);
-      if (held) this.hideTip();
+    const { ctl } = this;
+    const tip = (): void => {
+      const cb = this.buttons[i];
+      if (cb) this.showTip(cb, b);
     };
-    b.addEventListener('pointerup', clear);
-    b.addEventListener('pointercancel', clear);
-    b.addEventListener('pointerenter', (ev) => {
-      if (ev.pointerType === 'mouse') {
+    this.gestures(b, {
+      tap: () => this.press(i),
+      hold: tip,
+      // hovering already shows a mouse the tip
+      held: (ev) => (ev.pointerType === 'mouse' ? this.press(i) : this.hideTip()),
+      drag: (_, x, y) => {
+        this.hideTip();
         const cb = this.buttons[i];
-        if (cb) this.showTip(cb, b);
-      }
+        if (!cb?.enabled || cb.action.kind !== 'target') return false;
+        ctl.aim(cb.action.mode, x, y);
+        return true;
+      },
+      drop: (_, x, y) => {
+        // back on the button: changed their mind
+        if (Math.hypot(x, y) > 24) ctl.fire();
+        ctl.cancelModes();
+        ctl.bump();
+      },
+      abort: () => {
+        this.hideTip();
+        ctl.cancelModes();
+        ctl.bump();
+      },
     });
-    b.addEventListener('pointerleave', () => {
-      window.clearTimeout(timer);
-      this.hideTip();
+    b.addEventListener('pointerenter', (ev) => {
+      if (ev.pointerType === 'mouse') tip();
     });
-    b.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      if (held) return;
-      this.press(i);
-    });
-    b.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    b.addEventListener('pointerleave', () => this.hideTip());
   }
 
   press(i: number): void {
@@ -470,14 +438,25 @@ export class Hud {
       this.ctl.fb.ack('error');
       return;
     }
-    this.ctl.doAction(cb.action);
+    if (this.thumbs && cb.action.kind === 'target') {
+      if (cb.key === this.armedKey) this.ctl.escape();
+      else this.ctl.auto(cb.action.mode);
+    } else this.ctl.doAction(cb.action);
     this.refreshCard(true);
+  }
+
+  /** The button that waits for a spot on the map. */
+  private get armedKey(): string {
+    const { targeting: t, placing } = this.ctl;
+    if (t) return t.t === 'ability' ? 'ab:' + t.ab : t.t === 'amove' ? 'attack' : t.t;
+    return placing ? 'build:' + placing.id : '';
   }
 
   /** Press the command-card button for a physical key (`KeyboardEvent.code`). */
   pressHotkey(code: string): boolean {
-    const i = GRID_CODES.indexOf(code);
-    if (i < 0 || !this.buttons[i]) return false;
+    const slot = GRID_CODES.indexOf(code);
+    const i = this.buttons.findIndex((b) => b?.slot === slot);
+    if (i < 0) return false;
     this.press(i);
     return true;
   }
@@ -502,19 +481,24 @@ export class Hud {
     const all = ctl.selected();
     const active = ctl.sel.activeEntities(g);
     const owner = ctl.player < 0 ? (active[0]?.owner ?? -1) : ctl.player;
-    const btns = buildCard(g, owner, all, active, ctl.page);
+    // thumbs have no Tab key: every type in the selection brings its skills
+    const kinds = this.thumbs ? [...new Set(all.map((e) => family(e.def)))].map((f) => all.filter((e) => family(e.def) === f)) : [active];
+    const btns = kinds.flatMap((es) => buildCard(g, owner, all, es, ctl.page)).filter((b, i, l) => l.findIndex((o) => o.key === b.key) === i);
     this.buttons = layout(btns);
+    if (this.thumbs) this.buttons = byReach(btns);
     this.elCard.classList.toggle('none', btns.length === 0);
+    const arc = this.thumbs && btns.some((b) => b.key === 'stop');
+    this.elCard.classList.toggle('arc', arc);
     const p = g.players[owner];
     const key = this.buttons.map((b) => (b ? `${b.key}|${b.enabled}|${b.label}|${b.hotkey ?? ''}|${b.badge ?? ''}` : '-')).join(',') + ctl.page + JSON.stringify(ctl.targeting);
     const keyFull = key + (p ? `|${Math.floor(p.minerals / 25)}|${Math.floor(p.gas / 25)}` : '');
     if (!force && keyFull === this.lastCardKey) return;
     this.lastCardKey = keyFull;
-    const armedKey = ctl.targeting ? (ctl.targeting.t === 'ability' ? 'ab:' + ctl.targeting.ab : ctl.targeting.t === 'amove' ? 'attack' : ctl.targeting.t) : ctl.placing ? 'build:' + ctl.placing.id : '';
+    const { armedKey } = this;
     // Only touch the DOM where something changed: replacing a button's contents between
     // pointerdown and pointerup makes the browser drop the click.
-    this.buttons.forEach((b, i) => {
-      const elb = this.cardBtns[i];
+    this.cardBtns.forEach((elb, i) => {
+      const b = this.buttons[i];
       if (!b) {
         if (elb.className !== 'cbtn empty') elb.className = 'cbtn empty';
         if (this.cardInner[i]) {
@@ -524,12 +508,12 @@ export class Hud {
         return;
       }
       const poor = !!(b.cost && p && (p.minerals < b.cost.m || p.gas < b.cost.g));
-      const cls = 'cbtn' + (b.enabled ? '' : ' disabled') + (poor ? ' poor' : '') + (b.key === armedKey ? ' on' : '');
+      const cls = 'cbtn' + (b.enabled ? '' : ' disabled') + (poor ? ' poor' : '') + (b.key === armedKey ? ' on' : '') + (arc && !i ? ' primary' : '');
       if (elb.className !== cls) elb.className = cls;
       let inner = '';
       if (b.def) inner = `<img src="${this.iconUrl(b.def, this.myColor(), 64)}" alt="">`;
       else inner = iconSvg(b.svg ?? 'move', 26);
-      if (b.hotkey && !this.cb.touch()) inner += `<span class="hk">${b.hotkey}</span>`;
+      if (b.hotkey) inner += `<span class="hk">${b.hotkey}</span>`;
       if (b.badge) inner += `<span class="badge">${b.badge}</span>`;
       if (this.cardInner[i] !== inner) {
         this.cardInner[i] = inner;
@@ -544,7 +528,7 @@ export class Hud {
   private showTip(b: CmdButton, anchor: HTMLElement): void {
     const p = this.g.players[this.ctl.player];
     let html = `<b>${b.label}</b>`;
-    if (b.hotkey && !this.cb.touch()) html += ` <span class="muted">(${b.hotkey})</span>`;
+    if (b.hotkey && !this.touch) html += ` <span class="muted">(${b.hotkey})</span>`;
     if (b.cost || b.energy || b.supply) {
       html += '<div class="cost">';
       if (b.cost) {
@@ -565,7 +549,7 @@ export class Hud {
     const { offsetWidth: width, offsetHeight: height } = this.elTip;
     let x: number;
     let y: number;
-    if (!this.cb.touch() && window.innerWidth > 760) {
+    if (!this.touch && window.innerWidth > 760) {
       // Tooltip anchored cleanly above the command card
       x = Math.max(6, Math.min(window.innerWidth - width - 8, cr.right - width));
       y = Math.max(6, cr.top - height - 10);
@@ -610,19 +594,19 @@ export class Hud {
       setText(this.elSup, `${fmtSupply(p.supplyUsed)}/${p.supplyMax}`);
       this.elSupWrap.classList.toggle('blocked', p.supplyUsed >= p.supplyMax && p.supplyMax < 200);
     }
-    setText(this.elTime, fmtTime(g.time));
+    setText(this.elTime, fmtDur(g.time));
     this.elSky?.style.setProperty('--turn', `${((g.tick % (2 * HALF_DAY)) / (2 * HALF_DAY)) * 360 - 90}deg`);
     this.updateHeroes();
     if (ctl.player < 0) this.updateSpectator(dt);
+    else if (this.touch) this.updateKnob();
     // placement controls (touch)
-    const placing = !!ctl.placing && this.cb.touch();
+    const placing = !!ctl.placing && this.touch;
     this.elPlace.classList.toggle('show', placing);
     let hint = '';
-    if (ctl.targeting) {
+    if (ctl.targeting && !ctl.view.aim) {
       const t = ctl.targeting;
       hint = t.t === 'ability' ? 'Choose a target' : t.t === 'amove' ? 'Attack: tap a target or location' : t.t === 'rally' ? 'Set rally point' : t.t === 'gather' ? 'Tap minerals or a refinery' : t.t === 'repair' ? 'Tap something to repair' : t.t === 'load' ? 'Tap a unit to pick up' : t.t === 'unload' ? 'Tap where to unload' : 'Tap a destination';
-    } else if (ctl.placing) hint = this.cb.touch() ? 'Drag to position, then ✓ Build' : 'Click to place (Shift: keep placing)';
-    else if (this.cb.boxMode()) hint = 'Drag to select units';
+    } else if (ctl.placing) hint = this.touch ? 'Drag to position, then ✓ Build' : 'Click to place (Shift: keep placing)';
     setText(this.elHint, hint);
     this.elHint.classList.toggle('show', !!hint && !placing);
 
@@ -673,6 +657,16 @@ export class Hud {
     });
   }
 
+  /** The joypad's knob wears the face of whoever it steers, or an eye when it moves the camera. */
+  private updateKnob(): void {
+    const { ctl } = this;
+    const def = ctl.steers?.def;
+    const key = def ? `${def.id}|${this.myColor()}` : 'eye';
+    if (key === this.knobKey) return;
+    this.knobKey = key;
+    this.elKnob.innerHTML = def ? `<img src="${this.iconUrl(def, this.myColor(), 96)}" alt="">` : iconSvg('eye', 30);
+  }
+
   /** One portrait per living hero: click to select it, again to go there. */
   private updateHeroes(): void {
     const { g, ctl } = this;
@@ -716,7 +710,7 @@ export class Hud {
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#5d8f45';
-    c.strokeStyle = '#0b0918';
+    c.strokeStyle = INK;
     c.lineWidth = 2.5;
     c.beginPath();
     c.ellipse(w / 2, h * 1.12, w * 0.85, h * 0.42, 0, 0, Math.PI * 2);

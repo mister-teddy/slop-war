@@ -2,15 +2,17 @@
 // read from @slopwar/api's bot.ts source so it always matches the API.
 
 import { parseApi, type ApiDecl, type ApiMember } from '@slopwar/check/api-docs.ts';
+import brainSource from '../../../../packages/ai/src/v1.ts?raw';
 import botSource from '../../../../packages/api/src/bot.ts?raw';
 import type { App } from './app.ts';
 import { h } from './ui.ts';
 import { dropdown, pickFace } from '../components/dropdown.ts';
 
-const DECLS = parseApi(botSource);
+const DECLS = new Map([...parseApi(brainSource), ...parseApi(botSource)]);
 
 const GROUPS = [
   { title: 'Bot', cards: ['defineBot', 'BotDef', 'BotContext', 'PlayerInfo'] },
+  { title: 'Brain', cards: ['Brain', 'Controlled'] },
   { title: 'Events', cards: ['BotEvent', 'BotCommandError', 'BotFault'] },
   { title: 'Units', cards: ['OwnedUnit', 'UnitSnapshotBase', 'UnitCommonActions', 'UnitOrderView', 'OrderKind', 'EggView'] },
   { title: 'Buildings', cards: ['OwnedBuilding', 'BuildingSnapshotBase', 'BuildingCommonActions'] },

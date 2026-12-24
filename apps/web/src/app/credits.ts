@@ -33,7 +33,6 @@ export function createCreditsScreen(app: App): HTMLElement {
   return cardScreen(
     app,
     'Credits',
-    () => app.leave(),
     card(
       'Game',
       h('p', {}, h('b', {}, GAME_TITLE), " is an async multiplayer strategy game where players vibe-code bots, units and races and challenge each other's bots."),

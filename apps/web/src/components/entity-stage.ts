@@ -3,7 +3,7 @@
 // rings, bars and pips drawn to scale from the same numbers the game uses. Whatever was just edited glows.
 // The buttons under it play one sound each while the stage acts it out.
 
-import type { BuildingDef, Drawing, Footprint, RaceFx, Sound, UnitDef } from '@slopwar/api';
+import { shapeReach, type BuildingDef, type Drawing, type Footprint, type RaceFx, type Sound, type UnitDef } from '@slopwar/api';
 import { FRONT, type Tones } from '@slopwar/api/kit';
 import { TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
 import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
@@ -15,7 +15,7 @@ import { Effects, type Scene } from '../render/effects.ts';
 import { LAND, floating, motes } from './battlefield.ts';
 import { pop, smooth, spark, stand } from './cast.ts';
 import { icon } from './icon.ts';
-import { picture } from './picture.ts';
+import { INK, picture } from './picture.ts';
 import { STEEL, WOOD, layer, put } from './places.ts';
 import { castSpell, spellReach, type Spell } from './spell.ts';
 import { stageTeam } from './team-picker.ts';
@@ -97,7 +97,8 @@ function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDe
   const y = h * LAND.y;
   const r = (tiles / 2) * ppt;
   /** The art stays readable at any scale; the ring at its feet keeps the true size. */
-  const art = Math.max(h * 0.14, r);
+  const tall = unit ? (unit.air ? 1.6 : 0.2) + Math.max(...pose(u.art, 0).drawing.parts.map(shapeReach)) * (u.art.scale ?? 1) : 1.75;
+  const art = Math.min(Math.max(h * 0.14, r), (y - 34) / tall);
   const reach = range ? Math.max(range * ppt, art + h * 0.1) : 0;
   const x0 = (w - walk * ppt - reach) / 2;
   const stop = x0 + walk * ppt;
@@ -206,7 +207,7 @@ function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDe
     for (const [late, size] of [[0.14, 2], [0.07, 3], [0, 4.5]] as const) {
       const g = Math.max(0, f - late);
       c.fillStyle = color;
-      c.strokeStyle = '#0b0918';
+      c.strokeStyle = INK;
       c.lineWidth = 2;
       c.beginPath();
       c.arc(sx + (hx - sx) * g, sy + (hy - sy) * g - Math.sin(Math.PI * g) * h * 0.05, size, 0, Math.PI * 2);
@@ -242,7 +243,7 @@ function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDe
   for (let i = 0; i < pips; i++) {
     c.globalAlpha = lit('supply', 0.85);
     c.fillStyle = '#5bea78';
-    c.strokeStyle = '#0b0918';
+    c.strokeStyle = INK;
     c.lineWidth = 2;
     c.beginPath();
     c.arc(ux + (i - (pips - 1) / 2) * 10, y + art * 0.55 + 12, 3.5, 0, Math.PI * 2);
@@ -250,7 +251,7 @@ function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDe
     c.stroke();
   }
   c.globalAlpha = 1;
-  const top = Math.max(26, y - lift - art * 1.75 - 8);
+  const top = y - art * tall - 8;
   const len = (v: number) => Math.max(18, Math.min(90, 14 + Math.sqrt(v) * 4));
   const hpW = len(u.hp);
   for (const [v, color, k, up] of [[u.hp, '#5bea78', 'hp', 0], [u.shields ?? 0, '#62d4ff', 'shields', 11]] as const) {
@@ -260,7 +261,7 @@ function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDe
   }
   const [ax, ay] = [ux - hpW / 2 - 14, top + 3];
   c.fillStyle = glow('armor') ? '#fff' : '#aebbd6';
-  c.strokeStyle = '#0b0918';
+  c.strokeStyle = INK;
   c.lineWidth = 2.5;
   c.beginPath();
   c.moveTo(ax, ay + 10);
@@ -274,7 +275,7 @@ function drawStage(c: CanvasRenderingContext2D, w: number, h: number, u: StageDe
 }
 
 function bar(c: CanvasRenderingContext2D, x: number, y: number, w: number, f: number, color: string, glow: number): void {
-  for (const [pad, of, fill] of [[glow * 4, 1, '#fff'], [0, 1, '#0b0918'], [-2, f, color]] as const) {
+  for (const [pad, of, fill] of [[glow * 4, 1, '#fff'], [0, 1, INK], [-2, f, color]] as const) {
     c.fillStyle = fill;
     c.beginPath();
     c.roundRect(x - pad, y - pad, (w + pad * 2) * of, 8 + pad * 2, 4);
@@ -288,7 +289,7 @@ function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, 
   c.textBaseline = 'middle';
   c.lineJoin = 'round';
   c.lineWidth = 4;
-  c.strokeStyle = '#0b0918';
+  c.strokeStyle = INK;
   c.strokeText(text, x, y);
   c.fillStyle = color;
   c.fillText(text, x, y);

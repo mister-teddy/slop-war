@@ -34,6 +34,8 @@ export function dropdown<K>(
     footer?: (close: () => void, redraw: () => void) => Node | null;
     /** Picked from a grid that shows the art alone. */
     grid?: boolean;
+    /** On the button instead of the pick, for a list that adds things. */
+    face?: () => Node[];
   },
 ): HTMLElement {
   const wrap = h('div', { class: 'pick' });
@@ -68,7 +70,7 @@ export function dropdown<K>(
             class: 'pick-opt-btn' + (it.key === cur ? ' on' : ''),
             role: 'option',
             'aria-selected': String(it.key === cur),
-            ...(it.tip ? { 'data-tip': it.tip, 'aria-label': it.tip } : {}),
+            ...(it.tip ? { 'data-tip': it.tip, ...(opts.grid ? { 'aria-label': it.tip } : {}) } : {}),
             onclick: () => {
               app.audio.ui('click');
               close();
@@ -113,7 +115,7 @@ export function dropdown<K>(
     const tip = opts.label ?? shown?.tip;
     if (tip) btn.dataset.tip = tip;
     if (opts.label) btn.setAttribute('aria-label', opts.label);
-    btn.replaceChildren(...(shown?.face(opts.grid ? 30 : 26) ?? []), ...(opts.disabled ? [] : [icon('chevron', 14)]));
+    btn.replaceChildren(...(opts.face?.() ?? shown?.face(opts.grid ? 30 : 26) ?? []), ...(opts.disabled ? [] : [icon('chevron', 14)]));
   };
   paint();
   wrap.appendChild(btn);

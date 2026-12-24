@@ -26,31 +26,31 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
   const body = h('div', { class: 'modal-body' });
   const close = openModal(app, '', [icon('user'), ' Sign In'], [body], { canClose: () => !busy, onClose: () => opts.onCancel?.() });
 
+  // Made once, so what is typed outlives every render.
+  const handleIn = h('input', {
+    type: 'text',
+    placeholder: 'star-commander',
+    autocomplete: 'username',
+    maxLength: 32,
+  }) as HTMLInputElement;
+
+  const loginIn = h('input', {
+    type: 'text',
+    placeholder: 'handle or email',
+    autocomplete: 'username',
+  }) as HTMLInputElement;
+
+  const emailIn = h('input', {
+    type: 'email',
+    placeholder: 'you@example.com',
+    autocomplete: 'email',
+  }) as HTMLInputElement;
+
+  const passIn = h('input', { type: 'password' }) as HTMLInputElement;
+
   const render = () => {
-    const handleIn = h('input', {
-      type: 'text',
-      placeholder: 'e.g. star-commander',
-      autocomplete: 'username',
-      maxLength: 32,
-    }) as HTMLInputElement;
-
-    const loginIn = h('input', {
-      type: 'text',
-      placeholder: 'handle or email',
-      autocomplete: 'username',
-    }) as HTMLInputElement;
-
-    const emailIn = h('input', {
-      type: 'email',
-      placeholder: 'you@example.com',
-      autocomplete: 'email',
-    }) as HTMLInputElement;
-
-    const passIn = h('input', {
-      type: 'password',
-      placeholder: tab === 'register' ? '8+ characters' : 'Password',
-      autocomplete: tab === 'register' ? 'new-password' : 'current-password',
-    }) as HTMLInputElement;
+    passIn.placeholder = tab === 'register' ? '8+ characters' : 'Password';
+    passIn.autocomplete = tab === 'register' ? 'new-password' : 'current-password';
 
     const submit = async (ev?: Event) => {
       ev?.preventDefault();
@@ -116,7 +116,7 @@ export function openAuthModal(app: App, opts: AuthModalOptions = {}): void {
 
     body.replaceChildren(
       ...(opts.reason ? [h('div', { class: 'notice info' }, opts.reason)] : []),
-      tabs(app, [['login', 'Sign In'], ['register', 'Create Account']], tab, (t) => { tab = t; error = ''; render(); }),
+      tabs(app, [['login', 'Sign In'], ['register', 'Create Account']], tab, (t) => { tab = t; error = ''; passIn.value = ''; render(); }),
       h(
         'button',
         { class: 'mbtn', type: 'button', disabled: !!busy, onclick: startGithub },

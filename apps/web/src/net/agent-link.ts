@@ -76,7 +76,8 @@ export class AgentLink {
     this.queue = this.queue.then(async () => {
       let reply: EditorReply;
       try {
-        const handler = this.handlers[req.op] as (a: typeof req.args) => Promise<EditorOps[EditorOp]['result']>;
+        const handler = this.handlers[req.op] as ((a: typeof req.args) => Promise<EditorOps[EditorOp]['result']>) | undefined;
+        if (!handler) throw new Error('The Editor is newer than this Slop War MCP server. Restart the server, then pair again.');
         reply = { id: req.id, ok: true, result: await handler(req.args) };
       } catch (e) {
         reply = { id: req.id, ok: false, error: (e as Error).message };

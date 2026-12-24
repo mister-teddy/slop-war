@@ -2,14 +2,11 @@
 // branch), the house bots, and the browser run of a ranked match the daily job will play.
 
 import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
-import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
-import type { RaceId } from '@slopwar/engine/data/types.ts';
-import { MAPS } from '@slopwar/engine/map/maps.ts';
-import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { BOT_COLORS, HOUSE_OWNER, START_ELO, catalogRef, formatRef, type BotCatalogEntry, type BotColor } from '@slopwar/api';
+import { RACES } from '@slopwar/engine/data/index.ts';
+import { START_ELO, contentKey, formatRef, type BotCatalogEntry, type Rating } from '@slopwar/api';
 import { BUILD } from './builds.ts';
-import { houseBots, setPublishedBots } from './content.ts';
-import { REPLAY_VERSION, matchSeed, parseReplay, type MatchKind, type QueuedMatch, type ReplayFile, type ReplayMilestone } from '@slopwar/engine/replay.ts';
+import { accountBots, botInfo, branchNow, ownContent, setPublishedBots, type PlayableBot } from './content.ts';
+import { REPLAY_VERSION, matchSeed, parseReplay, sidesOf, type LedgerMatch, type QueuedMatch, type ReplayFile } from '@slopwar/engine/replay.ts';
 
 const AUTH_KEY = 'slop-war:auth';
 const PENDING_KEY = 'slop-war:pending-takeover';
@@ -31,79 +28,24 @@ export interface AccountProfile {
   created_at: string;
 }
 
-export interface ArenaBot {
-  /** pinned `owner/id@version`, how a game loads it */
-  ref: string;
-  id: string;
-  name: string;
-  owner: string;
-  /** null: plays any race */
-  race: RaceId | null;
-  /** one line (BOT_DESC_MAX) */
-  desc: string;
-  /** unit drawn as its face: a unit key of its race, or `race:unit` for a bot that plays any race */
-  avatar?: string;
-  color?: BotColor;
-  elo: number;
-  wins: number;
-  losses: number;
-  /** a house bot by @mister-teddy */
-  builtin?: boolean;
-  version?: number;
+export interface ArenaBot extends PlayableBot, Rating {}
+
+/** A match in History. Without a `winner` it waits for the daily job. */
+export type ArenaMatch = Pick<LedgerMatch, 'id' | 'kind' | 'date' | 'map' | 'players'> & Partial<LedgerMatch>;
+
+interface Arena {
+  at: number;
+  bots: ArenaBot[];
+  matches: ArenaMatch[];
 }
 
-const isBotColor = (c: unknown): c is BotColor => BOT_COLORS.includes(c as BotColor);
-
-export interface ArenaSide {
-  handle: string;
-  /** pinned `owner/id@version`, null for a player */
-  bot: string | null;
-  name: string;
-  race: RaceId;
-}
-
-/** A played match from the ledger's History (`LedgerMatch` of the daily job). */
-export interface ArenaMatch {
-  id: string;
-  kind: MatchKind;
-  date: string;
-  map: string;
-  durationSec: number;
-  players: ArenaSide[];
-  /** index into players, -1 = draw */
-  winner: number;
-  eloDelta?: number;
-  summary: string;
-  milestones: ReplayMilestone[];
-  turningPointTick?: number;
-  replayUrl: string;
-}
+/** Waiting matches History lists: each is a file to read. */
+const MAX_WAITING = 20;
 
 export interface PendingTakeover {
   replayRef: string;
   tick: number;
   seat?: number;
-}
-
-/** The house bots, as Arena entries (unrated until the ledger has their results). */
-export function builtinArenaBots(): ArenaBot[] {
-  return houseBots().map((b) => {
-    return {
-      id: b.id,
-      ref: catalogRef(HOUSE_OWNER, b),
-      name: b.name,
-      owner: HOUSE_OWNER,
-      version: b.version,
-      race: b.race && RACES[b.race] ? (b.race as RaceId) : null,
-      desc: b.desc ?? '',
-      ...(b.avatar ? { avatar: b.avatar } : {}),
-      ...(b.color ? { color: b.color } : {}),
-      elo: START_ELO,
-      wins: 0,
-      losses: 0,
-      builtin: true,
-    };
-  });
 }
 
 // ------------------------------------------------------------------ auth storage
@@ -194,11 +136,41 @@ export function resolveLedgerUrl(): string {
   return (envUrl || DEFAULT_LEDGER).trim().replace(/\/+$/, '');
 }
 
+async function readLedger<T>(file: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${resolveLedgerUrl()}/${file}`, { cache: 'no-cache' });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+const readQueued = (id: string): Promise<QueuedMatch | null> => readLedger(`queue/matches/${encodeURIComponent(id)}.json`);
+
+const QUEUE_KEY = 'slopwar.queue';
+const lastQueue = (): string[] => JSON.parse(sessionStorage.getItem(QUEUE_KEY) ?? '[]') as string[];
+const keepQueue = (ids: string[]): void => sessionStorage.setItem(QUEUE_KEY, JSON.stringify(ids));
+
+/** Ids of the matches the daily job has yet to play. Once GitHub has answered its 60 times this hour, the last list it gave has to do. */
+async function readQueue(): Promise<string[]> {
+  const res = await branchNow('ledger', 'queue/matches').catch(() => null);
+  if (res?.ok) keepQueue(((await res.json()) as { name: string }[]).map((f) => f.name.replace('.json', '')));
+  // git keeps no empty folder
+  else if (res?.status === 404) keepQueue([]);
+  return lastQueue();
+}
+
+/** When a match was queued: its id is a ULID, which starts with the time. */
+const queuedAt = (id: string): string => new Date([...id.slice(0, 10)].reduce((t, c) => t * 32 + '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.indexOf(c), 0)).toISOString();
+
+/** Seats under the name their bot has today: a match keeps the one it was played under. */
+const nameBots = <T extends { bot?: string | null; name: string }>(seats: T[]): T[] => seats.map((s) => ({ ...s, name: botInfo(s.bot)?.name ?? s.name }));
+
 export class ArenaClient {
   private getApiUrl: () => string;
   session: AuthSession | null;
   profile: AccountProfile | null = null;
-  private ledgerCache: { at: number; bots: ArenaBot[]; matches: ArenaMatch[] } | null = null;
+  /** Until what it shows changes: signing in, publishing or queueing a match clears it. */
+  private arena: Arena | null = null;
 
   constructor(getApiUrl: () => string) {
     this.getApiUrl = getApiUrl;
@@ -216,6 +188,7 @@ export class ArenaClient {
   setSession(s: AuthSession | null): void {
     this.session = s;
     if (!s) this.profile = null;
+    this.arena = null;
     saveAuth(s);
   }
 
@@ -382,10 +355,11 @@ export class ArenaClient {
       },
       true,
     );
+    this.arena = null;
     return data.publishCreation;
   }
 
-  /** Queues a match for the daily job, which plays it into History; returns its id. */
+  /** Queues a match for the daily job; History lists it from now on. Returns its id. */
   async submitMatch(game: QueuedMatch): Promise<string> {
     const { kind, by: _, ...rest } = game;
     const data = await this.gql<{ submitMatch: string }>(
@@ -393,138 +367,61 @@ export class ArenaClient {
       { kind: kind.toUpperCase(), game: rest },
       true,
     );
+    this.arena = null;
+    keepQueue([...lastQueue(), data.submitMatch]);
     return data.submitMatch;
   }
 
-
-  /** Fetch public registry + match history from GitHub ledger, merged with built-in bots. */
-  async fetchArena(force = false): Promise<{ bots: ArenaBot[]; matches: ArenaMatch[]; ledgerOnline: boolean }> {
-    let remoteBots: ArenaBot[] = [];
-    let remoteMatches: ArenaMatch[] = [];
-    let ledgerOnline = false;
-
-    if (!force && this.ledgerCache && Date.now() - this.ledgerCache.at < 60_000) {
-      remoteBots = this.ledgerCache.bots;
-      remoteMatches = this.ledgerCache.matches;
-      ledgerOnline = remoteBots.length > 0 || remoteMatches.length > 0;
-    } else {
-      const base = resolveLedgerUrl();
-      const [regRes, matchRes] = await Promise.allSettled([
-        fetch(`${base}/registry.json`, { cache: 'no-cache' }),
-        fetch(`${base}/matches/index.json`, { cache: 'no-cache' }),
-      ]);
-      if (regRes.status === 'fulfilled' && regRes.value.ok) {
-        try {
-          const json = (await regRes.value.json()) as { bots?: unknown[] } | unknown[];
-          const rawList = Array.isArray(json) ? json : Array.isArray(json.bots) ? json.bots : [];
-          remoteBots = rawList
-            .map(normalizeRemoteBot)
-            .filter((b): b is ArenaBot => !!b);
-          ledgerOnline = true;
-        } catch {
-          // ignore malformed registry
-        }
-      }
-      if (matchRes.status === 'fulfilled' && matchRes.value.ok) {
-        try {
-          const json = (await matchRes.value.json()) as { matches?: unknown[] } | unknown[];
-          const rawList = Array.isArray(json) ? json : Array.isArray(json.matches) ? json.matches : [];
-          remoteMatches = rawList
-            .map(normalizeRemoteMatch)
-            .filter((m): m is ArenaMatch => !!m);
-          ledgerOnline = true;
-        } catch {
-          // ignore malformed match index
-        }
-      }
-      this.ledgerCache = { at: Date.now(), bots: remoteBots, matches: remoteMatches };
+  /** The ladder and the match history, from the ledger: with your bots before the job rates them, and the matches it has yet to play. */
+  async fetchArena(force = false): Promise<Arena> {
+    if (!force && this.arena && Date.now() - this.arena.at < 60_000) return this.arena;
+    const me = this.session?.handle;
+    const [registry, index, queue, own] = await Promise.all([
+      readLedger<{ bots: Rating[] }>('registry.json'),
+      readLedger<{ matches: LedgerMatch[] }>('matches/index.json'),
+      readQueue(),
+      me ? ownContent(me).then((c) => c.bots.map((b) => ({ ...b, owner: me })), () => []) : [],
+    ]);
+    const ladder = new Map((registry?.bots ?? []).map((b) => [contentKey(b), b]));
+    for (const b of [...accountBots(), ...own]) {
+      const { elo = START_ELO, wins = 0, losses = 0 } = ladder.get(contentKey(b)) ?? {};
+      ladder.set(contentKey(b), { ...b, elo, wins, losses });
     }
-
-    // Ledger bots, plus built-in bots (ledger results win, the built-in flag stays)
-    const bots = remoteBots.map((b) => {
-      const local = b.owner === HOUSE_OWNER ? builtinArenaBots().find((x) => x.id === b.id) : undefined;
-      return local ? { ...local, elo: b.elo, wins: b.wins, losses: b.losses } : b;
-    });
-    for (const bb of builtinArenaBots()) if (!bots.some((b) => b.builtin && b.id === bb.id)) bots.push(bb);
+    const bots = [...ladder.values()].filter((b) => !b.race || RACES[b.race]).map((b) => ({ ...b, ref: formatRef(b) }));
     bots.sort((a, b) => b.elo - a.elo || a.name.localeCompare(b.name));
-    setPublishedBots(bots.map((b) => ({ id: b.id, version: b.version ?? 1, name: b.name, desc: b.desc, ref: b.ref, owner: b.owner, ...(b.race ? { race: b.race } : {}), ...(b.avatar ? { avatar: b.avatar } : {}), ...(b.color ? { color: b.color } : {}) })));
-
-    return { bots, matches: remoteMatches, ledgerOnline };
+    setPublishedBots(bots);
+    const played = index?.matches ?? [];
+    const waiting = queue.filter((id) => !played.some((m) => m.id === id)).slice(-MAX_WAITING).reverse().map(async (id): Promise<ArenaMatch | null> => {
+      const q = await readQueued(id);
+      return q && { id, kind: q.kind, date: queuedAt(id), map: q.map, players: sidesOf(q) };
+    });
+    const matches = [...(await Promise.all(waiting)).filter((m) => !!m), ...played].map((m) => ({ ...m, players: nameBots(m.players) }));
+    this.arena = { at: Date.now(), bots, matches };
+    return this.arena;
   }
 
-  /** Load a replay by direct URL or ledger match ID; works without login. */
+  /** Load a replay by direct URL or ledger match ID, played or waiting; works without login. */
   async fetchReplay(ref: string): Promise<ReplayFile> {
-    const url = /^https?:\/\//i.test(ref.trim()) ? ref.trim() : `${resolveLedgerUrl()}/replays/${encodeURIComponent(ref.trim())}.replay.json`;
+    const id = ref.trim();
+    const url = /^https?:\/\//i.test(id) ? id : `${resolveLedgerUrl()}/replays/${encodeURIComponent(id)}.replay.json`;
     const res = await fetch(url);
-    if (!res.ok) throw new Error(`Replay "${ref}" was not found (${res.status})`);
-    return parseReplay(await res.text());
+    const waiting = res.ok || url === id ? null : await readQueued(id);
+    if (!res.ok && !waiting) throw new Error(`Replay "${ref}" was not found (${res.status})`);
+    const replay = waiting ? queuedReplay(id, waiting) : parseReplay(await res.text());
+    return { ...replay, players: nameBots(replay.players) };
   }
-
 }
 
-function normalizeRemoteBot(raw: unknown): ArenaBot | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const owner = String(r.owner ?? r.handle ?? '').trim();
-  const id = String(r.id ?? '').trim();
-  const race = r.race ? (String(r.race) as RaceId) : null;
-  if (!owner || !id || (race && !RACES[race])) return null;
-  const version = typeof r.version === 'number' ? r.version : 1;
-  return {
-    id,
-    ref: formatRef({ owner, id, version }),
-    name: String(r.name ?? id),
-    owner,
-    race,
-    desc: String(r.desc ?? ''),
-    ...(typeof r.avatar === 'string' ? { avatar: r.avatar } : {}),
-    ...(isBotColor(r.color) ? { color: r.color } : {}),
-    elo: Number(r.elo ?? START_ELO),
-    wins: Number(r.wins ?? 0),
-    losses: Number(r.losses ?? 0),
-    version,
-  };
-}
-
-/** Seat name without the " (Race)" that ladder matches before Dec 2026 baked into it. */
-const seatName = (v: unknown, fallback: string): string => String(v ?? fallback).replace(/ \([^)]*\)$/, '');
-
-function normalizeRemoteMatch(raw: unknown): ArenaMatch | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const kind = r.kind === 'ranked' || r.kind === 'skirmish' ? r.kind : null;
-  if (!kind || !Array.isArray(r.players) || typeof r.id !== 'string' || typeof r.replayUrl !== 'string') return null;
-  const side = (v: unknown, i: number): ArenaSide => {
-    const x = (v ?? {}) as Record<string, unknown>;
-    return { handle: String(x.handle), bot: typeof x.bot === 'string' ? x.bot : null, name: seatName(x.name, String(x.handle)), race: (RACES[String(x.race)] ? String(x.race) : RACE_IDS[i % RACE_IDS.length]) as RaceId };
-  };
-  return {
-    id: r.id,
-    kind,
-    date: String(r.date),
-    map: String(r.map ?? MAPS[0].id),
-    durationSec: Number(r.durationSec ?? 0),
-    players: r.players.map(side),
-    winner: typeof r.winner === 'number' ? r.winner : -1,
-    eloDelta: typeof r.eloDelta === 'number' ? r.eloDelta : undefined,
-    summary: String(r.summary ?? ''),
-    milestones: Array.isArray(r.milestones) ? (r.milestones as ReplayMilestone[]) : [],
-    turningPointTick: typeof r.turningPointTick === 'number' ? r.turningPointTick : undefined,
-    replayUrl: r.replayUrl,
-  };
-}
-
-/** A ranked match nobody has played yet, as a replay of its longest length. Seeded from its id, so watching it shows the result History gets. */
-export const rankedReplay = (id: string, map: string, players: PlayerSetup[]): ReplayFile => ({
+/** A match the daily job has yet to play. A ranked one is seeded from its id, so watching it shows the result it will have. */
+export const queuedReplay = (id: string, q: QueuedMatch): ReplayFile => ({
   format: 'slop-wars-replay',
   version: REPLAY_VERSION,
   gameVersion: BUILD,
-  date: new Date().toISOString(),
-  map,
-  seed: matchSeed(id),
-  players,
-  log: [],
-  ticks: MATCH_MINUTES * 60 * TICK_RATE,
+  date: queuedAt(id),
+  map: q.map,
+  players: q.players,
+  ...(q.kind === 'ranked' ? { seed: matchSeed(id), log: [], ticks: MATCH_MINUTES * 60 * TICK_RATE } : { seed: q.seed, log: q.log, ticks: q.ticks }),
+  ...(q.kind === 'timeline' ? { takeovers: q.takeovers } : {}),
   winners: [],
   meta: { matchId: id },
 });

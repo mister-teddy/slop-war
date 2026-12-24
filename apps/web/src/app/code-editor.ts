@@ -1,19 +1,22 @@
-// The Editor's Code tab: a real editor (CodeMirror) over a unit file. Typing is parsed back into
-// data with the same syntax tree that highlights it, never evaluated, so only plain literals
-// count; anything else is marked where it stands.
+// The Editor's Code tab: a real editor (CodeMirror). A bot is TypeScript, helped by ../bot-language.
+// A unit file is parsed back into data as you type, with the same syntax tree that highlights it,
+// never evaluated, so only plain literals count; anything else is marked where it stands.
 
-import { autocompletion, completionKeymap, startCompletion, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
+import { acceptCompletion, autocompletion, closeBrackets, closeBracketsKeymap, startCompletion, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { typescriptLanguage } from '@codemirror/lang-javascript';
 import { HighlightStyle, LanguageSupport, bracketMatching, foldEffect, foldGutter, foldKeymap, indentOnInput, syntaxHighlighting, syntaxTree } from '@codemirror/language';
-import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
-import { EditorState } from '@codemirror/state';
-import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, hoverTooltip, keymap, lineNumbers } from '@codemirror/view';
+import { lintGutter, lintKeymap, setDiagnostics, type Diagnostic } from '@codemirror/lint';
+import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
+import { EditorState, type Extension, type StateEffect } from '@codemirror/state';
+import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, hoverTooltip, keymap, lineNumbers, rectangularSelection } from '@codemirror/view';
 import type { SyntaxNode } from '@lezer/common';
-import { tags as t } from '@lezer/highlight';
+import { highlightCode, tags as t } from '@lezer/highlight';
 import { defaultFor, fieldsOf, parseDocs, resolve, step, typeLabel, variantDoc, type FieldInfo } from '@slopwar/check/codex.ts';
 import type { Issue } from '@slopwar/check/issues.ts';
 import { UNIT, type RefTo, type Spec } from '@slopwar/check/schema.ts';
+import { findPanel } from '../components/find-panel.ts';
+import { editsBetween, landed, startTyping, typeIn, typingField, type Typist } from './code-typing.ts';
 import typesSource from '../../../../packages/api/src/types.ts?raw';
 
 export type Literal = string | number | boolean | null | Literal[] | { [k: string]: Literal };
@@ -320,13 +323,53 @@ const hover = (root: CodexRoot) => hoverTooltip((view, pos, side) => {
   return null;
 });
 
-function tip(head: string, doc?: string): HTMLElement {
+/** `code` in the editor's colours. */
+export function colored(code: string): Node[] {
+  const out: Node[] = [];
+  highlightCode(code, typescriptLanguage.parser.parse(code), highlight, (text, classes) => out.push(Object.assign(document.createElement('span'), { className: classes, textContent: text })), () => out.push(document.createTextNode('\n')));
+  return out;
+}
+
+/** A type and what it means, as shown on hover. */
+export function tip(head: string, doc?: string): HTMLElement {
   const el = document.createElement('div');
   el.className = 'cm-codex';
-  el.append(Object.assign(document.createElement('code'), { textContent: head }));
+  const code = document.createElement('code');
+  code.append(...colored(head));
+  el.append(code);
   if (doc) el.append(Object.assign(document.createElement('div'), { textContent: doc }));
   return el;
 }
+
+/** Suggestions with the picked one's description beside the list or, without room, above or below it: it covers neither the list nor the line being typed. */
+export const suggestions = (config: Parameters<typeof autocompletion>[0]): Extension =>
+  autocompletion({
+    ...config,
+    positionInfo: (view, list, option, info, space) => {
+      const [w, tall] = [info.right - info.left, info.bottom - info.top];
+      const right = space.right - list.right >= w;
+      if (right || list.left - space.left >= w) return { style: `${right ? 'left' : 'right'}: 100%; top: ${Math.min(option.top, space.bottom - tall) - list.top}px` };
+      const line = view.coordsAtPos(view.state.selection.main.head) ?? option;
+      const up = list.top < line.top;
+      const far = (up ? list.top - space.top : space.bottom - list.bottom) >= tall;
+      const gap = far ? 0 : up ? line.bottom - list.bottom : list.top - line.top;
+      return { style: `${up === far ? 'bottom' : 'top'}: calc(100% + ${gap}px); left: ${Math.min(0, space.right - list.left - w)}px` };
+    },
+  });
+
+/** Field names, allowed values and docs from the schema, for a unit or race file. */
+export const codex = (root: CodexRoot): Extension => [
+  suggestions({ override: [complete(root)], icons: false }),
+  hover(root),
+  EditorView.updateListener.of((u) => {
+    // Moving the cursor into a value (click or arrow keys) lists its choices. Moves to another
+    // line are skipped, so arrowing up and down through the file isn't caught by the list.
+    if (u.docChanged || !u.transactions.some((t) => t.isUserEvent('select'))) return;
+    const head = u.state.selection.main.head;
+    const sameLine = u.transactions.some((t) => t.isUserEvent('select.pointer')) || u.startState.doc.lineAt(u.startState.selection.main.head).number === u.state.doc.lineAt(head).number;
+    if (sameLine && locate(u.view, head, -1, root)?.mode === 'value') startCompletion(u.view);
+  }),
+];
 
 /** A diagnostic for a check issue, with a one-click fix when the hint names the exact change. */
 export function issueDiagnostic(src: string, span: Span, i: Issue, exact: boolean): Diagnostic {
@@ -373,11 +416,17 @@ const theme = EditorView.theme(
     '.cm-lintRange-error': { backgroundImage: 'none', textDecoration: 'underline wavy var(--bad)', textUnderlineOffset: '4px' },
     '.cm-lintRange-warning': { backgroundImage: 'none', textDecoration: 'underline wavy var(--warn)', textUnderlineOffset: '4px' },
     '.cm-tooltip': { backgroundColor: 'var(--plate-hi)', border: '3px solid var(--ink)', color: 'var(--text)', borderRadius: '11px', overflow: 'hidden' },
-    '.cm-diagnostic': { padding: '8px 12px', fontFamily: 'var(--font)', fontSize: '13px', whiteSpace: 'pre-line' },
+    '.cm-diagnostic': { maxWidth: '460px', padding: '8px 12px', fontFamily: 'var(--font)', fontSize: '13px', whiteSpace: 'pre-line' },
     '.cm-diagnosticAction': { backgroundColor: 'var(--gold)', color: '#3b1d02', borderRadius: '6px', fontWeight: '700' },
     '.cm-codex, .cm-codex-doc': { maxWidth: '360px', padding: '8px 12px', fontFamily: 'var(--font)', fontSize: '13px', lineHeight: '1.5' },
     '.cm-codex code': { display: 'block', color: '#8fd6ff', marginBottom: '2px' },
+    '.cm-tooltip.cm-tooltip-autocomplete': { overflow: 'visible' },
+    '.cm-tooltip.cm-tooltip-autocomplete > ul': { maxHeight: '16em', borderRadius: '8px' },
     '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--key)', color: '#fff' },
+    '.cm-selectionMatch': { backgroundColor: 'rgb(255 199 77 / 0.2)', borderRadius: '3px' },
+    '.cm-searchMatch': { backgroundColor: 'rgb(255 199 77 / 0.3)', borderRadius: '3px' },
+    '.cm-searchMatch-selected': { backgroundColor: 'rgb(255 199 77 / 0.6)' },
+    '.cm-panels': { backgroundColor: 'var(--plate)', color: 'var(--text)', borderBottom: '3px solid var(--ink) !important' },
     '.cm-completionDetail': { color: 'var(--muted)', fontStyle: 'normal', marginLeft: '8px' },
   },
   { dark: true },
@@ -389,22 +438,29 @@ const foldMarker = (open: boolean): HTMLElement => {
   return el;
 };
 
+/** Select `at` and bring it to the middle. */
+export function reveal(view: EditorView, at: Span): void {
+  view.dispatch({ selection: { anchor: at.from, head: at.to }, effects: EditorView.scrollIntoView(at.from, { y: 'center' }) });
+  view.focus();
+}
+
 export interface CodeEditor {
   readonly view: EditorView;
-  /** Replace the whole text (an outside change), keeping the scroll position. */
+  /** An outside change: only what differs is replaced, so the caret, folds and breakpoints stay. */
   setText(text: string): void;
+  /** The same, typed by an agent: what is new since `old` comes in letter by letter. Done once all of it is seen. */
+  type(text: string, by: Typist, old?: string): Promise<void>;
   text(): string;
   setDiagnostics(list: Diagnostic[]): void;
   /** Fold the `{ ... }` / `[ ... ]` values that start at these offsets. */
   fold(spans: Span[]): void;
-  /** The DOM line showing offset `pos`, to point the agent cursor at. */
-  lineAt(pos: number): HTMLElement | null;
   destroy(): void;
 }
 
-/** `root` null: plain TypeScript, no codex (a bot). */
-export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (text: string) => void, root: CodexRoot | null, readOnly = false): CodeEditor {
+/** `assist` completes and explains the code: `codex` for data files, the bot language for bots. */
+export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (text: string) => void, assist: Extension = [], readOnly = false): CodeEditor {
   let outside = false;
+  parent.replaceChildren();
   const view = new EditorView({
     parent,
     state: EditorState.create({
@@ -417,36 +473,41 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
         highlightActiveLine(),
         history(),
         drawSelection(),
+        rectangularSelection(),
         indentOnInput(),
         bracketMatching(),
+        closeBrackets(),
+        highlightSelectionMatches(),
+        search({ createPanel: findPanel }),
+        EditorState.allowMultipleSelections.of(true),
+        // Alt, as Cmd or Ctrl with a click goes to a definition in a bot
+        EditorView.clickAddsSelectionRange.of((e) => e.altKey),
         EditorState.tabSize.of(2),
         EditorState.readOnly.of(readOnly),
         new LanguageSupport(typescriptLanguage),
         syntaxHighlighting(highlight),
-        ...(root ? [autocompletion({ override: [complete(root)], icons: false }), hover(root)] : []),
-        keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
+        assist,
+        keymap.of([...closeBracketsKeymap, { mac: 'Alt-Escape', run: startCompletion }, { key: 'Tab', run: acceptCompletion }, ...searchKeymap, ...lintKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
         theme,
+        typingField,
         EditorView.updateListener.of((u) => {
           if (u.docChanged && !outside) onChange(u.state.doc.toString());
-          // Moving the cursor into a value (click or arrow keys) lists its choices. Moves to another
-          // line are skipped, so arrowing up and down through the file isn't caught by the list.
-          const head = u.state.selection.main.head;
-          const moved = root && !u.docChanged && u.transactions.some((t) => t.isUserEvent('select'));
-          const sameLine = moved && (u.transactions.some((t) => t.isUserEvent('select.pointer')) || u.startState.doc.lineAt(u.startState.selection.main.head).number === u.state.doc.lineAt(head).number);
-          if (sameLine && locate(u.view, head, -1, root)?.mode === 'value') startCompletion(u.view);
         }),
       ],
     }),
   });
+  const replace = (next: string, effects: readonly StateEffect<unknown>[] = []) => {
+    outside = true;
+    view.dispatch({ changes: editsBetween(view.state.doc.toString(), next), effects });
+    outside = false;
+  };
   return {
     view,
-    setText(next) {
-      if (next === view.state.doc.toString()) return;
-      const top = view.scrollDOM.scrollTop;
-      outside = true;
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next } });
-      outside = false;
-      view.scrollDOM.scrollTop = top;
+    setText: (next) => replace(next.replace(/\r\n?/g, '\n')),
+    async type(raw, by, old = view.state.doc.toString()) {
+      const next = raw.replace(/\r\n?/g, '\n');
+      replace(next, [startTyping(by, landed(editsBetween(old, next)))]);
+      await typeIn(view, by);
     },
     text: () => view.state.doc.toString(),
     setDiagnostics(list) {
@@ -458,11 +519,6 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
         .filter((s) => s.to - s.from > 2 && doc.lineAt(s.from).number !== doc.lineAt(s.to).number)
         .map((s) => foldEffect.of({ from: s.from + 1, to: s.to - 1 }));
       if (effects.length) view.dispatch({ effects });
-    },
-    lineAt(pos) {
-      const { node } = view.domAtPos(Math.min(pos, view.state.doc.length));
-      const el = node instanceof HTMLElement ? node : node.parentElement;
-      return el?.closest<HTMLElement>('.cm-line') ?? null;
     },
     destroy: () => view.destroy(),
   };

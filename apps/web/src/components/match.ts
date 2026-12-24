@@ -1,11 +1,13 @@
 // How a match reads everywhere: each side as emblem, bot name and author, and a meta line of map, length and date.
 
-import { HOUSE_OWNER } from '@slopwar/api';
-import type { MatchKind, ReplayFile } from '@slopwar/engine/replay.ts';
-import type { RaceId } from '@slopwar/engine/data/types.ts';
+import { authorOf, isForElo, type LedgerSide, type MatchKind, type ReplayFile } from '@slopwar/engine/replay.ts';
+import { TICK_RATE } from '@slopwar/engine/constants.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
+import type { MatchReport } from '@slopwar/mcp/protocol.ts';
 import { h } from '../app/ui.ts';
+import type { ArenaMatch } from '../net/arena-api.ts';
 import { downloadText } from '../net/replay.ts';
+import type { Session } from '../net/session.ts';
 import { emblemCanvas } from './emblem.ts';
 import { icon } from './icon.ts';
 import type { IconId } from '../ui/icons.ts';
@@ -24,29 +26,72 @@ export function fmtDate(iso: string): string {
   }
 }
 
-/** One side of a match: race emblem, bot name, and the author unless it is a house bot. */
-export const matchSide = (s: { handle: string; name: string; race: RaceId }, won = false, px = 22): HTMLElement =>
-  h(
-    'span',
-    { class: 'match-side' + (won ? ' won' : '') },
-    emblemCanvas(s.race, px),
-    h('span', { class: 'match-side-name' }, h('b', {}, s.name), s.handle !== HOUSE_OWNER ? h('small', {}, `@${s.handle}`) : null),
-    won ? icon('crown', 14) : null,
-  );
+/** A name with who it is by under it. */
+export const nameTag = (name: string, by: string): HTMLElement => h('span', { class: 'match-side-name' }, h('b', { 'data-name': name, style: `--n: ${name.length}` }, name), h('small', {}, by));
 
-const KIND: Record<MatchKind, [icon: IconId, tip: string]> = { ranked: ['star', 'Ranked'], skirmish: ['user', 'Skirmish'] };
+/** One side of a match: race emblem, its name, and the person or the bot's author. `end` is how it ended for them. */
+const matchSide = (s: LedgerSide, end: 'won' | 'lost' | ''): HTMLElement => h('span', { class: `match-side ${end}` }, emblemCanvas(s.race, 22), nameTag(s.name, authorOf(s)));
 
-/** What a match was: a ranked bot fight or a player's Skirmish. */
-export const matchKind = (kind: MatchKind): HTMLElement => h('span', { class: 'match-kind', 'data-tip': KIND[kind][1] }, icon(KIND[kind][0], 14));
+const KIND: Record<MatchKind | 'auto', string> = { ranked: 'Ranked', auto: 'Matchmaking', skirmish: 'Skirmish', timeline: 'Alternative timeline' };
 
-export const matchMeta = (m: { map: string; durationSec: number; date: string }): HTMLElement =>
+const takeoverTip = (who: string, seat: string, sec: number): string => `${who} took over ${seat} at ${fmtDur(sec)}. The original result and Elo stay as they were.`;
+
+/** Marks a game the player took over, null for any other. */
+export const timelineBadge = ({ timeline, game }: Session, cls: string): HTMLElement | null => {
+  const last = timeline?.takeovers.at(-1);
+  if (!last) return null;
+  const seat = game.players[last.seat]!.name;
+  return h('span', { class: cls, 'data-tip': takeoverTip('You', seat, last.tick / TICK_RATE) }, icon('tree', 14), KIND.timeline);
+};
+
+const RESULT: Record<MatchReport['result'], [icon: IconId, label: string]> = { win: ['crown', 'Win'], loss: ['cancel', 'Loss'], draw: ['swap', 'Draw'] };
+
+/** How a practice match ended for your bot. */
+export const matchResult = (r: MatchReport['result']): HTMLElement => h('span', { class: `ed-result ${r}` }, icon(RESULT[r][0], 16), RESULT[r][1]);
+
+/** When the daily job starts, in minutes of the UTC day (services/api/infra.yaml). */
+const DAILY_RUNS = [7 * 60 + 23, 18 * 60 + 23];
+
+/** How long until the first run after `date`, in words. */
+function untilRun(date: string): string {
+  const day = new Date(date).setUTCHours(0, 0, 0, 0);
+  const run = [0, 1].flatMap((d) => DAILY_RUNS.map((m) => day + (d * 24 * 60 + m) * 60_000)).find((t) => t > Date.parse(date))!;
+  const min = Math.ceil((run - Date.now()) / 60_000);
+  if (min <= 0) return 'any minute now';
+  const [n, unit] = min < 90 ? [min, 'minute'] : [Math.round(min / 60), 'hour'];
+  return `in about ${n} ${unit}${n === 1 ? '' : 's'}`;
+}
+
+/** What a match was, blue until the daily job makes it official. */
+const matchKind = (m: ArenaMatch): HTMLElement => {
+  const waiting = m.winner === undefined;
+  const person = m.players.find((p) => !p.bot);
+  const tip = waiting
+    ? `${isForElo(m.kind, m.players) ? 'Counts toward Elo' : 'Becomes official'} ${untilRun(m.date)}`
+    : m.takeoverSec !== undefined && person
+      ? takeoverTip(`@${person.handle}`, person.name, m.takeoverSec)
+      : m.auto
+        ? 'Paired by the server'
+        : null;
+  return h('span', { class: `vs match-kind${waiting ? ' waiting' : ''}`, ...(tip ? { 'data-tip': tip } : {}) }, KIND[m.auto ? 'auto' : m.kind]);
+};
+
+const matchMeta = (m: ArenaMatch): HTMLElement =>
   h(
     'span',
     { class: 'match-meta' },
-    h('span', {}, icon('map', 13), MAPS.find((x) => x.id === m.map)?.name ?? m.map),
-    h('span', {}, icon('clock', 13), fmtDur(m.durationSec)),
+    h('span', {}, icon('map', 11), MAPS.find((x) => x.id === m.map)?.name ?? m.map),
+    m.durationSec === undefined ? null : h('span', {}, icon('clock', 11), fmtDur(m.durationSec)),
     h('span', {}, fmtDate(m.date)),
   );
+
+/** Every side of a match around what, where and when it was. */
+export function matchRow(m: ArenaMatch): Node[] {
+  const { players, winner = -1 } = m;
+  // the ledger knows one winner, who may have had allies in a bigger match
+  const sides: Node[] = players.map((p, i) => matchSide(p, winner === i ? 'won' : winner >= 0 && players.length === 2 ? 'lost' : ''));
+  return sides.toSpliced(Math.ceil(sides.length / 2), 0, h('span', { class: 'match-mid' }, matchKind(m), matchMeta(m)));
+}
 
 /** Downloads a replay file. */
 export function replayButton(name: string, load: () => ReplayFile | Promise<ReplayFile>, compact = false): HTMLButtonElement {

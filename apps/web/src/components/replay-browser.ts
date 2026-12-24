@@ -1,28 +1,24 @@
 // Matches on the left; the picked one plays itself on the right. Replays and the Bot Arena history.
 
-import type { ReplayFile } from '@slopwar/engine/replay.ts';
+import { authorOf, type ReplayFile } from '@slopwar/engine/replay.ts';
+import type { ArenaMatch } from '../net/arena-api.ts';
 import type { App } from '../app/app.ts';
 import { h } from '../app/ui.ts';
-import type { ArenaMatch } from '../net/arena-api.ts';
-import { emptyField, matchField } from './battlefield.ts';
+import { battlefield, emptyField, matchIsland } from './battlefield.ts';
 import { filterBar, newFilter, passes, type Filter } from './filter-bar.ts';
 import { icon } from './icon.ts';
 import { detailPanel, listDetail, pickRows } from './list-detail.ts';
 import { loader } from './loader.ts';
-import { matchKind, matchMeta, matchSide, replayButton } from './match.ts';
+import { matchRow, replayButton } from './match.ts';
 import { replayPreview } from './replay-preview.ts';
-import { versus } from './versus.ts';
 
 const replays = new Map<string, Promise<ReplayFile>>();
 
 export function matchReplay(app: App, m: ArenaMatch): Promise<ReplayFile> {
   let p = replays.get(m.id);
-  if (!p) replays.set(m.id, (p = app.arena.fetchReplay(m.replayUrl)));
+  if (!p) replays.set(m.id, (p = app.arena.fetchReplay(m.replayUrl ?? m.id)));
   return p;
 }
-
-/** Every side of a match, `vs` between them, the winner crowned. */
-const sides = (m: ArenaMatch, px?: number): Node[] => m.players.flatMap((p, i) => [...(i ? [versus()] : []), matchSide(p, m.winner === i, px)]);
 
 export interface ReplayBrowser {
   el: HTMLElement;
@@ -71,16 +67,15 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
     if (current === m) return;
     current = m;
     preview?.dispose();
+    const field = battlefield(() => ({ map: m.map, forces: m.players.map((p, i) => ({ race: p.race, color: i < 2 ? 1 - i : i, team: i })) }));
     // A replay that will not load (its bot or race is gone) leaves the list.
-    preview = replayPreview(matchField(m), () => matchReplay(app, m), () => {
+    preview = replayPreview(matchIsland(field), () => matchReplay(app, m), () => {
       matches = matches.filter((x) => x !== m);
       current = null;
       render();
     });
     detail.replaceChildren(
       preview.el,
-      h('div', { class: 'match-pair' }, ...sides(m, 30)),
-      h('div', { class: 'muted small' }, matchMeta(m)),
       h(
         'div',
         { class: 'split-actions' },
@@ -92,7 +87,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
   };
 
   const render = () => {
-    const shown = matches.filter((m) => passes(filter, m.players.map((p) => p.race), m.players.map((p) => `${p.name} @${p.handle}`).join(' ')));
+    const shown = matches.filter((m) => passes(filter, m.players.map((p) => p.race), m.players.map((p) => `${p.name} ${authorOf(p)}`).join(' ')));
     const group = opts.group;
     const lead = (m: ArenaMatch): Node[] => {
       if (!group) return [];
@@ -100,7 +95,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
       const prev = shown[shown.indexOf(m) - 1];
       return [h('span', { class: 'split-group' }, prev && group(prev) === g ? '' : g)];
     };
-    const rows = pickRows(shown, (m) => [...lead(m), matchKind(m.kind), ...sides(m)], show, (m) => void watch(m));
+    const rows = pickRows(shown, (m) => [...lead(m), ...matchRow(m)], show, (m) => void watch(m));
     list.replaceChildren(...rows);
     if (!shown.length) {
       preview?.dispose();

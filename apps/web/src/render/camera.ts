@@ -59,6 +59,12 @@ export class Camera {
     this.clamp();
   }
 
+  /** Zooms on the pointer. */
+  wheel(e: WheelEvent): void {
+    e.preventDefault();
+    this.setZoom(this.zoom * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.offsetX, e.offsetY);
+  }
+
   pan(dsx: number, dsy: number): void {
     this.x += dsx / this.zoom;
     this.y += dsy / this.zoom;
@@ -76,5 +82,32 @@ export class Camera {
     const maxY = this.worldH + margin + this.insetBottom / this.zoom - this.viewH;
     this.x = maxX < minX ? (minX + maxX) / 2 : Math.max(minX, Math.min(maxX, this.x));
     this.y = maxY < minY ? (minY + maxY) / 2 : Math.max(minY, Math.min(maxY, this.y));
+  }
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** Two fingers on a view: their spread zooms it, their middle pans it. */
+export class Pinch {
+  private cam: Camera;
+  private zoom: number;
+  private spread: number;
+  private mid: Point;
+
+  constructor(cam: Camera, a: Point, b: Point) {
+    this.cam = cam;
+    this.zoom = cam.zoom;
+    this.spread = Math.hypot(a.x - b.x, a.y - b.y);
+    this.mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+
+  move(a: Point, b: Point): void {
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    this.cam.pan(this.mid.x - mid.x, this.mid.y - mid.y);
+    if (this.spread > 10) this.cam.setZoom(this.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / this.spread), mid.x, mid.y);
+    this.mid = mid;
   }
 }

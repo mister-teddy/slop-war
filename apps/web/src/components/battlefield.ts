@@ -1,8 +1,7 @@
-// The armies of a match on a floating piece of its map: in the lobby, over a replay before it plays
-// and on the result.
+// The armies of a match on a floating piece of its map: in the lobby, while it loads and on the result.
 
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
-import { baseRaceIds } from '@slopwar/engine/data/index.ts';
+import { RACES, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import { h } from '../app/ui.ts';
@@ -11,9 +10,9 @@ import { bit } from '../render/matter.ts';
 import { mulberry, shade } from '../render/noise.ts';
 import { plant, type Prop } from '../render/scenery.ts';
 import { TILESETS } from '../render/tilesets.ts';
-import type { ArenaMatch } from '../net/arena-api.ts';
 import { fighters, pop, stand, type Pose } from './cast.ts';
-import { picture } from './picture.ts';
+import { INK, picture } from './picture.ts';
+import { loader } from './loader.ts';
 import { crown, put } from './places.ts';
 
 export interface Force {
@@ -24,7 +23,6 @@ export interface Force {
   won?: boolean;
 }
 
-const INK = '#0b0918';
 const TAU = Math.PI * 2;
 /** Where the land lies in the picture, as shares of its width and height. */
 export const LAND = { x: 0.5, y: 0.56, rx: 0.47, ry: 0.21 };
@@ -182,12 +180,15 @@ export function motes(c: CanvasRenderingContext2D, map: string, w: number, h: nu
 /** Where a squad stands, towards the enemy and down the field, in its own size: the big one behind. */
 const RANKS = [[1.7, 0.95], [1.9, -0.8], [0.1, 0.4], [-1.9, -0.2], [0.2, -1.5]] as const;
 
-export function battlefield(match: () => { map: string; forces: readonly Force[] }): HTMLCanvasElement {
+/** Blank while `match` is not known yet. */
+export function battlefield(match: () => { map: string; forces: readonly Force[] } | null): HTMLCanvasElement {
   const land = floating();
   /** When each squad came to stand here, so a new pick springs up. */
   const came = new Map<string, number>();
   return picture('battlefield', (c, w, h, t) => {
-    const { map: id, forces } = match();
+    const m = match();
+    if (!m) return;
+    const { map: id, forces } = m;
     const map = MAPS.some((m) => m.id === id) ? id : MAPS[0]!.id;
     land(c, map, w, h);
 
@@ -200,7 +201,7 @@ export function battlefield(match: () => { map: string; forces: readonly Force[]
       side.forEach((f, j) => {
         const n = side.length;
         const round = Math.floor(t / 2.4 + j * 0.4);
-        const race = f.race === 'random' ? ids[(round * 5 + f.color) % ids.length]! : f.race;
+        const race = RACES[f.race] ? f.race : ids[(round * 5 + f.color) % ids.length]!;
         const spot = `${way}${j}`;
         const who = `${spot}${race}${f.color}`;
         if (!came.has(who)) {
@@ -235,9 +236,8 @@ export function battlefield(match: () => { map: string; forces: readonly Force[]
   });
 }
 
-/** The armies of a recorded match, before it plays or, once `over`, as it ended. */
-export const matchField = (m: ArenaMatch, over = false): HTMLCanvasElement =>
-  battlefield(() => ({ map: m.map, forces: m.players.map((p, i) => ({ race: p.race, color: i < 2 ? 1 - i : i, team: i, ...(over ? { won: m.winner === i } : {}) })) }));
+/** Fills what it is put in while a match loads: its field over the ring. A bot waits at its desk instead. */
+export const matchIsland = (field: HTMLElement): HTMLElement => h('div', { class: 'match-island' }, field, loader());
 
 /** Nothing to list: an empty field, with what to do about it. */
 export const emptyField = (...kids: (Node | string)[]): HTMLElement => h('div', { class: 'empty-box' }, battlefield(() => ({ map: 'skyreef-drift', forces: [] })), ...kids);

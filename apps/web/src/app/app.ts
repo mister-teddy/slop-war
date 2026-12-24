@@ -1,13 +1,13 @@
-import { RACES, RACE_IDS, DEFS, unitDefsFor } from '@slopwar/engine/data/index.ts';
+import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { DRAFT_OWNER, botInfo, botName, defaultBotRef, houseBotRef, playableBots, startGame } from '../net/content.ts';
+import { DRAFT_OWNER, botInfo, botName, defaultBotRef, accountBotRef, playableBots, startGame } from '../net/content.ts';
 import { HOUSE_OWNER, parseRef } from '@slopwar/api';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
-import { BUILD, openOnRecordingBuild, type ReplayOpenOptions } from '../net/builds.ts';
+import { IS_COPY, openOnRecordingBuild, type ReplayOpenOptions } from '../net/builds.ts';
 import { AudioEngine } from '../audio/audio.ts';
 import { SpriteCache } from '../render/sprites.ts';
 import { GameScreen, type GameResult } from './gamescreen.ts';
@@ -17,23 +17,23 @@ import { icon } from '../components/icon.ts';
 import type { IconId } from '../ui/icons.ts';
 import { loader } from '../components/loader.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
-import { battlefield } from '../components/battlefield.ts';
+import { battlefield, matchIsland } from '../components/battlefield.ts';
 import { openModal } from '../components/modal.ts';
 import { lobby, slotRow, speedPicker, swatch, teamSelect } from '../components/match-lobby.ts';
 import { mapPicker } from '../components/map-picker.ts';
 import { select } from '../components/select.ts';
 import { dropdown, pickFace } from '../components/dropdown.ts';
-import { botOption } from '../components/bot-avatar.ts';
+import { botAvatar, botOption } from '../components/bot-avatar.ts';
 import { card, cardScreen, holdScroll, screenShell } from '../components/shell.ts';
 import { Space } from '../components/space.ts';
 import { racePicker, type RacePick } from '../components/race-picker.ts';
-import { ReplaySession, makeReplay, type ReplayFile } from '../net/replay.ts';
+import { ReplaySession, recordingOf, type ReplayFile } from '../net/replay.ts';
 import { createStartScreen } from './startscreen.ts';
 import { createManualScreen } from './manual.ts';
 import { createEditorScreen, type EditorStart } from './editor.ts';
 import { editorAddress, pageOf, placeOf, type Address } from './address.ts';
 import { createArenaScreen, createReplayArchiveScreen, type ArenaTab } from './arena.ts';
-import { fmtDur, replayButton } from '../components/match.ts';
+import { fmtDur, replayButton, timelineBadge } from '../components/match.ts';
 import { emblemCanvas } from '../components/emblem.ts';
 import { openAuthModal } from './auth.ts';
 import { createCreditsScreen } from './credits.ts';
@@ -44,7 +44,6 @@ const SKIRMISH_KEY = 'slop-war:skirmish';
 export const VERSION = '0.1.0';
 
 interface SlotCfg {
-  name: string;
   race: RacePick;
   color: number;
   team: number;
@@ -97,8 +96,8 @@ export class App {
     this.audio = new AudioEngine(this.settings);
     this.arena = new ArenaClient(() => resolveApiUrl(this.settings.apiUrl));
     this.skirmish.slots = [
-      { name: this.arena.session?.handle ?? this.settings.name, race: RACE_IDS[0] ?? 'random', color: 1, team: 0, bot: null },
-      { name: 'Computer', race: 'random', color: 0, team: 1, bot: defaultBotRef() },
+      { race: RACE_IDS[0] ?? 'random', color: 1, team: 0, bot: null },
+      { race: 'random', color: 0, team: 1, bot: defaultBotRef() },
     ];
     try {
       const saved = JSON.parse(localStorage.getItem(SKIRMISH_KEY) ?? 'null');
@@ -108,9 +107,8 @@ export class App {
         this.skirmish.slots = saved.slots;
         for (const [i, sl] of this.skirmish.slots.entries()) {
           if (sl.race !== 'random' && !RACES[sl.race]) sl.race = 'random';
-          sl.bot = i === 0 ? null : parseRef(sl.bot ?? '') && parseRef(sl.bot ?? '')!.owner !== HOUSE_OWNER ? sl.bot : houseBotRef(botInfo(sl.bot)?.id ?? '') ?? defaultBotRef();
+          sl.bot = i === 0 ? null : parseRef(sl.bot ?? '') && parseRef(sl.bot ?? '')!.owner !== HOUSE_OWNER ? sl.bot : accountBotRef(botInfo(sl.bot)?.id ?? '') ?? defaultBotRef();
         }
-        this.skirmish.slots[0].name = this.arena.session?.handle ?? this.settings.name;
       }
     } catch {
       // ignore unreadable saved config
@@ -144,15 +142,15 @@ export class App {
   }
 
   private closeTop(): void {
-    const top = this.layers.pop();
+    const top = this.layers.at(-1);
     if (top) top();
     else if (this.game) this.ingameMenu(this.game);
   }
 
-  /** A page's own Back button: the page before it, or the star map when it was opened directly. */
+  /** A page's own Back button: what is open over it closes first, then the page before it, or the star map when it was opened directly. */
   leave(): void {
-    this.layers = [];
-    if (this.entry.state.inApp) history.back();
+    if (this.layers.length) this.closeTop();
+    else if (this.entry.state.inApp) history.back();
     else this.mainMenu();
   }
 
@@ -167,7 +165,7 @@ export class App {
     this.entry = { state: history.state as Entry, url };
   }
 
-  /** Register something Browser Back or Escape should close first (popped before it runs); returns the unregister function. */
+  /** Register something Back or Escape should close first; `close` calls the unregister function this returns. */
   pushLayer(close: () => void): () => void {
     this.layers.push(close);
     return () => {
@@ -180,19 +178,14 @@ export class App {
    * `close(true)` hands over to another view (skips canClose and onClose).
    */
   modal(el: HTMLElement, opts: ModalOptions = {}): (handover?: boolean) => void {
-    const stays = (): boolean => opts.canClose?.() === false;
     const close = (handover = false): void => {
-      if (!handover && stays()) return;
+      if (!handover && opts.canClose?.() === false) return;
       off();
       exit(el);
       if (!handover) opts.onClose?.();
     };
-    // Back pops this layer before running it; a modal that refuses to close stays on top.
-    const layer = (): void => {
-      if (stays()) this.layers.push(layer);
-      else close();
-    };
-    const off = this.pushLayer(layer);
+    const off = this.pushLayer(close);
+    el.classList.add('overlay');
     this.root.appendChild(el);
     enter(el);
     return close;
@@ -229,8 +222,9 @@ export class App {
 
   // ------------------------------------------------------------------ multiplayer arena & replay archive
 
-  multiplayerMenu(tab: ArenaTab = 'bots'): void {
-    const view = createArenaScreen(this, tab);
+  /** `challenge`: the `owner/id` of a bot to fight, from a digest email. */
+  multiplayerMenu(tab: ArenaTab = 'bots', challenge?: string | null): void {
+    const view = createArenaScreen(this, tab, challenge);
     this.show(view.el, `?arena=${tab}`, view.dispose);
   }
 
@@ -276,7 +270,7 @@ export class App {
     const addPlayer = () => {
       const used = new Set(sk.slots.map((s) => s.color));
       const color = [0, 2, 3, 4, 5, 6, 7, 1].find((c) => !used.has(c)) ?? 0;
-      sk.slots.push({ name: 'Computer', race: 'random', color, team: sk.slots.length, bot: defaultBotRef() });
+      sk.slots.push({ race: 'random', color, team: sk.slots.length, bot: defaultBotRef() });
       rerender();
     };
 
@@ -334,7 +328,7 @@ export class App {
     if (new Set(players.map((p) => p.team)).size < 2 && players.length > 1) players.forEach((p, i) => (p.team = i));
     let game: Game;
     try {
-      game = await this.opening(startGame({ map: loadMap(sk.map), players, seed }));
+      game = await this.opening(this.field, startGame({ map: loadMap(sk.map), players, seed }));
     } catch (e) {
       this.mainMenu({ text: (e as Error).message, kind: 'err' });
       return;
@@ -370,13 +364,16 @@ export class App {
     gs.start();
   }
 
-  /** Shows the loading ring over the page until a game is ready. */
-  private async opening<T>(ready: Promise<T>): Promise<T> {
-    this.root.classList.add('opening');
+  /** The match's field floats alone in space until its game is ready. */
+  private async opening<T>(field: HTMLElement, ready: Promise<T>): Promise<T> {
+    const island = matchIsland(field);
+    this.root.append(island);
+    this.space.clear(true);
     try {
       return await ready;
     } finally {
-      this.root.classList.remove('opening');
+      this.space.clear(false);
+      exit(island);
     }
   }
 
@@ -386,10 +383,12 @@ export class App {
     sourceRef?: string,
     opts?: ReplayOpenOptions & { returnHere?: boolean },
   ): Promise<void> {
-    const rs = await this.opening((async () => {
-      const replay = await source;
-      return (await openOnRecordingBuild(replay, sourceRef, opts)) ? null : ReplaySession.open(replay, sourceRef);
-    })());
+    let match: ReplayFile | null = null;
+    const open = async () => {
+      match = await source;
+      return (await openOnRecordingBuild(match, sourceRef, opts)) ? null : ReplaySession.open(match, sourceRef);
+    };
+    const rs = await this.opening(battlefield(() => match && { map: match.map, forces: match.players }), open());
     if (!rs) return;
     this.launch(rs, { park: !!opts?.returnHere });
     rs.paused = !!opts?.promptTakeover;
@@ -430,8 +429,6 @@ export class App {
     const g = rs.game;
     const meHandle = this.arena.session?.handle.toLowerCase();
     const seats = g.seats.map((p) => {
-      const race = RACES[p.race];
-      const poster = unitDefsFor(p.race).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[race.worker]!;
       const isMe =
         !!meHandle &&
         (p.name.toLowerCase() === meHandle || parseRef(p.bot ?? '')?.owner === meHandle);
@@ -446,7 +443,7 @@ export class App {
             this.executeTakeControl(gs, rs, p.index).catch((e: Error) => gs.hud.message(e.message, 'error'));
           },
         },
-        this.iconCanvas(poster, p.color, 64),
+        botAvatar(this, { race: p.race }, 64, p.color),
         h(
           'div',
           {},
@@ -490,7 +487,7 @@ export class App {
           { class: 'modal-body' },
           item('Resume', 'play', () => {}, 'primary', false),
           isReplay ? item('Take control', 'attack', () => this.requestTakeControl(gs)) : null,
-          s.localPlayer >= 0 && !s.online ? replayButton(`slop-war-${s.game.tick}.json`, () => makeReplay(s.game, s.game.setups, s.log, BUILD)) : null,
+          s.localPlayer >= 0 && !s.online ? replayButton(`slop-war-${s.game.tick}.json`, () => recordingOf(s)) : null,
           document.fullscreenEnabled ? item('Fullscreen', 'fullscreen', toggleFullscreen, '', false) : null,
           item('Settings', 'settings', () => this.settingsScreen(again)),
           item('Wiki', 'book', () => this.wikiOverlay(undefined, again)),
@@ -513,15 +510,16 @@ export class App {
 
   // ------------------------------------------------------------------ end screen
 
-  /** Sends a finished Skirmish to History, where it shows once the daily job has re-run it. Drafts can't be re-run. */
-  private recordSkirmish(s: LocalSession): HTMLElement | null {
+  /** Sends a match the player finished to History, where it waits for the daily job to re-run it. Drafts can't be re-run, nor can the simulation of an older build. */
+  private recordMatch(s: LocalSession): HTMLElement | null {
     const handle = this.arena.session?.handle;
     const g = s.game;
     const published = (ref: string | null | undefined) => !!ref && parseRef(ref)?.owner !== DRAFT_OWNER;
-    if (!handle || !g.setups.every((p) => published(p.raceRef) && (!p.bot || published(p.bot)))) return null;
+    if (!handle || IS_COPY || !g.setups.every((p) => published(p.raceRef) && (!p.bot || published(p.bot)))) return null;
     const el = h('span', {}, loader());
-    this.arena.submitMatch({ kind: 'skirmish', by: handle, map: g.map.id, players: g.setups, seed: g.seed, log: s.log, ticks: g.tick }).then(
-      () => el.replaceChildren(h('span', { 'data-tip': 'In History after the next daily run' }, icon('upload', 18))),
+    const played = { by: handle, map: g.map.id, players: g.setups, seed: g.seed, log: s.log, ticks: g.tick };
+    this.arena.submitMatch(s.timeline ? { kind: 'timeline', ...played, takeovers: s.timeline.takeovers } : { kind: 'skirmish', ...played }).then(
+      () => el.replaceChildren(h('span', { 'data-tip': 'In History' }, icon('upload', 18))),
       (e: Error) => el.replaceChildren(h('span', { 'data-tip': e.message }, icon('warn', 18))),
     );
     return el;
@@ -530,7 +528,6 @@ export class App {
   endScreen(r: GameResult): void {
     const { session } = r;
     const g = session.game;
-    const alt = session.alternateTimeline;
     const replay = session instanceof ReplaySession ? session : null;
     const spectator = session.localPlayer < 0;
     const shown = performance.now();
@@ -579,13 +576,13 @@ export class App {
                 this.launchReplay(replay.replay, replay.sourceRef, { seekTick: replay.turningPointTick, promptTakeover: true }).catch((e: Error) => this.game?.hud.message(e.message, 'error'));
               } }, icon('attack', 14), 'Take control')
             : null,
-          replayButton(`slop-war-${g.map.id}-${g.tick}.json`, () => replay?.replay ?? makeReplay(g, g.setups, session.log, BUILD, alt ? { meta: { forkedFrom: alt.fromMatch, forkedAtTick: alt.startedAtTick } } : undefined)),
+          replayButton(`slop-war-${g.map.id}-${g.tick}.json`, () => replay?.replay ?? recordingOf(session)),
           h('button', { type: 'button', class: 'mbtn', onclick: () => quit(() => this.multiplayerMenu('history')) }, icon('star', 14), 'Bot Arena'),
           h('button', { type: 'button', class: 'mbtn primary', onclick: () => quit() }, this.parked ? 'Back' : 'Star map'),
         ),
       ],
       {
-        head: [alt ? h('span', { class: 'mchip accent' }, icon('tree', 13), alt.seatName) : null, session instanceof LocalSession && !alt ? this.recordSkirmish(session) : null],
+        head: [timelineBadge(session, 'mchip accent'), session instanceof LocalSession ? this.recordMatch(session) : null],
         // the click that ended the match must not also close its result
         canClose: () => performance.now() - shown > 900,
       },
@@ -616,13 +613,10 @@ export class App {
     const toggle = (label: string, key: 'voice' | 'edgeScroll' | 'allBars' | 'lowFx' | 'shake' | 'tips') =>
       h('label', { class: 'toggle' }, label, h('input', { type: 'checkbox', checked: s[key], onchange: (e: Event) => { s[key] = (e.target as HTMLInputElement).checked; save(); } }));
 
-    let done = () => this.leave();
-
     const room = h('button', { type: 'button', class: 'mbtn compact', disabled: !s.server, onclick: () => { this.audio.ui('click'); openLiveLobby(this); } }, icon('chat', 14), 'Open Live Room');
     const el = cardScreen(
       this,
       'Settings',
-      () => done(),
       card('Audio', range('Master volume', 'master', 0, 1, 0.05), range('Effects', 'sfx', 0, 1, 0.05), range('Music', 'music', 0, 1, 0.05), toggle('Spoken announcements', 'voice')),
       card('Controls', range('Scroll speed', 'scrollSpeed', 0.4, 2.5, 0.1), toggle('Edge scrolling (mouse)', 'edgeScroll'), toggle('Show tips at the start of a game', 'tips')),
       card('Graphics',
@@ -637,13 +631,12 @@ export class App {
         ], String(s.maxDpr), (v) => { s.maxDpr = Number(v); save(); }, null)),
       ),
       card('Multiplayer',
-        h('label', { class: 'field' }, 'Name', h('input', { type: 'text', value: s.name, maxLength: 20, oninput: (e: Event) => { s.name = (e.target as HTMLInputElement).value.slice(0, 20); if (this.skirmish.slots[0]) this.skirmish.slots[0].name = s.name; save(); } })),
+        h('label', { class: 'field' }, 'Name', h('input', { type: 'text', value: s.name, maxLength: 20, oninput: (e: Event) => { s.name = (e.target as HTMLInputElement).value.slice(0, 20); save(); } })),
         h('label', { class: 'field' }, 'Live Room server', h('input', { type: 'url', value: s.server, placeholder: defaultServerUrl(), spellcheck: false, oninput: (e: Event) => { const v = (e.target as HTMLInputElement).value.trim(); s.server = v === defaultServerUrl() ? '' : v; room.disabled = !s.server; save(); } })),
         overlayClosed ? null : room,
       ),
     );
-    el.classList.toggle('overlay', !!overlayClosed);
-    if (overlayClosed) done = this.modal(el, { onClose: overlayClosed });
+    if (overlayClosed) this.modal(el, { onClose: overlayClosed });
     else this.show(el, '?settings');
   }
 
@@ -651,14 +644,14 @@ export class App {
 
   /** The Wiki at a tab or a race. */
   manualScreen(at = ''): void {
-    const view = createManualScreen(this, { at, onClose: () => this.leave() });
+    const view = createManualScreen(this, { at });
     this.show(view.el, `?manual=${at}`, view.dispose);
   }
 
   /** The Wiki over the current screen. */
   wikiOverlay(race?: RaceId, onClose?: () => void): void {
-    const view = createManualScreen(this, { overlay: true, at: race, onClose: () => close() });
-    const close = this.modal(view.el, {
+    const view = createManualScreen(this, { overlay: true, at: race });
+    this.modal(view.el, {
       onClose: () => {
         view.dispose();
         onClose?.();

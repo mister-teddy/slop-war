@@ -11,6 +11,7 @@ import { Minimap } from '../render/minimap.ts';
 import { Controller, type Feedback } from '../ui/controller.ts';
 import { Hud } from '../ui/hud.ts';
 import { Input } from '../ui/input.ts';
+import { timelineBadge } from '../components/match.ts';
 import type { AudioEngine } from '../audio/audio.ts';
 import { saveSettings, type Settings } from './settings.ts';
 import { supplyError } from '@slopwar/engine/systems/structures.ts';
@@ -49,7 +50,20 @@ export class GameScreen {
   private fpsAcc = 0;
   private fpsN = 0;
   fps = 60;
-  private onResize = () => this.resize();
+  /** Turning the phone keeps looking at the same spot. */
+  private onResize = () => {
+    const { cam } = this.renderer;
+    const { centerX, centerY } = cam;
+    this.resize();
+    cam.centerOn(centerX, centerY);
+  };
+  /** A laptop with a touch screen has both, so the last pointer picks the layout. */
+  private onPointer = (e: PointerEvent) => {
+    const touch = e.pointerType === 'touch';
+    if (touch === this.hud.touch) return;
+    this.hud.setTouch(touch);
+    this.resize();
+  };
   private bgTimer = 0;
   private lastFrame = 0;
   private lastBg = 0;
@@ -108,17 +122,9 @@ export class GameScreen {
     };
     this.ctl = new Controller(g, this.session, this.renderer, fb);
     this.ctl.view.showAllBars = opts.settings.allBars;
-    let boxMode = false;
-    const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     const replaySession = this.session instanceof ReplaySession ? this.session : null;
     this.hud = new Hud(this.root, g, this.ctl, this.renderer.sprites, {
       onMenu: () => opts.onMenu(this),
-      boxMode: () => boxMode,
-      setBoxMode: (on) => {
-        boxMode = on;
-        this.input.boxMode = on;
-      },
-      touch: () => touch,
       chat: 'chat' in this.session ? (text: string) => (this.session as unknown as { chat(t: string): void }).chat(text) : undefined,
       setSpeed: this.session.online ? undefined : (sp: number) => (this.session.speed = sp),
       togglePause: this.session.online ? undefined : () => (this.session.paused = !this.session.paused),
@@ -133,7 +139,7 @@ export class GameScreen {
               onTakeControl: () => opts.onTakeControl!(this),
             }
           : undefined,
-      alternateTimeline: this.session.alternateTimeline,
+      badge: timelineBadge(this.session, 'hud-alt-badge panel'),
     });
     this.minimap = new Minimap(this.hud.minimapCanvas);
     this.minimap.setGame(g, seat);
@@ -146,6 +152,7 @@ export class GameScreen {
     };
     this.input.scrollSpeed = opts.settings.scrollSpeed;
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('pointerdown', this.onPointer, true);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.resize(true);
     const chatSink = this.session as { onChat?: ((from: string, text: string, sys: boolean) => void) | null };
@@ -187,14 +194,14 @@ export class GameScreen {
   }
 
   private showTips(): void {
-    const touch = this.input.touchMode;
+    const { touch } = this.hud;
     const race = RACES[this.session.game.players[this.session.localPlayer]?.race ?? ''];
     const raceTip = race ? `${race.name}: ${mechanicsText(race.mechanics)} Build ${DEFS[race.supplyUnit]?.name ?? 'supply'}s for supply.` : '';
     const tips = touch
       ? [
-          'Tap a unit to select it. Tap the ground to move, an enemy to attack, minerals to mine.',
-          'Drag with one finger to pan, pinch to zoom. Long-press and drag to box-select.',
-          'Select your main building and train workers, and keep them mining!',
+          'The map picks: tap a unit or draw a box. The joypad moves them.',
+          'Tap an enemy to attack, minerals to mine. Two fingers look around.',
+          'Pull a skill off its button to aim. Drag a squad onto the map to send it.',
           raceTip,
         ]
       : [
@@ -232,6 +239,7 @@ export class GameScreen {
     window.clearInterval(this.bgTimer);
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('pointerdown', this.onPointer, true);
     this.root.remove();
   }
 
@@ -245,7 +253,7 @@ export class GameScreen {
     if (w < 2 || h < 2) return;
     const firstReal = cam.w < 2 || first;
     this.renderer.resize(w, h);
-    const touch = this.input?.touchMode ?? matchMedia('(pointer: coarse)').matches;
+    const { touch } = this.hud;
     // phones: ~22 tiles across in landscape, ~11 in portrait; desktop: ~30 tiles
     const base = touch ? Math.min(Math.max(w, h) / (TILE * 22), Math.min(w, h) / (TILE * 11)) : Math.max(w, h) / (TILE * 30);
     cam.minZoom = base * 0.5;
@@ -254,8 +262,13 @@ export class GameScreen {
     else cam.setZoom(cam.zoom);
     const mmSize = Math.min(w, h) < 520 || w < 760 ? 96 : 168;
     this.minimap.resize(mmSize);
-    const bottom = this.root.querySelector('.hud-bottom') as HTMLElement | null;
-    cam.insetBottom = bottom ? Math.min(h * 0.4, bottom.getBoundingClientRect().height) : 0;
+    this.root.style.setProperty('--map', `${mmSize}px`);
+    const box = (part: string): HTMLElement => this.root.querySelector<HTMLElement>(part)!;
+    const pad = box('.joypad');
+    const map = box('.hud-minimap');
+    const thumbs = pad.offsetHeight > 0;
+    cam.insetTop = thumbs ? map.offsetTop + map.offsetHeight : 0;
+    cam.insetBottom = thumbs ? h - pad.offsetTop : Math.min(h * 0.4, box('.hud-bottom').getBoundingClientRect().height);
     cam.clamp();
   }
 

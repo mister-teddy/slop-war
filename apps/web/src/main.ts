@@ -8,7 +8,7 @@ import { consumePendingTakeover, consumeUrlAuthCallbacks } from './net/arena-api
 import { DEFS, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
-import { bootContent, botInfo, botName, defaultBotRef, houseBotRef, startGame } from './net/content.ts';
+import { bootContent, botInfo, botName, defaultBotRef, accountBotRef, startGame } from './net/content.ts';
 import { LocalSession } from './net/session.ts';
 import { Director } from './render/director.ts';
 import { IS_COPY, STASH_REF, readStash } from './net/builds.ts';
@@ -86,7 +86,7 @@ async function route(): Promise<void> {
   if (q.has('join') || q.has('live')) {
     openLiveLobby(app);
   } else if (q.has('arena')) {
-    app.multiplayerMenu(ARENA_TABS.find((t) => t === q.get('arena')));
+    app.multiplayerMenu(ARENA_TABS.find((t) => t === q.get('arena')), q.get('challenge'));
   } else if (q.has('manual')) {
     app.manualScreen(q.get('manual')!);
   } else if (q.has('editor')) {
@@ -102,7 +102,7 @@ async function route(): Promise<void> {
   } else if (q.has('quick')) {
     const race = (q.get('race') ?? RACE_IDS[0]) as RaceId;
     const vs = (q.get('vs') ?? 'random') as RaceId | 'random';
-    const bot = houseBotRef(q.get('bot') ?? '') ?? defaultBotRef();
+    const bot = accountBotRef(q.get('bot') ?? '') ?? defaultBotRef();
     app.skirmish.slots[0].race = race;
     app.skirmish.slots[1].race = (botInfo(bot)?.race as RaceId | undefined) ?? vs;
     app.skirmish.slots[1].bot = bot;

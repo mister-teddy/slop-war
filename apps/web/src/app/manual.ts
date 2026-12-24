@@ -2,7 +2,7 @@
 // sounds, simulated matchups), the Battle Lab and the controls.
 
 import { raceFx } from '@slopwar/engine/data/adapter.ts';
-import { DEFS, RACES, RACE_IDS, baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
+import { DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { computeUnitCounters, type CounterMatrix, type DuelResult } from '@slopwar/engine/duel.ts';
 import { type RaceDef, type UnitDef } from '@slopwar/api';
@@ -11,6 +11,7 @@ import type { App } from './app.ts';
 import { duelViewer, openDuel } from './duelview.ts';
 import { renderTechTree } from './techtree.ts';
 import { h } from './ui.ts';
+import { avatarDef } from '../components/bot-avatar.ts';
 import { card, pageHead } from '../components/shell.ts';
 import { entityStage } from '../components/entity-stage.ts';
 import { defPicture } from '../components/picture.ts';
@@ -35,14 +36,20 @@ const counterCache = new Map<string, CounterMatrix>();
 export function createManualScreen(
   app: App,
   /** `at` is the tab or race it opens on. */
-  opts: { overlay?: boolean; at?: string; onClose: () => void },
+  opts: { overlay?: boolean; at?: string },
 ): { el: HTMLElement; dispose: () => void } {
   let tab: ManualTab = TABS.find(([k]) => k === opts.at)?.[0] ?? 'tech';
   let curRace: RaceId = opts.at && RACES[opts.at] ? opts.at : RACE_IDS[0]!;
   const team = teamPicker();
   let inspected: EntityDef | null = null;
-  /** Browser Back closes the side panel first. */
-  let inspectLayerOff: (() => void) | null = null;
+  let offPanel = () => {};
+  /** Opens the side panel on `d`, or closes it. */
+  const inspect = (d: EntityDef | null) => {
+    offPanel();
+    inspected = d;
+    if (d) offPanel = app.pushLayer(() => inspect(null));
+    render();
+  };
 
   const rawById = new Map<string, RaceDef>(baseRaceIds().map((id) => [id, RACES[id]!.data]));
 
@@ -56,7 +63,7 @@ export function createManualScreen(
 
 
   let disposed = false;
-  const root = h('div', { class: 'screen wide' + (opts.overlay ? ' overlay' : '') });
+  const root = h('div', { class: 'screen wide' });
   const body = h('main', { class: 'page-body' });
 
   const renderInspector = (): HTMLElement | null => {
@@ -144,7 +151,7 @@ export function createManualScreen(
             !isB && !opts.overlay && isOwnRace(app.arena.session?.handle, d.race)
               ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }); } }, icon('edit', 14))
               : null,
-            h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => { inspected = null; render(); } }, icon('cancel', 14)),
+            h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => inspect(null) }, icon('cancel', 14)),
           ),
         ),
         h(
@@ -176,14 +183,10 @@ export function createManualScreen(
     return panel;
   };
 
-
   const renderControlsTab = (): HTMLElement => {
     const bears = RACES[RACE_IDS[0]!]!;
-    const workerDef = DEFS[bears.worker]!;
-    const hallDef = DEFS[bears.townHall]!;
-    const fighterDef = unitDefsFor(bears.id).find((d) => d.trainable && !d.worker && d.weapons) ?? workerDef;
 
-    const steps: [EntityDef, string][] = [[workerDef, 'Harvest'], [hallDef, 'Expand'], [fighterDef, 'Conquer']];
+    const steps: [EntityDef, string][] = [[DEFS[bears.worker]!, 'Harvest'], [DEFS[bears.townHall]!, 'Expand'], [avatarDef({ race: bears.id }), 'Conquer']];
     const loopStrip = h(
       'div',
       { class: 'ctrl-loop' },
@@ -224,11 +227,13 @@ export function createManualScreen(
     ];
 
     const touchPairs: [string, string][] = [
+      ['Joypad', 'Move units, or the camera'],
       ['Tap / Double-Tap', 'Select / All of type'],
-      ['Tap Ground / Enemy', 'Move / Attack / Mine'],
-      ['Drag / Pinch', 'Pan & zoom camera'],
-      ['Long-Press + Drag', 'Box-select squad'],
-      ['Long-Press Group', 'Assign control group'],
+      ['Drag', 'Box-select'],
+      ['Tap Enemy / Minerals', 'Attack / Mine'],
+      ['Two Fingers', 'Pan & zoom camera'],
+      ['Pull Skill', 'Aim it'],
+      ['Drag / Hold Group', 'Send it / Assign it'],
     ];
 
     const pairList = (items: [string, string][]) =>
@@ -272,24 +277,13 @@ export function createManualScreen(
   const renderTechTab = (): HTMLElement => {
     const tree = renderTechTree(
       RACES[curRace]!.data,
-      racePicker(app, curRace, (r) => { curRace = r; inspected = null; render(); }, { random: false, label: 'Race to browse', create: () => app.editorScreen({ newRace: true }) }),
+      racePicker(app, curRace, (r) => { curRace = r; inspect(null); }, { random: false, label: 'Race to browse', create: opts.overlay ? undefined : () => app.editorScreen({ newRace: true }) }),
       (def) => {
         app.audio.ui('click');
-        inspected = inspected?.id === def.id ? null : def;
-        render();
+        inspect(inspected?.id === def.id ? null : def);
       },
       inspected?.id,
     );
-    if (inspected && !inspectLayerOff) {
-      inspectLayerOff = app.pushLayer(() => {
-        inspectLayerOff = null;
-        inspected = null;
-        render();
-      });
-    } else if (!inspected && inspectLayerOff) {
-      inspectLayerOff();
-      inspectLayerOff = null;
-    }
     return h('div', { class: 'man-split' + (inspected ? ' open' : '') }, tree, renderInspector());
   };
 
@@ -297,7 +291,7 @@ export function createManualScreen(
     if (!opts.overlay && root.isConnected) app.locate(`?manual=${tab === 'tech' ? curRace : tab}`);
     const scroll = body.scrollTop;
     body.replaceChildren(tab === 'tech' ? renderTechTab() : tab === 'duel' ? duelViewer(app, ...RIVALS) : renderControlsTab());
-    root.replaceChildren(pageHead(app, 'Wiki', opts.onClose, team, tabs(app, TABS, tab, (t) => { tab = t; render(); })), body);
+    root.replaceChildren(pageHead(app, 'Wiki', team, tabs(app, TABS, tab, (t) => { tab = t; inspect(null); })), body);
     body.scrollTop = scroll;
   };
 
@@ -307,7 +301,7 @@ export function createManualScreen(
     el: root,
     dispose: () => {
       disposed = true;
-      inspectLayerOff?.();
+      offPanel();
     },
   };
 }

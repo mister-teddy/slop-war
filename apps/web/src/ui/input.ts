@@ -2,18 +2,18 @@
 //
 // Desktop: left-click select, drag box, right-click smart command, Shift queue,
 //          Ctrl/double-click select type, wheel zoom, middle-drag/arrow/edge scroll.
-// Touch:   tap own unit = select, tap ground/enemy/resource = command selection,
-//          one-finger drag = pan, long-press + drag (or box mode) = box select,
-//          two fingers = pinch zoom & pan, double-tap = select all of that type.
+// Touch:   the joypad moves, the map selects: tap = select, drag = box, double-tap = all of that type.
+//          Tapping something the selection can act on (an enemy, minerals) orders it there.
+//          Two fingers = pinch zoom & pan. The buttons under the right thumb live in the Hud.
 
-import { canBoard } from '@slopwar/engine/systems/cargo.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Controller } from './controller.ts';
 import type { Hud } from './hud.ts';
+import { Pinch } from '../render/camera.ts';
 import type { Minimap } from '../render/minimap.ts';
 
 /** Pointer capture can throw (e.g. for pointers the browser considers inactive); never let it break input. */
-function capture(el: Element, id: number): void {
+export function capture(el: Element, id: number): void {
   try {
     el.setPointerCapture(id);
   } catch {
@@ -34,8 +34,6 @@ export class Input {
   ctl: Controller;
   hud: Hud;
   minimap: Minimap;
-  touchMode = false;
-  boxMode = false;
   edgeScroll = true;
   scrollSpeed = 1;
   onMenu: (() => void) | null = null;
@@ -48,11 +46,9 @@ export class Input {
   private lastClick = { t: 0, x: 0, y: 0 };
   private touches = new Map<number, TouchPt>();
   private touchState: 'none' | 'tap' | 'pan' | 'box' | 'pinch' | 'place' = 'none';
-  private longTimer = 0;
-  private longFired = false;
-  private pinch = { d: 0, mx: 0, my: 0, zoom: 1 };
+  private pinch: Pinch | null = null;
   private lastTap = { t: 0, x: 0, y: 0 };
-  private mmDown = false;
+  private mmFinger: number | null = null;
   private disposers: (() => void)[] = [];
 
   constructor(canvas: HTMLCanvasElement, ctl: Controller, hud: Hud, minimap: Minimap) {
@@ -60,7 +56,7 @@ export class Input {
     this.ctl = ctl;
     this.hud = hud;
     this.minimap = minimap;
-    this.touchMode = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    hud.onDragSquad = (i, e, drop) => this.dragSquad(i, e, drop);
     const on = <K extends keyof HTMLElementEventMap>(t: HTMLElement | Window, ev: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
       t.addEventListener(ev, fn as EventListener, opts);
       this.disposers.push(() => t.removeEventListener(ev, fn as EventListener, opts));
@@ -69,7 +65,7 @@ export class Input {
     on(window, 'pointermove', (e) => this.move(e));
     on(window, 'pointerup', (e) => this.up(e));
     on(window, 'pointercancel', (e) => this.up(e, true));
-    on(canvas, 'wheel', (e) => this.wheel(e), { passive: false });
+    on(canvas, 'wheel', (e) => this.ctl.r.cam.wheel(e), { passive: false });
     on(canvas, 'contextmenu', (e) => e.preventDefault());
     // edge scrolling: track whether the mouse is inside the window at all
     on(window, 'mouseout', (e) => {
@@ -80,6 +76,14 @@ export class Input {
     on(window, 'blur', () => this.keys.clear());
     const mm = minimap.canvas;
     on(mm, 'pointerdown', (e) => this.mmDownH(e));
+    on(mm, 'pointermove', (e) => {
+      if (e.pointerId === this.mmFinger) this.look(e);
+    });
+    const letGo = (e: PointerEvent): void => {
+      if (e.pointerId === this.mmFinger) this.mmFinger = null;
+    };
+    on(mm, 'pointerup', letGo);
+    on(mm, 'pointercancel', letGo);
     on(mm, 'contextmenu', (e) => e.preventDefault());
   }
 
@@ -103,7 +107,6 @@ export class Input {
 
   private down(e: PointerEvent): void {
     if (e.pointerType === 'touch') {
-      this.touchMode = true;
       this.touchDown(e);
       return;
     }
@@ -145,10 +148,6 @@ export class Input {
       this.touchMove(e);
       return;
     }
-    if (this.mmDown) {
-      this.mmMove(e);
-      return;
-    }
     this.mouse.x = e.clientX;
     this.mouse.y = e.clientY;
     this.mouse.inside = true;
@@ -175,10 +174,6 @@ export class Input {
       this.touchUp(e, cancel);
       return;
     }
-    if (this.mmDown) {
-      this.mmDown = false;
-      return;
-    }
     if (e.button === 1) {
       this.midDrag = null;
       return;
@@ -188,7 +183,7 @@ export class Input {
       if (this.dragging) {
         const a = this.world(this.leftDown.x, this.leftDown.y);
         const b = this.world(e.clientX, e.clientY);
-        ctl.boxSelect(a.x, a.y, b.x, b.y, e.shiftKey);
+        if (!ctl.boxSelect(a.x, a.y, b.x, b.y, e.shiftKey) && !e.shiftKey) ctl.clickSelect((a.x + b.x) / 2, (a.y + b.y) / 2, false, false, 12);
       } else {
         const now = performance.now();
         const dbl = now - this.lastClick.t < 320 && Math.abs(e.clientX - this.lastClick.x) < 8 && Math.abs(e.clientY - this.lastClick.y) < 8;
@@ -202,43 +197,27 @@ export class Input {
     ctl.view.dragBox = null;
   }
 
-  private wheel(e: WheelEvent): void {
-    e.preventDefault();
-    const cam = this.ctl.r.cam;
-    const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
-    cam.setZoom(cam.zoom * f, e.clientX, e.clientY);
-  }
-
   // ------------------------------------------------------------------ touch
 
   private touchDown(e: PointerEvent): void {
     capture(this.canvas, e.pointerId);
     this.touches.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
-    window.clearTimeout(this.longTimer);
     if (this.touches.size === 2) {
       // switch to pinch
       this.ctl.view.dragBox = null;
       this.touchState = 'pinch';
       const [a, b] = [...this.touches.values()];
-      this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, zoom: this.ctl.r.cam.zoom };
+      this.pinch = new Pinch(this.ctl.r.cam, a, b);
       return;
     }
     if (this.touches.size > 2) return;
-    this.longFired = false;
     if (this.ctl.placing) {
       this.touchState = 'place';
       const w = this.world(e.clientX, e.clientY);
       this.ctl.updatePlacement(w.x, w.y);
       return;
     }
-    this.touchState = this.boxMode ? 'box' : 'tap';
-    this.longTimer = window.setTimeout(() => {
-      if (this.touchState === 'tap') {
-        this.longFired = true;
-        this.touchState = 'box';
-        navigator.vibrate?.(15);
-      }
-    }, 380);
+    this.touchState = 'tap';
   }
 
   private touchMove(e: PointerEvent): void {
@@ -252,24 +231,15 @@ export class Input {
     const cam = ctl.r.cam;
     if (this.touchState === 'pinch' && this.touches.size >= 2) {
       const [a, b] = [...this.touches.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2;
-      cam.pan(this.pinch.mx - mx, this.pinch.my - my);
-      if (this.pinch.d > 10) cam.setZoom(this.pinch.zoom * (d / this.pinch.d), mx, my);
-      this.pinch.mx = mx;
-      this.pinch.my = my;
+      this.pinch?.move(a, b);
       return;
     }
-    const moved = Math.hypot(t.x - t.sx, t.y - t.sy);
-    if (this.touchState === 'tap' && moved > 12) {
-      window.clearTimeout(this.longTimer);
-      this.touchState = 'pan';
-    }
+    // whoever only watches has nothing to select
+    if (this.touchState === 'tap' && Math.hypot(t.x - t.sx, t.y - t.sy) > 12) this.touchState = ctl.player < 0 ? 'pan' : 'box';
     if (this.touchState === 'pan') {
       cam.pan(px - t.x, py - t.y);
     } else if (this.touchState === 'box') {
-      if (moved > 8) ctl.view.dragBox = { x0: t.sx, y0: t.sy, x1: t.x, y1: t.y };
+      ctl.view.dragBox = { x0: t.sx, y0: t.sy, x1: t.x, y1: t.y };
     } else if (this.touchState === 'place') {
       const w = this.world(t.x, t.y);
       ctl.updatePlacement(w.x, w.y);
@@ -279,7 +249,6 @@ export class Input {
   private touchUp(e: PointerEvent, cancel: boolean): void {
     const t = this.touches.get(e.pointerId);
     this.touches.delete(e.pointerId);
-    window.clearTimeout(this.longTimer);
     if (!t) return;
     const ctl = this.ctl;
     if (this.touchState === 'pinch') {
@@ -300,15 +269,9 @@ export class Input {
       return;
     }
     if (this.touchState === 'box') {
-      if (ctl.view.dragBox) {
-        const a = this.world(t.sx, t.sy);
-        const b = this.world(t.x, t.y);
-        ctl.boxSelect(a.x, a.y, b.x, b.y, false);
-      } else if (this.longFired) {
-        // long-press without dragging: select all of that type on screen
-        const ent = this.pick(t.x, t.y, true);
-        if (ent && ent.owner === ctl.player) ctl.select(ctl.onScreenOfType(ent.def.id));
-      }
+      const a = this.world(t.sx, t.sy);
+      const b = this.world(t.x, t.y);
+      ctl.boxSelect(a.x, a.y, b.x, b.y, false);
       ctl.view.dragBox = null;
       this.touchState = 'none';
       return;
@@ -328,27 +291,11 @@ export class Input {
     const now = performance.now();
     const dbl = now - this.lastTap.t < 350 && Math.hypot(sx - this.lastTap.x, sy - this.lastTap.y) < 30;
     this.lastTap = { t: now, x: sx, y: sy };
-    const own = ctl.ownSelected();
-    // only units take tap-commands; buildings set their rally with the Rally button, so
-    // tapping around with a building selected never moves the rally point by accident
-    const hasCommandable = own.some((e) => e.isUnit && e.def.kind === 'unit');
-    if (ent && ent.owner === ctl.player) {
-      if (dbl && ctl.sel.has(ent.id)) ctl.select(ctl.onScreenOfType(ent.def.id));
-      else if (own.length && own.some((e) => e.def.worker) && ((ent.def.refinery && ent.built) || (ent.isBuilding && !ent.built) || (ent.def.depot && own.some((x) => x.carry > 0)))) {
-        // workers: tap own refinery / unfinished building / depot = work on it
-        ctl.smart(w.x, w.y, ent, false);
-      } else if (!ctl.sel.has(ent.id) && own.some((e) => canBoard(ctl.g, e, ent))) {
-        // tap a transport or bunker with passengers selected: climb in
-        ctl.smart(w.x, w.y, ent, false);
-      } else ctl.select([ent]);
-      return;
-    }
-    if (hasCommandable) {
-      ctl.smart(w.x, w.y, ent, false);
-      return;
-    }
-    if (ent) ctl.select([ent]);
-    else {
+    if (dbl && ent?.owner === ctl.player && ctl.sel.has(ent.id)) ctl.select(ctl.onScreenOfType(ent.def.id));
+    else if (ctl.canAct(w.x, w.y, ent)) ctl.smart(w.x, w.y, ent, false);
+    else if (ent) ctl.select([ent]);
+    else if (!ctl.steering) {
+      // a stray right thumb must not take the army off the joypad
       ctl.sel.clear();
       ctl.bump();
     }
@@ -359,8 +306,7 @@ export class Input {
   private mmDownH(e: PointerEvent): void {
     e.preventDefault();
     const ctl = this.ctl;
-    const r = this.minimap.canvas.getBoundingClientRect();
-    const w = this.minimap.toWorld(e.clientX - r.left, e.clientY - r.top);
+    const w = this.far(e);
     if (e.button === 2) {
       ctl.smart(w.x, w.y, undefined, e.shiftKey);
       return;
@@ -369,24 +315,33 @@ export class Input {
       ctl.targetAt(w.x, w.y, undefined, e.shiftKey);
       return;
     }
-    this.mmDown = true;
+    this.mmFinger = e.pointerId;
     capture(this.minimap.canvas, e.pointerId);
-    ctl.r.cam.centerOn(w.x, w.y);
-    const move = (ev: PointerEvent) => {
-      if (!this.mmDown) return;
-      const p = this.minimap.toWorld(ev.clientX - r.left, ev.clientY - r.top);
-      ctl.r.cam.centerOn(p.x, p.y);
-    };
-    const upH = () => {
-      this.mmDown = false;
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', upH);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', upH);
+    this.look(e);
   }
 
-  private mmMove(_e: PointerEvent): void {}
+  /** The place in the world under a finger on the small map. */
+  private far(e: PointerEvent): { x: number; y: number } {
+    const r = this.minimap.canvas.getBoundingClientRect();
+    return this.minimap.toWorld(e.clientX - r.left, e.clientY - r.top);
+  }
+
+  private look(e: PointerEvent): void {
+    const w = this.far(e);
+    this.ctl.r.cam.centerOn(w.x, w.y);
+  }
+
+  /** A control group's button dragged out sends the squad to where the finger lets go. Back on the buttons, it calls it off. */
+  private dragSquad(i: number, e: PointerEvent, drop: boolean): void {
+    const { ctl, minimap } = this;
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const near = under === this.canvas;
+    const to = near ? this.world(e.clientX, e.clientY) : under === minimap.canvas ? this.far(e) : null;
+    ctl.aimGroup(i, drop ? null : to);
+    if (!drop || !to) return;
+    ctl.send(i, to.x, to.y, near ? this.pick(e.clientX, e.clientY, true) : undefined);
+    minimap.pings.push({ ...to, t: 1.5, color: '#50ff70' });
+  }
 
   // ------------------------------------------------------------------ keyboard
 
@@ -464,8 +419,10 @@ export class Input {
     if (this.hud.pressHotkey(e.code)) e.preventDefault();
   }
 
-  /** Per-frame camera movement (arrow keys, edge scrolling). */
+  /** Per-frame movement: the joypad, arrow keys and edge scrolling. */
   update(dt: number): void {
+    this.ctl.steer(this.hud.push, dt);
+    this.ctl.trackAim();
     const cam = this.ctl.r.cam;
     const speed = 900 * this.scrollSpeed * dt;
     let dx = 0;
@@ -474,7 +431,7 @@ export class Input {
     if (this.keys.has('ArrowRight')) dx += speed;
     if (this.keys.has('ArrowUp')) dy -= speed;
     if (this.keys.has('ArrowDown')) dy += speed;
-    if (this.edgeScroll && !this.touchMode && this.mouse.inside && this.mouse.x >= 0 && document.hasFocus()) {
+    if (this.edgeScroll && !this.hud.touch && this.mouse.inside && this.mouse.x >= 0 && document.hasFocus()) {
       const m = 6;
       if (this.mouse.x <= m) dx -= speed;
       if (this.mouse.x >= window.innerWidth - m) dx += speed;

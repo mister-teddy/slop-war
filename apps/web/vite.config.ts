@@ -9,12 +9,12 @@ const REPO = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
  * Fingerprint of everything the lockstep simulation runs: the engine, the pricing races are built
- * with, the bot sandbox, and the locked QuickJS and TypeScript versions. Clients
+ * with, the bot sandbox, the shared brains, and the locked QuickJS and TypeScript versions. Clients
  * with different fingerprints must not play together, and each one is kept at v/<hash>/ for
  * the replays it recorded.
  */
 function simHash(): string {
-  const dirs = ['packages/engine/src', 'packages/api/src', 'packages/check/src/pricing.ts', 'packages/sandbox/src', 'pnpm-lock.yaml'].map((d) => path.join(REPO, d));
+  const dirs = ['packages/engine/src', 'packages/ai/src', 'packages/api/src', 'packages/check/src/pricing.ts', 'packages/sandbox/src', 'pnpm-lock.yaml'].map((d) => path.join(REPO, d));
   const files: string[] = [];
   const walk = (p: string): void => {
     const st = fs.statSync(p);
@@ -42,7 +42,8 @@ function serviceWorker(): Plugin {
     name: 'slop-war-sw',
     apply: 'build',
     generateBundle(_opts, bundle) {
-      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js');
+      // the bot editor's language worker holds a TypeScript of its own (4 MB), so it is cached on first use instead
+      const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !f.includes('.worker-'));
       const extra = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
       const urls = [...new Set([...extra, ...files])];
       const version = createHash('sha256').update(urls.join('|') + Date.now()).digest('hex').slice(0, 12);

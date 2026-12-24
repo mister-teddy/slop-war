@@ -1,10 +1,11 @@
 // A bot's face: the unit it names as its avatar, drawn like any unit thumbnail.
 
-import { DEFS, RACES, baseRaceIds, unitDefsFor } from '@slopwar/engine/data/index.ts';
+import { DEFS, RACES, baseRaceIds } from '@slopwar/engine/data/index.ts';
 import type { EntityDef } from '@slopwar/engine/data/types.ts';
-import { HOUSE_OWNER, type BotColor } from '@slopwar/api';
+import { byline, type BotColor } from '@slopwar/api';
 import { TEAM_COLORS } from '@slopwar/engine/constants.ts';
 import type { App } from '../app/app.ts';
+import { fighters } from './cast.ts';
 import type { SelectOption } from './select.ts';
 
 export interface AvatarOf {
@@ -22,20 +23,20 @@ export function avatarDef(b: AvatarOf): EntityDef {
   const id = b.avatar?.includes(':') ? b.avatar : b.race && b.avatar ? `${b.race}:${b.avatar}` : undefined;
   if (id && DEFS[id]) return DEFS[id]!;
   const race = b.race && RACES[b.race] ? b.race : baseRaceIds()[0]!;
-  return unitDefsFor(race).find((d) => d.trainable && !d.worker && d.weapons) ?? DEFS[RACES[race].worker]!;
+  return fighters(race)[0] ?? DEFS[RACES[race].worker]!;
 }
 
 /** `color` overrides its own, where a seat's colour says whose it is. */
 export const botAvatar = (app: App, b: AvatarOf, px: number, color = botColor(b)): HTMLCanvasElement => app.iconCanvas(avatarDef(b), color, px);
 
-/** What a bot's name doesn't say: who wrote it (unless it is a house bot) and which races it can play. */
-export const botTip = (b: AvatarOf & { owner?: string }): string =>
-  [b.owner && b.owner !== HOUSE_OWNER && `@${b.owner}`, b.race ? `Can only play ${RACES[b.race]?.name ?? b.race}` : 'Can play any race'].filter(Boolean).join(' · ');
+/** Which races a bot can play. */
+export const botTip = (b: AvatarOf): string => (b.race ? `Can only play ${RACES[b.race]?.name ?? b.race}` : 'Can play any race');
 
 /** A bot as a select option; label the select 'Bot' so the avatar doesn't read as a unit. */
-export const botOption = (app: App, b: AvatarOf & { name: string; owner?: string }, value: string, color: number): SelectOption => ({
+export const botOption = (app: App, b: AvatarOf & { name: string; owner: string; id: string }, value: string, color: number): SelectOption => ({
   value,
   label: b.name,
+  sub: byline('bots', b),
   tip: botTip(b),
   art: (px: number) => botAvatar(app, b, px, color),
 });

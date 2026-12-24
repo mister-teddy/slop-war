@@ -5,6 +5,9 @@ import { drawSprite } from '@slopwar/render';
 import { h } from '../app/ui.ts';
 import { stageTeam } from './team-picker.ts';
 
+/** The stylesheet's --ink. */
+export const INK = '#0b0918';
+
 /** Draws one frame in CSS pixels; `t` is in seconds. */
 export type Paint = (c: CanvasRenderingContext2D, w: number, h: number, t: number) => void;
 

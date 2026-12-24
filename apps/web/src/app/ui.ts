@@ -22,10 +22,6 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
-export function esc(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-}
-
 /** Plays an element's way in, once: what comes in later doesn't. */
 export function enter(el: HTMLElement): void {
   el.inert = false;

@@ -1,11 +1,12 @@
 import { TICK_MS, TICKS_PER_TURN } from '@slopwar/engine/constants.ts';
 import type { Game } from '@slopwar/engine/game.ts';
+import type { Takeover } from '@slopwar/engine/replay.ts';
 import type { Command, GameEvent, TickCommand } from '@slopwar/engine/types.ts';
 
-export interface AlternateTimelineInfo {
-  fromMatch?: string;
-  seatName: string;
-  startedAtTick: number;
+/** How a game left its recorded match. The last takeover is the player's. */
+export interface Timeline {
+  from?: string;
+  takeovers: [...Takeover[], Takeover];
 }
 
 /** Drives a Game: decides when ticks run and which commands they contain. */
@@ -28,7 +29,7 @@ export interface Session {
   /** ping in ms (online) */
   ping?: number;
   /** set when the player took control mid-replay */
-  alternateTimeline?: AlternateTimelineInfo;
+  timeline?: Timeline;
 }
 
 /** Offline game: commands apply on the next tick; supports pause and speed. */
@@ -40,16 +41,16 @@ export class LocalSession implements Session {
   paused = false;
   status = '';
   log: [number, number, Command][] = [];
-  alternateTimeline?: AlternateTimelineInfo;
+  timeline?: Timeline;
   private pending: Command[] = [];
   private acc = 0;
   private events: GameEvent[] = [];
 
-  constructor(game: Game, localPlayer: number, initialLog?: [number, number, Command][], alternateTimeline?: AlternateTimelineInfo) {
+  constructor(game: Game, localPlayer: number, initialLog?: [number, number, Command][], timeline?: Timeline) {
     this.game = game;
     this.localPlayer = localPlayer;
     if (initialLog) this.log = initialLog.slice();
-    this.alternateTimeline = alternateTimeline;
+    this.timeline = timeline;
   }
 
   issue(cmd: Command): void {
@@ -61,7 +62,7 @@ export class LocalSession implements Session {
     if (this.paused || this.game.over) return 0;
     this.acc += Math.min(dtMs, 250) * this.speed;
     let steps = 0;
-    while (this.acc >= TICK_MS && steps < 200) {
+    while (this.acc >= TICK_MS && steps < 200 && !this.paused) {
       const cmds: TickCommand[] = this.pending.map((c) => ({ p: this.localPlayer, c }));
       for (const tc of cmds) this.log.push([this.game.tick, tc.p, tc.c]);
       this.pending = [];

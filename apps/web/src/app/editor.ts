@@ -1,6 +1,6 @@
 // Editor: edit any unit or part of a race as code, checked and priced live by the real
 // @slopwar/check rules. A coding agent can pair over MCP (127.0.0.1 bridge) and edit here too:
-// every step lands in an activity rail the player can pause and undo.
+// its cursor goes to what a player would click, and the player can pause it.
 
 import { type BotCatalogEntry, type BuildingDef, type RaceDef, type Sprite as Art, type UnitDef } from '@slopwar/api';
 import { SLUG_RE, composeRaceWithUnit } from '@slopwar/check/compose.ts';
@@ -12,18 +12,19 @@ import { ABILITY_DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data
 import { adaptRace, raceFx, type AdaptedRace } from '@slopwar/engine/data/adapter.ts';
 import { entityInfo } from '../components/entity-panel.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
-import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, UnitSummary } from '@slopwar/mcp/protocol.ts';
+import type { EditorFile, EditorIssue, EditorPrice, EditorState, FieldChange, FileRef, Json, MatchArgs, ReportArgs, SceneArgs } from '@slopwar/mcp/protocol.ts';
 import { drawIcon } from '../render/sprites.ts';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
 import { ownContent } from '../net/content.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
+import type { Typist } from './code-typing.ts';
 import type { App } from './app.ts';
 import { openAuthModal } from './auth.ts';
 import { createBotMode } from './editor-bot.ts';
 import { agentLogo, agentStack } from '../components/agent-logos.ts';
 import { emptyField } from '../components/battlefield.ts';
 import { emblemCanvas, emblemSprite } from '../components/emblem.ts';
-import { codeBar as codeBarOf, edHead, edRow, edSection, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
+import { LOOK, codeBar as codeBarOf, edHead, edRow, edSection, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
 import { openCreate } from '../components/create-modal.ts';
 import { stageTeam, teamPicker } from '../components/team-picker.ts';
 import { renderTechTree } from './techtree.ts';
@@ -91,7 +92,6 @@ type PartRef = { kind: PartKind; id: string };
 /** The open file: a unit, or a race file (its own fields, a building or a research). */
 type Open = { kind: 'unit'; id: string } | PartRef;
 const raceFile = (r: string): PartRef => ({ kind: 'race', id: r });
-const NO_UNIT = 'No unit is open: pass unit, or select one first.';
 type PartDef = Record<string, Json>;
 const RACE_FIELDS: Obj = { ...RACE, fields: Object.fromEntries(Object.entries(RACE.fields).filter(([k]) => !['units', 'buildings', 'research'].includes(k))) };
 const PART_SPEC: Record<PartKind, Spec> = { race: RACE_FIELDS, building: BUILDING, research: RESEARCH };
@@ -269,8 +269,6 @@ function unitSource(race: string, id: string, replaces: string | undefined, def:
   return out.map((l) => l.text).join('\n') + '\n';
 }
 
-/** Fields that only make the look: long, shown on the stage, and left out of an agent's read unless it asks. */
-const LOOK = ['art', 'sound', 'emblem'];
 const withoutLook = <T extends object>(d: T): T => Object.fromEntries(Object.entries(d).filter(([k]) => !LOOK.includes(k))) as T;
 /** `next`, with the look fields it leaves out taken from `now`. */
 const keepLook = <T extends object>(next: T, now: object): T => ({ ...next, ...Object.fromEntries(Object.entries(now).filter(([k]) => LOOK.includes(k) && !(k in next))) });
@@ -289,27 +287,12 @@ const fmt = (v: unknown): string => (typeof v === 'number' ? String(Math.round(v
 
 // ------------------------------------------------------------------ screen
 
-interface Step {
-  icon: IconId;
-  text: string;
-  live: boolean;
-  undo?: () => void;
-  undone?: boolean;
-}
+const EMPTY_RACE: RaceDef = {
+  id: '', name: '', desc: '', theme: '', emblem: { parts: [] }, worker: '', townhall: '', units: {}, buildings: {}, research: {},
+  mechanics: { build: 'construct', production: 'queue', placement: 'anywhere', sustain: 'repair' },
+};
 
 /** Where the Editor opens: a race and unit of yours, a house unit to copy, or a new race. */
-const ECONOMY = new Set(['townhall', 'supply', 'gas']);
-/** The economy core of `base`: its worker, town hall, and the supply and gas buildings that need nothing. */
-function emptyRace(base: RaceDef): RaceDef {
-  const keep = Object.entries(base.buildings).filter(([k, b]) => k === base.townhall || (ECONOMY.has(b.role) && !b.requires?.length && !b.upgradeOf));
-  return {
-    ...base,
-    units: { [base.worker]: base.units[base.worker]! },
-    buildings: Object.fromEntries(keep.map(([k, b]) => [k, { ...b, trains: b.trains?.filter((u) => u === base.worker) }])),
-    research: {},
-  };
-}
-
 export type EditorStart = { race?: string; unit?: string; newRace?: boolean; newBot?: boolean; bot?: string };
 
 export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLElement; dispose: () => void } {
@@ -385,7 +368,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const isNew = (u: string, r = raceId) => isEdited(u, r) && !replacesOf(u, r);
 
   // race parts: edits to a race's own fields, buildings and research, keyed `${race}:${kind}:${id}`
-  let botMode = false;
+  let botMode = !!(start?.newBot || start?.bot);
   const partEdits = new Map<string, PartDef>();
   let savedParts: Record<string, PartDef> = {};
   try {
@@ -464,10 +447,23 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     return null;
   };
 
+  /** A worker or town hall made in a race without one takes that place in the race's file. Units made before the town hall then train there. */
+  const claim = (field: 'worker' | 'townhall', id: string) => {
+    const file = raceFile(raceId);
+    const race = composed();
+    if (race[field] in (field === 'worker' ? race.units : race.buildings)) return;
+    partEdits.set(partKey(file), { ...partCur(file), [field]: id });
+    saveParts();
+    if (field === 'worker') return;
+    for (const [uid, u] of Object.entries(race.units)) if (u.from === '') drafts.set(key(uid), { unit: { ...u, from: id } as Def });
+    save();
+  };
+
   /** A new unit file `stem` (or a free variant) in the open race. */
   const addUnit = (stem: string, unit: Def) => {
     const id = freeId(stem, (x) => !!composed().units[x] || !!races.get(raceId)!.units[x]);
     open = { kind: 'unit', id };
+    if (unit.worker) claim('worker', id);
     drafts.set(key(id), { unit });
     version++;
     save();
@@ -476,13 +472,20 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   /** A unit from another race trains at a building of this one. */
   const fitUnit = (u: Def): Def => (u.from && !composed().buildings[u.from] ? { ...u, from: composed().townhall } : u);
   const emptyUnit = (d: Def, name: string): Def =>
-    fitUnit({ name, desc: name, tier: 1, supply: 1, hp: 40, armor: 0, ...(composed().mechanics.sustain === 'shields' ? { shields: 20 } : {}), speed: d.speed, sight: d.sight, size: d.size, attributes: d.attributes, art: d.art, ...(d.from ? { from: d.from } : {}), ...(d.air ? { air: true } : {}) } as Def);
+    fitUnit({ name, desc: name, tier: 1, supply: 1, hp: 40, armor: 0, ...(composed().mechanics.sustain === 'shields' ? { shields: 20 } : {}), speed: d.speed, sight: d.sight, size: d.size, attributes: d.attributes, art: d.art, ...(d.worker && !composed().units[composed().worker] ? { worker: true } : {}), ...(d.from ? { from: d.from } : {}), ...(d.air ? { air: true } : {}) } as Def);
 
   const allRaces = (): RaceDef[] => forkable().map((r) => (races.has(r.id) ? composed(r.id) : r));
   const afterCreate = () => {
     renderAll();
     return null;
   };
+
+  /** Shown while you have no race or bot: make the first, or log in for yours. */
+  const noneYet = (what: 'race' | 'bot', make: () => void): HTMLElement =>
+    emptyField(
+      newButton(app, `New ${what}`, make),
+      ...(owner() ? [] : [h('button', { type: 'button', class: 'mbtn compact', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, `Login for your ${what}s`)]),
+    );
 
   const newRace = () =>
     openCreate(app, {
@@ -497,11 +500,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       },
     });
 
-  /** A new race `stem` (or a free variant): a copy of `from`, or its skeleton when `empty`. */
+  /** A new race `stem` (or a free variant): a copy of `from`, or nothing yet when `empty`. */
   const addRace = (stem: string, name: string, from: string, empty: boolean, art = '') => {
     const base = races.has(from) ? composed(from) : RACES[from]!.data;
     const id = freeId(stem, (x) => races.has(x) || RACE_IDS.includes(x));
-    const race = { ...clone(empty ? emptyRace(base) : base), id, name, emblem: art ? emblemSprite(art as RaceId) : { parts: [] } };
+    const race = { ...clone(empty ? EMPTY_RACE : base), id, name, emblem: art ? emblemSprite(art as RaceId) : { parts: [] } };
     forks.set(id, { from: forks.get(from)?.from ?? from, race });
     saveForks();
     races.set(id, race);
@@ -547,6 +550,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const addPart = (kind: 'building' | 'research', stem: string, def: PartDef) => {
     const race = composed();
     const p = { kind, id: freeId(stem, (x) => x in race.buildings || x in race.research) };
+    if (def.role === 'townhall') claim('townhall', p.id);
     partEdits.set(partKey(p), JSON.parse(JSON.stringify(def)) as PartDef);
     open = p;
     version++;
@@ -584,28 +588,17 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const source = (u: string, look = true) => unitSource(raceId, u, replacesOf(u), look ? cur(u) : withoutLook(cur(u)));
 
   const state = (): EditorState => {
-    if (!races.has(raceId)) throw new Error('No race of yours is open. write_file a race with a new id, or the player starts one with + in the race strip.');
-    const ev = evaluate();
-    const unit = open.kind === 'unit' ? open.id : null;
-    const units: UnitSummary[] = Object.entries(composed().units).map(([id, u]) => ({
-      id,
-      name: u.name,
-      tier: u.tier,
-      edited: isEdited(id),
-      errors: (ev.issues.get(id) ?? []).filter((i) => i.severity === 'error').length,
-    }));
-    const rd = composed();
+    const rd = races.has(raceId) ? composed() : null;
     return {
-      race: raceId,
       races: raceIds(),
-      units,
-      buildings: Object.keys(rd.buildings),
-      research: Object.keys(rd.research),
-      bots: bots.slots(),
-      unit,
-      def: unit ? (clone(withoutLook(cur(unit))) as { [k: string]: Json }) : null,
-      price: unit ? ev.prices.get(unit) ?? null : null,
-      issues: unit ? ev.issues.get(unit) ?? [] : [],
+      race: rd && {
+        id: raceId,
+        units: Object.entries(rd.units).map(([id, u]) => ({ id, name: u.name, tier: u.tier, edited: isEdited(id), errors: (evaluate().issues.get(id) ?? []).filter((i) => i.severity === 'error').length })),
+        buildings: Object.keys(rd.buildings),
+        research: Object.keys(rd.research),
+      },
+      bots: bots.list(),
+      open: botMode ? (bots.slot() ? bots.fileOf(bots.slot()) : null) : rd && openedFile(false).file,
     };
   };
 
@@ -673,28 +666,28 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   let link: AgentLink | null = null;
   let closeConnect: ((handover?: boolean) => void) | null = null;
   let paused = false;
-  let follow = true;
-  const steps: Step[] = [];
 
   const agentName = () => link?.agent || 'Agent';
 
   const team = teamPicker(() => renderAll());
   const renderHead = () => {
     const status = link?.status;
+    cursor.hidden = status !== 'paired';
     const chip =
       link && status === 'paired'
         ? h(
-            'div',
-            { class: 'ed-agent-chip' + (paused ? ' paused' : ''), title: paused ? 'Paused' : 'Connected' },
+            'button',
+            { type: 'button', class: 'ed-agent-chip' + (paused ? ' paused' : ''), 'data-tip': paused ? 'Resume' : 'Pause', onclick: () => { paused = !paused; renderHead(); } },
             h('span', { class: 'ed-pulse' }),
             icon('agent'),
             h('b', {}, agentName()),
+            icon(paused ? 'play' : 'pause', 14),
           )
         : link
           ? h('button', { type: 'button', class: 'mbtn compact ed-connect', onclick: openConnect }, icon('agent'), link.code, status === 'unreachable' ? icon('warn', 14) : loader())
           : h('button', { type: 'button', class: 'mbtn primary compact ed-connect', onclick: openConnect }, 'Connect', agentStack(18));
     const spec = h('button', { type: 'button', class: 'mbtn compact', onclick: openSpec }, icon('book', 14), 'Spec');
-    const next = pageHead(app, 'Editor', () => app.leave(), team, wiki, spec, chip);
+    const next = pageHead(app, 'Editor', team, wiki, spec, chip);
     head.replaceWith(next);
     head = next;
   };
@@ -774,6 +767,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
         renderHead();
         if (s === 'paired') {
           renderRight();
+          void moveCursor(head.querySelector('.ed-agent-chip'));
           window.setTimeout(() => closeConnect?.(), 700);
         }
       });
@@ -787,109 +781,82 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     while (paused && !disposed) await sleep(120);
   };
 
-  /** Glide the agent's cursor to `el`, unless the player turned Follow off. */
-  const moveCursor = async (el: Element | null, dur = 650) => {
-    if (!el || !follow) return;
-    const r = el.getBoundingClientRect();
+  const cursorTo = (x: number, y: number, ms: number) => {
     cursor.querySelector('.ed-cursor-tag')!.textContent = agentName();
-    cursor.classList.add('on');
-    cursor.style.transition = `transform ${dur}ms cubic-bezier(.3,.7,.2,1)`;
-    cursor.style.transform = `translate(${r.left + Math.min(r.width - 10, 28)}px, ${r.top + r.height / 2 - 6}px)`;
-    await sleep(dur + 60);
+    cursor.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.2,1)`;
+    cursor.style.transform = `translate(min(${x}px, 100vw - 100px), min(${y - 6}px, 100vh - 50px))`;
   };
-  const flash = (el: Element | null) => {
-    if (!el) return;
-    el.classList.remove('ed-flash');
-    void (el as HTMLElement).offsetWidth;
-    el.classList.add('ed-flash');
+  /** It glides into the code as an arrow and is a caret from there on, until it presses something else. */
+  const typist: Typist = {
+    name: agentName,
+    follow: (x, y, ms) => {
+      cursorTo(x, y, ms);
+      if (!ms) cursor.classList.add('in-code');
+    },
   };
-  const scrollTo = (el: Element | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  /** The agent's cursor glides to `el` and presses it. Returns `el`, for a press that is to count. */
+  const moveCursor = async (el: HTMLElement | null, dur = 650): Promise<HTMLElement | null> => {
+    if (!el) return null;
+    const seen = !document.hidden;
+    cursor.classList.remove('in-code');
+    const r = el.getBoundingClientRect();
+    cursorTo(r.left + Math.min(r.width - 10, 28), r.top + r.height / 2, seen ? dur : 0);
+    if (seen) {
+      await sleep(dur);
+      cursor.firstElementChild!.animate({ scale: ['1', '0.7', '1'] }, 180);
+      await sleep(90);
+    }
+    return el;
+  };
+  /** The code of the open file, once it is on the screen. */
+  const openCode = async (): Promise<CodeEditor> => {
+    for (let i = 0; i < 100 && !(code && code.key === viewKey()); i++) await sleep(30);
+    if (!code) throw new Error('The Code tab did not open.');
+    return code.ed;
+  };
 
-  const pushStep = (s: Step) => {
-    steps.push(s);
-    if (steps.length > 60) steps.shift();
-    renderRail();
+  /** The unit an agent names, opened, or the one that is open. */
+  const agentUnit = async ({ race, unit }: { race?: string; unit?: string }): Promise<string> => {
+    if (unit) await openFile({ kind: 'unit', id: unit, ...(race ? { race } : {}) });
+    if (open.kind !== 'unit') throw new Error('No unit is open: pass unit.');
+    return open.id;
   };
-
-  /** The code line `path` is on, once the editor has caught up. */
-  const targetFor = async (path: string): Promise<HTMLElement | null> => {
-    await sleep(30);
-    const at = code?.spans.get(path);
-    return at ? code!.ed.lineAt(at.from) : null;
-  };
-
-  const agentSet = async (change: FieldChange) => {
+  const agentSet = async (u: string, { path, value }: FieldChange) => {
     await waitIfPaused();
-    const o = open;
-    if (o.kind !== 'unit') throw new Error(NO_UNIT);
-    const u = o.id;
-    const { path, value } = change;
-    const from = getPath(cur(u), path) as Json | undefined;
-    const step: Step = { icon: 'edit', text: `${path} ${fmt(from)} → ${fmt(value)}`, live: true };
-    pushStep(step);
-    const el = await targetFor(path);
-    scrollTo(el);
-    if (el) await moveCursor(el);
+    const ed = await openCode();
     write(u, path, value);
+    const typed = ed.type(source(u), typist);
     renderAll();
-    const after = await targetFor(path);
-    flash(after);
-    step.live = false;
-    const r = raceId;
-    step.undo = () => {
-      const keep = raceId;
-      raceId = r;
-      write(u, path, from === undefined ? null : from);
-      raceId = keep;
-      step.undone = true;
-      renderAll();
-    };
-    renderRail();
-    await sleep(250);
+    await typed;
   };
 
   const handlers = {
     state: async () => state(),
-    select: async (f: FileRef) => {
-      await openFile(f, 'open');
-      if (f.kind === 'bot') await bots.openFile(f.id);
-      cursor.classList.remove('on');
-      return state();
+    set: async ({ changes, ...ref }: { race?: string; unit?: string; changes: FieldChange[] }) => {
+      const u = await agentUnit(ref);
+      for (const c of changes) await agentSet(u, c);
+      return openedFile(false);
     },
-    set: async ({ changes }: { changes: FieldChange[] }) => {
-      for (const c of changes) await agentSet(c);
-      cursor.classList.remove('on');
-      return state();
-    },
-    reset: async () => {
+    reset: async (ref: { race?: string; unit?: string }) => {
       await waitIfPaused();
-      if (open.kind !== 'unit') throw new Error(NO_UNIT);
-      const u = open.id;
-      pushStep({ icon: 'reset', text: `reset ${u}`, live: false });
+      const u = await agentUnit(ref);
+      await moveCursor(left.querySelector<HTMLElement>(`[data-unit="${u}"]`));
       resetUnit(u);
       renderAll();
-      return state();
+      return openedFile(false);
     },
     match: async (args: MatchArgs) => {
-      const step: Step = { icon: 'play', text: `test match vs ${args.vs ?? 'commander'}`, live: true };
-      pushStep(step);
-      try {
-        if (args.bot && bots.slots().includes(args.bot)) await handlers.select({ kind: 'bot', id: args.bot });
-        else if (!botMode) {
-          await moveCursor(left.querySelector('[data-tab="bots"]'));
-          botMode = true;
-          renderAll();
-        }
-        return (await bots.play(args)).report;
-      } finally {
-        step.live = false;
-        renderRail();
-      }
+      await toBots(args.bot);
+      return bots.playMatch(args);
+    },
+    scene: async (args: SceneArgs) => {
+      await toBots(args.bot);
+      return bots.playScene(args);
     },
     report: async ({ match, player }: ReportArgs) => {
-      pushStep({ icon: 'replay', text: `report ${match}`, live: false });
       const m = (await app.arena.fetchArena(true)).matches.find((x) => x.id === match);
       if (!m) throw new Error(`No match '${match}'. Ids are in the digest email links (replay=...) and the Arena.`);
+      if (m.winner === undefined) throw new Error(`Match '${match}' has no result yet. The daily job plays it.`);
       const me = player ?? app.arena.session?.handle;
       let pi = m.players.findIndex((s) => s.handle === me);
       if (player && pi < 0) throw new Error(`@${player} did not play ${match}: ${m.players.map((s) => `@${s.handle}`).join(' vs ')}.`);
@@ -904,30 +871,27 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
         const r = f.race ?? raceId;
         if (!races.has(r) && RACES[r]) return readOnly(r, f, look);
       }
-      await openFile(f, 'read');
-      if (f.kind === 'bot') return { file: `bots/${f.id}.ts`, source: await bots.openFile(f.id), issues: [] };
-      return openedFile(look);
+      await openFile(f);
+      return f.kind === 'bot' ? bots.openFile(f.id) : openedFile(look);
     },
     write: async ({ file: f, source: text }: { file: FileRef; source: string }): Promise<EditorFile> => {
-      await openFile(f, 'write');
-      if (f.kind === 'bot') {
-        if (bots.slots().includes(f.id)) {
-          await bots.openFile(f.id);
-          await moveCursor(main.querySelector('.cm-editor'));
-        }
-        const now = await bots.openFile(f.id, text);
-        cursor.classList.remove('on');
-        return { file: `bots/${f.id}.ts`, source: now, issues: [] };
-      }
-      for (let i = 0; i < 100 && !(code && code.key === viewKey()); i++) await sleep(30);
-      if (!code) throw new Error('The Code tab did not open.');
-      await moveCursor(code.ed.view.dom);
-      code.ed.setText(text);
+      await openFile(f, true);
+      if (f.kind === 'bot') return bots.openFile(f.id, text);
+      const ed = await openCode();
+      const old = ed.text();
+      ed.setText(text);
       const problem = open.kind === 'unit' ? await applyCode(text, true) : await applyPartCode(text, true);
       // the agent may have left the look out: show the whole file the Editor now holds
       const now = open;
-      if (!problem) code.ed.setText(now.kind === 'unit' ? source(now.id) : partSource(now));
-      cursor.classList.remove('on');
+      const whole = problem ? text : now.kind === 'unit' ? source(now.id) : partSource(now);
+      const typed = ed.type(whole, typist, old);
+      if (!problem) {
+        const m = await loadCode();
+        if (now.kind === 'unit') markCode(m, whole, now.id);
+        else markPartCode(m, whole, now);
+        foldArt();
+      }
+      await typed;
       const out = openedFile(false);
       return problem ? { ...out, source: text, issues: [{ code: 'SW0000', severity: 'error', message: problem, path: [] }, ...out.issues] } : out;
     },
@@ -947,23 +911,19 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     return { file: `${r}/${f.kind === 'building' ? 'buildings' : 'research'}/${f.id}.ts`, source: partSource({ kind: f.kind, id: f.id }, r, look), issues: [] };
   };
 
-  /** Open a file for an agent the way a player would: the cursor glides over the sidebar to it. */
-  /** `write` also makes a file that doesn't exist yet. */
-  const openFile = async (f: FileRef, verb: 'open' | 'read' | 'write') => {
-    const create = verb === 'write';
-    const ic = ({ open: 'folder', read: 'eye', write: 'edit' } as const satisfies Record<typeof verb, IconId>)[verb];
+  /** Over to the bots, and to one of them. */
+  const toBots = async (id?: string) => {
     await waitIfPaused();
-    const at = (sel: string) => left.querySelector(sel);
-    if (f.kind === 'bot') {
-      if (!botMode) {
-        await moveCursor(at('[data-tab="bots"]'));
-        botMode = true;
-        renderAll();
-      }
-      await moveCursor(at(`[data-bot="${f.id}"]`));
-      pushStep({ icon: ic, text: `${verb} bots/${f.id}`, live: false });
-      return;
-    }
+    if (!botMode) (await moveCursor(left.querySelector<HTMLElement>('[data-tab="bots"]')))?.click();
+    if (id) (await moveCursor(left.querySelector<HTMLElement>(`[data-bot="${id}"]`)))?.click();
+  };
+
+  /** Open a file for an agent the way a player would: the cursor glides over the sidebar to it. */
+  /** `create` also makes a file that doesn't exist yet. */
+  const openFile = async (f: FileRef, create = false) => {
+    if (f.kind === 'bot') return toBots(f.id);
+    await waitIfPaused();
+    const at = (sel: string) => left.querySelector<HTMLElement>(sel);
     const r = f.race ?? raceId;
     const houseRace = RACES[r] ? 'read_file it, or have the player copy it with + in the race strip to edit it' : null;
     if (!races.has(r)) {
@@ -974,11 +934,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const have: object = f.kind === 'race' ? {} : f.kind === 'unit' ? rd.units : f.kind === 'building' ? rd.buildings : rd.research;
     if (f.kind !== 'race' && !(f.id in have) && !create) throw new Error(`Race '${r}' has no ${f.kind} '${f.id}'. Ids: ${Object.keys(have).join(', ')}. write_file a new id to make one.`);
     const RACE_PICKER = '[aria-label="Race you are editing"]';
-    if (botMode) {
-      await moveCursor(at('[data-tab="races"]'));
-      botMode = false;
-      renderAll();
-    }
+    if (botMode) (await moveCursor(at('[data-tab="races"]')))?.click();
     if (r !== raceId) {
       await moveCursor(at(RACE_PICKER));
       raceId = r;
@@ -989,15 +945,21 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     if (!there) await moveCursor(at(f.kind === 'race' ? RACE_PICKER : f.kind === 'unit' ? `[data-unit="${f.id}"]` : `[data-part="${f.kind}:${f.id}"]`));
     if (f.kind === 'race') open = raceFile(r);
     else if (f.id in have) open = { kind: f.kind, id: f.id };
-    else if (f.kind === 'unit') addUnit(f.id, { ...clone(open.kind === 'unit' && rd.units[open.id] ? cur(open.id) : (rd.units[rd.worker] as Def)), name: f.id } as Def);
-    else addPart(f.kind, f.id, partDef(f.kind, f.kind === 'building' ? (Object.values(rd.buildings)[0] as unknown as Record<string, unknown>) : {}, f.id, true));
-    pushStep({ icon: ic, text: `${verb} ${openedFile().file}`, live: false });
+    else {
+      const looks = [rd, RACES[baseRaceIds()[0]!]!.data];
+      if (f.kind === 'unit') addUnit(f.id, emptyUnit(looks.flatMap((x) => Object.values(x.units))[0] as Def, f.id));
+      else addPart(f.kind, f.id, partDef(f.kind, f.kind === 'building' ? (looks.flatMap((x) => Object.values(x.buildings))[0] as unknown as Record<string, unknown>) : {}, f.id, true));
+    }
     renderAll();
   };
 
-  const openedFile = (look = true): EditorFile => {
+  const openedFile = (look = true): EditorFile & { issues: EditorIssue[] } => {
     const o = open;
-    if (o.kind === 'unit') return { file: `${raceId}/units/${o.id}.ts`, source: source(o.id, look), issues: (evaluate().issues.get(o.id) ?? []).filter((i) => i.severity !== 'info') };
+    if (o.kind === 'unit') {
+      const { issues, prices } = evaluate();
+      const price = prices.get(o.id);
+      return { file: `${raceId}/units/${o.id}.ts`, source: source(o.id, look), issues: (issues.get(o.id) ?? []).filter((i) => i.severity !== 'info'), ...(price ? { price } : {}) };
+    }
     const name = o.kind === 'race' ? 'index' : `${o.kind === 'building' ? 'buildings' : 'research'}/${o.id}`;
     return { file: `${raceId}/${name}.ts`, source: partSource(o, raceId, look), issues: partIssues(o) };
   };
@@ -1009,8 +971,8 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   const renderLeft = () => {
     const modes = tabs(app, [['races', icon('race', 14), 'Races'], ['bots', icon('bot', 14), 'Bots']], botMode ? 'bots' : 'races', (m) => { botMode = m === 'bots'; renderAll(); });
-    if (botMode) return left.replaceChildren(modes, bots.left());
-    if (!races.has(raceId)) return left.replaceChildren(modes, newButton(app, 'New race', newRace));
+    if (botMode) return left.replaceChildren(modes, ...bots.left());
+    if (!races.has(raceId)) return left.replaceChildren(modes);
     const ev = evaluate();
     const race = composed();
     const bad = (k: string) => (ev.issues.get(k) ?? []).some((i) => i.severity === 'error');
@@ -1087,7 +1049,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   const foldArt = () => {
     if (!code) return;
-    code.ed.fold(['art', 'sound'].map((k) => code!.spans.get(k)).filter((x): x is Span => !!x));
+    code.ed.fold(['art', 'sound', 'emblem'].map((k) => code!.spans.get(k)).filter((x): x is Span => !!x));
   };
 
   /** What the player typed becomes the unit, once it reads as plain data. */
@@ -1138,14 +1100,14 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const renderCode = (u: string): HTMLElement => {
     code?.ed.destroy();
     code = null;
-    const host = h('div', { class: 'ed-cm' });
+    const host = h('div', { class: 'ed-cm' }, loader());
     const forKey = viewKey();
     void loadCode().then((m) => {
       if (disposed || !host.isConnected || forKey !== viewKey()) return;
       const ed = m.mountCodeEditor(host, source(u), (text) => {
         window.clearTimeout(codeTimer);
         codeTimer = window.setTimeout(() => void applyCode(text), 180);
-      }, { kind: 'unit', ids: raceIdsOf });
+      }, m.codex({ kind: 'unit', ids: raceIdsOf }));
       code = { key: forKey, ed, spans: new Map() };
       markCode(m, ed.text(), u);
       foldArt();
@@ -1161,11 +1123,9 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     const u = o.id;
     const res = m.parseUnitSource(code.ed.text());
     const fresh = res.ok && res.file.id === u && (res.file.replaces ?? undefined) === replacesOf(u) && same(res.file.unit, cur(u));
-    if (!fresh) {
-      code.ed.setText(source(u));
-      markCode(m, code.ed.text(), u);
-      foldArt();
-    } else markCode(m, code.ed.text(), u);
+    if (!fresh) code.ed.setText(source(u));
+    markCode(m, code.ed.text(), u);
+    if (!fresh) foldArt();
   };
 
   const title = h('div', { class: 'ed-title' });
@@ -1223,7 +1183,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const renderPartCode = (p: PartRef): HTMLElement => {
     code?.ed.destroy();
     code = null;
-    const host = h('div', { class: 'ed-cm' });
+    const host = h('div', { class: 'ed-cm' }, loader());
     const forKey = viewKey();
     void loadCode().then((m) => {
       if (disposed || !host.isConnected || forKey !== viewKey()) return;
@@ -1234,11 +1194,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
           window.clearTimeout(codeTimer);
           codeTimer = window.setTimeout(() => void applyPartCode(text), 180);
         },
-        { kind: 'default', spec: PART_SPEC[p.kind], ids: raceIdsOf },
+        m.codex({ kind: 'default', spec: PART_SPEC[p.kind], ids: raceIdsOf }),
       );
       code = { key: forKey, ed, spans: new Map() };
       markPartCode(m, ed.text(), p);
-      ed.fold(['art', 'sound', 'emblem'].map((k) => code!.spans.get(k)).filter((x): x is Span => !!x));
+      foldArt();
     });
     return host;
   };
@@ -1312,57 +1272,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     }
   };
 
-  /** The paired agent's steps, with Follow and Pause; on every side panel while it works. */
-  const agentPanel = (): HTMLElement | null => {
-    if (link?.status !== 'paired') return null;
-    renderRail();
-    requestAnimationFrame(() => (rail.scrollTop = 1e6));
-    return h(
-      'div',
-      { class: 'ed-agent' },
-      h(
-        'div',
-        { class: 'ed-agent-head' },
-        icon('agent'),
-        h('b', {}, agentName()),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chip-btn' + (follow ? ' on' : ''),
-            title: 'Follow',
-            'aria-pressed': String(follow),
-            onclick: () => {
-              follow = !follow;
-              renderRight();
-            },
-          },
-          icon('eye', 14),
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chip-btn' + (paused ? ' on' : ''),
-            title: paused ? 'Resume' : 'Pause',
-            onclick: () => {
-              paused = !paused;
-              renderHead();
-              renderRight();
-            },
-          },
-          icon(paused ? 'play' : 'pause', 14),
-        ),
-      ),
-      rail,
-          );
-  };
-
   const renderPartRight = (p: PartRef) => {
     const race = p.kind === 'race';
     fillSide(
       right,
-      [race ? techTree() : stage(), issueChips(partIssues(p)), changesList(partBase(p), partCur(p)), p.kind === 'building' ? info(true, p.id) : null, agentPanel()],
+      [race ? techTree() : stage(), issueChips(partIssues(p)), changesList(partBase(p), partCur(p)), p.kind === 'building' ? info(true, p.id) : null],
       [raceButton()],
       race,
     );
@@ -1388,12 +1302,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       code?.ed.destroy();
       code = null;
       title.replaceChildren();
-      main.replaceChildren(
-        emptyField(
-          newButton(app, 'New race', newRace),
-          ...(owner() ? [] : [h('button', { type: 'button', class: 'mbtn compact', onclick: () => openAuthModal(app, { onSuccess: () => void loadMine() }) }, 'Login for your races')]),
-        ),
-      );
+      main.replaceChildren(noneYet('race', newRace));
       return;
     }
     const o = open;
@@ -1407,26 +1316,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     main.replaceChildren(edHead(title, codeBar), pane);
   };
 
-  // ------------------------------------------------------------ right: stage, budget, checks, price, actions, agent
-
-  const rail = h('div', { class: 'ed-rail' });
-  const renderRail = () => {
-    rail.innerHTML = '';
-    for (const s of steps) {
-      rail.appendChild(
-        h(
-          'div',
-          { class: 'ed-railstep' + (s.live ? ' live' : '') + (s.undone ? ' undone' : '') },
-          icon(s.icon, 16),
-          h('span', { class: 'ed-railtext' }, s.text),
-          s.undo && !s.undone
-            ? h('button', { type: 'button', class: 'ed-undo', 'data-tip': 'Undo', 'aria-label': 'Undo', onclick: () => s.undo?.() }, icon('reset', 14))
-            : h('span'),
-        ),
-      );
-    }
-    rail.scrollTop = 1e6;
-  };
+  // ------------------------------------------------------------ right: stage, budget, checks, price, actions
 
   const issueChips = (issues: EditorIssue[]): HTMLElement =>
     h(
@@ -1488,7 +1378,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     });
     const checks = issueChips(issues);
     const publish = publishButton(app, issues.some((i) => i.severity === 'error') ? 'Fix the problems first' : null, async () => (await app.arena.publishCreation({ kind: 'unit', id: u, content: source(u), format: 'ts' })).version, () => renderRight());
-    fillSide(right, [stage(), h('div', { class: 'ed-score' }, ring, checks), changesList(isNew(u) ? undefined : baseDef(u), cur(u)), info(false, u), agentPanel()], [publish]);
+    fillSide(right, [stage(), h('div', { class: 'ed-score' }, ring, checks), changesList(isNew(u) ? undefined : baseDef(u), cur(u)), info(false, u)], [publish]);
   };
 
   const bots = createBotMode({
@@ -1497,7 +1387,9 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     raceDef: (id) => (races.has(id) ? composed(id) : RACES[id]?.data ?? null),
     testRaces,
     raceItems,
-    agentPanel,
+    noneYet,
+    typist,
+    point: (sel) => moveCursor(right.querySelector<HTMLElement>(sel)),
     raceErrors: (id) => (races.has(id) ? [...evaluate(id).issues.values()].flat().filter((i) => i.severity === 'error').length : 0),
     openRace: (id) => {
       botMode = false;
@@ -1514,25 +1406,22 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   /** Your published races and bots, from your branch. */
   const loadMine = async () => {
     const me = owner();
-    if (!me) return;
-    try {
-      const mine = await ownContent(me);
+    const mine = me && (await ownContent(me).catch(() => null));
+    if (mine) {
       for (const r of mine.races) if (!races.has(r.id)) races.set(r.id, r);
       mineBots = mine.bots;
-    } catch {
-      return;
+      restoreDrafts();
+      restoreParts();
+      version++;
+      if (awaited || !races.has(raceId)) {
+        awaited = false;
+        raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
+        open = startFile();
+      }
     }
-    restoreDrafts();
-    restoreParts();
-    version++;
-    if (awaited || !races.has(raceId)) {
-      awaited = false;
-      raceId = start?.race && races.has(start.race) ? start.race : raceIds()[0] ?? '';
-      open = startFile();
-    }
+    bots.settle();
     renderAll();
   };
-  void loadMine();
 
   const renderAll = () => {
     if (disposed) return;
@@ -1545,14 +1434,10 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   renderHead();
   renderAll();
-  if (start?.newBot) {
-    botMode = true;
-    renderAll();
-    bots.create();
-  } else if (start?.bot) {
-    botMode = true;
-    bots.openSlot(start.bot);
-  } else if (start?.newRace) newRace();
+  if (start?.newBot) bots.create();
+  else if (start?.bot) bots.openSlot(start.bot);
+  else if (start?.newRace) newRace();
+  void loadMine();
 
   return {
     el: root,

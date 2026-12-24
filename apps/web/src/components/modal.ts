@@ -10,7 +10,7 @@ type Kid = Node | string | null;
 export function openModal(app: App, cls: string, title: Kid[], body: Kid[], opts: ModalOptions & { head?: Kid[] } = {}): (handover?: boolean) => void {
   const el = h(
     'div',
-    { class: 'screen overlay modal-backdrop', onclick: (e: Event) => { if (e.target === el) close(); } },
+    { class: 'screen modal-backdrop', onclick: (e: Event) => { if (e.target === el) close(); } },
     h('div', { class: `modal-box ${cls}` }, h('div', { class: 'modal-head' }, h('h2', {}, ...title), ...(opts.head ?? []), h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => close() }, icon('cancel', 14))), ...body),
   );
   const close = app.modal(el, opts);
