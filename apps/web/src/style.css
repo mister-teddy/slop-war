@@ -1311,6 +1311,7 @@ kbd {
 }
 
 .split-list {
+  container: rows / inline-size;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -1453,15 +1454,16 @@ kbd {
   }
 
   &.won {
-    --fill: linear-gradient(#fff2b8 25%, #f7c948 55%, #c98410 90%);
+    --fill: linear-gradient(#fff2b8 25%, #f7c948 55%, #c98410 90%) 0 0 / 100% 20px;
 
     /* on a line without .match-mid, the laurels don't cost the name its room */
-    @media (max-width: 520px) {
+    @container rows (max-width: 520px) {
       flex-basis: 30px;
     }
 
     .match-side-name {
       align-items: center;
+      text-align: center;
     }
 
     b {
@@ -1482,6 +1484,7 @@ kbd {
 
   .match-mid ~ &:not(.won) .match-side-name {
     align-items: flex-end;
+    text-align: right;
   }
 }
 
@@ -1497,7 +1500,6 @@ kbd {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   b {
@@ -1506,6 +1508,7 @@ kbd {
 
   small {
     color: var(--muted);
+    white-space: nowrap;
   }
 }
 
@@ -1514,7 +1517,7 @@ kbd {
   justify-items: center;
   gap: 4px;
 
-  @media (max-width: 520px) {
+  @container rows (max-width: 520px) {
     order: -1;
     flex: 100%;
 
@@ -1604,11 +1607,12 @@ kbd {
 
 .bot-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 
   .match-side-name {
-    margin-right: auto;
+    flex: 1 0 min-content;
   }
 
   .match-side-name b {
