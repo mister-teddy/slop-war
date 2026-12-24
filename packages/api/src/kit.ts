@@ -5,7 +5,7 @@
 // The camera looks down at about 37° and the light comes from the top left of the screen.
 // Shapes are painted far to near by their centre, which suits round, convex parts. Something on the
 // surface of another part (an eye, a badge) passes `near: v.onto(host, normal)` to stay on its host.
-import { linearGradient, radialGradient, spriteReach, type Clips, type Drawing, type Facing, type Keyframe, type Paint, type PaintColor, type Picture, type Shape, type ThreeQuarterSprite, type Track } from './index.ts';
+import { linearGradient, radialGradient, spriteReach, type Clips, type Drawing, type Facing, type GradientPaint, type Keyframe, type Paint, type PaintColor, type Picture, type Shape, type ThreeQuarterSprite, type Track } from './index.ts';
 
 export type V3 = readonly [number, number, number];
 type P2 = [number, number];
@@ -1024,7 +1024,7 @@ export function poly(v: View, pts: readonly V3[], fill: Paint, o: Look = {}): vo
   v.paint(o.near ?? 0, [{ ...(o.part ? { part: o.part } : {}), shape: 'poly', points: pts.map((p) => v.at(p)), fill, ...edge }]);
 }
 /** A paint going from the first stop at `a` to the second at `b`, on screen. */
-export const fade = (v: View, a: V3, b: V3, stops: readonly [PaintColor, PaintColor]): Paint => linearGradient(v.at(a), v.at(b), [stops[0], stops[1]]);
+export const fade = (v: View, a: V3, b: V3, stops: GradientPaint['stops']): Paint => linearGradient(v.at(a), v.at(b), stops);
 
 /** A soft shadow on the ground, cast back and to the right. */
 export function shadow(v: View, x0: number, x1: number, y0: number, y1: number): void {

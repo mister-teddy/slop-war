@@ -128,6 +128,8 @@ export const ART_LIMITS = {
   reach: { small: 1.6, medium: 2, large: 2.6, massive: 3.4 } satisfies Record<Size, number>,
   /** A building's art past 1 leaves its footprint (a warning); past this it is an error. */
   buildingReach: 1.6,
+  /** Colours in one gradient. */
+  stops: 5,
   tracksPerAnim: 8,
   keysPerTrack: 12,
 } as const;

@@ -105,7 +105,7 @@ export const blink = (distance: number): Effect => ({ kind: 'blink', distance })
 export const reveal = (radius: number, duration: number): Effect => ({ kind: 'reveal', radius, duration });
 export const mode = (to: string): Effect => ({ kind: 'mode', to });
 
-export const linearGradient = (from: [number, number], to: [number, number], stops: [PaintColor, PaintColor]): GradientPaint =>
+export const linearGradient = (from: [number, number], to: [number, number], stops: GradientPaint['stops']): GradientPaint =>
   ({ kind: 'linear', from, to, stops });
-export const radialGradient = (x: number, y: number, r: number, stops: [PaintColor, PaintColor]): GradientPaint =>
+export const radialGradient = (x: number, y: number, r: number, stops: GradientPaint['stops']): GradientPaint =>
   ({ kind: 'radial', x, y, r, stops });

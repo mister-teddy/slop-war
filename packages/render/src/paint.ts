@@ -54,7 +54,7 @@ export function resolvePaint(ctx: CanvasRenderingContext2D, paint: Paint, team: 
     g = paint.kind === 'linear'
       ? ctx.createLinearGradient(paint.from[0], paint.from[1], paint.to[0], paint.to[1])
       : ctx.createRadialGradient(paint.x, paint.y, 0, paint.x, paint.y, Math.max(0.001, paint.r));
-    paint.stops.forEach((stop, i) => g!.addColorStop(i, teamPaint(stop, team)));
+    paint.stops.forEach((stop, i) => g!.addColorStop(i / (paint.stops.length - 1), teamPaint(stop, team)));
     teams.set(team, g);
   }
   return g;

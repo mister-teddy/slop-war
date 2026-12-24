@@ -2,6 +2,7 @@
 // checker's own schema (types, ranges, choices, required) plus the JSDoc in @slopwar/api's
 // types.ts (meaning). Browser-safe: the caller passes the types.ts source text.
 
+import { ART_LIMITS } from '@slopwar/api';
 import { BUILDING, RACE, REF_NOUN, RESEARCH, UNIT, literal, variantOf, type Obj, type Spec } from './schema.ts';
 
 /** Interface name -> field (or Effect kind) -> doc text. */
@@ -210,7 +211,7 @@ export const CODEX = namedTypes(UNIT, BUILDING, RESEARCH, RACE);
 
 /** The whole codex as plain text: one line per field, `*` = required. */
 export function describeApi(docs: Docs, only?: string): string {
-  const out: string[] = ['Units of measure: distances in tiles, speeds in tiles/s, times in seconds, percentages 0..1. Costs are computed, never written.', "A gradient is { kind: 'linear', from: [x, y], to: [x, y], stops: [colour, colour] } or { kind: 'radial', x, y, r, stops: [colour, colour] }; its colours are '#rrggbb' or team ones.", ''];
+  const out: string[] = ['Units of measure: distances in tiles, speeds in tiles/s, times in seconds, percentages 0..1. Costs are computed, never written.', `A gradient is { kind: 'linear', from: [x, y], to: [x, y], stops } or { kind: 'radial', x, y, r, stops }; stops are 2 to ${ART_LIMITS.stops} colours, '#rrggbb' or team ones, spread evenly.`, ''];
   const line = (f: FieldInfo) => `  ${f.key}${f.required ? '*' : ''}: ${f.type}${f.doc ? `. ${f.doc}` : ''}`;
   for (const { title, spec } of CODEX) {
     if (only && only.toLowerCase() !== title.toLowerCase()) continue;

@@ -257,10 +257,12 @@ export interface Mode {
 export type Color = `#${string}`;
 /** A literal colour, or one derived from the owning player's team colour. */
 export type PaintColor = Color | 'team' | 'team-dark' | 'team-light';
-/** Linear or radial two-stop gradient in sprite space. */
+/** Two or more colours, spread evenly from start to end. */
+type Stops = readonly [PaintColor, PaintColor, ...PaintColor[]];
+/** Linear or radial gradient in sprite space. */
 export type GradientPaint =
-  | { kind: 'linear'; from: readonly [number, number]; to: readonly [number, number]; stops: readonly [PaintColor, PaintColor] }
-  | { kind: 'radial'; x: number; y: number; r: number; stops: readonly [PaintColor, PaintColor] };
+  | { kind: 'linear'; from: readonly [number, number]; to: readonly [number, number]; stops: Stops }
+  | { kind: 'radial'; x: number; y: number; r: number; stops: Stops };
 export type Paint = PaintColor | GradientPaint;
 
 interface PartBase {

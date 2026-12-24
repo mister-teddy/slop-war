@@ -3,7 +3,7 @@
 // checker re-validates everything at load time with messages that say exactly what to change.
 
 import { ART_LIMITS, SOUND_LIMITS, UNIT_BOUNDS } from '@slopwar/api';
-import type { Ability, Aura, Fx, FxMatter, HeroStep, ProjectileLook, RaceFx, BuildingDef, Clips, CurveSegment, Drawing, Facing, Keyframe, Mode, Picture, RaceDef, RaceMechanics, ResearchDef, Sounds, Status, ThreeQuarterSprite, Tone, TopSprite, Track, UnitDef, Weapon, ZoneLook } from '@slopwar/api';
+import type { Ability, Aura, Fx, FxMatter, GradientPaint, HeroStep, ProjectileLook, RaceFx, BuildingDef, Clips, CurveSegment, Drawing, Facing, Keyframe, Mode, Picture, RaceDef, RaceMechanics, ResearchDef, Sounds, Status, ThreeQuarterSprite, Tone, TopSprite, Track, UnitDef, Weapon, ZoneLook } from '@slopwar/api';
 import { Issues, suggest, type Path } from './issues.ts';
 
 type Num = { t: 'number'; min?: number; max?: number; int?: boolean };
@@ -26,7 +26,8 @@ export type Spec =
   | { t: 'tagged'; tag: string; variants: Record<string, Obj>; name?: string; default?: string }
   | { t: 'tuple'; of: Spec[] }
   | { t: 'numOrPair'; min: number; max: number }
-  | { t: 'paint' }
+  /** `solid`: a colour, not a gradient. */
+  | { t: 'paint'; solid?: true }
   | { t: 'color' }
   | { t: 'lazy'; get: () => Spec };
 
@@ -140,6 +141,15 @@ export const ABILITY: Obj = shape<Ability>('Ability', {
 // limit, the extent after scale, is checked in rules.ts (SW4002).
 const coord = num(-16, 16);
 const point: Spec = { t: 'tuple', of: [coord, coord] };
+const stops = req(arr({ t: 'paint', solid: true }, 2, ART_LIMITS.stops));
+const GRADIENT: Spec = {
+  t: 'tagged',
+  tag: 'kind',
+  variants: {
+    linear: obj({ kind: req(str), from: req(point), to: req(point), stops }),
+    radial: obj({ kind: req(str), x: req(coord), y: req(coord), r: req(num(0.01, 16)), stops }),
+  } satisfies Record<GradientPaint['kind'], Obj>,
+};
 const partBase = { part: str, fill: { t: 'paint' } as Spec, stroke: { t: 'paint' } as Spec, width: num(0.01, 5) };
 const withName = (name: string, variants: Record<string, Obj>): Record<string, Obj> => Object.fromEntries(Object.entries(variants).map(([k, o]) => [k, { ...o, name }]));
 const CURVE_SEG = shape<CurveSegment>('CurveSegment', { cp1: req(point), cp2: point, to: req(point) });
@@ -286,7 +296,7 @@ const expected = (s: Spec): string => {
     case 'array': case 'tuple': return 'an array';
     case 'numOrPair': return 'a number or [start, end]';
     case 'color': return "a colour like '#a0522d'";
-    case 'paint': return "a colour like '#a0522d' or 'team' / 'team-dark' / 'team-light'";
+    case 'paint': return "a colour like '#a0522d' or 'team' / 'team-dark' / 'team-light'" + (s.solid ? '' : ', or a gradient');
     case 'lazy': return expected(s.get());
     case 'object': case 'record': case 'tagged': return 'an object';
     default: return s satisfies never;
@@ -335,34 +345,10 @@ export function validate(value: unknown, spec: Spec, issues: Issues, owner: obje
         return issues.error('SW1005', owner, path, `${at} is ${show(value)}, which isn't allowed.`, typeof value === 'string' ? suggest(value, spec.values.map(String), 'Allowed values') : `Use ${expected(spec)}.`);
       }
       return;
-    case 'paint': {
-      const isColor = (c: unknown) =>
-        typeof c === 'string' && (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c) || ['team', 'team-dark', 'team-light'].includes(c));
-      if (isColor(value)) return;
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        const g = value as Record<string, unknown>;
-        const checkStops = () => {
-          if (!Array.isArray(g.stops) || g.stops.length !== 2) {
-            issues.error('SW1002', owner, [...path, 'stops'], `'stops' in ${label} must be [startColour, endColour].`);
-            return;
-          }
-          g.stops.forEach((s, i) => {
-            if (!isColor(s)) issues.error('SW4003', owner, [...path, 'stops', i], `Gradient stop ${i} in ${label} is ${show(s)}, not a colour.`, `Use ${expected(spec)}.`);
-          });
-        };
-        if (g.kind === 'linear') {
-          validate(value, obj({ kind: req(str), from: req(point), to: req(point), stops: req(arr(str, 2, 2)) }), issues, owner, path, label);
-          checkStops();
-          return;
-        }
-        if (g.kind === 'radial') {
-          validate(value, obj({ kind: req(str), x: req(coord), y: req(coord), r: req(num(0.01, 16)), stops: req(arr(str, 2, 2)) }), issues, owner, path, label);
-          checkStops();
-          return;
-        }
-      }
-      return issues.error('SW4003', owner, path, `${at} is ${show(value)}, not a colour or gradient.`, `Use ${expected(spec)}, or linearGradient / radialGradient.`);
-    }
+    case 'paint':
+      if (typeof value === 'string' && (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || ['team', 'team-dark', 'team-light'].includes(value))) return;
+      if (!spec.solid && value && typeof value === 'object') return validate(value, GRADIENT, issues, owner, path, label);
+      return issues.error('SW4003', owner, path, `${at} is ${show(value)}, not a colour${spec.solid ? '' : ' or gradient'}.`, `Use ${expected(spec)}.`);
     case 'color':
       if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) return;
       return issues.error('SW4003', owner, path, `${at} is ${show(value)}, not a colour.`, `Use ${expected(spec)}.`);
