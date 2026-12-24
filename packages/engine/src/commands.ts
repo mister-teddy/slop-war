@@ -564,16 +564,18 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         const partners = d.mergeFrom ? mergePartners(g, u, d.mergeFrom, ready, taken) : [];
         if (!partners) continue;
         const more = (d.supply ?? 0) - (u.def.supply ?? 0) - partners.reduce((a, o) => a + (o.def.supply ?? 0), 0);
-        const err =
-          (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`) ??
-          limitError(g, pi, d.id) ??
-          g.affordError(p, d.cost) ??
-          (more > 0 && p.supplyUsed + more > p.supplyMax ? supplyError(g, p) : null);
+        const cost = p.growsFree ? { m: 0, g: 0 } : d.cost;
+        const err = p.growsFree
+          ? null
+          : (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`) ??
+            limitError(g, pi, d.id) ??
+            g.affordError(p, cost) ??
+            (more > 0 && p.supplyUsed + more > p.supplyMax ? supplyError(g, p) : null);
         if (err) {
           g.error(pi, err);
           return classifyEngineErr('morph', `'morph ${d.key}' rejected: ${err}.`);
         }
-        g.spend(p, d.cost);
+        g.spend(p, cost);
         p.supplyUsed += Math.max(0, more);
         // a walker grows where its walking part stands: the flying one may hover over a cliff
         const body = [u, ...partners].find((o) => o.air === !!d.air) ?? u;
@@ -587,7 +589,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         body.morphTo = d.id;
         body.morphT = 0;
         body.morphTotal = Math.round(d.time * TICK_RATE);
-        body.morphCost = d.cost;
+        body.morphCost = cost;
         body.orders = [];
         body.path = null;
         body.target = 0;

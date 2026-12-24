@@ -46,13 +46,12 @@ import type { WeaponDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
 import { Game, type SeatDrivers } from './game.ts';
 import { F_RAMP, F_TREE, F_WALK, type GameMap } from './map/gamemap.ts';
-import { loadMap } from './map/maps.ts';
 import { dist } from './math.ts';
 import type { PlayerSetup } from './player.ts';
-import { ENGINE_VERSION, TranscriptRecorder, makeReplay, type ReplayFile, type SeatIdentity } from './replay.ts';
+import { ENGINE_VERSION, Playback, TranscriptRecorder, disposeDrivers, makeReplay, type ReplayFile, type SeatIdentity, type Takeover } from './replay.ts';
 import { Scout } from './scout.ts';
 import { isCloaked, maxHp, maxShields, techLevelOf } from './stats.ts';
-import type { Command, TickCommand } from './types.ts';
+import type { Command } from './types.ts';
 
 export interface BotStaticInit {
   seat: number;
@@ -1196,6 +1195,8 @@ export class BotSeat {
   readonly errors: BotCommandError[] = [];
   readonly faults: BotFault[] = [];
   forfeited = false;
+  /** Hears the orders the game accepted, step by step. */
+  onOrders?: (orders: readonly Command[]) => void;
 
   constructor(g: Game, pi: number, driver: BotDriver) {
     this.pi = pi;
@@ -1221,6 +1222,7 @@ export class BotSeat {
     const { applied, errors } = translateAndApplyBotCommands(g, this.pi, out.commands);
     this.lastErrors = errors;
     this.errors.push(...errors);
+    this.onOrders?.(applied);
   }
 }
 
@@ -1263,41 +1265,39 @@ export function runBotMatch(opts: { mapId: string; seed: number; seats: BotMatch
     map: opts.mapId,
     seed: opts.seed,
     players: opts.seats.map((s) => ({ name: s.name, race: s.race, color: s.color, team: s.team, bot: s.bot, ...(s.raceRef ? { raceRef: s.raceRef } : {}) })),
-    drivers: opts.seats.map((s) => s.driver),
+    drivers: [opts.seats.map((s) => s.driver)],
     raceHashes: opts.seats.map((s) => s.raceHash),
     ...(opts.maxTicks ? { maxTicks: opts.maxTicks } : {}),
     ...(opts.matchId ? { matchId: opts.matchId } : {}),
   });
 }
 
-/** Play a match from its inputs: seats, seed and the human seats' commands. Bots re-run from their pinned refs. */
+/** Play a match from its inputs: seats, seed, and what people did in it. Bots re-run from their pinned refs. */
 export function playMatch(opts: {
   map: string;
   seed: number;
   players: PlayerSetup[];
-  drivers: SeatDrivers;
+  /** One group for each of castsOf(). */
+  drivers: readonly SeatDrivers[];
   log?: [number, number, Command][];
+  takeovers?: Takeover[];
   maxTicks?: number;
   matchId?: string;
   raceHashes?: (string | undefined)[];
 }): BotMatchResult {
   const maxTicks = opts.maxTicks ?? MATCH_MINUTES * 60 * TICK_RATE;
-  const log = opts.log ?? [];
+  const { log = [], takeovers } = opts;
   const recorder = new TranscriptRecorder();
   let g: Game;
   try {
-    g = new Game({ map: loadMap(opts.map), seed: opts.seed, players: opts.players, bots: opts.drivers });
-    for (let i = 0; g.tick < maxTicks && !g.over; ) {
-      const cmds: TickCommand[] = [];
-      while (i < log.length && log[i]![0] === g.tick) {
-        const [, p, c] = log[i++]!;
-        cmds.push({ p, c });
-      }
-      g.step(cmds);
+    const play = new Playback({ ...opts, log }, opts.drivers);
+    g = play.game;
+    while (g.tick < maxTicks && !g.over) {
+      play.step();
       recorder.observe(g);
     }
   } finally {
-    for (const d of Object.values(opts.drivers)) d.dispose();
+    disposeDrivers(opts.drivers);
   }
 
   const seatOf = (i: number) => g.bots.find((b) => b.pi === i);
@@ -1307,8 +1307,8 @@ export function playMatch(opts: {
     name: p.name,
     race: p.race,
     ...(opts.raceHashes?.[i] ? { raceHash: opts.raceHashes[i] } : {}),
-    ...(p.bot ? { botId: p.bot } : {}),
-    ...(opts.drivers[i]?.hash ? { botHash: opts.drivers[i]!.hash } : {}),
+    ...(g.players[i]!.bot ? { botId: g.players[i]!.bot! } : {}),
+    ...(seatOf(i)?.driver.hash ? { botHash: seatOf(i)!.driver.hash } : {}),
     faults: seatOf(i)?.faults.length ?? 0,
     rejectedCommands: seatOf(i)?.errors.length ?? 0,
     forfeited: seatOf(i)?.forfeited ?? false,
@@ -1324,6 +1324,7 @@ export function playMatch(opts: {
       summary: recorder.summary(g),
     },
     milestones: recorder.milestones,
+    ...(takeovers ? { takeovers } : {}),
   });
 
   return {

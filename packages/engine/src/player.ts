@@ -44,6 +44,8 @@ export class Player {
   gas = STARTING_GAS;
   supplyUsed = 0;
   supplyMax = 0;
+  /** Its units grow and merge at no cost and without buildings: in a scene there is no base to pay for it. */
+  growsFree = false;
   /** completed research levels */
   upgrades: Record<string, number> = {};
   /** research currently in progress (id -> count) */

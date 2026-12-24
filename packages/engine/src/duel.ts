@@ -8,7 +8,7 @@
 //     Slop War engine + canvas renderer!
 
 import { planCast } from './systems/spells.ts';
-import { TICK_RATE, TILE } from './constants.ts';
+import { CELLS_PER_TILE, TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, baseRaceIds, raceFxOf, worthOf } from './data/index.ts';
 import type { EntityDef } from './data/types.ts';
 import type { Entity } from './entity.ts';
@@ -111,22 +111,54 @@ function isCombatUnit(d: EntityDef): boolean {
   return !!d.weapons?.length;
 }
 
-function spawnDuelSquad(g: Game, defId: string, owner: number, count: number, cx: number, cy: number): Entity[] {
-  const out: Entity[] = [];
-  const rows = Math.max(1, Math.round(Math.sqrt(count * 1.35)));
-  const cols = Math.max(1, Math.ceil(count / rows));
-  const spacing = count > 40 ? 1.15 : 1.45;
-  for (let i = 0; i < count; i++) {
-    const col = Math.floor(i / rows);
-    const row = i % rows;
-    const ox = (col - (cols - 1) * 0.5) * spacing * (owner === 0 ? -1 : 1);
-    const oy = (row - (rows - 1) * 0.5) * spacing;
-    const u = g.spawnUnit(defId, owner, (cx + ox) * TILE, (cy + oy) * TILE);
-    u.energy = u.def.energy ?? 0;
-    out.push(u);
+/** How many of each unit, by `race:unit`. */
+export type Army = Readonly<Record<string, number>>;
+
+/** The armies stand this far to the left and right of the middle between them, in tiles. */
+const STAND = 6;
+/** Free ground around each of them that is enough, in tiles. */
+const STAND_ROOM = 5;
+/** The middle of duelArenaMap(), in tiles. */
+const ARENA_MID = { x: 28, y: 18 };
+
+/** Where two armies have room to face each other in a fresh game, as close to the middle of its map as there is. In tiles. */
+export function openGround({ grid: { clear, cw, ch } }: Game): { x: number; y: number } {
+  const side = STAND * CELLS_PER_TILE;
+  let best = { x: 0, y: 0, room: -1, off: 0 };
+  for (let y = 0; y < ch; y++) {
+    for (let x = side; x < cw - side; x++) {
+      const i = y * cw + x;
+      const room = Math.min(STAND_ROOM * CELLS_PER_TILE, clear[i - side]!, clear[i]!, clear[i + side]!);
+      const off = (x - cw / 2) ** 2 + (y - ch / 2) ** 2;
+      if (room > best.room || (room === best.room && off < best.off)) best = { x, y, room, off };
+    }
   }
-  return out;
+  return { x: best.x / CELLS_PER_TILE, y: best.y / CELLS_PER_TILE };
 }
+
+/** Clears the field of `g`, a fresh game, for two armies that face each other around `mid`, the shortest range in front. The town halls stay, so nobody has lost on tick 0. */
+export function stageArmies(g: Game, armies: readonly [Army, Army], mid: { x: number; y: number }): [Entity[], Entity[]] {
+  for (const e of [...g.entities]) if (e.owner >= 0 && !e.isBuilding) g.removeSilently(e);
+  const reach = (id: string) => Math.max(0, ...(DEFS[id]!.weapons ?? []).map((w) => w.range));
+  const squad = (owner: 0 | 1): Entity[] => {
+    const ids = Object.keys(armies[owner]).sort((a, b) => reach(a) - reach(b)).flatMap((id) => Array<string>(armies[owner][id]!).fill(id));
+    const count = ids.length;
+    const rows = Math.max(1, Math.round(Math.sqrt(count * 1.35)));
+    const cols = Math.max(1, Math.ceil(count / rows));
+    const spacing = count > 40 ? 1.15 : 1.45;
+    return ids.map((id, i) => {
+      const ox = (Math.floor(i / rows) - (cols - 1) * 0.5) * spacing * (owner === 0 ? -1 : 1);
+      const oy = ((i % rows) - (rows - 1) * 0.5) * spacing;
+      const u = g.spawnUnit(id, owner, (mid.x + (owner ? STAND : -STAND) + ox) * TILE, (mid.y + oy) * TILE);
+      u.energy = u.def.energy ?? 0;
+      return u;
+    });
+  };
+  return [squad(0), squad(1)];
+}
+
+/** The fighters a side has left. */
+export const armyOf = (g: Game, owner: number): Entity[] => g.entities.filter((e) => e.alive && e.owner === owner && e.def.kind === 'unit' && !e.def.worker && !e.mother);
 
 export interface LiveDuel {
   game: Game;
@@ -167,28 +199,17 @@ export function createDuelGame(spec: DuelSpec): LiveDuel {
     ],
     bots: {},
   });
-  // Clear starting workers/cubs while keeping far-corner town halls so checkVictory never kills armies on tick 0
-  for (const e of [...g.entities]) {
-    if (e.owner >= 0 && !e.isBuilding) g.removeSilently(e);
-  }
-  const midY = 18;
-  const leftX = 22;
-  const rightX = 34;
+  const [squadA, squadB] = stageArmies(g, [{ [defA.id]: countA }, { [defB.id]: countB }], ARENA_MID);
+  for (const u of squadA) u.orders = [{ t: 'amove', x: (ARENA_MID.x + STAND) * TILE, y: ARENA_MID.y * TILE }];
+  for (const u of squadB) u.orders = [{ t: 'amove', x: (ARENA_MID.x - STAND) * TILE, y: ARENA_MID.y * TILE }];
 
-  const squadA = spawnDuelSquad(g, defA.id, 0, countA, leftX, midY);
-  const squadB = spawnDuelSquad(g, defB.id, 1, countB, rightX, midY);
-
-  // Give both armies full vision & detection of each other so cloaked units can actually duel fairly
-  for (const u of squadA) u.orders = [{ t: 'amove', x: rightX * TILE, y: midY * TILE }];
-  for (const u of squadB) u.orders = [{ t: 'amove', x: leftX * TILE, y: midY * TILE }];
-
-  // Spawn an invulnerable/invisible vision reveal over the center arena for both teams
+  // Both armies see the whole centre, cloaked units too, so they can actually duel fairly
   for (let team = 0; team < 2; team++) {
     g.effects.push({
       id: g.nextFxId++,
       kind: 'reveal',
-      x: 28 * TILE,
-      y: midY * TILE,
+      x: ARENA_MID.x * TILE,
+      y: ARENA_MID.y * TILE,
       r: 30 * TILE,
       owner: -1,
       team,
@@ -217,9 +238,19 @@ export function createDuelGame(spec: DuelSpec): LiveDuel {
   };
 }
 
-function castDuelSpells(g: Game): void {
+/** Has the armies of `owners` fight on their own: they go for the enemy and cast what they can. */
+export function driveArmies(g: Game, owners: readonly number[]): void {
+  if (g.tick % 8 === 0) castDuelSpells(g, owners);
+  if (g.tick % 16) return;
+  const armies = [armyOf(g, 0), armyOf(g, 1)];
+  if (armies.some((a) => !a.length)) return;
+  const at = armies.map((a) => ({ x: a.reduce((s, e) => s + e.x, 0) / a.length, y: a.reduce((s, e) => s + e.y, 0) / a.length }));
+  for (const o of owners) for (const u of armies[o]!) if (!u.orders.length) u.orders = [{ t: 'amove', ...at[1 - o]! }];
+}
+
+function castDuelSpells(g: Game, owners: readonly number[]): void {
   for (const e of g.entities) {
-    if (!e.alive || !e.isUnit || e.inside || e.stunned || !e.def.abilities?.length) continue;
+    if (!e.alive || !e.isUnit || !owners.includes(e.owner) || e.inside || e.stunned || !e.def.abilities?.length) continue;
     for (const abId of e.def.abilities) {
       const ab = ABILITY_DEFS[abId];
       if (!ab || ab.mode || ab.passive) continue;
@@ -248,19 +279,7 @@ export interface DuelLiveStats {
 /** Advance a live duel by 1 tick with smart target engagement + spellcasting. */
 export function stepDuelTick(duel: LiveDuel): DuelLiveStats {
   const g = duel.game;
-  if (g.tick % 8 === 0) castDuelSpells(g);
-  if (g.tick % 16 === 0) {
-    const aUnits = g.entities.filter((e) => e.alive && e.owner === 0 && e.def.kind === 'unit' && !e.mother);
-    const bUnits = g.entities.filter((e) => e.alive && e.owner === 1 && e.def.kind === 'unit' && !e.mother);
-    if (aUnits.length && bUnits.length) {
-      const ax = aUnits.reduce((s, e) => s + e.x, 0) / aUnits.length;
-      const ay = aUnits.reduce((s, e) => s + e.y, 0) / aUnits.length;
-      const bx = bUnits.reduce((s, e) => s + e.x, 0) / bUnits.length;
-      const by = bUnits.reduce((s, e) => s + e.y, 0) / bUnits.length;
-      for (const u of aUnits) if (u.orders.length === 0) u.orders = [{ t: 'amove', x: bx, y: by }];
-      for (const u of bUnits) if (u.orders.length === 0) u.orders = [{ t: 'amove', x: ax, y: ay }];
-    }
-  }
+  driveArmies(g, [0, 1]);
   g.step([]);
 
   let aliveA = 0;

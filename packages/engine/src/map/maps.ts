@@ -526,7 +526,7 @@ export interface MapInfo {
 }
 
 export const MAPS: MapInfo[] = [
-  { id: 'twin-craters', name: 'Twin Craters', players: 2, desc: '1v1: elevated mains, shared shelf expansions.', build: twinCraters },
+  { id: 'tallwood', name: 'Tallwood', players: 2, desc: '1v1: mossy floors between giant trees and three towers to hold.', build: tallwood },
   { id: 'frostline', name: 'Frostline', players: 2, desc: '1v1: a frozen lake splits the front into two lanes.', build: frostline },
   { id: 'salt-pan', name: 'Salt Pan', players: 2, desc: '1v1: a tiny flat pan built for fast rushes.', build: saltPan },
   { id: 'mistwood', name: 'Mistwood', players: 2, desc: '1v1: jungle trails and a rocky stream with three fords.', build: mistwood },
@@ -535,7 +535,7 @@ export const MAPS: MapInfo[] = [
   { id: 'frozen-ferry', name: 'Frozen Ferry', players: 2, desc: '1v1: a frozen river with three guarded crossings.', build: frozenFerry },
   { id: 'red-idol-pass', name: 'Red Idol Pass', players: 2, desc: '1v1: a narrow gorge or the long ring road.', build: redIdolPass },
   { id: 'skyreef-drift', name: 'Skyreef Drift', players: 2, desc: '1v1: floating islands, won in the air.', build: skyreefDrift },
-  { id: 'tallwood', name: 'Tallwood', players: 2, desc: '1v1: mossy floors between giant trees and three towers to hold.', build: tallwood },
+  { id: 'twin-craters', name: 'Twin Craters', players: 2, desc: '1v1: elevated mains, shared shelf expansions.', build: twinCraters },
   { id: 'caldera', name: 'Caldera', players: 3, desc: '3 players: lava rivers split a round volcano into three realms.', build: caldera },
   { id: 'four-corners', name: 'Four Corners', players: 4, desc: '4 players: free-for-all or 2v2 from four corner fortresses.', build: fourCorners },
   { id: 'coral-isles', name: 'Coral Isles', players: 4, desc: '4 players: islands joined by narrow sandbars.', build: coralIsles },

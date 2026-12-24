@@ -174,7 +174,7 @@ describe('simulation', () => {
       g.step(cmds.map((c) => ({ p: 0, c })));
     }
     const rep = JSON.parse(JSON.stringify(makeReplay(g, g.setups, log, 'test'))) as ReplayFile;
-    const r = simulateReplay(rep, await prepareNodeSeats(houseSource, rep.players));
+    const r = simulateReplay(rep, [await prepareNodeSeats(houseSource, rep.players)]);
     expect(r.tick).toBe(g.tick);
     expect(r.hash()).toBe(g.hash());
   });
@@ -187,15 +187,14 @@ describe('simulation', () => {
       rec.observe(g);
     }
     expect(g.bots.map((b) => b.pi)).toEqual([0, 1]);
-    takeControlOfSeat(g, 0);
+    takeControlOfSeat(g, { seat: 0, standIns: {} });
     expect(g.players[0]!.bot).toBeNull();
     expect(g.bots.map((b) => b.pi)).toEqual([1]);
     // Also works when the opponent had no bot (e.g. human-vs-human replay)
     g.bots = [];
     g.players[1]!.bot = null;
     expect(seatsNeedingBots(g, 0)).toEqual([1]);
-    const standIn = await prepareNodeSeats(houseSource, [{ bot: house('cadet') }]);
-    takeControlOfSeat(g, 0, { 1: { bot: house('cadet'), driver: standIn[0]! } });
+    takeControlOfSeat(g, { seat: 0, standIns: { 1: house('cadet') } }, await prepareNodeSeats(houseSource, [{}, { bot: house('cadet') }]));
     expect(g.players[0]!.bot).toBeNull();
     expect(g.players[1]!.bot).toBe(house('cadet'));
     expect(g.bots.map((b) => b.pi)).toEqual([1]);

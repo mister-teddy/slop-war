@@ -3,6 +3,7 @@
 // `simulateReplay` re-runs one headlessly; the web client plays them back with speed control,
 // turning-point scrubbing, and mid-replay Take Control.
 
+import { byline, parseRef } from '@slopwar/api';
 import { BotSeat } from './bot-bridge.ts';
 import { TICK_RATE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, RESEARCH_DEFS } from './data/index.ts';
@@ -64,12 +65,23 @@ export interface ReplayMeta {
   /** tick right before the decisive clash (ideal for "Take Control") */
   turningPointTick?: number;
   summary?: string;
+  /** The match a timeline branched from. */
   forkedFrom?: string;
-  forkedAtTick?: number;
 }
 
-/** Ranked: two players' bots on the ladder. Skirmish: a player against bots, recorded from the browser. */
-export type MatchKind = 'ranked' | 'skirmish';
+/** A person takes a seat mid-match: its bot stops at `tick`, and `standIns` (bot refs by seat) drive the seats other people had. */
+export interface Takeover {
+  tick: number;
+  seat: number;
+  standIns: Readonly<Record<number, string>>;
+}
+
+/** What a match played by a person needs to run again. */
+interface Played {
+  seed: number;
+  log: [number, number, Command][];
+  ticks: number;
+}
 
 /**
  * A match waiting in `ledger:queue/matches/<id>.json` for the daily job to play it, written by the API's
@@ -77,8 +89,59 @@ export type MatchKind = 'ranked' | 'skirmish';
  */
 export type QueuedMatch = { by: string; map: string; players: PlayerSetup[] } & (
   | { kind: 'ranked' }
-  | { kind: 'skirmish'; seed: number; log: [number, number, Command][]; ticks: number }
+  | ({ kind: 'skirmish' } & Played)
+  | ({ kind: 'timeline'; takeovers: Takeover[] } & Played)
 );
+/**
+ * Ranked: two players' bots on the ladder. Skirmish: a player against bots, recorded from the browser.
+ * Timeline: a recorded match that a player took over partway and played to another end.
+ */
+export type MatchKind = QueuedMatch['kind'];
+
+export interface LedgerSide {
+  handle: string;
+  /** null for a person */
+  bot: string | null;
+  name: string;
+  race: string;
+}
+
+/** Who to name under a side: the bot's author, or the person. */
+export const authorOf = (s: LedgerSide): string => (s.bot ? byline('bots', parseRef(s.bot)!) : `@${s.handle}`);
+
+/** Who ends up in each seat: a takeover puts the person in one and its stand-ins in those other people had. */
+export function sidesOf(q: QueuedMatch): LedgerSide[] {
+  const bots = q.players.map((p) => p.bot ?? null);
+  for (const t of q.kind === 'timeline' ? q.takeovers : []) {
+    for (const [i, bot] of bots.entries()) bots[i] = i === t.seat ? null : (t.standIns[i] ?? bot);
+  }
+  return q.players.map((p, i) => ({ handle: bots[i] ? parseRef(bots[i])!.owner : q.by, bot: bots[i]!, name: p.name, race: p.race }));
+}
+
+/** Whether a match changes Elo: your own two bots would only hand it to each other. */
+export const isForElo = (kind: MatchKind, players: readonly LedgerSide[]): boolean => kind === 'ranked' && players[0]!.handle !== players[1]!.handle;
+
+/** A played match in `ledger:matches/index.json`, written by the daily job and listed in History. */
+export interface LedgerMatch {
+  id: string;
+  kind: MatchKind;
+  /** the job paired it, nobody challenged */
+  auto?: true;
+  date: string;
+  map: string;
+  durationSec: number;
+  players: LedgerSide[];
+  /** index into players, -1 = draw */
+  winner: number;
+  /** ranked only: what players[0] gained and players[1] lost */
+  eloDelta?: number;
+  /** timeline only: when the person took over */
+  takeoverSec?: number;
+  summary: string;
+  milestones: ReplayMilestone[];
+  turningPointTick: number;
+  replayUrl: string;
+}
 
 export function matchSeed(id: string): number {
   let h = 2166136261;
@@ -96,6 +159,7 @@ export interface ReplayFile {
   players: PlayerSetup[];
   /** [tick, player, command] */
   log: [number, number, Command][];
+  takeovers?: Takeover[];
   ticks: number;
   winners: number[];
   meta?: ReplayMeta;
@@ -107,7 +171,7 @@ export function makeReplay(
   players: PlayerSetup[],
   log: [number, number, Command][],
   gameVersion: string,
-  extra?: { meta?: ReplayMeta; milestones?: ReplayMilestone[] },
+  extra?: Pick<ReplayFile, 'takeovers' | 'meta' | 'milestones'>,
 ): ReplayFile {
   const r: ReplayFile = {
     format: 'slop-wars-replay',
@@ -121,6 +185,7 @@ export function makeReplay(
     ticks: game.tick,
     winners: game.winners,
   };
+  if (extra?.takeovers?.length) r.takeovers = extra.takeovers;
   if (extra?.meta) r.meta = extra.meta;
   if (extra?.milestones?.length) r.milestones = extra.milestones;
   return r;
@@ -134,25 +199,55 @@ export function parseReplay(text: string): ReplayFile {
   return r;
 }
 
-/** Build the game a replay starts from; `bots` are fresh drivers for the seats' pinned bots. */
-export function replayGame(r: ReplayFile, bots: SeatDrivers): Game {
-  return new Game({ map: loadMap(r.map), players: r.players, seed: r.seed, bots });
-}
+export type BotSeats = readonly Pick<PlayerSetup, 'raceRef' | 'bot'>[];
 
-/** Re-simulate a whole replay headlessly; returns the final game. */
-export function simulateReplay(r: ReplayFile, bots: SeatDrivers, ticks = r.ticks, onTick?: (g: Game) => void): Game {
-  const g = replayGame(r, bots);
-  let idx = 0;
-  while (g.tick < ticks) {
+/** The seats a takeover starts bots in. */
+export const standInSeats = (players: BotSeats, t: Takeover): BotSeats => players.map((_, i) => ({ bot: t.standIns[i] ?? null }));
+
+/** Every group of seats a match starts bots in: the opening one, then each takeover's stand-ins. */
+export const castsOf = (r: { players: BotSeats; takeovers?: Takeover[] }): BotSeats[] => [r.players, ...(r.takeovers ?? []).map((t) => standInSeats(r.players, t))];
+
+/** Plays a match from its record: the bots re-run, and the commands and takeovers land on their ticks. */
+export class Playback {
+  readonly game: Game;
+  private record: Pick<ReplayFile, 'log' | 'takeovers'>;
+  private drivers: readonly SeatDrivers[];
+  private logged = 0;
+  private taken = 0;
+
+  /** `drivers`: fresh ones for each group of castsOf(). */
+  constructor(r: Pick<ReplayFile, 'map' | 'seed' | 'players' | 'log' | 'takeovers'>, drivers: readonly SeatDrivers[]) {
+    this.record = r;
+    this.drivers = drivers;
+    this.game = new Game({ map: loadMap(r.map), players: r.players, seed: r.seed, bots: drivers[0] ?? {} });
+  }
+
+  step(): void {
+    const { game: g, record: { log, takeovers = [] } } = this;
+    while (takeovers[this.taken]?.tick === g.tick) takeControlOfSeat(g, takeovers[this.taken]!, this.drivers[++this.taken]);
     const cmds: TickCommand[] = [];
-    while (idx < r.log.length && r.log[idx]![0] === g.tick) {
-      const [, p, c] = r.log[idx++]!;
+    while (log[this.logged]?.[0] === g.tick) {
+      const [, p, c] = log[this.logged++]!;
       cmds.push({ p, c });
     }
     g.step(cmds);
-    onTick?.(g);
   }
-  return g;
+
+  dispose(): void {
+    disposeDrivers(this.drivers);
+  }
+}
+
+export const disposeDrivers = (casts: readonly SeatDrivers[]): void => casts.forEach((c) => Object.values(c).forEach((d) => d.dispose()));
+
+/** Re-simulate a whole replay headlessly; returns the final game. */
+export function simulateReplay(r: ReplayFile, drivers: readonly SeatDrivers[], ticks = r.ticks, onTick?: (g: Game) => void): Game {
+  const play = new Playback(r, drivers);
+  while (play.game.tick < ticks) {
+    play.step();
+    onTick?.(play.game);
+  }
+  return play.game;
 }
 
 /** Living seats other than `seat` that no bot drives (human seats of a replay). */
@@ -161,20 +256,21 @@ export function seatsNeedingBots(game: Game, seat: number): number[] {
 }
 
 /**
- * Hand live human control of `seat` during an in-progress replay/game. Its bot stops; the
- * other bots keep running. `stand-ins` (`bot` ref and driver) take over the seats that
- * seatsNeedingBots() names, so opponents react to the player's new commands.
+ * Hand `seat` to a person during a match. Its bot stops; the other bots keep running, and the
+ * takeover's stand-ins drive the seats that seatsNeedingBots() names, so opponents react to the
+ * player's new commands.
  */
-export function takeControlOfSeat(game: Game, seat: number, standIns: Readonly<Record<number, { bot: string; driver: BotSeat['driver'] }>> = {}): void {
+export function takeControlOfSeat(game: Game, { seat, standIns }: Omit<Takeover, 'tick'>, drivers: SeatDrivers = {}): void {
   const me = game.players[seat];
   if (!me) throw new Error(`Invalid seat ${seat}`);
+  for (const b of game.bots) if (b.pi === seat) b.driver.dispose();
   game.bots = game.bots.filter((b) => b.pi !== seat);
   me.bot = null;
   for (const pi of seatsNeedingBots(game, seat)) {
-    const s = standIns[pi];
-    if (!s) continue;
-    game.players[pi]!.bot = s.bot;
-    game.bots.push(new BotSeat(game, pi, s.driver));
+    const driver = drivers[pi];
+    if (!driver) continue;
+    game.players[pi]!.bot = standIns[pi]!;
+    game.bots.push(new BotSeat(game, pi, driver));
   }
   game.bots.sort((a, b) => a.pi - b.pi);
 }
@@ -306,8 +402,9 @@ export class TranscriptRecorder {
     return Math.max(0, Math.floor(totalTicks * 0.55));
   }
 
-  summary(g: Game): string {
-    const winners = g.winners.map((i) => g.players[i]?.name).filter(Boolean).join(', ');
+  /** `won`: who, when it was decided before or without the game's own end. */
+  summary(g: Game, won: readonly number[] = g.winners): string {
+    const winners = won.map((i) => g.players[i]?.name).filter(Boolean).join(', ');
     if (!winners) return `Draw after ${fmtSec(g.time)}.`;
     const key = this.milestones.find((m) => m.kind === 'base_lost') ?? this.milestones.filter((m) => m.kind === 'battle').at(-1);
     return `${winners} won in ${fmtSec(g.time)}.${key ? ` Turning point at ${fmtSec(key.time)}: ${key.text}.` : ''}`;
