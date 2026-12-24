@@ -903,7 +903,12 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
       if (!house) await openFile(f);
       const race = house ?? composed(r);
       const def = f.kind === 'race' ? null : (inRace(race, f) as StageDef);
-      return { png: artSheet(def?.art ?? race.emblem, def ? radiusOf(def) : EMBLEM_PX).toDataURL('image/png').split(',')[1]! };
+      try {
+        return { png: artSheet(def?.art ?? race.emblem, def ? radiusOf(def) : EMBLEM_PX).toDataURL('image/png').split(',')[1]! };
+      } catch (e) {
+        const wrong = openedFile(false).issues.filter((i) => i.severity === 'error' && ['art', 'emblem'].includes(String(i.path[0])));
+        throw wrong.length ? new Error(['Not drawable yet:', ...wrong.map((i) => `${i.code} ${i.message} ${i.fix ?? ''}`)].join('\n')) : e;
+      }
     },
   };
 
