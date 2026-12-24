@@ -13,8 +13,8 @@ const dist = (a: Pos, b: Pos) => Math.sqrt(d2(a, b));
 
 export default defineBot<typeof fish>({
   id: 'mass-disruptor',
-  name: 'Mass Disruptor',
-  desc: 'Pearl blasts behind flyingfish and waterspouts',
+  name: 'Mass Planet Oyster',
+  desc: 'Neutron Pearl blasts, Meteor Skimmer escort',
   race: 'fish',
   avatar: 'oyster',
 

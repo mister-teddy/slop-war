@@ -76,7 +76,7 @@ flowchart LR
 | Easy | `cadet` | any |
 | Medium | `captain` | any |
 | Hard | `commander` | any |
-| Vine Raid | `vine-raid` | Plants |
+| Pipsqueak Hit & Run | `vine-raid` | Plants |
 
 ## Determinism
 
