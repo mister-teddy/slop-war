@@ -27,7 +27,7 @@
       "desc": "Tearjerkers taunt, Firepips burn",
       "race": "plants",
       "avatar": "cinderpod",
-      "version": 6
+      "version": 7
     },
     {
       "id": "mass-disruptor",
@@ -43,7 +43,7 @@
       "desc": "Tearjerkers taunt, Pipsqueaks shoot",
       "race": "plants",
       "avatar": "tumblepea",
-      "version": 9
+      "version": 10
     },
     {
       "avatar": "kodiak",
