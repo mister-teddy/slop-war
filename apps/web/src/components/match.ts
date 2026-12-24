@@ -6,10 +6,12 @@ import { MAPS } from '@slopwar/engine/map/maps.ts';
 import type { MatchReport } from '@slopwar/mcp/protocol.ts';
 import { h } from '../app/ui.ts';
 import type { ArenaMatch } from '../net/arena-api.ts';
+import { replayLink } from '../net/builds.ts';
 import { downloadText } from '../net/replay.ts';
 import type { Session } from '../net/session.ts';
 import { emblemCanvas } from './emblem.ts';
 import { icon } from './icon.ts';
+import { loader } from './loader.ts';
 import type { IconId } from '../ui/icons.ts';
 
 export function fmtDur(sec: number): string {
@@ -113,5 +115,43 @@ export function replayButton(name: string, load: () => ReplayFile | Promise<Repl
     icon('download', 14),
     'Download',
   ) as HTMLButtonElement;
+  return btn;
+}
+
+/** Shares the link that plays a match, once `save` gives its id: in the share sheet on touch screens, else copied. */
+export function shareButton(save: () => string | Promise<string>, compact = false): HTMLButtonElement {
+  let url = '';
+  const btn = h('button', { type: 'button', class: compact ? 'mbtn compact' : 'mbtn', onclick: () => void attempt(url ? share : load) }) as HTMLButtonElement;
+  const show = (mark: HTMLElement, label: string, tip: string) => {
+    btn.dataset.tip = tip;
+    btn.replaceChildren(mark, label);
+  };
+  const ready = () => show(icon('link', 14), 'Share', 'Anyone with the link can watch');
+  const load = async () => {
+    show(loader(), 'Share', 'Saving');
+    url = replayLink(await save());
+    ready();
+  };
+  const share = async () => {
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+      await navigator.share({ url }).catch((e: Error) => {
+        if (e.name !== 'AbortError') throw e;
+      });
+      return ready();
+    }
+    await navigator.clipboard.writeText(url);
+    show(icon('check', 14), 'Copied', 'Copied');
+    window.setTimeout(ready, 1200);
+  };
+  const attempt = async (step: () => Promise<void>) => {
+    btn.disabled = true;
+    try {
+      await step();
+    } catch (e) {
+      show(icon('warn', 14), 'Retry', (e as Error).message);
+    }
+    btn.disabled = false;
+  };
+  void attempt(load);
   return btn;
 }

@@ -61,6 +61,11 @@ export class ReplaySession extends SeekSession {
     return this.replay.ticks;
   }
 
+  /** What a link to this replay names, unless it is only here. */
+  get ref(): string | undefined {
+    return this.replay.meta?.matchId ?? this.sourceRef;
+  }
+
   get milestones(): ReplayMilestone[] {
     return this.replay.milestones ?? this.recorder?.milestones ?? [];
   }
@@ -117,7 +122,7 @@ export class ReplaySession extends SeekSession {
     takeControlOfSeat(g, takeover, await prepareSeatsFor(standInSeats(g.setups, takeover)));
     this.handedOver = true;
     return new LocalSession(g, seat, this.log.filter(([t]) => t < g.tick), {
-      from: this.replay.meta?.matchId ?? this.sourceRef,
+      from: this.ref,
       takeovers: [...(this.replay.takeovers ?? []).filter((t) => t.tick < g.tick), takeover],
     }, this.release);
   }

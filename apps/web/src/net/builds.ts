@@ -12,6 +12,9 @@ const here = new URL('./', location.href);
 export const IS_COPY = /\/v\/[0-9a-f]{12}\/$/.test(here.pathname);
 const siteRoot = IS_COPY ? new URL('../../', here) : here;
 
+/** The address that plays a replay for anyone. */
+export const replayLink = (ref: string): string => new URL(`?replay=${encodeURIComponent(ref)}`, siteRoot).href;
+
 export const STASH_REF = 'stash';
 const STASH_KEY = 'slop-war-replay-stash';
 

@@ -1350,15 +1350,17 @@ kbd {
 .split-actions {
   flex: none;
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: auto;
 
-  > .primary {
-    flex: 1;
+  > .mbtn {
+    flex-grow: 1;
+    min-height: 46px;
   }
 
-  > .mbtn {
-    min-height: 46px;
+  > .primary {
+    flex: 99 1 min-content;
   }
 }
 

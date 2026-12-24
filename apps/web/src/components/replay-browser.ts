@@ -9,7 +9,7 @@ import { filterBar, newFilter, passes, type Filter } from './filter-bar.ts';
 import { icon } from './icon.ts';
 import { detailPanel, listDetail, pickRows } from './list-detail.ts';
 import { loader } from './loader.ts';
-import { matchRow, replayButton } from './match.ts';
+import { matchRow, replayButton, shareButton } from './match.ts';
 import { replayPreview } from './replay-preview.ts';
 
 const replays = new Map<string, Promise<ReplayFile>>();
@@ -46,22 +46,6 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
       fail((e as Error).message);
     }
   };
-  const share = (m: ArenaMatch) => {
-    const btn = h(
-      'button',
-      {
-        type: 'button',
-        class: 'mbtn compact',
-        onclick: () => {
-          void navigator.clipboard?.writeText(`${location.origin}${location.pathname}?replay=${encodeURIComponent(m.id)}`);
-          btn.replaceChildren(icon('check', 14), 'Copied');
-        },
-      },
-      icon('link', 14),
-      'Link',
-    );
-    return btn;
-  };
 
   const show = (m: ArenaMatch) => {
     if (current === m) return;
@@ -80,7 +64,7 @@ export function replayBrowser(app: App, opts: { top?: (Node | null)[]; empty?: (
         'div',
         { class: 'split-actions' },
         replayButton(`slop-war-${m.id}.json`, () => matchReplay(app, m), true),
-        share(m),
+        shareButton(() => m.id, true),
         h('button', { type: 'button', class: 'mbtn primary', onclick: () => void watch(m) }, icon('play', 14), 'Watch'),
       ),
     );

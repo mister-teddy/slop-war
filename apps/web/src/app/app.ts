@@ -15,7 +15,6 @@ import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { enter, exit, h } from './ui.ts';
 import { icon } from '../components/icon.ts';
 import type { IconId } from '../ui/icons.ts';
-import { loader } from '../components/loader.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
 import { battlefield, matchIsland } from '../components/battlefield.ts';
 import { openModal } from '../components/modal.ts';
@@ -33,7 +32,7 @@ import { createManualScreen } from './manual.ts';
 import { createEditorScreen, type EditorStart } from './editor.ts';
 import { editorAddress, pageOf, placeOf, type Address } from './address.ts';
 import { createArenaScreen, createReplayArchiveScreen, type ArenaTab } from './arena.ts';
-import { fmtDur, replayButton, timelineBadge } from '../components/match.ts';
+import { fmtDur, replayButton, shareButton, timelineBadge } from '../components/match.ts';
 import { emblemCanvas } from '../components/emblem.ts';
 import { openAuthModal } from './auth.ts';
 import { createCreditsScreen } from './credits.ts';
@@ -499,30 +498,25 @@ export class App {
     );
   }
 
-  /** Ends the game and goes back past its history entry, then shows `next`. */
-  quitGame(next?: () => void): void {
+  /** Ends the game and goes back past its history entry. */
+  quitGame(): void {
     this.game?.dispose();
     this.game = null;
     const p = this.parked;
-    this.afterGame = next ?? (p ? () => this.show(p.el, p.address, p.dispose ?? undefined) : () => this.mainMenu());
+    this.afterGame = p ? () => this.show(p.el, p.address, p.dispose ?? undefined) : () => this.mainMenu();
     history.back();
   }
 
   // ------------------------------------------------------------------ end screen
 
-  /** Sends a match the player finished to History, where it waits for the daily job to re-run it. Drafts can't be re-run, nor can the simulation of an older build. */
-  private recordMatch(s: LocalSession): HTMLElement | null {
+  /** Sends a match the player finished to History, where it waits for the daily job to re-run it, and gives its id. Drafts can't be re-run, nor can the simulation of an older build. */
+  private recordMatch(s: LocalSession): (() => Promise<string>) | null {
     const handle = this.arena.session?.handle;
     const g = s.game;
     const published = (ref: string | null | undefined) => !!ref && parseRef(ref)?.owner !== DRAFT_OWNER;
     if (!handle || IS_COPY || !g.setups.every((p) => published(p.raceRef) && (!p.bot || published(p.bot)))) return null;
-    const el = h('span', {}, loader());
     const played = { by: handle, map: g.map.id, players: g.setups, seed: g.seed, log: s.log, ticks: g.tick };
-    this.arena.submitMatch(s.timeline ? { kind: 'timeline', ...played, takeovers: s.timeline.takeovers } : { kind: 'skirmish', ...played }).then(
-      () => el.replaceChildren(h('span', { 'data-tip': 'In History' }, icon('upload', 18))),
-      (e: Error) => el.replaceChildren(h('span', { 'data-tip': e.message }, icon('warn', 18))),
-    );
-    return el;
+    return () => this.arena.submitMatch(s.timeline ? { kind: 'timeline', ...played, takeovers: s.timeline.takeovers } : { kind: 'skirmish', ...played });
   }
 
   endScreen(r: GameResult): void {
@@ -531,7 +525,8 @@ export class App {
     const replay = session instanceof ReplaySession ? session : null;
     const spectator = session.localPlayer < 0;
     const shown = performance.now();
-    const quit = (next?: () => void) => { close(true); this.quitGame(next); };
+    const ref = replay?.ref;
+    const save = ref ? () => ref : session instanceof LocalSession ? this.recordMatch(session) : null;
     const count = (tip: string, face: Node, of: (s: Game['players'][number]['stats']) => number) =>
       ({ head: h('th', { 'data-tip': tip }, face), of });
     const columns = [
@@ -577,12 +572,12 @@ export class App {
               } }, icon('attack', 14), 'Take control')
             : null,
           replayButton(`slop-war-${g.map.id}-${g.tick}.json`, () => replay?.replay ?? recordingOf(session)),
-          h('button', { type: 'button', class: 'mbtn', onclick: () => quit(() => this.multiplayerMenu('history')) }, icon('star', 14), 'Bot Arena'),
-          h('button', { type: 'button', class: 'mbtn primary', onclick: () => quit() }, this.parked ? 'Back' : 'Star map'),
+          save ? shareButton(save) : null,
+          h('button', { type: 'button', class: 'mbtn primary', onclick: () => { close(true); this.quitGame(); } }, this.parked ? 'Back' : 'Star map'),
         ),
       ],
       {
-        head: [timelineBadge(session, 'mchip accent'), session instanceof LocalSession ? this.recordMatch(session) : null],
+        head: [timelineBadge(session, 'mchip accent')],
         // the click that ended the match must not also close its result
         canClose: () => performance.now() - shown > 900,
       },
