@@ -136,11 +136,13 @@ export function registerCheckedRace(race: RaceDef, label: string): void {
 
 /** Fetches side by side, registers in the order given. */
 export async function loadRaces(src: ContentSource, refs: readonly ContentRef[]): Promise<void> {
-  const texts = await Promise.all(refs.map((ref) => readPinned(src, ref, raceFilePath(ref), 'race')));
-  for (const [i, ref] of refs.entries()) {
+  const missing = (ref: ContentRef) => RACES[ref.id]?.ref !== formatRef(ref);
+  const wanted = refs.filter(missing);
+  const texts = await Promise.all(wanted.map((ref) => readPinned(src, ref, raceFilePath(ref), 'race')));
+  for (const [i, ref] of wanted.entries()) {
+    if (!missing(ref)) continue;
     const race = JSON.parse(texts[i]!) as RaceDef;
     if (race.id !== ref.id) throw new Error(`Race ${formatRef(ref)} declares id '${race.id}'.`);
-    if (RACES[race.id]?.ref === formatRef(ref)) continue;
     registerCheckedRace(race, formatRef(ref));
     RACES[race.id]!.ref = formatRef(ref);
   }
