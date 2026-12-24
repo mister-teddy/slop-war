@@ -3,4 +3,4 @@ import { defineBot } from '@slopwar/api';
 import type plants from '../../races/plants/index.ts';
 import { raid } from '../vine-raid/raid.ts';
 
-export default defineBot<typeof plants>(raid({ shooter: 'cinderpod', tech: 'elder-sunbloom', wellAt: 24 }, { id: 'ember-raid', name: 'Ember Raid', desc: 'Chestnuts taunt, Firepips burn' }));
+export default defineBot<typeof plants>(raid({ shooter: 'cinderpod', tech: 'elder-sunbloom', wellAt: 24 }, { id: 'ember-raid', name: 'Ember Raid', desc: 'Tearjerkers taunt, Firepips burn' }));

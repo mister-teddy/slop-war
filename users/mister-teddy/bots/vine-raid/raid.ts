@@ -1,4 +1,4 @@
-// The Plants raid both raid bots share: Chestnuts (no attack) walk ahead and taunt
+// The Plants raid both raid bots share: Tearjerkers (no attack) walk ahead and taunt
 // whatever reaches the shooters, which focus fire and step back between shots. Everyone pulls
 // back when hurt or outnumbered, regrows (plants regenerate) and comes back.
 //
@@ -287,7 +287,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       }
     }
 
-    // ---- research and production: a Chestnut for every three supply of shooters
+    // ---- research and production: a Tearjerker for every three supply of shooters
     const shooterSupply = (u: { type: string }): number => ctx.data.unit(u.type)?.supply ?? 1;
     let sprouts = 0;
     for (const u of army) if (isShooter(u.type)) sprouts += shooterSupply(u);
@@ -450,7 +450,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       else unseen.push({ x: p.x, y: p.y, t: ctx.tick });
     };
     const explained = (p: Vec2): boolean => fighters.some((e) => dist(p, e) <= range(e, false) + 2);
-    // only sprout hits count: a Chestnut soaking a cloaked biter is doing its job
+    // only sprout hits count: a Tearjerker soaking a cloaked biter is doing its job
     for (const u of shooters) {
       const was = lastHp[String(u.id)];
       if (was !== undefined && u.hp < was - 1 && !explained(u)) mark(u);
@@ -503,7 +503,7 @@ export function raid(p: Raid, meta: Pick<BotDef<typeof plants>, 'id' | 'name' | 
       return null;
     };
 
-    // Chestnuts: stand between the sprouts and the nearest danger, taunt what gets close
+    // Tearjerkers: stand between the sprouts and the nearest danger, taunt what gets close
     const shells = army.filter((u) => u.type === 'shellnut');
     const danger = ctx.math.nearest(center, fightersUnits.filter((e) => dist(center, e) < 15));
     shells.forEach((u, i) => {
