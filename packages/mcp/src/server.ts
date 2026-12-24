@@ -217,7 +217,7 @@ const str = (v: unknown, name: string): string => {
 export class SlopMcp {
   private bridge: Bridge | null = null;
   private bridgeError: string | null = null;
-  private agent = 'Agent';
+  private agent = '';
   private readonly port: number;
 
   constructor(port = BRIDGE_PORT) {
@@ -298,8 +298,9 @@ export class SlopMcp {
     switch (msg.method) {
       case 'initialize': {
         const p = msg.params ?? {};
-        const info = (p.clientInfo ?? {}) as { name?: string; title?: string };
-        this.agent = prettyAgent(info.title ?? info.name);
+        const { name = '' } = (p.clientInfo ?? {}) as { name?: string };
+        // claude-code is Claude, antigravity-client is Antigravity
+        this.agent = (name.charAt(0).toUpperCase() + name.slice(1, 18)).split('-')[0]!;
         return ok({
           protocolVersion: typeof p.protocolVersion === 'string' ? p.protocolVersion : '2025-06-18',
           capabilities: { tools: {}, resources: {} },
@@ -333,12 +334,6 @@ export class SlopMcp {
   async close(): Promise<void> {
     await this.bridge?.close();
   }
-}
-
-function prettyAgent(name: string | undefined): string {
-  if (!name) return 'Agent';
-  if (/claude/i.test(name)) return 'Claude';
-  return name.length > 18 ? name.slice(0, 18) : name;
 }
 
 /** Run over stdio until stdin closes. Logs go to stderr (stdout is the protocol). */

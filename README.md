@@ -9,6 +9,16 @@ An async multiplayer RTS where players vibe-code Bots, Units, and Races against 
 | ![Polar against Nocturnals on Frozen Ferry](docs/screens/polar-nocturnals.webp) | ![Bears against Plants on Caldera](docs/screens/bears-plants.webp) |
 | ![Fish against Birds on Skyreef Drift](docs/screens/fish-birds.webp) | ![Druids against Bugs on Moonlit Moor](docs/screens/druids-bugs.webp) |
 
+## Connect your coding agent
+
+Agent drives the Editor over MCP (served by the site, no clone needed; `pnpm -s slop mcp` runs it from the repo):
+
+```bash
+claude mcp add slop-war -- npx -y https://slop-war.com/mcp.tgz
+```
+
+![Antigravity pairing with the Editor, writing a bot, testing it in scenes, fixing it and winning a match](docs/screens/agent.webp)
+
 ## Compile-time safety
 
 Bot mistakes won't crash the game. They instead come back as compiler-style errors an LLM can fix before publishing.
@@ -129,12 +139,6 @@ pnpm measure                    # Layer 2 pricing
 ```
 
 `?quick&race=birds&vs=fish&bot=commander` starts a skirmish. `?attract` runs a bot demo.
-
-Agent drives the Editor over MCP (served by the site, no clone needed; `pnpm -s slop mcp` runs it from the repo):
-
-```bash
-claude mcp add slop-war -- npx -y https://slop-war.com/mcp.tgz
-```
 
 ## Layout
 

@@ -5,7 +5,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_OWNER, START_ELO, byline, catalogRef, contentKey, formatRef, parseRef, type BotCatalogEntry, type Catalog, type Rating } from '@slopwar/api';
-import { MAPS, TICK_RATE, authorOf, castsOf, disposeDrivers, isForElo, matchSeed, matchWinner, playMatch, sidesOf, type BotSeats, type LedgerMatch, type LedgerSide, type QueuedMatch, type ReplayMilestone, type SeatDrivers } from '@slopwar/engine';
+import { MAPS, TICK_RATE, castsOf, disposeDrivers, isForElo, matchSeed, matchWinner, playMatch, sidesOf, type BotSeats, type LedgerMatch, type LedgerSide, type QueuedMatch, type ReplayMilestone, type SeatDrivers } from '@slopwar/engine';
 import { isRated, nextPair, type RatedMatch } from './matchmaker.ts';
 
 /** What the digests tell: the rated matches since the last ones, and the ladder after them. */
@@ -173,132 +173,158 @@ async function recipients(api: string, secret: string, handles: string[]): Promi
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
 
 /** Mail apps can't show SVG, so these are the game's own drawings saved as pictures. */
-const PICTURES = join(import.meta.dirname, '../../../apps/web/public/mail');
-/** A picture, and the emoji to read where mail apps block pictures. */
-const EVENT: Record<ReplayMilestone['kind'], [picture: string, emoji: string, label: string]> = {
-  expand: ['expand', '🏠', 'expand'],
-  tech: ['tech', '🔬', 'tech'],
-  battle: ['battle', '⚔️', 'battle'],
-  base_lost: ['base_lost', '🔥', 'base lost'],
-  gg: ['loss', '💀', 'defeated'],
+const PICTURES = new Set(readdirSync(join(import.meta.dirname, '../../../apps/web/public/mail')).map((f) => f.replace(/\.png$/, '')));
+const RESULT = { win: 'Won', loss: 'Lost', draw: 'Draw' } as const;
+/** Where two share a spot on a timeline, the later one here shows. */
+const EVENT: Record<ReplayMilestone['kind'], [picture: string, label: string]> = {
+  tech: ['tech', 'tech'],
+  expand: ['expand', 'expand'],
+  battle: ['battle', 'battle'],
+  base_lost: ['base_lost', 'base lost'],
+  gg: ['loss', 'defeated'],
 };
-const RANK: Record<ReplayMilestone['kind'], number> = { tech: 1, expand: 2, battle: 3, base_lost: 4, gg: 5 };
-/** Columns of a lane, which is mostly empty cells and stays small. */
+const RANK = Object.keys(EVENT);
+/** Columns of a timeline. */
 const COLS = 20;
 const COL = 100 / COLS;
-/** Gmail cuts off emails above 100 KB. */
-const MAX_CARDS = 10;
+/** Gmail cuts off emails above 102 KB, so a longer one goes without its timelines, which Gmail can't open anyway. */
+const MAX_BYTES = 100_000;
 const C = { bg: '#1a1646', plate: '#302e78', well: '#12102f', text: '#f4f2ff', muted: '#aeabdf', win: '#5bea78', loss: '#ff6a5e', draw: '#62d4ff', gold: '#ffc74d' };
 const FONT = "font-family:'Chakra Petch','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const PLATE = `background:${C.plate};border-bottom:4px solid #232160;border-radius:14px`;
 const TABLE = '<table width="100%" cellpadding="0" cellspacing="0"';
-const button = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;padding:7px 14px;background:${C.gold};border-bottom:3px solid #c98a1e;border-radius:9px;color:#3b1d02;font-weight:700;font-size:14px;text-decoration:none">${label}</a>`;
+const HIDDEN = 'style="display:none"';
+
+interface Fight {
+  m: RatedMatch;
+  side: 0 | 1;
+  bot: Rating;
+  foe: Rating;
+  res: keyof typeof RESULT;
+  elo: number;
+}
+
+/** A player's bots that fought, best first: their place, how many they climbed, what they gained and their matches. */
+function squadOf(handle: string, { matches, ladder }: News) {
+  const byKey = new Map(ladder.map((b) => [contentKey(b), b]));
+  const fights = matches.flatMap((m) => {
+    const [a, b] = m.players.map((p) => byKey.get(contentKey(parseRef(p.bot!)!))!) as [Rating, Rating];
+    const fight = (side: 0 | 1): Fight => ({ m, side, bot: side ? b : a, foe: side ? a : b, res: m.winner === -1 ? 'draw' : m.winner === side ? 'win' : 'loss', elo: side ? -m.eloDelta : m.eloDelta });
+    return [fight(0), fight(1)];
+  });
+  const of = (b: Rating) => fights.filter((f) => f.bot === b);
+  const gained = new Map(ladder.map((b) => [b, of(b).reduce((sum, f) => sum + f.elo, 0)]));
+  const was = (b: Rating) => b.elo - gained.get(b)!;
+  return ladder.flatMap((bot, at) => {
+    const own = bot.owner === handle ? of(bot) : [];
+    // who was level before keeps today's order: a tie is no climb
+    const above = ladder.filter((b, i) => was(b) > was(bot) || (was(b) === was(bot) && i < at));
+    return own.length ? [{ bot, fights: own, elo: gained.get(bot)!, place: at + 1, climbed: above.length - at }] : [];
+  });
+}
 
 const column = (sec: number, m: LedgerMatch) => Math.min(COLS - 1, Math.floor((sec / Math.max(1, m.durationSec)) * COLS));
 
-type Pic = (name: string, px: number, alt?: string) => string;
-
 /** What one side did over the match, as icons along a line. */
-function lane(m: LedgerMatch, side: number, pic: Pic): string {
+function lane(m: LedgerMatch, side: number): string {
   const at: ReplayMilestone[] = [];
   for (const ms of m.milestones) {
     const col = column(ms.time, m);
-    if (ms.player === side && (!at[col] || RANK[ms.kind] >= RANK[at[col].kind])) at[col] = ms;
+    if (ms.player === side && (!at[col] || RANK.indexOf(ms.kind) >= RANK.indexOf(at[col].kind))) at[col] = ms;
   }
   let next = 0;
-  const cells = Object.entries(at).map(([k, ms]) => {
+  const icons = Object.entries(at).map(([k, ms]) => {
     const gap = Number(k) - next;
     next = Number(k) + 1;
-    const [picture, emoji] = EVENT[ms.kind];
-    return `${gap ? `<td width="${gap * COL}%"></td>` : ''}<td width="${COL}%" align="center">${pic(picture, 18, emoji)}</td>`;
+    return `<i class="${EVENT[ms.kind][0]} g${gap}"></i>`;
   });
-  return `${TABLE} style="font-size:13px;line-height:26px"><tr>${cells.join('')}<td>&nbsp;</td></tr></table>`;
+  return `<div class="lane">${icons.join('')}</div>`;
 }
 
-/** The best of a player's bots that fought: its place, how many it climbed, who is next above it and who is below. */
-function standing(handle: string, { matches, ladder }: News) {
-  const gained = new Map<string, number>();
-  for (const m of matches) {
-    for (const [i, p] of m.players.entries()) {
-      const key = contentKey(parseRef(p.bot!)!);
-      gained.set(key, (gained.get(key) ?? 0) + (i ? -m.eloDelta : m.eloDelta));
-    }
-  }
-  const at = ladder.findIndex((b) => b.owner === handle && gained.has(contentKey(b)));
-  const me = ladder[at]!;
-  const was = (b: Rating) => b.elo - (gained.get(contentKey(b)) ?? 0);
-  const place = (b: Rating) => ladder.indexOf(b) + 1;
-  const rival = ladder.slice(0, at).findLast((b) => b.owner !== handle);
-  // who was level before keeps today's order: a tie is no climb
-  const above = ladder.filter((b, i) => was(b) > was(me) || (was(b) === was(me) && i < at));
-  return { me, place, climbed: above.length - at, rival, near: [rival, me, ladder[at + 1]].filter((b) => !!b) };
-}
-
+/**
+ * One tab per bot where a mail app can (Apple Mail, Samsung, Thunderbird, Yahoo), and a tap on a match opens its timeline.
+ * Gmail and Outlook drop the `:checked` rules, so there every bot's matches stand below each other.
+ */
 export function digest(handle: string, news: News, site: string, unsub: string): { subject: string; text: string; html: string } {
-  const rows = news.matches.filter((m) => m.players.some((p) => p.handle === handle)).map((m) => {
-    const me = (m.players[0]!.handle === handle ? 0 : 1) as 0 | 1;
-    const [mine, theirs] = [m.players[me]!, m.players[1 - me]!];
-    const res = m.winner === -1 ? 'draw' : m.winner === me ? 'win' : 'loss';
-    const elo = me ? -m.eloDelta : m.eloDelta;
-    return { m, me, mine, theirs, res, elo, watch: `${site}/?replay=${encodeURIComponent(m.id)}` } as const;
-  });
-  const count = (r: string) => rows.filter((x) => x.res === r).length;
-  const [w, l, d] = [count('win'), count('loss'), count('draw')];
-  const net = rows.reduce((a, r) => a + r.elo, 0);
-  const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
-  const { me: best, place, climbed, rival, near } = standing(handle, news);
-  const move = !climbed ? '' : climbed > 0 ? ` ▲${climbed}` : ` ▼${-climbed}`;
-  const challenge = (b: Rating) => `${site}/?arena=bots&challenge=${encodeURIComponent(contentKey(b))}`;
-  const subject = `⚔️ ${best.name} #${place(best)}${move} · ${w}W ${l}L${d ? ` ${d}D` : ''}`;
+  const squad = squadOf(handle, news);
+  const all = squad.flatMap((s) => s.fights);
+  const count = (list: Fight[], res: Fight['res']) => list.filter((f) => f.res === res).length;
+  const wins = count(all, 'win');
+  const net = sign(all.reduce((sum, f) => sum + f.elo, 0));
+  const best = squad[0]!;
+  const matches = `${all.length} match${all.length > 1 ? 'es' : ''}`;
+  const subject = `${squad.length > 1 ? 'Your bots' : best.bot.name} ${wins ? `won ${wins} of` : 'fought'} ${matches}`;
+  const lead = `${best.bot.name} is #${best.place} on the ladder, ${net} Elo in total`;
+  const move = (s: (typeof squad)[number]) => (s.climbed ? ` ${s.climbed > 0 ? '▲' : '▼'}${Math.abs(s.climbed)}` : '');
+  const score = (s: (typeof squad)[number]) => {
+    const [w, l, d] = [count(s.fights, 'win'), count(s.fights, 'loss'), count(s.fights, 'draw')];
+    return `${w} won, ${l} lost${d ? `, ${d} drawn` : ''}`;
+  };
+  const watch = (f: Fight) => `${site}/?replay=${encodeURIComponent(f.m.id)}`;
   const text = [
-    ...near.map((b) => `#${place(b)} ${b.name} ${byline('bots', b)} ${b.elo}${b === best ? move : b === rival ? `\n  ⚔️ ${challenge(b)}` : ''}`),
-    '',
-    `${w} wins, ${l} losses, ${d} draws (${sign(net)} Elo)`,
-    '',
-    ...rows.map((r) => `${r.res === 'win' ? '🏆' : r.res === 'loss' ? '💀' : '🤝'} ${r.mine.name} vs ${r.theirs.name} ${authorOf(r.theirs)} ${clock(r.m.durationSec)} ${sign(r.elo)}\n  ▶ ${r.watch}`),
-    '',
+    `${subject}\n${lead}\n${site}`,
+    ...squad.map((s) => [
+      `#${s.place}${move(s)} ${s.bot.name} ${s.bot.elo} (${sign(s.elo)}): ${score(s)}`,
+      ...s.fights.map((f) => `${RESULT[f.res]} vs ${f.foe.name} ${byline('bots', f.foe)} ${clock(f.m.durationSec)} ${sign(f.elo)}\n  ${watch(f)}`),
+    ].join('\n')),
     `Unsubscribe: ${unsub}`,
-  ].join('\n');
+  ].join('\n\n');
 
-  const pic: Pic = (name, px, alt = '') => `<img src="${site}/mail/${name}.png" width="${px}" height="${px}" alt="${alt}" style="vertical-align:middle">`;
-  const tile = (n: number | string, label: string, color: string) =>
-    `<td width="25%" align="center" style="${PLATE};padding:10px 4px"><div style="font-size:28px;font-weight:700;color:${color}">${n}</div><div style="font-size:12px;color:${C.muted}">${label}</div></td>`;
-  const banner = { win: ['Victory', C.win], loss: ['Defeat', C.loss], draw: ['Draw', C.draw] } as const;
-  const flag = (race?: string) => pic(`race-${existsSync(join(PICTURES, `race-${race}.png`)) ? race : 'any'}`, 32);
-  const name = (s: LedgerSide) => `${flag(s.race)} &nbsp;<b>${esc(s.name)}</b> <span style="color:${C.muted};font-size:12px">${esc(authorOf(s))}</span>`;
-  const ladderRow = (b: Rating) => {
-    const mine = b === best;
-    const end = mine ? `<b style="color:${climbed < 0 ? C.loss : C.win}">${move}</b>` : b === rival ? button(challenge(b), 'Challenge') : '';
-    return `<tr${mine ? ` style="background:${C.well}"` : ''}><td width="36" align="center" style="border-radius:10px 0 0 10px;font-size:18px;font-weight:700;color:${mine ? C.gold : C.muted}">${place(b)}</td><td width="42">${flag(b.race)}</td><td style="padding:7px 0;font-size:15px;line-height:18px"><b>${esc(b.name)}</b><br><span style="color:${C.muted};font-size:12px">${esc(byline('bots', b))}</span></td><td width="40" align="right" style="font-size:15px;font-weight:700">${b.elo}</td><td width="106" align="right" style="padding-right:8px;border-radius:0 10px 10px 0;white-space:nowrap">${end}</td></tr>`;
+  const url = (name: string) => `${site}/mail/${encodeURIComponent(name)}`;
+  const pic = (name: string, px: number, alt = '') => `<img src="${url(name)}.png" width="${px}" height="${px}" alt="${alt}">`;
+  /** Its avatar unit, else the one the site draws for its race. */
+  const face = (b: Rating, f: Fight, px: number) => {
+    const race = f.m.players[b === f.bot ? f.side : 1 - f.side]!.race;
+    const avatar = `unit-${(b.avatar?.includes(':') ? b.avatar : `${race}:${b.avatar}`).replace(':', '-')}`;
+    return pic([avatar, `unit-${race}`].find((n) => PICTURES.has(n)) ?? 'race-any', px);
   };
-  const card = (r: (typeof rows)[number]) => {
-    const [label, color] = banner[r.res];
-    const turn = column(r.m.turningPointTick / TICK_RATE, r.m) * COL;
-    return `<tr><td style="padding:0 0 14px">${TABLE} style="${PLATE}"><tr><td style="padding:14px">
-${TABLE}><tr><td style="font-size:18px;font-weight:700;color:${color}">${pic(r.res, 24)} &nbsp;${label}</td><td align="right" style="font-size:13px;color:${C.muted};white-space:nowrap">${clock(r.m.durationSec)} &nbsp; <b style="color:${r.elo >= 0 ? C.win : C.loss}">${sign(r.elo)}</b> &nbsp; ${button(r.watch, '▶ Watch')}</td></tr></table>
-<div style="margin:12px 0 0;padding:12px;background:${C.well};border-radius:10px;font-size:15px">${name(r.mine)}
-${lane(r.m, r.me, pic)}
-${TABLE} style="font-size:0;line-height:8px"><tr><td width="${turn}%" height="8" style="background:${C.plate}"></td><td width="${COL}%" style="background:${C.gold}"></td><td style="background:${color}"></td></tr></table>
-${lane(r.m, 1 - r.me, pic)}
-${name(r.theirs)}</div>
-</td></tr></table></td></tr>`;
-  };
-  const more = rows.length - MAX_CARDS;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"></head><body style="margin:0;padding:0;background:${C.bg}">
-${TABLE} style="background:${C.bg};${FONT};color:${C.text}"><tr><td align="center" style="padding:0 12px 24px">
+  const tint = (n: number) => (n < 0 ? 'loss' : 'win');
+  const timeline = (f: Fight) =>
+    `<div class="t" ${HIDDEN}>${esc(f.bot.name)}${lane(f.m, f.side)}<div class="bar b-${f.res}"><i class="g${column(f.m.turningPointTick / TICK_RATE, f.m)}"></i></div>${lane(f.m, 1 - f.side)}${esc(f.foe.name)}</div>`;
+  const row = (f: Fight, id: string, timelines: boolean) =>
+    `${timelines ? `<input type="checkbox" class="o" id="${id}" ${HIDDEN}>` : ''}<label for="${id}">${TABLE} class="r"><tr><td width="30">${pic(f.res, 18, RESULT[f.res])}</td><td width="46">${face(f.foe, f, 36)}</td><td><b>${esc(f.foe.name)}</b><br><small class="n">${esc(byline('bots', f.foe))}</small></td><td width="46" align="right"><small>${clock(f.m.durationSec)}</small></td><td width="42" align="right"><b class="${tint(f.elo)}">${sign(f.elo)}</b></td><td width="44" align="right"><a class="w" href="${watch(f)}" title="Watch">&#9654;&#xFE0E;</a></td></tr></table></label>${timelines ? timeline(f) : ''}`;
+  const section = (s: (typeof squad)[number], i: number, timelines: boolean) => `<div class="s s${i}">
+${TABLE} class="h" bgcolor="${C.well}" background="${url('sky.jpg')}"><tr><td width="190" height="160" align="center" valign="bottom" class="i" background="${url(`isle-${s.fights[0]!.m.map}.png`)}">${face(s.bot, s.fights[0]!, 92)}</td><td><b class="name">${esc(s.bot.name)}</b><br><b style="color:${C.gold}">#${s.place}${move(s)}</b> &nbsp;${s.bot.elo} Elo<br><b class="big ${tint(s.elo)}">${sign(s.elo)}</b><br><small>${score(s)}</small></td></tr></table>
+${s.fights.map((f, k) => row(f, `m${i}-${k}`, timelines)).join('\n')}</div>`;
+
+  const css = `a{text-decoration:none}img{vertical-align:middle;border:0}small{font-size:12px;color:${C.muted}}
+.win{color:${C.win}}.loss{color:${C.loss}}
+.s{background:${C.plate};border-radius:14px;margin:0 0 16px;overflow:hidden}
+.h{background-size:cover;background-position:center;line-height:24px}
+.i{background-size:180px auto;background-repeat:no-repeat;background-position:center bottom;padding:0 0 52px}
+.name{font-size:20px}.big{font-size:28px;line-height:36px}
+.r{border-top:1px solid #423f96}.r td{padding:7px 0;line-height:17px}.r td:first-child{padding-left:12px}.r td:last-child{padding-right:12px}
+.w{display:inline-block;width:30px;line-height:30px;border-radius:9px;background:${C.gold};color:#3b1d02;font-size:13px;text-align:center}`;
+  const tabs = `.s label{display:block;cursor:pointer}
+.b:checked~.tabs,.b:checked~.key{display:block!important}
+.b:checked~.s{display:none}${squad.map((_, i) => `#b${i}:checked~.s${i}{display:block}#b${i}:checked~.tabs .t${i}{background:${C.plate};border-color:${C.gold}}`).join('')}
+.tabs label{display:inline-block;width:12.8%;margin:0 .7% 8px;padding:6px 0;box-sizing:border-box;border:2px solid transparent;border-radius:12px;font-size:13px;text-align:center;cursor:pointer}
+.tabs img{display:block;margin:0 auto 2px}
+.o+label .n:after{content:'\\A0\\25BE'}
+.o:checked+label+.t{display:block!important;background:${C.well};padding:10px 14px;font-size:12px;color:${C.muted}}
+.lane{height:24px}.lane i,.bar i{display:inline-block;width:${COL}%;height:24px;background:center/18px no-repeat}
+${Object.values(EVENT).map(([p]) => `.lane .${p}{background-image:url(${url(p)}.png)}`).join('')}
+${Array.from({ length: COLS - 1 }, (_, i) => `.g${i + 1}{margin-left:${(i + 1) * COL}%}`).join('')}
+.bar{height:8px;border-radius:4px;overflow:hidden;font-size:0}.bar i{height:8px;background:${C.gold}}.b-win{background:${C.win}}.b-loss{background:${C.loss}}.b-draw{background:${C.draw}}
+@media (prefers-reduced-motion:no-preference){
+.i{animation:float 3s ease-in-out infinite alternate}.i img{animation:land .6s cubic-bezier(.3,1.6,.5,1) both}.o:checked+label+.t{animation:open .25s ease-out}.tabs img{transition:transform .3s cubic-bezier(.3,1.8,.5,1)}.tabs label:hover img{transform:scale(1.15)}
+@keyframes float{to{transform:translateY(-6px)}}@keyframes land{from{transform:translateY(-70px) scale(.7);opacity:0}}@keyframes open{from{opacity:0;transform:translateY(-8px)}}}`;
+  const page = (timelines: boolean) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"><style>${css}</style><style>${tabs}</style></head><body style="margin:0;padding:0;background:${C.bg}">
+<div ${HIDDEN}>${esc(lead)}</div>
+${TABLE} bgcolor="${C.bg}" style="${FONT};color:${C.text};font-size:15px"><tr><td align="center" style="padding:0 12px 24px">
 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
-<tr><td align="center" style="padding:0 0 14px;font-size:24px;font-weight:700"><img src="${site}/share.jpg" width="600" alt="Slop War" style="display:block;width:100%"></td></tr>
-<tr><td style="padding:0 0 14px">${TABLE} style="${PLATE}"><tr><td style="padding:8px">${TABLE}>${near.map(ladderRow).join('\n')}</table></td></tr></table></td></tr>
-<tr><td style="padding:0 0 14px">${TABLE}><tr>${[tile(w, 'Wins', C.win), tile(l, 'Losses', C.loss), tile(d, 'Draws', C.draw), tile(sign(net), 'Elo', C.gold)].join('<td style="padding:0 4px"></td>')}</tr></table></td></tr>
-${rows.slice(0, MAX_CARDS).map(card).join('\n')}
-${more > 0 ? `<tr><td align="center" style="padding:4px 0 18px">${button(`${site}/?replays`, `${more} more`)}</td></tr>` : ''}
-<tr><td align="center" style="font-size:12px;color:${C.muted}">${Object.values(EVENT).map(([p, emoji, label]) => `<span style="white-space:nowrap">${pic(p, 18, emoji)} ${label}</span>`).join(' &nbsp; ')} &nbsp; <span style="white-space:nowrap"><span style="color:${C.gold}">■</span> turning point</span></td></tr>
+<tr><td><a href="${site}"><img src="${site}/share.jpg" width="600" alt="Slop War" style="display:block;width:100%"></a></td></tr>
+<tr><td style="padding:16px 0">${TABLE}><tr><td style="font-size:22px;line-height:28px"><b>${esc(subject)}</b></td><td align="right" style="padding-left:12px"><a href="${site}" style="display:inline-block;padding:10px 20px;background:${C.gold};border-bottom:3px solid #c98a1e;border-radius:9px;color:#3b1d02;font-weight:700;text-decoration:none">Play</a></td></tr></table></td></tr>
+<tr><td>${squad.map((_, i) => `<input type="radio" name="b" class="b" id="b${i}"${i ? '' : ' checked'} ${HIDDEN}>`).join('')}
+${squad.length > 1 ? `<div class="tabs" ${HIDDEN}>${squad.map((s, i) => `<label class="t${i}" for="b${i}">${face(s.bot, s.fights[0]!, 44)}<b class="${tint(s.elo)}">${sign(s.elo)}</b></label>`).join('')}</div>` : ''}
+${squad.map((s, i) => section(s, i, timelines)).join('\n')}
+${timelines ? `<div class="key" ${HIDDEN} align="center"><small>${Object.values(EVENT).map(([p, label]) => `${pic(p, 18)}&nbsp;${label.replace(' ', '&nbsp;')}`).join(' &nbsp; ')} &nbsp; <span style="color:${C.gold}">■</span>&nbsp;turning&nbsp;point</small></div>` : ''}</td></tr>
 <tr><td align="center" style="padding:16px 0 0;font-size:12px"><a href="${site}" style="color:${C.muted}">slop-war.com</a> &nbsp; <a href="${unsub}" style="color:${C.muted}">Unsubscribe</a></td></tr>
 </table></td></tr></table></body></html>`;
-  return { subject, text, html };
+  const full = page(true);
+  return { subject, text, html: Buffer.byteLength(full) < MAX_BYTES ? full : page(false) };
 }
 
 export async function sendDigests(news: News, env: { api: string; secret: string; resendKey: string; from: string; site: string }): Promise<void> {

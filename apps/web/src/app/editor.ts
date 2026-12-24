@@ -784,7 +784,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const cursorTo = (x: number, y: number, ms: number) => {
     cursor.querySelector('.ed-cursor-tag')!.textContent = agentName();
     cursor.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.2,1)`;
-    cursor.style.transform = `translate(min(${x}px, 100vw - 100px), min(${y - 6}px, 100vh - 50px))`;
+    cursor.style.transform = `translate(min(${x}px, 100vw - ${cursor.offsetWidth}px), min(${y - 6}px, 100vh - 50px))`;
   };
   /** It glides into the code as an arrow and is a caret from there on, until it presses something else. */
   const typist: Typist = {

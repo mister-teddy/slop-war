@@ -44,7 +44,7 @@ function serviceWorker(): Plugin {
     generateBundle(_opts, bundle) {
       // the bot editor's language worker holds a TypeScript of its own (4 MB), so it is cached on first use instead
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !f.includes('.worker-'));
-      const extra = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+      const extra = ['./', 'manifest.webmanifest', 'icon.png'];
       const urls = [...new Set([...extra, ...files])];
       const version = createHash('sha256').update(urls.join('|') + Date.now()).digest('hex').slice(0, 12);
       const src = `// Generated at build time, do not edit.

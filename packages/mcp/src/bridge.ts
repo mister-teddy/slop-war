@@ -115,7 +115,7 @@ export function startBridge(port = BRIDGE_PORT): Promise<Bridge> {
     res.writeHead(404).end();
   });
 
-  let agentName = 'Agent';
+  let agentName = '';
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
