@@ -517,6 +517,8 @@ export function mountCodeEditor(parent: HTMLElement, text: string, onChange: (te
       const doc = view.state.doc;
       const effects = spans
         .filter((s) => s.to - s.from > 2 && doc.lineAt(s.from).number !== doc.lineAt(s.to).number)
+        // the folding extension throws unless they come in the order of the text
+        .sort((a, b) => a.from - b.from)
         .map((s) => foldEffect.of({ from: s.from + 1, to: s.to - 1 }));
       if (effects.length) view.dispatch({ effects });
     },
