@@ -448,7 +448,7 @@ function doRoot(g: Game, e: Entity, o: { tx: number; ty: number }): void {
   const err = canPlace(g, e.owner, e.rootsAs!, o.tx, o.ty, e.id) ??
     (distToRect(e.x, e.y, o.tx * TILE, o.ty * TILE, (o.tx + w) * TILE, (o.ty + h) * TILE) > TILE ? "Can't reach that spot" : null);
   if (err) {
-    g.error(e.owner, err);
+    g.warn(e, err);
     done(e);
   } else if (++e.ost > UPROOT_TIME * TICK_RATE) g.root(e, o.tx, o.ty);
 }
@@ -786,14 +786,14 @@ function doBuild(g: Game, e: Entity, p: Player, o: { def: string; tx: number; ty
       e.path = null;
       return;
     }
-    g.error(e.owner, "Can't reach the build site");
+    g.warn(e, "Can't reach the build site");
     done(e);
     resumeGather(g, e);
     return;
   }
   const err = canPlace(g, e.owner, d.id, o.tx, o.ty, e.id) ?? g.affordError(p, d.cost) ?? (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`);
   if (err) {
-    g.error(e.owner, err);
+    g.warn(e, err);
     done(e);
     resumeGather(g, e);
     return;
@@ -882,7 +882,7 @@ function doRepair(g: Game, e: Entity, p: Player, targetId: number): void {
   const cm = (t.def.cost.m * 0.25 * rate) / mh;
   const cg = (t.def.cost.g * 0.25 * rate) / mh;
   if (p.minerals < cm || p.gas < cg) {
-    g.error(e.owner, 'Not enough resources to repair');
+    g.warn(e, 'Not enough resources to repair');
     done(e);
     return;
   }

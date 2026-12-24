@@ -9,7 +9,7 @@ import { shade } from './noise.ts';
 type Ctx = CanvasRenderingContext2D;
 type P = readonly [number, number];
 const TAU = Math.PI * 2;
-const INK = '#1d1a26';
+export const INK = '#1d1a26';
 const STONE = '#b3adbd';
 const FREE = '#f4f0ff';
 const REACH = BEACON.reach * TILE;

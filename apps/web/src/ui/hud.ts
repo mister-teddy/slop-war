@@ -40,6 +40,8 @@ export interface HudCallbacks {
   /** online chat; undefined in offline games */
   chat?(text: string): void;
   replayInfo?: ReplayHudInfo;
+  /** Plays these units next to their bot; undefined where nobody can */
+  take?(ids: number[]): void;
   /** What kind of game this is, shown on top. */
   badge: HTMLElement | null;
 }
@@ -79,6 +81,7 @@ export class Hud {
   private elHeroes: HTMLElement;
   private heroKey = '';
   private elSel: HTMLElement;
+  private takeBtn: HTMLButtonElement;
   private elCard: HTMLElement;
   private elMsgs: HTMLElement;
   private elStatus: HTMLElement;
@@ -178,6 +181,10 @@ export class Hud {
     const deck = el('div', 'rts-deck panel', center);
     deck.append(picture('portrait', (c, w, h, t) => this.drawPortrait(c, w, h, t)));
     this.elSel = el('div', 'hud-sel', deck);
+    this.takeBtn = el('button', 'mbtn compact take', deck);
+    this.takeBtn.innerHTML = `${iconSvg('variant', 20)}Play these<span>T</span>`;
+    this.takeBtn.dataset.tip = 'Make them variants: you play them, the bot plays the rest';
+    this.takeBtn.addEventListener('click', () => this.take());
 
     this.elCard = el('div', 'hud-card panel none', bottom);
     for (let i = 0; i < 12; i++) {
@@ -193,6 +200,12 @@ export class Hud {
     root.append(pad.el);
     this.push = pad.push;
     this.setTouch(this.touch);
+  }
+
+  /** Asks for the selected units a bot plays. */
+  take(): void {
+    const es = this.ctl.takeable();
+    if (es.length) this.cb.take?.(es.map((e) => e.id));
   }
 
   setTouch(on: boolean): void {
@@ -478,8 +491,10 @@ export class Hud {
   refreshCard(force = false): void {
     const ctl = this.ctl;
     const g = this.g;
-    const all = ctl.selected();
-    const active = ctl.sel.activeEntities(g);
+    // whoever watches can look at any card, a player only at those they can use
+    const mine = (es: Entity[]) => (ctl.player < 0 ? es : es.filter((e) => ctl.mine(e)));
+    const all = mine(ctl.selected());
+    const active = mine(ctl.sel.activeEntities(g));
     const owner = ctl.player < 0 ? (active[0]?.owner ?? -1) : ctl.player;
     // thumbs have no Tab key: every type in the selection brings its skills
     const kinds = this.thumbs ? [...new Set(all.map((e) => family(e.def)))].map((f) => all.filter((e) => family(e.def) === f)) : [active];
@@ -627,7 +642,7 @@ export class Hud {
       let idle = 0;
       let army = 0;
       for (const e of g.entities) {
-        if (!e.alive || e.owner !== ctl.player || e.inside) continue;
+        if (!e.alive || !ctl.mine(e) || e.inside) continue;
         if (e.def.worker && e.orders.length === 0) idle++;
         else if (e.isUnit && !e.def.worker && e.def.kind === 'unit' && (e.def.weapons || e.def.energy || e.def.cargo)) army++;
       }
@@ -732,6 +747,7 @@ export class Hud {
     const ctl = this.ctl;
     const es = ctl.selected();
     const box = this.elSel;
+    this.takeBtn.hidden = !this.cb.take || !ctl.takeable().length;
     this.root.classList.toggle('idle', !es.length);
     if (!es.length) {
       box.innerHTML = '';
@@ -810,7 +826,7 @@ export class Hud {
       }
       el('div', 'sel-badges', info);
       el('div', 'sel-stats', info);
-      if (e.def.cargo && e.owner === ctl.player && e.cargo.length) {
+      if (e.def.cargo && ctl.mine(e) && e.cargo.length) {
         // passengers: click one to let it out
         const row = el('div', 'cargo', info);
         for (const id of e.cargo) {
@@ -822,7 +838,7 @@ export class Hud {
           s.addEventListener('click', () => ctl.issue({ c: 'unload', ids: [e.id], u: id }));
         }
       }
-      if (e.isBuilding && e.owner === ctl.player && (e.def.produces || e.def.researches || e.def.morphs) && e.built) {
+      if (e.isBuilding && ctl.mine(e) && (e.def.produces || e.def.researches || e.def.morphs) && e.built) {
         const q = el('div', 'queue', info);
         for (let i = 0; i < 5; i++) {
           const s = el('div', 'qslot', q);

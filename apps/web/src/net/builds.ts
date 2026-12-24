@@ -21,7 +21,8 @@ const STASH_KEY = 'slop-war-replay-stash';
 export interface ReplayOpenOptions {
   seekTick?: number;
   promptTakeover?: boolean;
-  autoSeat?: number;
+  /** Play only these units, next to their bot. */
+  units?: number[];
 }
 
 export interface ReplayStash {

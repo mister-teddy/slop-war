@@ -35,7 +35,7 @@ export function canCarry(g: Game, c: Entity): boolean {
 /** Could unit u board carrier c? With `room`, also checks that it fits right now. */
 export function canBoard(g: Game, u: Entity, c: Entity, room = true): boolean {
   if (u === c || !u.alive || u.inside || !u.isUnit || u.air || !u.def.cargoSize || u.morphTo) return false;
-  if (u.owner !== c.owner || !canCarry(g, c)) return false;
+  if (u.owner !== c.owner || u.variant !== c.variant || !canCarry(g, c)) return false;
   if (c.def.cargoBio && !u.def.attrs.includes('bio')) return false;
   return !room || cargoUsed(g, c) + u.def.cargoSize <= c.def.cargo!;
 }
@@ -176,7 +176,7 @@ export function doUnload(g: Game, c: Entity, o: { x: number; y: number }): void 
     return;
   }
   if (!unloadOne(g, c, u)) {
-    g.error(c.owner, 'Unable to unload here');
+    g.warn(c, 'Unable to unload here');
     done(c);
     return;
   }

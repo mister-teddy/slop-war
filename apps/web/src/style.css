@@ -2932,6 +2932,21 @@ canvas.world {
   min-width: 0;
 }
 
+/* White like the arrow its units get, where Take control is gold */
+.take {
+  --face: #b7b2ea;
+  --hi: #fff;
+  align-self: center;
+  white-space: nowrap;
+  color: #1d1a4a;
+  animation: rise 0.45s var(--spring) backwards;
+
+  span {
+    font-size: 11px;
+    opacity: 0.6;
+  }
+}
+
 .sel-info {
   display: flex;
   flex-direction: column;
@@ -3273,6 +3288,7 @@ canvas.world {
   }
 
   .hud-menu span,
+  .take span,
   .sel-stats,
   .sel-badges {
     display: none;
@@ -3344,7 +3360,7 @@ canvas.world {
   -webkit-touch-callout: none;
 
   .hk,
-  .hud-menu span,
+  :is(.hud-menu, .take) span,
   .cg-tab:nth-child(n + 6) {
     display: none;
   }
@@ -3478,6 +3494,13 @@ canvas.world {
     width: 190px;
   }
 
+  /* The deck is narrow between two thumbs, so the button sits on top of it */
+  .take {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+  }
+
   &.idle .rts-deck {
     visibility: hidden;
     opacity: 0;
@@ -3587,6 +3610,10 @@ canvas.world {
       top: calc(env(safe-area-inset-top) + var(--map) + 54px);
       bottom: auto;
       max-width: calc(100vw - var(--left) - var(--right));
+    }
+
+    .take {
+      inset: calc(100% + 8px) 0 auto auto;
     }
 
     .hud-heroes {

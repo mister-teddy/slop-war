@@ -291,7 +291,7 @@ export class Input {
     const now = performance.now();
     const dbl = now - this.lastTap.t < 350 && Math.hypot(sx - this.lastTap.x, sy - this.lastTap.y) < 30;
     this.lastTap = { t: now, x: sx, y: sy };
-    if (dbl && ent?.owner === ctl.player && ctl.sel.has(ent.id)) ctl.select(ctl.onScreenOfType(ent.def.id));
+    if (dbl && ent && ctl.pickable(ent) && ctl.sel.has(ent.id)) ctl.select(ctl.onScreenLike(ent));
     else if (ctl.canAct(w.x, w.y, ent)) ctl.smart(w.x, w.y, ent, false);
     else if (ent) ctl.select([ent]);
     else if (!ctl.steering) {
@@ -416,7 +416,8 @@ export class Input {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Match the key's position, not the character it prints, so the grid
     // stays in the same place on every keyboard layout.
-    if (this.hud.pressHotkey(e.code)) e.preventDefault();
+    if (e.code === 'KeyT') this.hud.take();
+    else if (this.hud.pressHotkey(e.code)) e.preventDefault();
   }
 
   /** Per-frame movement: the joypad, arrow keys and edge scrolling. */

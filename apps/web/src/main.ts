@@ -39,7 +39,7 @@ async function boot(): Promise<void> {
   const pending = authCb.signedIn ? consumePendingTakeover() : null;
   if (pending) {
     try {
-      await app.launchReplay(app.arena.fetchReplay(pending.replayRef), pending.replayRef, { seekTick: pending.tick, promptTakeover: true, autoSeat: pending.seat });
+      await app.launchReplay(app.arena.fetchReplay(pending.replayRef), pending.replayRef, { seekTick: pending.tick, promptTakeover: true, units: pending.units });
       return;
     } catch {
       // fall through to normal start with notice

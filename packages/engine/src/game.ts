@@ -25,7 +25,7 @@ import { moveUnits } from './systems/movement.ts';
 import { updateProjectiles } from './systems/combat.ts';
 import { updateBeacons } from './systems/beacons.ts';
 import { updateEffects, refreshStatus, triggerDeathEffect } from './systems/abilities.ts';
-import { applyCommand } from './commands.ts';
+import { applyCommand, obeys } from './commands.ts';
 import { releaseCargo } from './systems/cargo.ts';
 import { BotSeat, type BotDriver } from './bot-bridge.ts';
 
@@ -282,6 +282,7 @@ export class Game {
     const health = e.hp / maxHp(e, this.players[e.owner]);
     this.reshape(e, home, health);
     e.rootsAs = null;
+    e.takenBy = null;
     e.st = [];
     refreshStatus(e);
     e.tx = tx;
@@ -544,6 +545,10 @@ export class Game {
   }
   error(owner: number, msg: string): void {
     this.events.push({ k: 'error', owner, msg });
+  }
+  /** Tells the person `e` listens to, if there is one. */
+  warn(e: Entity, msg: string): void {
+    if (obeys(this, e.owner, e)) this.error(e.owner, msg);
   }
 
   // ------------------------------------------------------------------ tick

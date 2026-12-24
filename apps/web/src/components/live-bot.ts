@@ -55,6 +55,7 @@ const ORDERS: Record<Command['c'], [icon: IconId, label: string]> = {
   autocast: ['star', 'Autocast'],
   load: ['load', 'Load'],
   unload: ['unload', 'Unload'],
+  take: ['variant', 'Take'],
   surrender: ['cancel', 'Surrender'],
   leave: ['cancel', 'Leave'],
 };

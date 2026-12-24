@@ -210,6 +210,7 @@ export function createManualScreen(
     const shortcuts: [string, string][] = [
       ['F1', 'Idle worker'],
       ['F2', 'Select all army'],
+      ['T', 'Play units next to a bot'],
       ['Ctrl+1–9', 'Assign control group'],
       ['1–9 (×2)', 'Select / jump to group'],
       ['Tab', 'Cycle unit subgroup'],

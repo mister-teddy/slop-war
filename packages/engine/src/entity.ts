@@ -184,6 +184,8 @@ export class Entity {
   summoned = false;
   /** while controlled by another player: original owner + 1 */
   ctrlFrom = 0;
+  /** seat in which a person took it from the bot (see `take`) */
+  takenBy: number | null = null;
   /** timed life left (ticks); 0 = lives forever */
   lifeT = 0;
   /** creep guard: where it stands watch */
@@ -235,6 +237,10 @@ export class Entity {
   }
   get order(): Order | undefined {
     return this.orders[0];
+  }
+  /** Commanded by a person while a bot plays the rest of its side. */
+  get variant(): boolean {
+    return this.takenBy === this.owner;
   }
   /** footprint rect in world px */
   get x0(): number {

@@ -38,7 +38,7 @@ import {
   type Vec2,
   type WeaponDataView,
 } from '@slopwar/api';
-import { applyCommand, applyCommandDetailed } from './commands.ts';
+import { MAX_IDS, applyCommand, applyCommandDetailed } from './commands.ts';
 import { K } from '../../check/src/pricing.ts';
 import { MATCH_MINUTES, TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
@@ -725,7 +725,8 @@ function unitSnapshot(g: Game, e: Entity, p: Game['players'][number], container?
     ...(modeName ? { mode: modeName } : {}),
     ...(e.morphTo ? { morphingTo: DEFS[e.morphTo]?.key ?? e.morphTo } : {}),
     carrying: e.carry > 0 ? (e.carryKind === 1 ? 'gas' : 'minerals') : null,
-    idle: e.orders.length === 0 && !e.morphTo && !container,
+    idle: e.orders.length === 0 && !e.morphTo && !container && !e.variant,
+    ...(e.variant ? { variant: true } : {}),
     order: summarizeOrder(e),
     ordersCount: e.orders.length,
     abilities: (e.def.abilities ?? []).map((aid) => ABILITY_DEFS[aid]?.key ?? aid),
@@ -1042,6 +1043,14 @@ export function translateAndApplyBotCommands(
   const p = g.players[pi]!;
   const applied: Command[] = [];
   const errors: BotCommandError[] = [];
+  /** Does the order name one of this seat's variants? */
+  const toVariant = (cmd: Command): boolean => {
+    const { ids, id, t } = cmd as { ids?: unknown; id?: number; t?: number };
+    return [...(Array.isArray(ids) ? ids.slice(0, MAX_IDS) : []), id, t].some((i) => {
+      const e = g.get(i ?? 0);
+      return e?.owner === pi && e.variant;
+    });
+  };
 
   for (const wc of wireCmds.slice(0, 128)) {
     if (!wc || typeof wc !== 'object' || typeof wc.c !== 'string') {
@@ -1168,7 +1177,9 @@ export function translateAndApplyBotCommands(
     }
 
     p.stats.commands++;
-    const rejection = applyCommandDetailed(g, pi, cmd);
+    const rejection = applyCommandDetailed(g, pi, cmd, true);
+    // a bot that does not know variants may order one every step, which would bury the refusals that matter
+    if (rejection && toVariant(cmd)) continue;
     if (rejection) {
       errors.push({
         code: rejection.code,

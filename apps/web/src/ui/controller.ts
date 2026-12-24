@@ -3,6 +3,7 @@ import { CELL, CELLS_PER_TILE, TILE } from '@slopwar/engine/constants.ts';
 import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
 import { ABILITY_DEFS, DEFS, RACES, family, mechanicsOf } from '@slopwar/engine/data/index.ts';
 import type { AbilityDef, EntityDef } from '@slopwar/engine/data/types.ts';
+import { canTake, obeys } from '@slopwar/engine/commands.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { clearanceFor } from '@slopwar/engine/grid.ts';
@@ -88,6 +89,16 @@ export class Controller {
     return this.session.localPlayer;
   }
 
+  /** A bot plays this side too, and only the variants listen to the player. */
+  get shared(): boolean {
+    return this.g.bots.some((b) => b.pi === this.player);
+  }
+
+  /** Does it take this player's orders? */
+  mine(e: Entity): boolean {
+    return obeys(this.g, this.player, e);
+  }
+
   issue(cmd: Command): void {
     if (this.player < 0) return;
     if (cmd.c === 'ability') this.castAt = performance.now();
@@ -105,7 +116,24 @@ export class Controller {
     return this.sel.entities(this.g);
   }
   ownSelected(): Entity[] {
-    return this.selected().filter((e) => e.owner === this.player);
+    return this.selected().filter((e) => this.mine(e));
+  }
+
+  /** Can it be selected together with others? Whoever watches picks from any side, a player from theirs. */
+  pickable(e: Entity): boolean {
+    return this.player < 0 ? !!this.g.seats[e.owner] : e.owner === this.player;
+  }
+
+  /** Yours, else those of the side with the most here. */
+  private oneSide(es: Entity[]): Entity[] {
+    const own = es.filter((e) => this.mine(e));
+    if (own.length) return own;
+    return this.g.seats.map((p) => es.filter((e) => e.owner === p.index)).reduce((a, b) => (b.length > a.length ? b : a));
+  }
+
+  /** Selected units the player can take from a bot. */
+  takeable(): Entity[] {
+    return this.oneSide(this.selected().filter((e) => canTake(e) && this.pickable(e) && (this.player < 0 || !this.mine(e))));
   }
 
   select(es: Entity[], add = false): void {
@@ -127,11 +155,11 @@ export class Controller {
       }
       return;
     }
-    if (sameType && e.owner === this.player) {
-      this.select(this.onScreenOfType(e.def.id), shift);
+    if (sameType && this.pickable(e)) {
+      this.select(this.onScreenLike(e), shift);
       return;
     }
-    if (shift && e.owner === this.player && this.selected().every((s) => s.owner === this.player)) {
+    if (shift && this.pickable(e) && this.selected().every((s) => s.owner === e.owner)) {
       if (this.sel.has(e.id)) {
         this.sel.remove(this.g, [e]);
         this.bump();
@@ -141,7 +169,7 @@ export class Controller {
     this.select([e]);
   }
 
-  /** Box in world coords. Returns false when nothing of yours is in it. */
+  /** Box in world coords. Returns false when nobody you could select together is in it. */
   boxSelect(x0: number, y0: number, x1: number, y1: number, shift: boolean): boolean {
     const minX = Math.min(x0, x1);
     const maxX = Math.max(x0, x1);
@@ -150,13 +178,13 @@ export class Controller {
     const units: Entity[] = [];
     const blds: Entity[] = [];
     for (const e of this.g.entities) {
-      if (!e.alive || e.owner !== this.player || e.inside || e.def.kind === 'cub') continue;
+      if (!e.alive || !this.pickable(e) || e.inside || e.def.kind === 'cub') continue;
       const pad = e.isBuilding ? 0 : e.r * 0.6;
       if (e.x + pad < minX || e.x - pad > maxX || e.y + pad < minY || e.y - pad > maxY) continue;
       if (e.isBuilding) blds.push(e);
       else if (e.def.kind !== 'cocoon') units.push(e);
     }
-    const pick = units.length ? units : blds;
+    const pick = this.oneSide(units.length ? units : blds);
     if (pick.length) this.select(pick, shift);
     return pick.length > 0;
   }
@@ -168,9 +196,9 @@ export class Controller {
     );
   }
 
-  onScreenOfType(defId: string): Entity[] {
-    const fam = family(DEFS[defId]);
-    return this.onScreen((e) => e.owner === this.player && family(e.def) === fam);
+  /** Every unit like this one, on its side and listening to the same one. */
+  onScreenLike(e: Entity): Entity[] {
+    return this.onScreen((o) => o.owner === e.owner && this.mine(o) === this.mine(e) && family(o.def) === family(e.def));
   }
 
   pickVisible(wx: number, wy: number, slack: number): Entity | undefined {
@@ -185,7 +213,7 @@ export class Controller {
       if (dist > e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1) + slack) continue;
       const d = dist - e.r;
       // prefer own units when tapping in a crowd
-      const bias = e.owner === this.player ? -2 : 0;
+      const bias = this.mine(e) ? -2 : 0;
       if (d + bias < bestD) {
         bestD = d + bias;
         best = e;
@@ -318,7 +346,7 @@ export class Controller {
     if (!mode) return;
     const own = this.ownSelected();
     const ids = own.map((e) => e.id);
-    const act = this.sel.activeEntities(this.g).filter((e) => e.owner === this.player).map((e) => e.id);
+    const act = this.sel.activeEntities(this.g).filter((e) => this.mine(e)).map((e) => e.id);
     let color = '#50ff70';
     switch (mode.t) {
       case 'move':
@@ -482,7 +510,7 @@ export class Controller {
     else if (this.page !== 'main') this.page = 'main';
     else {
       // cancel last queued item of a selected structure
-      const b = this.sel.activeEntities(this.g).find((e) => e.owner === this.player && (e.queue.length || !e.built || e.morphTo));
+      const b = this.sel.activeEntities(this.g).find((e) => this.mine(e) && (e.queue.length || !e.built || e.morphTo));
       if (b) {
         if (!b.built || b.morphTo) this.issue({ c: 'cancel', id: b.id, slot: -1 });
         else this.issue({ c: 'cancel', id: b.id, slot: b.queue.length - 1 });
@@ -635,14 +663,14 @@ export class Controller {
 
   selectArmy(): void {
     const army = this.g.entities.filter(
-      (e) => e.alive && e.owner === this.player && e.isUnit && e.def.kind === 'unit' && !e.def.worker && !e.inside,
+      (e) => e.alive && this.mine(e) && e.isUnit && e.def.kind === 'unit' && !e.def.worker && !e.inside,
     );
     if (army.length) this.select(army);
     else this.fb.message('No army units', 'info');
   }
 
   selectIdleWorker(all = false): void {
-    const idle = this.g.entities.filter((e) => e.alive && e.owner === this.player && e.def.worker && e.orders.length === 0 && !e.inside);
+    const idle = this.g.entities.filter((e) => e.alive && this.mine(e) && e.def.worker && e.orders.length === 0 && !e.inside);
     if (!idle.length) {
       this.fb.message('No idle workers', 'info');
       return;

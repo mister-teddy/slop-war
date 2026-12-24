@@ -12,7 +12,7 @@ import { castAbility, useInstant } from './systems/abilities.ts';
 import { canRepairTarget } from './systems/units.ts';
 import { canBoard, canCarry, focusBunker, unloadAll, unloadOne } from './systems/cargo.ts';
 
-const MAX_IDS = 400;
+export const MAX_IDS = 400;
 /** queued (shift) orders per unit */
 const MAX_ORDERS = 32;
 const MERGE_REACH = 4 * TILE;
@@ -114,6 +114,13 @@ function closestId(input: string, candidates: readonly string[]): string | undef
   return best;
 }
 
+/** Does `e` listen to the person in seat `pi`, or to its `bot`? With both there, the person has the variants and the bot everyone else. */
+export const obeys = (g: Game, pi: number, e: Entity, bot = false): boolean =>
+  e.owner === pi && (bot ? !e.variant : e.variant || !g.bots.some((b) => b.pi === pi));
+
+/** Can a person take `e` from its bot? Buildings stay the bot's, and so does whoever rides in one or in a transport. */
+export const canTake = (e: Entity): boolean => e.def.kind === 'unit' && !e.carrier && !e.mother;
+
 /** Apply a player command. Every client runs this identically (lockstep). */
 export function applyCommand(g: Game, pi: number, cmd: Command): void {
   applyCommandDetailed(g, pi, cmd);
@@ -123,7 +130,7 @@ export function applyCommand(g: Game, pi: number, cmd: Command): void {
  * Apply a player command and return a structured `CommandRejection` (`SW8xxx`) if it was
  * rejected, or `null` on success. Identical simulation behavior to `applyCommand`.
  */
-export function applyCommandDetailed(g: Game, pi: number, cmd: Command): CommandRejection | null {
+export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = false): CommandRejection | null {
   const p = g.players[pi];
   if (!p || !cmd || typeof cmd !== 'object') {
     return rej('SW8001', 'unknown', 'Malformed command object.');
@@ -139,9 +146,13 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
     for (const id of ids.slice(0, MAX_IDS)) {
       if (!isNum(id)) continue;
       const e = g.get(id);
-      if (e && e.owner === pi && !e.inside && !out.includes(e)) out.push(e);
+      if (e && obeys(g, pi, e, bot) && !e.inside && !out.includes(e)) out.push(e);
     }
     return out;
+  };
+  /** Tells the person at the controls. A bot reads it in `ctx.lastErrors`. */
+  const warn = (msg: string): void => {
+    if (!bot) g.error(pi, msg);
   };
   const mobile = (es: Entity[]) =>
     es.filter((e) => e.isUnit && e.def.kind === 'unit' && (e.def.speed ?? 0) > 0 && !e.morphTo);
@@ -416,18 +427,18 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       const w = workers[0]!;
       if (!g.techMet(p, d.requires)) {
         const msg = `Requires ${g.missingTech(p, d.requires)}`;
-        g.error(pi, msg);
+        warn(msg);
         const have = Object.keys(p.tech).map((id) => DEFS[id]?.key ?? id);
         return rej('SW8006', 'build', `'build ${d.key}' rejected: ${msg}.`, `You currently have: ${have.join(', ') || 'none'}.`);
       }
       const afford = g.affordError(p, d.cost);
       if (afford) {
-        g.error(pi, afford);
+        warn(afford);
         return rej('SW8007', 'build', `'build ${d.key}' rejected: ${afford} (need ${d.cost.m}m/${d.cost.g}g, have ${Math.floor(p.minerals)}m/${Math.floor(p.gas)}g).`);
       }
       const placeErr = canPlace(g, pi, d.id, cmd.tx, cmd.ty, w.id);
       if (placeErr) {
-        g.error(pi, placeErr);
+        warn(placeErr);
         const nv = findNearestBuildTile(g, pi, d.id, cmd.tx, cmd.ty, w.id);
         return rej(
           'SW8008',
@@ -446,7 +457,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       for (const b of blds) {
         const err = enqueue(g, b, 'uproot', b.def.uproot!);
         if (err) {
-          g.error(pi, err);
+          warn(err);
           return classifyEngineErr('uproot', `'uproot ${b.def.key}' rejected: ${err}.`);
         }
       }
@@ -458,7 +469,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       if (!isNum(cmd.tx) || !isNum(cmd.ty)) return rej('SW8001', 'root', `'root' rejected: tile coordinates (tx, ty) must be finite numbers.`);
       const err = canPlace(g, pi, e.rootsAs, cmd.tx, cmd.ty, e.id);
       if (err) {
-        g.error(pi, err);
+        warn(err);
         const nv = findNearestBuildTile(g, pi, e.rootsAs, cmd.tx, cmd.ty, e.id);
         return rej('SW8008', 'root', `'root ${DEFS[e.rootsAs]!.key}' at (${cmd.tx}, ${cmd.ty}) rejected: ${err}.`, nv ? `Nearest valid tile: (${nv.x}, ${nv.y}).` : undefined, nv);
       }
@@ -496,17 +507,17 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         );
       }
       if (blds[0]!.def.spawnsCubs) {
-        return trainFromCubs(g, pi, blds, d.id);
+        return trainFromCubs(g, pi, blds, d.id, warn);
       }
       const ready = blds.filter((b) => !b.def.needsPower || b.powered);
       if (!ready.length) {
-        g.error(pi, 'Structure is unpowered');
+        warn('Structure is unpowered');
         return rej('SW8010', 'train', `'train ${d.key}' rejected: structure is unpowered.`, 'Build a supply/field structure nearby.');
       }
       ready.sort((a, b) => a.queue.length - b.queue.length || a.id - b.id);
       const err = enqueue(g, ready[0]!, 'unit', d.id);
       if (err) {
-        g.error(pi, err);
+        warn(err);
         return classifyEngineErr('train', `'train ${d.key}' rejected: ${err}.`);
       }
       return null;
@@ -536,7 +547,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       blds.sort((a, b) => a.queue.length - b.queue.length || a.id - b.id);
       const err = enqueue(g, blds[0]!, 'research', cmd.r);
       if (err) {
-        g.error(pi, err);
+        warn(err);
         return classifyEngineErr('research', `'research ${rdef.key}' rejected: ${err}.`);
       }
       return null;
@@ -551,7 +562,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       if (blds.length) {
         const err = enqueue(g, blds[0]!, 'morph', d.id);
         if (err) {
-          g.error(pi, err);
+          warn(err);
           return classifyEngineErr('morph', `'morph ${d.key}' rejected: ${err}.`);
         }
         return null;
@@ -572,7 +583,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
             g.affordError(p, cost) ??
             (more > 0 && p.supplyUsed + more > p.supplyMax ? supplyError(g, p) : null);
         if (err) {
-          g.error(pi, err);
+          warn(err);
           return classifyEngineErr('morph', `'morph ${d.key}' rejected: ${err}.`);
         }
         g.spend(p, cost);
@@ -603,7 +614,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
     }
     case 'cancel': {
       const e = isNum(cmd.id) ? g.get(cmd.id) : undefined;
-      if (!e || e.owner !== pi || !isNum(cmd.slot)) {
+      if (!e || !obeys(g, pi, e, bot) || !isNum(cmd.slot)) {
         return rej('SW8002', 'cancel', `'cancel' rejected: invalid owned building id or slot.`);
       }
       cancelSlot(g, e, cmd.slot);
@@ -615,6 +626,13 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       const blds = own(cmd.ids).filter((b) => b.isBuilding && (b.def.produces || b.def.spawnsCubs));
       if (!blds.length) return rej('SW8005', 'rally', `'rally' rejected: no production buildings selected.`);
       for (const b of blds) b.rally = { x: cmd.x, y: cmd.y, target: t && t !== b ? t.id : 0 };
+      return null;
+    }
+    case 'take': {
+      for (const id of Array.isArray(cmd.ids) ? cmd.ids.slice(0, MAX_IDS) : []) {
+        const e = g.get(id);
+        if (e?.owner === pi && canTake(e) && !obeys(g, pi, e)) e.takenBy = pi;
+      }
       return null;
     }
     case 'autocast': {
@@ -631,7 +649,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       if (t.def.cargo) {
         if (!canCarry(g, t)) {
           const msg = t.def.cargoReq ? `Requires ${RESEARCH_DEFS[t.def.cargoReq]?.name ?? 'research'}` : 'Cannot load units';
-          g.error(pi, msg);
+          warn(msg);
           return classifyEngineErr('load', `'load' rejected: ${msg}.`);
         }
         const fit = mobile(sel).filter((u) => canBoard(g, u, t, false));
@@ -639,7 +657,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         for (const u of go) setOrder(u, { t: 'load', target: t.id }, cmd.q);
         if (!go.length) {
           const msg = fit.length ? 'Not enough room' : "Those units can't go in there";
-          g.error(pi, msg);
+          warn(msg);
           return rej('SW8010', 'load', `'load' rejected: ${msg}.`);
         }
         return null;
@@ -650,7 +668,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
           sel.some((c) => c.def.cargo && canCarry(g, c)) && canBoard(g, t, sel.find((c) => c.def.cargo)!, false)
             ? 'Not enough room'
             : "Can't load that unit";
-        g.error(pi, msg);
+        warn(msg);
         return rej('SW8010', 'load', `'load' rejected: ${msg}.`);
       }
       carriers.sort((a, b) => dist(a.x, a.y, t.x, t.y) - dist(b.x, b.y, t.x, t.y) || a.id - b.id);
@@ -664,7 +682,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         if (isNum(cmd.u)) {
           const u = g.get(cmd.u);
           if (u && u.carrier === c.id && !unloadOne(g, c, u)) {
-            g.error(pi, 'Unable to unload here');
+            warn('Unable to unload here');
             return rej('SW8008', 'unload', `'unload' rejected: unable to unload at carrier's current position.`);
           }
           continue;
@@ -709,7 +727,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       }
       if (ab.requires && !p.has(ab.requires)) {
         const msg = `Requires ${RESEARCH_DEFS[ab.requires]?.name ?? 'research'}`;
-        g.error(pi, msg);
+        warn(msg);
         return rej('SW8006', 'ability', `'cast ${ab.key}' rejected: ${msg}.`);
       }
       if (ab.target === 'none') {
@@ -720,7 +738,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
           if (!err) ok = true;
           else if (!firstErr) firstErr = err;
         }
-        if (firstErr && firstErr !== 'Ability is cooling down') g.error(pi, firstErr);
+        if (firstErr && firstErr !== 'Ability is cooling down') warn(firstErr);
         return ok ? null : rej('SW8009', 'ability', `'cast ${ab.key}' rejected: ${firstErr ?? 'cannot cast right now'}.`);
       }
       const t = isNum(cmd.t) ? g.get(cmd.t) : undefined;
@@ -730,14 +748,14 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
         return rej('SW8009', 'ability', `'cast ${ab.key}' rejected: ability requires a target (${ab.target}).`);
       }
       if ((ab.target === 'unit' || ab.target === 'ally' || ab.target === 'enemy' || ab.target === 'own-building') && !t) {
-        g.error(pi, 'Must target a unit');
+        warn('Must target a unit');
         return rej('SW8009', 'ability', `'cast ${ab.key}' rejected: must target a valid ${ab.target} entity.`);
       }
       let chosen = casters;
       if (ab.energy) {
         const able = casters.filter((e) => e.energy >= ab.energy!);
         if (!able.length) {
-          g.error(pi, 'Not enough energy');
+          warn('Not enough energy');
           return rej('SW8009', 'ability', `'cast ${ab.key}' rejected: not enough energy (need ${ab.energy}).`);
         }
         able.sort((a, b) => dist(a.x, a.y, x, y) - dist(b.x, b.y, x, y) || b.energy - a.energy || a.id - b.id);
@@ -745,7 +763,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command): Command
       } else if (ab.cooldown) {
         chosen = casters.filter((e) => !(e.cooldowns[ab.id] > 0));
         if (!chosen.length) {
-          g.error(pi, 'Ability is cooling down');
+          warn('Ability is cooling down');
           return rej('SW8009', 'ability', `'cast ${ab.key}' rejected: ability is cooling down.`);
         }
       }
@@ -766,19 +784,19 @@ export function gatherable(g: Game, pi: number, t: Entity): boolean {
   return false;
 }
 
-function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string): CommandRejection | null {
+function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string, warn: (msg: string) => void): CommandRejection | null {
   const p = g.players[pi]!;
   const d = DEFS[unitId]!;
   const { cost, time } = priceFor(p, d);
   const err = (g.techMet(p, d.requires) ? null : `Requires ${g.missingTech(p, d.requires)}`) ?? limitError(g, pi, d.id) ?? g.affordError(p, cost);
   if (err) {
-    g.error(pi, err);
+    warn(err);
     return classifyEngineErr('train', `'train ${d.key}' rejected: ${err}.`);
   }
   const sup = (d.supply ?? 0) * (d.count ?? 1);
   if (sup > 0 && p.supplyUsed + sup > p.supplyMax) {
     const msg = supplyError(g, p);
-    g.error(pi, msg);
+    warn(msg);
     return rej('SW8007', 'train', `'train ${d.key}' rejected: ${msg}.`);
   }
   hives.sort((a, b) => b.cubs.length - a.cubs.length || a.id - b.id);
@@ -786,7 +804,7 @@ function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string): Co
   const cubId = hive.cubs.find((id) => g.get(id)?.def.kind === 'cub');
   const cub = cubId ? g.get(cubId) : undefined;
   if (!cub) {
-    g.error(pi, 'No cubs available');
+    warn('No cubs available');
     return rej('SW8010', 'train', `'train ${d.key}' rejected: no eggs available at townhall.`);
   }
   g.spend(p, cost);
@@ -833,14 +851,14 @@ export function formation(units: Entity[], x: number, y: number): [number, numbe
   return units.map((u) => [x + (u.x - cx), y + (u.y - cy)]);
 }
 
-/** Units that join `u` in a merge: selected ones first, then any of the owner's within reach; null if one is missing. */
+/** Units that join `u` in a merge: selected ones first, then any within reach that listen to the same one; null if one is missing. */
 function mergePartners(g: Game, u: Entity, recipe: readonly string[], selected: Entity[], taken: Set<number>): Entity[] | null {
   const kind = (e: Entity) => e.def.base ?? e.def.id;
   const need = [...recipe];
   need.splice(need.indexOf(kind(u)), 1);
   const near = (o: Entity) => o !== u && o.alive && o.isUnit && !o.inside && !o.morphTo && !taken.has(o.id) && dist(u.x, u.y, o.x, o.y) <= MERGE_REACH;
   const byDist = (a: Entity, b: Entity) => dist(u.x, u.y, a.x, a.y) - dist(u.x, u.y, b.x, b.y) || a.id - b.id;
-  const mine = g.unitsNear(u.x, u.y, MERGE_REACH, []).filter((o) => o.owner === u.owner && near(o));
+  const mine = g.unitsNear(u.x, u.y, MERGE_REACH, []).filter((o) => o.owner === u.owner && o.variant === u.variant && near(o));
   const pool = [...selected.filter(near).sort(byDist), ...mine.filter((o) => !selected.includes(o)).sort(byDist)];
   const out: Entity[] = [];
   for (const id of need) {

@@ -111,20 +111,22 @@ export class ReplaySession extends SeekSession {
 
   /**
    * Fork this replay at the current tick into a live playable LocalSession where the user
-   * commands `seat`: the other bots keep running and the house default bot stands in for
-   * the other human seats.
+   * commands `seat`, or with `units` only those of it and its bot the rest: the other bots keep
+   * running and the house default bot stands in for the other human seats.
    */
-  async takeControl(seat: number): Promise<LocalSession> {
+  async takeControl(seat: number, units?: number[]): Promise<LocalSession> {
     const g = this.game;
     const bot = defaultBotRef();
-    const standIns = bot ? Object.fromEntries(seatsNeedingBots(g, seat).map((pi) => [pi, bot])) : {};
-    const takeover: Takeover = { tick: g.tick, seat, standIns };
+    const standIns = bot ? Object.fromEntries(seatsNeedingBots(g, units ? null : seat).map((pi) => [pi, bot])) : {};
+    const takeover: Takeover = { tick: g.tick, seat, standIns, ...(units ? { shared: true } : {}) };
     takeControlOfSeat(g, takeover, await prepareSeatsFor(standInSeats(g.setups, takeover)));
     this.handedOver = true;
-    return new LocalSession(g, seat, this.log.filter(([t]) => t < g.tick), {
+    const live = new LocalSession(g, seat, this.log.filter(([t]) => t < g.tick), {
       from: this.ref,
       takeovers: [...(this.replay.takeovers ?? []).filter((t) => t.tick < g.tick), takeover],
     }, this.release);
+    if (units) live.issue({ c: 'take', ids: units });
+    return live;
   }
 
   override dispose(): void {

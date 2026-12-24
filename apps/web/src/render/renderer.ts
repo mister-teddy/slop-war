@@ -2,6 +2,7 @@
 // and world-space UI (selection rings, health bars, rally points, placement ghost).
 
 import { spriteReach, type Fx } from '@slopwar/api';
+import { obeys } from '@slopwar/engine/commands.ts';
 import { cargoUsed } from '@slopwar/engine/systems/cargo.ts';
 import { HALF_DAY, TICK_RATE, TILE } from '@slopwar/engine/constants.ts';
 import { DEFS, mechanicsOf, staysToBuild, switchingMode } from '@slopwar/engine/data/index.ts';
@@ -23,12 +24,12 @@ import { drawAir, drawClouds, drawStones } from './air.ts';
 import { drawAreaAbove, drawAreaGround, drawAura, drawStatusOver, drawStatusUnder } from './areas.ts';
 import { Effects, chest } from './effects.ts';
 import { Forest } from './forest.ts';
-import { glow, mark } from './matter.ts';
+import { glow, mark, poly } from './matter.ts';
 import { Projectiles } from './projectiles.ts';
 import { SpriteCache, spriteRadius, teamHex, teamPal } from './sprites.ts';
 import { TerrainRenderer } from './terrain.ts';
 import type { ArtDef } from './art/index.ts';
-import { drawBeacon, drawBeaconGround } from './beacon.ts';
+import { INK, drawBeacon, drawBeaconGround } from './beacon.ts';
 
 export interface Marker {
   x: number;
@@ -292,7 +293,9 @@ export class Renderer {
     // overlays
     for (const e of [...visible, ...air]) {
       const show = v.showAllBars || picked(e) || e.level > 0 || this.damaged(g, e);
-      if (show && (e.isUnit || e.isBuilding) && e.def.kind !== 'cub') this.drawBars(g, e, alpha, sel.has(e.id), v.player);
+      const bars = show && (e.isUnit || e.isBuilding) && e.def.kind !== 'cub';
+      const top = bars ? this.drawBars(g, e, alpha, sel.has(e.id), v.player) : undefined;
+      if (e.variant) this.drawVariant(e, alpha, top);
     }
     this.drawRallies(g, v);
     if (v.placement) this.drawPlacement(g, v.placement, v.player);
@@ -678,7 +681,7 @@ export class Renderer {
     let col = '#45ff6a';
     if (e.owner < 0) col = '#f0e070';
     else if (g.isEnemy(v.player < 0 ? 0 : v.player, e.owner) && v.player >= 0) col = '#ff4a3c';
-    else if (e.owner !== v.player) col = '#f0e070';
+    else if (!obeys(g, v.player, e)) col = '#f0e070';
     ctx.strokeStyle = col;
     ctx.globalAlpha = selected ? 0.95 : 0.45;
     ctx.lineWidth = Math.max(1, 1.6 / this.cam.zoom);
@@ -696,7 +699,32 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  private drawBars(g: Game, e: Entity, alpha: number, selected: boolean, viewer: number): void {
+  /** Where the bars over a unit stand: the lowest here, the others on top of it. */
+  private overhead(e: Entity, y: number): number {
+    return y - e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1) - (e.air ? 10 : 7);
+  }
+
+  /** The arrow over a unit a person plays next to a bot, on `top` of its bars: white and inked, so it reads as neither a team nor a status. */
+  private drawVariant(e: Entity, alpha: number, top = this.overhead(e, e.py + (e.y - e.py) * alpha)): void {
+    const { ctx, cam: { zoom } } = this;
+    const k = Math.max(5.5, 8 / zoom);
+    const x = e.px + (e.x - e.px) * alpha;
+    const y = top + 2 / zoom - Math.abs(Math.sin(this.time * 3.2 + e.id * 0.7)) * k * 0.45;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = k * 0.6;
+    poly(ctx, [[x, y], [x + k, y - k * 1.3], [x, y - k * 0.8], [x - k, y - k * 1.3]]);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    poly(ctx, [[x, y], [x + k, y - k * 1.3], [x, y - k * 0.8]]);
+    ctx.fillStyle = '#c3bfef';
+    ctx.fill();
+    ctx.lineJoin = 'miter';
+  }
+
+  /** Returns where the next bar would stand. */
+  private drawBars(g: Game, e: Entity, alpha: number, selected: boolean, viewer: number): number {
     const ctx = this.ctx;
     const p = g.players[e.owner];
     const mh = maxHp(e, p);
@@ -706,7 +734,7 @@ export class Renderer {
     const iy = e.py + (e.y - e.py) * alpha;
     const isS = e.isBuilding;
     const w = isS ? (e.x1 - e.x0) * 0.7 : Math.max(18, e.r * 2.2);
-    const top = isS ? e.y0 - 6 : iy - e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1) - (e.air ? 10 : 7);
+    const top = isS ? e.y0 - 6 : this.overhead(e, iy);
     const z = this.cam.zoom;
     const bh = Math.max(2.5, 3.5 / z);
     let y = top;
@@ -762,6 +790,7 @@ export class Renderer {
         ctx.fillRect(x0 + i * (pw + 1), top + bh + 2, pw, Math.max(1.5, bh * 0.6));
       }
     }
+    return ms ? y - bh - 1 : y;
   }
 
   private drawRallies(g: Game, v: ViewState): void {

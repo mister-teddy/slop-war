@@ -74,6 +74,8 @@ export interface Takeover {
   tick: number;
   seat: number;
   standIns: Readonly<Record<number, string>>;
+  /** The seat's bot plays on instead, and the person commands only the units they `take`. */
+  shared?: true;
 }
 
 /** What a match played by a person needs to run again. */
@@ -104,18 +106,28 @@ export interface LedgerSide {
   bot: string | null;
   name: string;
   race: string;
+  /** Handle of the person who played some of its units (a shared takeover). */
+  with?: string;
 }
 
-/** Who to name under a side: the bot's author, or the person. */
-export const authorOf = (s: LedgerSide): string => (s.bot ? byline('bots', parseRef(s.bot)!) : `@${s.handle}`);
+/** Who to name under a side: the bot's author and whoever played along, or the person. */
+export const authorOf = (s: LedgerSide): string => [s.bot ? byline('bots', parseRef(s.bot)!) : `@${s.handle}`, ...(s.with ? [`@${s.with}`] : [])].join(' + ');
 
-/** Who ends up in each seat: a takeover puts the person in one and its stand-ins in those other people had. */
+/** Who ends up in each seat: a takeover puts the person in one, alone or with its bot, and its stand-ins in those other people had. */
 export function sidesOf(q: QueuedMatch): LedgerSide[] {
   const bots = q.players.map((p) => p.bot ?? null);
-  for (const t of q.kind === 'timeline' ? q.takeovers : []) {
-    for (const [i, bot] of bots.entries()) bots[i] = i === t.seat ? null : (t.standIns[i] ?? bot);
+  const takeovers = q.kind === 'timeline' ? q.takeovers : [];
+  for (const t of takeovers) {
+    for (const [i, bot] of bots.entries()) bots[i] = i === t.seat && !t.shared ? null : (t.standIns[i] ?? bot);
   }
-  return q.players.map((p, i) => ({ handle: bots[i] ? parseRef(bots[i])!.owner : q.by, bot: bots[i]!, name: p.name, race: p.race }));
+  const last = takeovers.at(-1);
+  return q.players.map((p, i) => ({
+    handle: bots[i] ? parseRef(bots[i])!.owner : q.by,
+    bot: bots[i]!,
+    name: p.name,
+    race: p.race,
+    ...(last?.shared && last.seat === i ? { with: q.by } : {}),
+  }));
 }
 
 /** Whether a match changes Elo: your own two bots would only hand it to each other. */
@@ -250,23 +262,27 @@ export function simulateReplay(r: ReplayFile, drivers: readonly SeatDrivers[], t
   return play.game;
 }
 
-/** Living seats other than `seat` that no bot drives (human seats of a replay). */
-export function seatsNeedingBots(game: Game, seat: number): number[] {
-  return game.seats.filter((p) => p.index !== seat && !p.defeated && !game.bots.some((b) => b.pi === p.index)).map((p) => p.index);
+/** Living seats that no bot drives (human seats of a replay), but for the one a person is about to play `alone`. */
+export function seatsNeedingBots(game: Game, alone: number | null): number[] {
+  return game.seats.filter((p) => p.index !== alone && !p.defeated && !game.bots.some((b) => b.pi === p.index)).map((p) => p.index);
 }
 
 /**
- * Hand `seat` to a person during a match. Its bot stops; the other bots keep running, and the
- * takeover's stand-ins drive the seats that seatsNeedingBots() names, so opponents react to the
- * player's new commands.
+ * Hand `seat` to a person during a match. Its bot stops, unless the two share it; the other bots
+ * keep running, and the takeover's stand-ins drive the seats that seatsNeedingBots() names, so
+ * opponents react to the player's new commands.
  */
-export function takeControlOfSeat(game: Game, { seat, standIns }: Omit<Takeover, 'tick'>, drivers: SeatDrivers = {}): void {
+export function takeControlOfSeat(game: Game, { seat, standIns, shared }: Omit<Takeover, 'tick'>, drivers: SeatDrivers = {}): void {
   const me = game.players[seat];
   if (!me) throw new Error(`Invalid seat ${seat}`);
-  for (const b of game.bots) if (b.pi === seat) b.driver.dispose();
-  game.bots = game.bots.filter((b) => b.pi !== seat);
-  me.bot = null;
-  for (const pi of seatsNeedingBots(game, seat)) {
+  // variants of an earlier takeover go back to their bots
+  for (const e of game.entities) e.takenBy = null;
+  if (!shared) {
+    for (const b of game.bots) if (b.pi === seat) b.driver.dispose();
+    game.bots = game.bots.filter((b) => b.pi !== seat);
+    me.bot = null;
+  }
+  for (const pi of seatsNeedingBots(game, shared ? null : seat)) {
     const driver = drivers[pi];
     if (!driver) continue;
     game.players[pi]!.bot = standIns[pi]!;

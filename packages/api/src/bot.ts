@@ -174,6 +174,9 @@ export interface UnitSnapshotBase extends EntityRef {
   readonly morphingTo?: string;
   readonly carrying?: 'minerals' | 'gas' | null;
   readonly idle: boolean;
+  /** A person plays this unit alongside you: they took it over in a replay of the match. It ignores your orders,
+   * so it does not count as `idle`, and it won't merge with your units or ride in your transports. */
+  readonly variant?: boolean;
   readonly order: UnitOrderView;
   readonly ordersCount: number;
   readonly abilities: readonly string[];

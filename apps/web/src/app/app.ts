@@ -356,7 +356,7 @@ export class App {
       audio: this.audio,
       onMenu: (s) => this.ingameMenu(s),
       onEnd: (r) => this.endScreen(r),
-      onTakeControl: (s) => this.requestTakeControl(s),
+      onTakeControl: (s, units) => this.requestTakeControl(s, units),
       initialCamera: opts?.initialCamera,
     });
     this.game = gs;
@@ -392,36 +392,36 @@ export class App {
     this.launch(rs, { park: !!opts?.returnHere });
     rs.paused = !!opts?.promptTakeover;
     const arrived = !opts?.seekTick || (await rs.seek(opts.seekTick));
-    if (opts?.promptTakeover && arrived && this.game?.session === rs) {
-      if (opts.autoSeat !== undefined && this.arena.session) {
-        await this.executeTakeControl(this.game, rs, opts.autoSeat);
-      } else {
-        this.requestTakeControl(this.game);
-      }
-    }
+    if (opts?.promptTakeover && arrived && this.game?.session === rs) this.requestTakeControl(this.game, opts.units);
   }
 
   // ------------------------------------------------------------------ mid-replay Take Control (login required)
 
-  requestTakeControl(gs: GameScreen): void {
+  /** Without `units` the watcher picks a seat to play alone; with them, they play those next to the bot. */
+  requestTakeControl(gs: GameScreen, units?: number[]): void {
     if (!(gs.session instanceof ReplaySession)) return;
     const rs = gs.session;
     const wasPaused = rs.paused;
     rs.paused = true;
     if (rs.heading !== null) void rs.seek(rs.game.tick);
+    const go = () => {
+      const lead = units && rs.game.get(units[0]!);
+      if (lead) void this.executeTakeControl(gs, rs, lead.owner, units);
+      else this.openSeatPicker(gs, rs);
+    };
 
     if (!this.arena.session) {
       openAuthModal(this, {
         reason: 'Login to take control',
-        pendingTakeover: rs.sourceRef ? { replayRef: rs.sourceRef, tick: rs.game.tick } : undefined,
-        onSuccess: () => this.openSeatPicker(gs, rs),
+        pendingTakeover: rs.sourceRef ? { replayRef: rs.sourceRef, tick: rs.game.tick, units } : undefined,
+        onSuccess: go,
         onCancel: () => {
           rs.paused = wasPaused;
         },
       });
       return;
     }
-    this.openSeatPicker(gs, rs);
+    go();
   }
 
   private openSeatPicker(gs: GameScreen, rs: ReplaySession): void {
@@ -439,7 +439,7 @@ export class App {
           disabled: p.defeated,
           onclick: () => {
             cancel(true);
-            this.executeTakeControl(gs, rs, p.index).catch((e: Error) => gs.hud.message(e.message, 'error'));
+            void this.executeTakeControl(gs, rs, p.index);
           },
         },
         botAvatar(this, { race: p.race }, 64, p.color),
@@ -458,13 +458,25 @@ export class App {
     const cancel = openModal(this, '', [icon('clock'), ` ${mins}:${secs} Take control`], [h('div', { class: 'modal-body' }, ...seats)], { onClose: () => (rs.paused = false) });
   }
 
-  private async executeTakeControl(gs: GameScreen, rs: ReplaySession, seat: number): Promise<void> {
+  /** A stand-in bot may take a moment to load, and the button is still there to be pressed again. */
+  private handingOver = false;
+  private async executeTakeControl(gs: GameScreen, rs: ReplaySession, seat: number, units?: number[]): Promise<void> {
+    if (this.handingOver) return;
+    this.handingOver = true;
     const cam = gs.renderer.cam;
     const savedCam = { x: cam.centerX, y: cam.centerY, zoom: cam.zoom };
-    const live = await rs.takeControl(seat);
-    this.launch(live, { initialCamera: savedCam });
-    this.game?.hud.message(`Controlling ${live.game.players[seat]?.name ?? 'forces'}`, 'info');
-    this.audio.ui('complete');
+    try {
+      const live = await rs.takeControl(seat, units);
+      this.launch(live, { initialCamera: savedCam });
+      const name = live.game.players[seat]!.name;
+      this.game!.hud.message(units ? `Playing ${units.length} of ${name}'s units` : `Controlling ${name}`, 'info');
+      if (units) this.game!.ctl.select(units.flatMap((id) => live.game.get(id) ?? []));
+      this.audio.ui('complete');
+    } catch (e) {
+      gs.hud.message((e as Error).message, 'error');
+    } finally {
+      this.handingOver = false;
+    }
   }
 
   // ------------------------------------------------------------------ in-game menu

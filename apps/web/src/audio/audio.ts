@@ -2,6 +2,7 @@
 // and the music is generated on the fly, no audio files are shipped.
 
 import type { GameEvent } from '@slopwar/engine/types.ts';
+import { obeys } from '@slopwar/engine/commands.ts';
 import { TILE } from '@slopwar/engine/constants.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import type { Camera } from '../render/camera.ts';
@@ -414,8 +415,9 @@ export class AudioEngine {
           if (this.allow('spark', 2, 0.25)) this.play('construct', pan, vol * 0.4);
           break;
         }
-        case 'trained':
-          if (ev.owner === player && this.allow('trained', 1, 0.5)) {
+        case 'trained': {
+          const unit = g.get(ev.id);
+          if (unit && obeys(g, player, unit) && this.allow('trained', 1, 0.5)) {
             const def = DEFS[ev.def];
             const [pan, vol] = spatial(ev.x, ev.y);
             if (this.data(def.sound?.ready, pan, vol * 0.5)) break;
@@ -423,6 +425,7 @@ export class AudioEngine {
             else this.ack('select', def.race);
           }
           break;
+        }
         case 'ability': {
           if (!seen(ev.tx, ev.ty) && ev.owner !== player) break;
           const [pan, vol] = spatial(ev.tx, ev.ty);

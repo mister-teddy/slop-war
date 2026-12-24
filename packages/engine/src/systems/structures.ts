@@ -404,7 +404,7 @@ export function cancelSlot(g: Game, b: Entity, slot: number): void {
         else g.removeSilently(b);
         return;
       }
-      b.mergedIn.forEach((id, i) => { g.spawnUnit(id, b.owner, b.x + b.r * 2 * (i + 1), b.y).orders = []; });
+      b.mergedIn.forEach((id, i) => { Object.assign(g.spawnUnit(id, b.owner, b.x + b.r * 2 * (i + 1), b.y), { orders: [], takenBy: b.takenBy }); });
       b.mergedIn = [];
       b.morphTo = null;
       b.morphCost = null;

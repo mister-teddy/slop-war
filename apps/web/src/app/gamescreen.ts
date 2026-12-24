@@ -28,7 +28,8 @@ export interface GameScreenOptions {
   audio: AudioEngine;
   onMenu: (screen: GameScreen) => void;
   onEnd: (result: GameResult) => void;
-  onTakeControl?: (screen: GameScreen) => void;
+  /** `units`: only these, next to their bot. */
+  onTakeControl?: (screen: GameScreen, units?: number[]) => void;
   initialCamera?: { x: number; y: number; zoom: number };
 }
 
@@ -139,6 +140,7 @@ export class GameScreen {
               onTakeControl: () => opts.onTakeControl!(this),
             }
           : undefined,
+      take: replaySession ? opts.onTakeControl && ((ids) => opts.onTakeControl!(this, ids)) : seat >= 0 ? (ids) => this.session.issue({ c: 'take', ids }) : undefined,
       badge: timelineBadge(this.session, 'hud-alt-badge panel'),
     });
     this.minimap = new Minimap(this.hud.minimapCanvas);
@@ -216,7 +218,7 @@ export class GameScreen {
   }
 
   start(): void {
-    if (this.opts.settings.tips && this.session.localPlayer >= 0 && !this.session.online) this.showTips();
+    if (this.opts.settings.tips && this.session.localPlayer >= 0 && !this.session.online && !this.ctl.shared) this.showTips();
     this.last = performance.now();
     this.lastFrame = this.last;
     if (this.session.online) this.bgTimer = window.setInterval(this.watchdog, 100);
@@ -348,6 +350,8 @@ export class GameScreen {
     const me = this.session.localPlayer;
     const audio = this.opts.audio;
     for (const ev of events) {
+      // building, research and supply are up to the bot that shares the side
+      if (this.ctl.shared && (ev.k === 'built' || ev.k === 'researched' || (ev.k === 'alert' && ev.kind === 'supply'))) continue;
       switch (ev.k) {
         case 'error':
           if (ev.owner === me) {

@@ -199,7 +199,7 @@ function pay(g: Game, e: Entity, ab: AbilityDef): void {
 export function castAbility(g: Game, e: Entity, ab: AbilityDef, tx: number, ty: number, t: Entity | undefined, quiet = false): string | null {
   const err = abilityError(g, e, ab) ?? (ab.target === 'none' ? null : targetError(g, e, ab, t)) ?? (lacksCorpses(g, ab, tx, ty) ? 'No bodies nearby' : null);
   if (err) {
-    if (!quiet) g.error(e.owner, err);
+    if (!quiet) g.warn(e, err);
     return err;
   }
   pay(g, e, ab);
@@ -521,6 +521,7 @@ function summon(g: Game, cast: Cast, { unit, count, duration, uses }: Extract<Ef
     const rr = (caster?.r ?? 8) + (d.radius ?? 8) + 4;
     const u = g.spawnUnit(id, cast.owner, bodies?.[i]!.x ?? cx + dcos(a) * rr, bodies?.[i]!.y ?? cy + dsin(a) * rr);
     u.summoned = true;
+    u.takenBy = caster?.takenBy ?? null;
     if (duration) u.lifeT = ticks(duration);
     const goal = caster && caster.target ? g.get(caster.target) : undefined;
     if (tgt.point) u.orders = [{ t: 'amove', x: tgt.x, y: tgt.y }];
@@ -582,6 +583,7 @@ export function applyStatus(g: Game, t: Entity, s: Status, dur: number, cast: Ca
   if (s.control && g.isEnemy(cast.owner, t.owner) && !t.ctrlFrom && !t.def.hero) {
     t.ctrlFrom = t.owner + 1;
     t.owner = cast.owner;
+    if (g.get(cast.src)?.variant) t.takenBy = cast.owner;
     t.orders = [];
     t.target = 0;
     t.path = null;

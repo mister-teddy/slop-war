@@ -72,12 +72,12 @@ export function brain<R = RaceDef>(ctx: BotContext<R>): Brain<R> {
   const game = ctx as unknown as Ctx;
   const m = look(game);
   const asked: Asked = {
-    wants: [], own: new Set(), taken: new Set(), merging: [], workers: 70, bases: 4, scout: false, towers: 0, pull: false,
+    wants: [], own: new Set(), taken: new Set(game.units.filter((u) => u.variant).map((u) => u.id)), merging: [], workers: 70, bases: 4, scout: false, towers: 0, pull: false,
     attack: { supply: 60, after: 180, allIn: false },
   };
   const orders = watchOrders(game, asked.taken);
   const underway = spellsUnderway(game);
-  const units = (type: string): U[] => game.units.filter((u) => u.type === type);
+  const units = (type: string): U[] => game.units.filter((u) => u.type === type && !u.variant);
   return {
     want(what, count = Infinity) {
       if (what === m?.prof.worker) asked.workers = count;
@@ -700,9 +700,10 @@ function snapshot(ctx: Ctx, m: Mem, asked: Asked): Snap {
       }
       continue;
     }
+    if (u.rootsAs) inc(bCount, u.rootsAs);
+    if (u.variant) continue;
     if (u.rootsAs) {
       walkers.push(u);
-      inc(bCount, u.rootsAs);
       if (m.state === 'attack' && ctx.data.building(u.rootsAs)?.role === 'defense') army.push(u);
     } else if (p.needs[u.type] !== undefined || u.detector) {
       army.push(u);
@@ -1184,7 +1185,7 @@ function expand(ctx: Ctx, m: Mem, s: Snap): boolean {
   if (i === undefined) return false;
   const b = bases[i];
   if (!b) return false;
-  let w = ctx.units.find((u) => u.id === m.expandWorker && u.worker);
+  let w = ctx.units.find((u) => u.id === m.expandWorker && u.worker && !u.variant);
   if (!w) {
     w = pickWorker(m, s, b);
     if (!w) return false;
@@ -1779,7 +1780,7 @@ function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
       }
       continue;
     }
-    const src = ctx.units.filter((u) => u.type === from[0] && !u.morphingTo);
+    const src = ctx.units.filter((u) => u.type === from[0] && !u.morphingTo && !u.variant);
     if (!wanted && have >= src.length * 0.35) continue;
     const pick = src.slice(0, c.max < 5 ? 1 : 2);
     if (!pick.length) continue;
@@ -1793,7 +1794,7 @@ function growUnits(ctx: Ctx, m: Mem, s: Snap): void {
 function mergeUnits(ctx: Ctx, recipe: readonly string[], to: string, have: number): boolean {
   // spent casters first
   const free = ctx.units
-    .filter((u) => recipe.indexOf(u.type) >= 0 && !u.morphingTo && !u.inside && !u.stunned && u.order.kind !== 'ability')
+    .filter((u) => recipe.indexOf(u.type) >= 0 && !u.variant && !u.morphingTo && !u.inside && !u.stunned && u.order.kind !== 'ability')
     .sort((a, b) => a.energy - b.energy || a.id - b.id);
   return have < Math.floor(free.length / recipe.length) && !!mergeGroup(ctx, free, recipe, to)?.merged;
 }
@@ -2423,7 +2424,7 @@ function steerBursts(ctx: Ctx, foes: readonly EnemyView[]): number {
   for (const u of ctx.units) {
     const d = ctx.data.unit(u.type);
     const burst = d?.onDeath;
-    if (!d || !burst || d.weapons.length || u.speed <= 0) continue;
+    if (!d || !burst || d.weapons.length || u.speed <= 0 || u.variant) continue;
     const r = burst.radius + 0.3;
     const mine = burst.affects === 'all';
     let best: EnemyView | undefined;

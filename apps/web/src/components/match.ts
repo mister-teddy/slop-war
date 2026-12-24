@@ -36,14 +36,15 @@ const matchSide = (s: LedgerSide, end: 'won' | 'lost' | ''): HTMLElement => h('s
 
 const KIND: Record<MatchKind | 'auto', string> = { ranked: 'Ranked', auto: 'Matchmaking', skirmish: 'Skirmish', timeline: 'Alternative timeline' };
 
-const takeoverTip = (who: string, seat: string, sec: number): string => `${who} took over ${seat} at ${fmtDur(sec)}. The original result and Elo stay as they were.`;
+const takeoverTip = (who: string, seat: string, sec: number, shared: boolean): string =>
+  `${who} ${shared ? 'played variants of' : 'took over'} ${seat} ${shared ? 'from' : 'at'} ${fmtDur(sec)}${shared ? ' on' : ''}. The original result and Elo stay as they were.`;
 
 /** Marks a game the player took over, null for any other. */
 export const timelineBadge = ({ timeline, game }: Session, cls: string): HTMLElement | null => {
   const last = timeline?.takeovers.at(-1);
   if (!last) return null;
   const seat = game.players[last.seat]!.name;
-  return h('span', { class: cls, 'data-tip': takeoverTip('You', seat, last.tick / TICK_RATE) }, icon('tree', 14), KIND.timeline);
+  return h('span', { class: cls, 'data-tip': takeoverTip('You', seat, last.tick / TICK_RATE, !!last.shared) }, icon('tree', 14), KIND.timeline);
 };
 
 const RESULT: Record<MatchReport['result'], [icon: IconId, label: string]> = { win: ['crown', 'Win'], loss: ['cancel', 'Loss'], draw: ['swap', 'Draw'] };
@@ -67,11 +68,11 @@ function untilRun(date: string): string {
 /** What a match was, blue until the daily job makes it official. */
 const matchKind = (m: ArenaMatch): HTMLElement => {
   const waiting = m.winner === undefined;
-  const person = m.players.find((p) => !p.bot);
+  const person = m.players.find((p) => p.with || !p.bot);
   const tip = waiting
     ? `${isForElo(m.kind, m.players) ? 'Counts toward Elo' : 'Becomes official'} ${untilRun(m.date)}`
     : m.takeoverSec !== undefined && person
-      ? takeoverTip(`@${person.handle}`, person.name, m.takeoverSec)
+      ? takeoverTip(`@${person.with ?? person.handle}`, person.name, m.takeoverSec, !!person.with)
       : m.auto
         ? 'Paired by the server'
         : null;

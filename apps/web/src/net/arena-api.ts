@@ -45,7 +45,7 @@ const MAX_WAITING = 20;
 export interface PendingTakeover {
   replayRef: string;
   tick: number;
-  seat?: number;
+  units?: number[];
 }
 
 // ------------------------------------------------------------------ auth storage

@@ -1,3 +1,4 @@
+import { obeys } from '@slopwar/engine/commands.ts';
 import { TILE, teamColors } from '@slopwar/engine/constants.ts';
 import { raceFxOf } from '@slopwar/engine/data/index.ts';
 import type { Game } from '@slopwar/engine/game.ts';
@@ -110,7 +111,7 @@ export class Minimap {
         ctx.fillRect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
         continue;
       }
-      const col = e.owner === player ? '#3dff5a' : teamColors(g.players[e.owner]!.color).main;
+      const col = obeys(g, player, e) ? '#3dff5a' : teamColors(g.players[e.owner]!.color).main;
       ctx.fillStyle = col;
       if (e.isBuilding) {
         ctx.fillRect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
