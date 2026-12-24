@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { startBridge, type Bridge } from '../src/bridge.ts';
 import { SlopMcp } from '../src/server.ts';
-import type { BridgeEvent, EditorReply, EditorState } from '../src/protocol.ts';
+import type { BridgeEvent, EditorFile, EditorReply } from '../src/protocol.ts';
 
-const STATE: EditorState = { race: 'bears', races: ['bears'], units: [], buildings: [], research: [], bots: [], unit: 'slinger', def: { hp: 45 }, price: null, issues: [] };
+const FILE: EditorFile = { file: 'bears/units/slinger.ts', source: '{ hp: 60 }', issues: [] };
 
 /** A fake Editor tab: reads the event stream and answers every request. */
 async function fakeEditor(port: number, code: string, answer: (op: string, args: unknown) => unknown) {
@@ -27,7 +27,7 @@ async function fakeEditor(port: number, code: string, answer: (op: string, args:
           const ev = JSON.parse(chunk.slice(6)) as BridgeEvent;
           events.push(ev);
           if (ev.type === 'request') {
-            const reply: EditorReply = { id: ev.req.id, ok: true, result: answer(ev.req.op, ev.req.args) as EditorState };
+            const reply: EditorReply = { id: ev.req.id, ok: true, result: answer(ev.req.op, ev.req.args) as EditorFile };
             await fetch(`http://127.0.0.1:${port}/reply?code=${code}`, { method: 'POST', body: JSON.stringify(reply) });
           }
         }
@@ -51,11 +51,11 @@ describe('editor bridge', () => {
     const seen: string[] = [];
     const ed = await fakeEditor(bridge.port, 'K7Q4', (op, args) => {
       seen.push(`${op} ${JSON.stringify(args)}`);
-      return STATE;
+      return FILE;
     });
     await bridge.pair('k7q4', 'Claude');
-    const st = await bridge.request('set', { changes: [{ path: 'hp', value: 60 }] });
-    expect(st.unit).toBe('slinger');
+    const set = await bridge.request('set', { changes: [{ path: 'hp', value: 60 }] });
+    expect(set.source).toBe('{ hp: 60 }');
     expect(seen).toEqual(['set {"changes":[{"path":"hp","value":60}]}']);
     expect(ed.events.some((e) => e.type === 'paired' && e.agent === 'Claude')).toBe(true);
     ed.close();

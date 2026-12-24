@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { build } from 'esbuild';
-import { apiTypesSource } from '../src/api-docs.ts';
+import * as apiDocs from '../src/api-docs.ts';
 
 const out = resolve(process.argv[2] ?? 'dist');
 const site = (process.argv[3] ?? 'https://slop-war.com').replace(/\/$/, '');
@@ -25,7 +25,7 @@ await build({
     {
       name: 'inline-api-docs',
       setup(b) {
-        b.onLoad({ filter: /[\\/]api-docs\.ts$/ }, () => ({ contents: `export const apiTypesSource = () => ${JSON.stringify(apiTypesSource())};`, loader: 'js' }));
+        b.onLoad({ filter: /[\\/]api-docs\.ts$/ }, () => ({ contents: Object.entries(apiDocs).map(([name, text]) => `export const ${name} = () => ${JSON.stringify(text())};`).join('\n'), loader: 'js' }));
       },
     },
   ],

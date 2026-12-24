@@ -22,6 +22,13 @@ export interface EditorIssue {
   path: (string | number)[];
 }
 
+/** An error in a bot's code; a warning is a type error. */
+export interface CodeIssue {
+  severity: 'error' | 'warning';
+  line: number;
+  message: string;
+}
+
 export interface EditorPrice {
   minerals: number;
   gas: number;
@@ -41,19 +48,31 @@ export interface UnitSummary {
   errors: number;
 }
 
+/** Fighters by `race:unit`, and how many. */
+export type ArmyCount = Readonly<Record<string, number>>;
+
+/** A fight set up by hand: your units, played by the bot, against enemies that attack and cast on their own. */
+export interface SceneSetup {
+  mine: ArmyCount;
+  enemies: ArmyCount;
+}
+
+export interface BotSummary {
+  id: string;
+  /** The race it is tied to; null plays any. */
+  race: string | null;
+  /** Its scene tabs, in order. */
+  scenes: SceneSetup[];
+}
+
 export interface EditorState {
-  race: string;
+  /** The player's races. */
   races: string[];
-  units: UnitSummary[];
-  buildings: string[];
-  research: string[];
-  bots: string[];
-  /** The open unit; null while a race file (its fields, a building or a research) is open. */
-  unit: string | null;
-  /** The unit definition being edited, without art and sound. */
-  def: { [k: string]: Json } | null;
-  price: EditorPrice | null;
-  issues: EditorIssue[];
+  /** The one that is open; null while the player has none. */
+  race: { id: string; units: UnitSummary[]; buildings: string[]; research: string[] } | null;
+  bots: BotSummary[];
+  /** The file the player is looking at. */
+  open: string | null;
 }
 
 export interface FieldChange {
@@ -64,6 +83,8 @@ export interface FieldChange {
 }
 
 type NoArgs = Record<string, never>;
+/** A unit; default: the open one. */
+type UnitRef = { race?: string; unit?: string };
 
 /** A file the Code tab can open: a unit, building or research of a race, the race's own fields, or a bot. */
 export type FileRef =
@@ -75,18 +96,26 @@ export type FileKind = FileRef['kind'];
 export interface EditorFile {
   file: string;
   source: string;
-  /** Check issues after the write; a file that does not parse has one SW0000 error. */
-  issues: EditorIssue[];
+  /** What is wrong with it; a race file that does not parse has one SW0000 error. */
+  issues: EditorIssue[] | CodeIssue[];
+  /** Of a unit. */
+  price?: EditorPrice;
 }
 
-/** A practice match: your race (drafts included) flown by a bot against another bot. */
+/** What a bot did in a match or a scene. */
 export interface MatchReport {
   result: 'win' | 'loss' | 'draw';
-  /** Map id it was played on. */
+  /** Map id and seed it was played on. The same ones play the same match again. */
   map: string;
-  minutes: number;
+  seed: number;
+  /** How long it took, `m:ss`. */
+  time: string;
   summary: string;
-  /** Every placement, build, train, research, cast, death (with its killer) and defeat, `m:ss` timed, latest 300. */
+  /** Fighters alive at the end. */
+  left: { you: ArmyCount; enemy: ArmyCount };
+  /** The orders the game took from your bot, by kind and what they are about: `ability fish:storm`. */
+  orders: Record<string, number>;
+  /** Every placement, build, train, research, cast, death (with its killer) and defeat, `m:ss` timed, the same ones of a second as `×n`, latest 300 lines. */
   story: string[];
   /** Your bot's crashes and timeouts. */
   faults: { tick: number; code: string; message: string; stack?: string }[];
@@ -102,7 +131,18 @@ export interface MatchArgs {
   vs?: string;
   /** 1v1 map id; default a random one. */
   map?: string;
+  seed?: number;
   minutes?: number;
+}
+
+/** `scene` alone plays that tab, with armies it changes the tab first, armies alone make a new one. */
+export interface SceneArgs extends Partial<SceneSetup> {
+  /** Default: the bot open in the Editor. */
+  bot?: string;
+  /** One of its scene tabs; 1 is the first. */
+  scene?: number;
+  /** 1v1 map id. Default: the one picked in the Editor. */
+  map?: string;
 }
 
 export interface ReportArgs {
@@ -115,13 +155,14 @@ export interface ReportArgs {
 /** Every operation the MCP server can ask the Editor to do, with its arguments and result. */
 export interface EditorOps {
   state: { args: NoArgs; result: EditorState };
-  select: { args: FileRef; result: EditorState };
-  set: { args: { changes: FieldChange[] }; result: EditorState };
-  reset: { args: NoArgs; result: EditorState };
+  set: { args: UnitRef & { changes: FieldChange[] }; result: EditorFile };
+  reset: { args: UnitRef; result: EditorFile };
   /** `look`: include art, sound and emblem (left out by default). */
   read: { args: FileRef & { look?: boolean }; result: EditorFile };
   write: { args: { file: FileRef; source: string }; result: EditorFile };
   match: { args: MatchArgs; result: MatchReport };
+  /** Also says which tab it played. */
+  scene: { args: SceneArgs; result: MatchReport & { scene: number } };
   report: { args: ReportArgs; result: MatchReport & { player: string; bot: string; opponent: string } };
 }
 export type EditorOp = keyof EditorOps;
