@@ -17,6 +17,7 @@ import { icon } from '../components/icon.ts';
 import type { IconId } from '../ui/icons.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
 import { battlefield, matchIsland } from '../components/battlefield.ts';
+import { explainSeize } from '../components/seize.ts';
 import { openModal } from '../components/modal.ts';
 import { lobby, slotRow, speedPicker, swatch, teamSelect } from '../components/match-lobby.ts';
 import { mapPicker } from '../components/map-picker.ts';
@@ -468,10 +469,16 @@ export class App {
     try {
       const live = await rs.takeControl(seat, units);
       this.launch(live, { initialCamera: savedCam });
-      const name = live.game.players[seat]!.name;
-      this.game!.hud.message(units ? `Playing ${units.length} of ${name}'s units` : `Controlling ${name}`, 'info');
-      if (units) this.game!.ctl.select(units.flatMap((id) => live.game.get(id) ?? []));
-      this.audio.ui('complete');
+      const game = this.game!;
+      const seized = units?.flatMap((id) => live.game.get(id) ?? []);
+      if (seized) {
+        game.ctl.select(seized);
+        game.ctl.centerOnSelection();
+        explainSeize(this, game, seized);
+      } else {
+        game.hud.message(`Controlling ${live.game.players[seat]!.name}`, 'info');
+        this.audio.ui('complete');
+      }
     } catch (e) {
       gs.hud.message((e as Error).message, 'error');
     } finally {

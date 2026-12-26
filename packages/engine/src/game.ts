@@ -211,7 +211,8 @@ export class Game {
     return e && e.alive ? e : undefined;
   }
 
-  spawnUnit(defId: string, owner: number, x: number, y: number): Entity {
+  /** `takenBy`: what a variant makes is a variant too. */
+  spawnUnit(defId: string, owner: number, x: number, y: number, takenBy: number | null = null): Entity {
     const def = DEFS[defId];
     if (!def.air) {
       const p = this.grid.nearestFreePoint(x, y, clearanceFor(def.radius ?? 8));
@@ -221,6 +222,7 @@ export class Game {
       }
     }
     const e = this.addEntity(def, owner, x, y);
+    e.takenBy = takenBy;
     const p = this.players[owner];
     if (def.hero) {
       const before = p?.fallen[def.id];
@@ -282,7 +284,6 @@ export class Game {
     const health = e.hp / maxHp(e, this.players[e.owner]);
     this.reshape(e, home, health);
     e.rootsAs = null;
-    e.takenBy = null;
     e.st = [];
     refreshStatus(e);
     e.tx = tx;

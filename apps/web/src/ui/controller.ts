@@ -3,7 +3,7 @@ import { CELL, CELLS_PER_TILE, TILE } from '@slopwar/engine/constants.ts';
 import { SIZE_RADIUS } from '@slopwar/engine/data/adapter.ts';
 import { ABILITY_DEFS, DEFS, RACES, family, mechanicsOf } from '@slopwar/engine/data/index.ts';
 import type { AbilityDef, EntityDef } from '@slopwar/engine/data/types.ts';
-import { canTake, obeys } from '@slopwar/engine/commands.ts';
+import { canTake, heeds, obeys } from '@slopwar/engine/commands.ts';
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { clearanceFor } from '@slopwar/engine/grid.ts';
@@ -31,10 +31,10 @@ interface Point {
   y: number;
 }
 
-const nearest = (es: Entity[], { x, y }: Point): Entity | undefined =>
+export const nearest = (es: readonly Entity[], { x, y }: Point): Entity | undefined =>
   es.reduce<Entity | undefined>((a, b) => (a && Math.hypot(a.x - x, a.y - y) <= Math.hypot(b.x - x, b.y - y) ? a : b), undefined);
 
-const middle = (es: Entity[]): Point => ({ x: es.reduce((s, e) => s + e.x, 0) / es.length, y: es.reduce((s, e) => s + e.y, 0) / es.length });
+export const middle = (es: readonly Entity[]): Point => ({ x: es.reduce((s, e) => s + e.x, 0) / es.length, y: es.reduce((s, e) => s + e.y, 0) / es.length });
 
 export interface Feedback {
   ack(kind: 'move' | 'attack' | 'select' | 'build' | 'error' | 'click', e?: Entity): void;
@@ -63,7 +63,7 @@ export class Controller {
   private castAt = 0;
   private lead: Entity | undefined;
   /** How far a finger has pulled off a skill's button, px. */
-  private pull: Point | null = null;
+  private pull: (Point & { at: Point | null }) | null = null;
 
   constructor(g: Game, session: Session, r: Renderer, fb: Feedback) {
     this.g = g;
@@ -99,6 +99,11 @@ export class Controller {
     return obeys(this.g, this.player, e);
   }
 
+  /** Would it take an order? */
+  heeds(e: Entity): boolean {
+    return heeds(this.g, this.player, e);
+  }
+
   issue(cmd: Command): void {
     if (this.player < 0) return;
     if (cmd.c === 'ability') this.castAt = performance.now();
@@ -116,7 +121,7 @@ export class Controller {
     return this.sel.entities(this.g);
   }
   ownSelected(): Entity[] {
-    return this.selected().filter((e) => this.mine(e));
+    return this.selected().filter((e) => this.heeds(e));
   }
 
   /** Can it be selected together with others? Whoever watches picks from any side, a player from theirs. */
@@ -131,9 +136,9 @@ export class Controller {
     return this.g.seats.map((p) => es.filter((e) => e.owner === p.index)).reduce((a, b) => (b.length > a.length ? b : a));
   }
 
-  /** Selected units the player can take from a bot. */
+  /** Selected units the watcher can take from a bot. */
   takeable(): Entity[] {
-    return this.oneSide(this.selected().filter((e) => canTake(e) && this.pickable(e) && (this.player < 0 || !this.mine(e))));
+    return this.oneSide(this.selected().filter((e) => canTake(e) && this.pickable(e)));
   }
 
   select(es: Entity[], add = false): void {
@@ -297,10 +302,10 @@ export class Controller {
     else this.fb.ack('click');
   }
 
-  /** A finger pulls off such a button to aim: the further it goes, the further it points. */
-  aim(mode: TargetMode, x: number, y: number): void {
+  /** A finger pulls off such a button to aim: the further it goes, the further it points, or right at the spot `at` it found on the minimap. */
+  aim(mode: TargetMode, x: number, y: number, at: Point | null): void {
     if (this.targeting !== mode) this.startTargeting(mode);
-    this.pull = { x, y };
+    this.pull = { x, y, at };
   }
 
   /** Called every frame: the range ring stays on the caster, and the aim at the end of the pull. */
@@ -312,7 +317,7 @@ export class Controller {
     const from = caster ?? (pull && middle(this.ownSelected()));
     if (!pull || !from) return;
     const k = ((ab?.range || 10) * TILE) / Math.max(PULL, Math.hypot(pull.x, pull.y));
-    view.aim = { from, x: from.x + pull.x * k, y: from.y + pull.y * k, r: (ab?.radius || 1) * TILE };
+    view.aim = { from, ...(pull.at ?? { x: from.x + pull.x * k, y: from.y + pull.y * k }), r: (ab?.radius || 1) * TILE };
   }
 
   /** The finger that aimed lets go. A skill for one target takes the nearest that fits. */
@@ -346,7 +351,7 @@ export class Controller {
     if (!mode) return;
     const own = this.ownSelected();
     const ids = own.map((e) => e.id);
-    const act = this.sel.activeEntities(this.g).filter((e) => this.mine(e)).map((e) => e.id);
+    const act = this.sel.activeEntities(this.g).filter((e) => this.heeds(e)).map((e) => e.id);
     let color = '#50ff70';
     switch (mode.t) {
       case 'move':

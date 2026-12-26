@@ -290,6 +290,10 @@ export class AudioEngine {
       case 'research':
         [523, 659, 784].forEach((f, i) => this.tone(o, 'triangle', f, f, t + i * 0.1, 0.25, 0.18));
         break;
+      case 'slow':
+        this.tone(o, 'sine', 420, 55, t, 0.7, 0.3);
+        this.tone(o, 'triangle', 210, 40, t, 0.9, 0.12);
+        break;
       case 'alert':
         for (let i = 0; i < 3; i++) this.tone(o, 'square', 880, 620, t + i * 0.18, 0.12, 0.12);
         break;

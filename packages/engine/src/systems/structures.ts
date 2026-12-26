@@ -184,7 +184,7 @@ function finishItem(g: Game, e: Entity, item: QueueItem, p: Player): void {
 export function spawnNear(g: Game, b: Entity, defId: string): Entity {
   const def = DEFS[defId];
   if (def.air) {
-    return g.spawnUnit(defId, b.owner, b.x + (b.id % 3 - 1) * 6, b.y + (g.tick % 3 - 1) * 6);
+    return g.spawnUnit(defId, b.owner, b.x + (b.id % 3 - 1) * 6, b.y + (g.tick % 3 - 1) * 6, b.takenBy);
   }
   const req = clearanceFor(def.radius ?? 8);
   const tx = b.rally ? b.rally.x : b.x;
@@ -216,7 +216,7 @@ export function spawnNear(g: Game, b: Entity, defId: string): Entity {
   }
   const sx = best ? best.x : b.x;
   const sy = best ? best.y : b.y1 + r;
-  return g.spawnUnit(defId, b.owner, sx, sy);
+  return g.spawnUnit(defId, b.owner, sx, sy, b.takenBy);
 }
 
 export function applyRally(g: Game, b: Entity, u: Entity): void {
@@ -274,7 +274,7 @@ export function finishMorph(g: Game, e: Entity, p: Player | undefined): void {
   if (e.def.kind === 'cocoon') {
     const hive = g.get(e.hive);
     for (let i = 0; i < (td.count ?? 1); i++) {
-      const u = g.spawnUnit(to, e.owner, e.x + (i ? 8 : 0), e.y + (i ? 4 : 0));
+      const u = g.spawnUnit(to, e.owner, e.x + (i ? 8 : 0), e.y + (i ? 4 : 0), e.takenBy);
       if (hive) applyRally(g, hive, u);
       g.events.push({ k: 'trained', id: u.id, owner: e.owner, def: to, x: u.x, y: u.y });
     }
@@ -383,7 +383,7 @@ export function cancelSlot(g: Game, b: Entity, slot: number): void {
       g.refund(p, cost, 0.75);
       if (b.fromWorker) {
         const wk = RACES[p.race]?.worker;
-        if (wk) g.spawnUnit(wk, b.owner, b.x, b.y).orders = [];
+        if (wk) g.spawnUnit(wk, b.owner, b.x, b.y, b.takenBy).orders = [];
       }
       g.removeSilently(b);
       g.events.push({ k: 'death', id: b.id, def: b.def.id, owner: b.owner, x: b.x, y: b.y, air: false, building: true, r: b.r });
@@ -404,7 +404,7 @@ export function cancelSlot(g: Game, b: Entity, slot: number): void {
         else g.removeSilently(b);
         return;
       }
-      b.mergedIn.forEach((id, i) => { Object.assign(g.spawnUnit(id, b.owner, b.x + b.r * 2 * (i + 1), b.y), { orders: [], takenBy: b.takenBy }); });
+      b.mergedIn.forEach((id, i) => { g.spawnUnit(id, b.owner, b.x + b.r * 2 * (i + 1), b.y, b.takenBy).orders = []; });
       b.mergedIn = [];
       b.morphTo = null;
       b.morphCost = null;

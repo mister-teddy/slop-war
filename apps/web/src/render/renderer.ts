@@ -24,12 +24,13 @@ import { drawAir, drawClouds, drawStones } from './air.ts';
 import { drawAreaAbove, drawAreaGround, drawAura, drawStatusOver, drawStatusUnder } from './areas.ts';
 import { Effects, chest } from './effects.ts';
 import { Forest } from './forest.ts';
-import { glow, mark, poly } from './matter.ts';
+import { glow, mark } from './matter.ts';
 import { Projectiles } from './projectiles.ts';
 import { SpriteCache, spriteRadius, teamHex, teamPal } from './sprites.ts';
 import { TerrainRenderer } from './terrain.ts';
 import type { ArtDef } from './art/index.ts';
-import { INK, drawBeacon, drawBeaconGround } from './beacon.ts';
+import { drawBeacon, drawBeaconGround } from './beacon.ts';
+import { drawVariant, fadeWorld } from './variant.ts';
 
 export interface Marker {
   x: number;
@@ -60,6 +61,8 @@ export interface ViewState {
   rangeRing: { x: number; y: number; r: number } | null;
   /** where a finger aims a skill or sends a squad, and who from */
   aim?: { from: { x: number; y: number }; x: number; y: number; r: number } | null;
+  /** whom a dialog is about: the rest of the world fades to grey, all of it at `depth` 1 */
+  spot?: { units: ReadonlySet<Entity>; depth: number };
 }
 
 interface Memory {
@@ -81,6 +84,12 @@ interface RState {
   ly: number;
 }
 
+/** How far a unit's body goes from where it stands. */
+export const reachOf = (e: Entity): number => e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1);
+
+/** How long a unit sparks after it was seized. */
+const SPARK_S = 1.6;
+
 const STEAM: Fx = { matter: 'mist', color: '#a9dcb4' };
 
 export class Renderer {
@@ -101,6 +110,8 @@ export class Renderer {
   private fogTeam = -2;
   private memory = new Map<number, Memory>();
   private rstate = new Map<number, RState>();
+  /** When each one became a variant, in this clock: null for those that are none, and long ago for those that already were. */
+  private seizedAt = new Map<number, number | null>();
   maxDpr = 2;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -117,6 +128,7 @@ export class Renderer {
     this.cam.worldH = g.map.h * TILE;
     this.memory.clear();
     this.rstate.clear();
+    this.seizedAt.clear();
     this.fogCanvas.width = g.map.w;
     this.fogCanvas.height = g.map.h;
     this.fogVer = -1;
@@ -222,6 +234,7 @@ export class Renderer {
 
     const sel = new Set(v.selection.map((e) => e.id));
     const picked = (e: Entity) => sel.has(e.id) || v.hover === e;
+    const spotted = (e: Entity) => !!v.spot?.units.has(e);
     const visible: Entity[] = [];
     const air: Entity[] = [];
     for (const e of g.entities) {
@@ -254,7 +267,7 @@ export class Renderer {
     for (const b of beacons) drawBeacon(ctx, b, sideHex(b.owner), this.time);
     // ground units
     for (const e of visible) {
-      if (e.isBuilding || e.isResource) continue;
+      if (e.isBuilding || e.isResource || spotted(e)) continue;
       this.drawUnit(g, e, alpha, team, picked(e));
     }
     if (g.trees && this.forest) {
@@ -278,7 +291,7 @@ export class Renderer {
       ctx.globalAlpha = 1;
     }
     for (const e of air) if (picked(e)) this.drawSelRing(g, e, alpha, v, sel.has(e.id));
-    for (const e of air) this.drawUnit(g, e, alpha, team, picked(e));
+    for (const e of air) if (!spotted(e)) this.drawUnit(g, e, alpha, team, picked(e));
     this.drawProjectiles(g, alpha, true, team);
     this.fx.draw(ctx, true);
     if (drifting) drawAir(ctx, drifting, cam, this.time, this.fx.lowFx ? 0.4 : 1);
@@ -289,13 +302,12 @@ export class Renderer {
     // fog of war
     if (team >= 0) this.drawFog(g, team);
     this.fx.drawGains(ctx);
+    if (v.spot) this.drawSpot(g, v.spot, alpha, team);
 
     // overlays
     for (const e of [...visible, ...air]) {
       const show = v.showAllBars || picked(e) || e.level > 0 || this.damaged(g, e);
-      const bars = show && (e.isUnit || e.isBuilding) && e.def.kind !== 'cub';
-      const top = bars ? this.drawBars(g, e, alpha, sel.has(e.id), v.player) : undefined;
-      if (e.variant) this.drawVariant(e, alpha, top);
+      if (show && (e.isUnit || e.isBuilding) && e.def.kind !== 'cub' && !spotted(e)) this.drawBars(g, e, alpha, sel.has(e.id), v.player);
     }
     this.drawRallies(g, v);
     if (v.placement) this.drawPlacement(g, v.placement, v.player);
@@ -352,7 +364,25 @@ export class Renderer {
 
   // ------------------------------------------------------------------ units
 
-  private drawUnit(g: Game, e: Entity, alpha: number, team: number, focus: boolean): void {
+  private drawSpot(g: Game, { units, depth }: NonNullable<ViewState['spot']>, alpha: number, team: number): void {
+    const { cam } = this;
+    fadeWorld(this.ctx, cam.x - 20, cam.y - 20, cam.viewW + 40, cam.viewH + 40, depth);
+    for (const e of units) if (e.alive) {
+      if (e.isBuilding) this.drawStructure(g, e, 0, depth);
+      else this.drawUnit(g, e, alpha, team, false, depth);
+    }
+  }
+
+  /** Burning when it is a variant, or at `spot` as if it were one. It sparks for a moment when it is seized. */
+  private drawBody(e: Entity, x: number, y: number, spot: number, paint: (c: CanvasRenderingContext2D, x: number, y: number) => void): void {
+    const since = this.seizedAt.get(e.id);
+    const at = !e.variant ? null : since === undefined ? -Infinity : since ?? this.time;
+    this.seizedAt.set(e.id, at);
+    if (at === null && !spot) paint(this.ctx, x, y);
+    else drawVariant(this.ctx, { x, y, reach: reachOf(e), scale: this.wk, time: this.time, id: e.id, sparks: Math.max(spot, at === null ? 0 : 1 - (this.time - at) / SPARK_S) }, paint);
+  }
+
+  private drawUnit(g: Game, e: Entity, alpha: number, team: number, focus: boolean, spot = 0): void {
     const ctx = this.ctx;
     const ix = e.px + (e.x - e.px) * alpha;
     const iy = e.py + (e.y - e.py) * alpha;
@@ -381,7 +411,7 @@ export class Renderer {
     ctx.globalAlpha = a;
     if (e.morphTo && e.def.kind === 'unit' && !switchingMode(e.morphTo, e.def)) {
       // cocoon
-      this.drawCocoon(ix, iy, e.r * 1.2, e.morphT / Math.max(1, e.morphTotal));
+      this.drawBody(e, ix, iy, spot, (c, x, y) => this.drawCocoon(c, x, y, e.r * 1.2, e.morphT / Math.max(1, e.morphTotal)));
       ctx.globalAlpha = 1;
       return;
     }
@@ -407,7 +437,8 @@ export class Renderer {
       const still = e.def.kind === 'cub' || e.def.kind === 'cocoon';
       let facing = still ? 0 : e.angle;
       if (e.def.sprite.view === '3/4' && !still) facing = rs.heading = settle(rs.heading, e.angle);
-      drawSprite(ctx, e.def.sprite, { x: ix, y: iy + bob, radius: e.r, facing, team: teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 });
+      const { sprite } = e.def;
+      this.drawBody(e, ix, iy + bob, spot, (c, x, y) => drawSprite(c, sprite, { x, y, radius: e.r, facing, team: teamHex(color), anim, time: this.time + (e.id % 17) * 0.13 }));
       ctx.globalAlpha = a;
     } else {
       const s = this.sprites.get(e.def, color, 'body', frame);
@@ -543,8 +574,7 @@ export class Renderer {
     }
   }
 
-  private drawCocoon(x: number, y: number, r: number, p: number): void {
-    const ctx = this.ctx;
+  private drawCocoon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, p: number): void {
     const pulse = 1 + Math.sin(this.time * 5) * 0.05;
     const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r * pulse);
     gr.addColorStop(0, '#f2c36b');
@@ -563,11 +593,11 @@ export class Renderer {
 
   // ------------------------------------------------------------------ structures
 
-  private drawStructure(g: Game, e: Entity, dt: number): void {
+  private drawStructure(g: Game, e: Entity, dt: number, spot = 0): void {
     const color = this.colorOf(g, e.owner);
     const art = this.sprites.art(e.def);
     const working = !!e.queue.length || (e.def.spawnsCubs && e.cubs.length < 3) || g.tick - e.lastAttackTick < 10;
-    this.drawStructureSprite(e.def, color, e.x, e.y, e.built ? 1 : e.progress, 1, art, e, working);
+    this.drawStructureSprite(e.def, color, e.x, e.y, e.built ? 1 : e.progress, 1, art, e, working, spot);
     const ctx = this.ctx;
     if (e.isBuilding && e.built && e.def.needsPower && !e.powered) {
       ctx.fillStyle = 'rgba(0,0,10,0.45)';
@@ -589,12 +619,15 @@ export class Renderer {
     if (e.def.kind === 'geyser' && e.amount > 0 && Math.random() < dt * 4) this.fx.spray(STEAM, e.x, e.y, 1, { from: 12, up: 2.4, speed: 0.3, size: 0.9, life: 2 });
   }
 
-  private drawStructureSprite(def: EntityDef, color: number, x: number, y: number, progress: number, alpha: number, art: ArtDef | null, e?: Entity, working = false): void {
+  private drawStructureSprite(def: EntityDef, color: number, x: number, y: number, progress: number, alpha: number, art: ArtDef | null, e?: Entity, working = false, spot = 0): void {
     const ctx = this.ctx;
     if (progress >= 1 && def.sprite) {
       // live building: animated from its sprite data
       ctx.globalAlpha = alpha;
-      drawSprite(ctx, def.sprite, { x, y, radius: spriteRadius(def), team: teamHex(color), anim: working ? 'attack' : 'idle', time: this.time + (e ? (e.id % 13) * 0.21 : 0) });
+      const { sprite } = def;
+      const paint = (c: CanvasRenderingContext2D, px: number, py: number) => drawSprite(c, sprite, { x: px, y: py, radius: spriteRadius(def), team: teamHex(color), anim: working ? 'attack' : 'idle', time: this.time + (e ? (e.id % 13) * 0.21 : 0) });
+      if (e) this.drawBody(e, x, y, spot, paint);
+      else paint(ctx, x, y);
       ctx.globalAlpha = 1;
       return;
     }
@@ -642,7 +675,7 @@ export class Renderer {
       ctx.globalAlpha = alpha * (0.4 + 0.6 * progress);
       ctx.drawImage(s.canvas, x - (s.w * sc) / 2, y - (s.h * sc) / 2, s.w * sc, s.h * sc);
       ctx.globalAlpha = alpha;
-      this.drawCocoon(x, y, Math.min(W, H) * 0.32 * (1 - progress * 0.5), progress);
+      this.drawCocoon(ctx, x, y, Math.min(W, H) * 0.32 * (1 - progress * 0.5), progress);
     } else {
       ctx.globalAlpha = alpha * (0.25 + 0.6 * progress);
       ctx.drawImage(s.canvas, x - s.w / 2, y - s.h / 2, s.w, s.h);
@@ -699,32 +732,7 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  /** Where the bars over a unit stand: the lowest here, the others on top of it. */
-  private overhead(e: Entity, y: number): number {
-    return y - e.r * Math.max(1, e.def.sprite ? spriteReach(e.def.sprite) : 1) - (e.air ? 10 : 7);
-  }
-
-  /** The arrow over a unit a person plays next to a bot, on `top` of its bars: white and inked, so it reads as neither a team nor a status. */
-  private drawVariant(e: Entity, alpha: number, top = this.overhead(e, e.py + (e.y - e.py) * alpha)): void {
-    const { ctx, cam: { zoom } } = this;
-    const k = Math.max(5.5, 8 / zoom);
-    const x = e.px + (e.x - e.px) * alpha;
-    const y = top + 2 / zoom - Math.abs(Math.sin(this.time * 3.2 + e.id * 0.7)) * k * 0.45;
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = k * 0.6;
-    poly(ctx, [[x, y], [x + k, y - k * 1.3], [x, y - k * 0.8], [x - k, y - k * 1.3]]);
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    poly(ctx, [[x, y], [x + k, y - k * 1.3], [x, y - k * 0.8]]);
-    ctx.fillStyle = '#c3bfef';
-    ctx.fill();
-    ctx.lineJoin = 'miter';
-  }
-
-  /** Returns where the next bar would stand. */
-  private drawBars(g: Game, e: Entity, alpha: number, selected: boolean, viewer: number): number {
+  private drawBars(g: Game, e: Entity, alpha: number, selected: boolean, viewer: number): void {
     const ctx = this.ctx;
     const p = g.players[e.owner];
     const mh = maxHp(e, p);
@@ -734,7 +742,7 @@ export class Renderer {
     const iy = e.py + (e.y - e.py) * alpha;
     const isS = e.isBuilding;
     const w = isS ? (e.x1 - e.x0) * 0.7 : Math.max(18, e.r * 2.2);
-    const top = isS ? e.y0 - 6 : this.overhead(e, iy);
+    const top = isS ? e.y0 - 6 : iy - reachOf(e) - (e.air ? 10 : 7);
     const z = this.cam.zoom;
     const bh = Math.max(2.5, 3.5 / z);
     let y = top;
@@ -790,7 +798,6 @@ export class Renderer {
         ctx.fillRect(x0 + i * (pw + 1), top + bh + 2, pw, Math.max(1.5, bh * 0.6));
       }
     }
-    return ms ? y - bh - 1 : y;
   }
 
   private drawRallies(g: Game, v: ViewState): void {

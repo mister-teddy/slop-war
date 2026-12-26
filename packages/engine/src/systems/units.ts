@@ -800,6 +800,7 @@ function doBuild(g: Game, e: Entity, p: Player, o: { def: string; tx: number; ty
   }
   g.spend(p, d.cost);
   const b = g.placeBuilding(d.id, e.owner, o.tx, o.ty, false);
+  b.takenBy = e.takenBy;
   g.events.push({ k: 'placed', id: b.id, owner: e.owner, def: d.id, x: b.x, y: b.y });
   if (staysToBuild(d.race)) {
     e.orders[0] = { t: 'construct', target: b.id };

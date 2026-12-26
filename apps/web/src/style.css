@@ -2575,10 +2575,15 @@ canvas.world {
   inset: 0;
   display: block;
   touch-action: none;
+}
 
-  &.targeting {
-    cursor: crosshair;
-  }
+canvas.targeting {
+  cursor: crosshair !important;
+}
+
+/* It takes the spot an order waits for, like the ground */
+.hud-minimap canvas.targeting {
+  border-color: var(--gold);
 }
 
 .hud {
@@ -2932,19 +2937,17 @@ canvas.world {
   min-width: 0;
 }
 
-/* White like the arrow its units get, where Take control is gold */
+/* The colour of the light its units get, where Take control is gold */
 .take {
-  --face: #b7b2ea;
-  --hi: #fff;
+  --face: #ff7a14;
+  --hi: #ffc061;
+  color: #2b0f02;
+}
+
+.rts-deck .take {
   align-self: center;
   white-space: nowrap;
-  color: #1d1a4a;
   animation: rise 0.45s var(--spring) backwards;
-
-  span {
-    font-size: 11px;
-    opacity: 0.6;
-  }
 }
 
 .sel-info {
@@ -3288,7 +3291,6 @@ canvas.world {
   }
 
   .hud-menu span,
-  .take span,
   .sel-stats,
   .sel-badges {
     display: none;
@@ -3360,7 +3362,7 @@ canvas.world {
   -webkit-touch-callout: none;
 
   .hk,
-  :is(.hud-menu, .take) span,
+  .hud-menu span,
   .cg-tab:nth-child(n + 6) {
     display: none;
   }
@@ -3866,6 +3868,148 @@ canvas.world {
   gap: 8px;
   margin-bottom: 4px;
   font-size: 16px;
+}
+
+/* The match crawls on behind it, so it stays low and the HUD steps aside */
+.modal-backdrop:has(> .seize-box) {
+  place-items: end center;
+  background: linear-gradient(transparent 25%, rgb(11 9 24 / 0.6));
+}
+
+.hud {
+  transition: opacity 0.25s;
+
+  .slowed > & {
+    opacity: 0;
+  }
+}
+
+/* A name afloat over whoever it belongs to, and the pointer that bobs under it */
+.spot-tag {
+  --lit: #fff;
+  --shade: #a9a3e6;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding-bottom: 8px;
+  color: var(--lit);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  filter: drop-shadow(2px 0 var(--ink)) drop-shadow(-2px 0 var(--ink)) drop-shadow(0 2px var(--ink)) drop-shadow(0 -2px var(--ink));
+  animation: pop 0.38s var(--spring) 0.25s backwards;
+
+  &::after {
+    content: '';
+    width: 20px;
+    height: 15px;
+    clip-path: polygon(0 0, 50% 28%, 100% 0, 50% 100%);
+    background: linear-gradient(90deg, var(--lit) 50%, var(--shade) 50%);
+    animation: bob 0.7s ease-in-out infinite alternate;
+  }
+
+  &.yours {
+    --lit: #ffd24a;
+    --shade: #ff7a14;
+    font-size: 18px;
+
+    &::after {
+      width: 26px;
+      height: 20px;
+    }
+  }
+}
+
+@keyframes bob {
+  to {
+    translate: 0 6px;
+  }
+}
+
+.seize-box p {
+  margin: 0;
+  line-height: 1.5;
+  color: #d9d7f7;
+}
+
+.seize-worlds {
+  position: relative;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+
+  span {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 1px 7px 2px;
+    border-radius: 6px;
+    background: rgb(11 9 24 / 0.7);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  span:last-child {
+    right: 6px;
+    left: auto;
+    color: #ffc061;
+  }
+}
+
+.seize-scene {
+  display: block;
+  width: 100%;
+  height: 180px;
+}
+
+@media (max-width: 520px) {
+  .seize-box .modal-head h2 {
+    font-size: 15px;
+  }
+}
+
+/* A phone on its side keeps some of the match in view above it */
+@media (max-height: 520px) {
+  .modal-backdrop:has(> .seize-box) {
+    padding: 8px 8px calc(env(safe-area-inset-bottom) + 10px);
+  }
+
+  .modal-box.seize-box {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: 8px 14px;
+    width: min(620px, 100%);
+    padding: 8px 12px 12px;
+
+    .modal-head {
+      grid-column: 1 / -1;
+    }
+
+    p {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+  }
+
+  .seize-worlds {
+    grid-row: 2 / 4;
+
+    span {
+      top: 4px;
+      padding: 0 5px 1px;
+      font-size: 9px;
+    }
+  }
+
+  .seize-scene {
+    height: 116px;
+  }
 }
 
 /* ---------------------------------------------------------------- Editor */

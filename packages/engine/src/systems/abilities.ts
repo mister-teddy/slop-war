@@ -519,9 +519,8 @@ function summon(g: Game, cast: Cast, { unit, count, duration, uses }: Extract<Ef
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.283185307179586;
     const rr = (caster?.r ?? 8) + (d.radius ?? 8) + 4;
-    const u = g.spawnUnit(id, cast.owner, bodies?.[i]!.x ?? cx + dcos(a) * rr, bodies?.[i]!.y ?? cy + dsin(a) * rr);
+    const u = g.spawnUnit(id, cast.owner, bodies?.[i]!.x ?? cx + dcos(a) * rr, bodies?.[i]!.y ?? cy + dsin(a) * rr, caster?.takenBy);
     u.summoned = true;
-    u.takenBy = caster?.takenBy ?? null;
     if (duration) u.lifeT = ticks(duration);
     const goal = caster && caster.target ? g.get(caster.target) : undefined;
     if (tgt.point) u.orders = [{ t: 'amove', x: tgt.x, y: tgt.y }];

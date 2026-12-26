@@ -246,6 +246,9 @@ export interface BuildingSnapshotBase extends EntityRef {
   readonly rally?: { readonly x: number; readonly y: number; readonly targetId?: number };
   readonly abilities: readonly string[];
   readonly cooldowns: Readonly<Record<string, number>>;
+  /** A person plays this building alongside you: it ignores your orders, and what it trains is theirs. It still counts
+   * towards your tech and supply, and your workers can still bring resources to it. */
+  readonly variant?: boolean;
 }
 
 export interface EnemyView extends EntityRef {

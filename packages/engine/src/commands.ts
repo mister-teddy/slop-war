@@ -118,8 +118,11 @@ function closestId(input: string, candidates: readonly string[]): string | undef
 export const obeys = (g: Game, pi: number, e: Entity, bot = false): boolean =>
   e.owner === pi && (bot ? !e.variant : e.variant || !g.bots.some((b) => b.pi === pi));
 
-/** Can a person take `e` from its bot? Buildings stay the bot's, and so does whoever rides in one or in a transport. */
-export const canTake = (e: Entity): boolean => e.def.kind === 'unit' && !e.carrier && !e.mother;
+/** Can a person take `e` from its bot? Not while it rides in a transport or a building. */
+export const canTake = (e: Entity): boolean => (e.isBuilding || e.def.kind === 'unit') && !e.carrier && !e.mother;
+
+/** Would `e` follow that person's order? A unit their bot plays does too, and is theirs from then on. */
+export const heeds = (g: Game, pi: number, e: Entity): boolean => obeys(g, pi, e) || (e.owner === pi && canTake(e));
 
 /** Apply a player command. Every client runs this identically (lockstep). */
 export function applyCommand(g: Game, pi: number, cmd: Command): void {
@@ -146,7 +149,9 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = fa
     for (const id of ids.slice(0, MAX_IDS)) {
       if (!isNum(id)) continue;
       const e = g.get(id);
-      if (e && obeys(g, pi, e, bot) && !e.inside && !out.includes(e)) out.push(e);
+      if (!e || !(bot ? obeys(g, pi, e, bot) : heeds(g, pi, e)) || e.inside || out.includes(e)) continue;
+      if (!bot && !obeys(g, pi, e)) e.takenBy = pi;
+      out.push(e);
     }
     return out;
   };
@@ -613,8 +618,8 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = fa
       return morphed > 0 ? null : rej('SW8005', 'morph', `'morph ${d.key}' rejected: no selected unit/building can morph into '${d.key}'.`);
     }
     case 'cancel': {
-      const e = isNum(cmd.id) ? g.get(cmd.id) : undefined;
-      if (!e || !obeys(g, pi, e, bot) || !isNum(cmd.slot)) {
+      const e = own([cmd.id])[0];
+      if (!e || !isNum(cmd.slot)) {
         return rej('SW8002', 'cancel', `'cancel' rejected: invalid owned building id or slot.`);
       }
       cancelSlot(g, e, cmd.slot);
@@ -811,6 +816,7 @@ function trainFromCubs(g: Game, pi: number, hives: Entity[], unitId: string, war
   p.supplyUsed += sup;
   hive.cubs.splice(hive.cubs.indexOf(cub.id), 1);
   const cocoon = DEFS[RACES[p.race]!.cocoon!]!;
+  cub.takenBy = hive.takenBy;
   cub.def = cocoon;
   cub.r = cocoon.radius ?? 8;
   cub.hp = cocoon.hp;

@@ -6,12 +6,14 @@ import type { Game } from '@slopwar/engine/game.ts';
 import type { GameEvent } from '@slopwar/engine/types.ts';
 import type { Session } from '../net/session.ts';
 import { ReplaySession } from '../net/replay.ts';
-import { Renderer } from '../render/renderer.ts';
+import { Renderer, reachOf } from '../render/renderer.ts';
 import { Minimap } from '../render/minimap.ts';
-import { Controller, type Feedback } from '../ui/controller.ts';
+import { Controller, middle, nearest, type Feedback } from '../ui/controller.ts';
 import { Hud } from '../ui/hud.ts';
 import { Input } from '../ui/input.ts';
 import { timelineBadge } from '../components/match.ts';
+import { botName } from '../net/content.ts';
+import { h } from './ui.ts';
 import type { AudioEngine } from '../audio/audio.ts';
 import { saveSettings, type Settings } from './settings.ts';
 import { supplyError } from '@slopwar/engine/systems/structures.ts';
@@ -32,6 +34,13 @@ export interface GameScreenOptions {
   onTakeControl?: (screen: GameScreen, units?: number[]) => void;
   initialCamera?: { x: number; y: number; zoom: number };
 }
+
+/** How tall a name and its pointer are, px, and where they hang. */
+const TAG_H = 48;
+const topOf = (e: Entity): number => e.y - reachOf(e);
+
+/** How much of its speed a match keeps in slow motion. */
+const CRAWL = 0.12;
 
 export class GameScreen {
   root: HTMLElement;
@@ -140,7 +149,7 @@ export class GameScreen {
               onTakeControl: () => opts.onTakeControl!(this),
             }
           : undefined,
-      take: replaySession ? opts.onTakeControl && ((ids) => opts.onTakeControl!(this, ids)) : seat >= 0 ? (ids) => this.session.issue({ c: 'take', ids }) : undefined,
+      take: replaySession && opts.onTakeControl ? (ids) => opts.onTakeControl!(this, ids) : undefined,
       badge: timelineBadge(this.session, 'hud-alt-badge panel'),
     });
     this.minimap = new Minimap(this.hud.minimapCanvas);
@@ -247,6 +256,72 @@ export class GameScreen {
 
   private pendingCenter: { x: number; y: number } | null = null;
 
+  /** What is said about `spot`, while the match crawls on behind it. */
+  private slowed: HTMLElement | null = null;
+  private spot = { units: new Set<Entity>(), depth: 0 };
+  /** Who plays what: names that hang over them meanwhile. */
+  private tags: { el: HTMLElement; over: Entity }[] = [];
+
+  /** Slows the match down around these units, in the view left above `dialog`, until the returned function is called. */
+  slowDown(units: Entity[], dialog: HTMLElement): () => void {
+    this.slowed = dialog;
+    this.spot.units = new Set(units);
+    this.resize();
+    this.root.classList.add('slowed');
+    this.tag(units);
+    this.opts.audio.ui('slow');
+    return () => {
+      this.slowed = null;
+      this.root.classList.remove('slowed');
+      for (const { el } of this.tags.splice(0)) el.remove();
+      this.resize();
+      this.ctl.centerOnSelection();
+    };
+  }
+
+  /** `Yours` over the units, and their bot's name over its hall and army where they are in view, else over what it has nearest. */
+  private tag(units: Entity[]): void {
+    const { game: g, timeline } = this.session;
+    const { cam } = this.renderer;
+    const mid = middle(units);
+    const { owner } = units[0]!;
+    const { name, bot } = g.players[owner]!;
+    // a stand-in plays where a person played the original
+    const player = timeline?.takeovers.at(-1)?.standIns[owner] ? botName(bot) : name;
+    const free = cam.h - cam.insetBottom;
+    const around = g.entities.filter((e) => {
+      const y = free / 2 + (topOf(e) - mid.y) * cam.zoom;
+      return e.alive && e.owner === owner && !e.variant && !e.inside && !units.includes(e) && Math.abs(e.x - mid.x) < cam.viewW * 0.42 && y > TAG_H && y < free;
+    });
+    const army = around.filter((e) => e.isUnit && e.def.weapons && !e.def.worker);
+    /** Where it does not run into another one. */
+    const hang = (cls: string, text: string, over: Entity) => {
+      const el = h('span', { class: `spot-tag ${cls}` }, text);
+      this.root.append(el);
+      const clear = this.tags.every((o) => Math.abs(o.over.x - over.x) * cam.zoom > (o.el.offsetWidth + el.offsetWidth) / 2 + 14 || Math.abs(topOf(o.over) - topOf(over)) * cam.zoom > TAG_H + 14);
+      if (clear) this.tags.push({ el, over });
+      else el.remove();
+    };
+    hang('yours', 'Yours', nearest(units, mid)!);
+    for (const e of [...around.filter((x) => x.def.townHall), army.length ? nearest(army, middle(army)) : undefined, ...around]) {
+      if (this.tags.length > 2) break;
+      if (e) hang('', player, e);
+    }
+  }
+
+  private lookAtSpot(dt: number): void {
+    const { cam } = this.renderer;
+    const units = [...this.spot.units].filter((e) => e.alive);
+    if (units.length) {
+      const { x, y } = middle(units);
+      const ease = Math.min(1, dt * 5);
+      cam.centerOn(cam.centerX + (x - cam.centerX) * ease, cam.centerY + (y - cam.centerY) * ease);
+    }
+    for (const { el, over: e } of this.tags) {
+      el.style.translate = `calc(${(e.x - cam.x) * cam.zoom}px - 50%) calc(${Math.max(TAG_H, (topOf(e) - cam.y) * cam.zoom)}px - 100%)`;
+    }
+  }
+
   resize(first = false): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -270,7 +345,7 @@ export class GameScreen {
     const map = box('.hud-minimap');
     const thumbs = pad.offsetHeight > 0;
     cam.insetTop = thumbs ? map.offsetTop + map.offsetHeight : 0;
-    cam.insetBottom = thumbs ? h - pad.offsetTop : Math.min(h * 0.4, box('.hud-bottom').getBoundingClientRect().height);
+    cam.insetBottom = this.slowed ? h - this.slowed.offsetTop : thumbs ? h - pad.offsetTop : Math.min(h * 0.4, box('.hud-bottom').getBoundingClientRect().height);
     cam.clamp();
   }
 
@@ -291,21 +366,27 @@ export class GameScreen {
     const s = this.session;
     const g = s.game;
     if (g !== this.hud.g) this.rebind(g);
-    const alpha = s.update(dtMs);
+    const { spot } = this;
+    spot.depth += ((this.slowed ? 1 : 0) - spot.depth) * Math.min(1, dt * 7);
+    if (!this.slowed && spot.depth < 0.02) spot.depth = 0;
+    this.ctl.view.spot = spot.depth ? spot : undefined;
+    // however fast the match was playing
+    const alpha = s.update(dtMs * (1 + (CRAWL / s.speed - 1) * spot.depth));
     const events = s.drainEvents();
     if (events.length) {
       this.renderer.fx.onEvents(events, g);
       this.opts.audio.onEvents(events, g, s.localPlayer, this.renderer.cam);
       this.handleEvents(events);
     }
-    this.input.update(dt);
+    if (this.slowed) this.lookAtSpot(dt);
+    else this.input.update(dt);
     const ctl = this.ctl;
     ctl.view.selection = ctl.selected();
     if (ctl.placing) {
       // keep validity fresh while the world changes
       ctl.view.placement = { def: ctl.placing, tx: ctl.placeTx, ty: ctl.placeTy, ...ctl.placementMask(ctl.placing, ctl.placeTx, ctl.placeTy) };
     }
-    this.renderer.draw(g, alpha, ctl.view, dt);
+    this.renderer.draw(g, alpha, ctl.view, dt * (1 + (CRAWL - 1) * spot.depth));
     this.mmTimer -= dt;
     if (this.mmTimer <= 0) {
       this.mmTimer = 0.1;

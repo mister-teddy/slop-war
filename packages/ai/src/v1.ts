@@ -69,7 +69,9 @@ export interface Brain<R = RaceDef> {
 /** Looks at the game for this step. Orders come from what you tell it. */
 export function brain<R = RaceDef>(ctx: BotContext<R>): Brain<R> {
   // in here every race is played by its data
-  const game = ctx as unknown as Ctx;
+  const all = ctx as unknown as Ctx;
+  const seized = all.buildings.filter((b) => b.variant);
+  const game: Ctx = seized.length ? Object.create(all, { buildings: { value: all.buildings.filter((b) => !b.variant) }, seized: { value: seized } }) : all;
   const m = look(game);
   const asked: Asked = {
     wants: [], own: new Set(), taken: new Set(game.units.filter((u) => u.variant).map((u) => u.id)), merging: [], workers: 70, bases: 4, scout: false, towers: 0, pull: false,
@@ -106,7 +108,8 @@ export function brain<R = RaceDef>(ctx: BotContext<R>): Brain<R> {
   };
 }
 
-type Ctx = BotContext;
+/** `seized`: buildings a person plays, left out of `buildings` as if they were gone. */
+type Ctx = BotContext & { readonly seized?: readonly B[] };
 type U = OwnedUnit;
 type B = OwnedBuilding;
 
@@ -700,9 +703,9 @@ function snapshot(ctx: Ctx, m: Mem, asked: Asked): Snap {
       }
       continue;
     }
-    if (u.rootsAs) inc(bCount, u.rootsAs);
     if (u.variant) continue;
     if (u.rootsAs) {
+      inc(bCount, u.rootsAs);
       walkers.push(u);
       if (m.state === 'attack' && ctx.data.building(u.rootsAs)?.role === 'defense') army.push(u);
     } else if (p.needs[u.type] !== undefined || u.detector) {
@@ -1144,7 +1147,7 @@ function obtain(ctx: Ctx, m: Mem, s: Snap, id: string): boolean {
 // ------------------------------------------------------------------ expansion
 
 function baseTaken(ctx: Ctx, m: Mem, b: Pt): boolean {
-  for (const h of [...ctx.buildings, ...ctx.map.enemyStarts]) if (d2(h, b) < 25) return true;
+  for (const h of [...ctx.buildings, ...(ctx.seized ?? []), ...ctx.map.enemyStarts]) if (d2(h, b) < 25) return true;
   for (const k in m.enemyMem) {
     const e = m.enemyMem[k];
     if (e && d2(e, b) < 196) return true;

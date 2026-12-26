@@ -883,6 +883,7 @@ export function buildBotStepSnapshot(
           ...(e.rally ? { rally: { x: round2(e.rally.x / TILE), y: round2(e.rally.y / TILE), ...(e.rally.target ? { targetId: e.rally.target } : {}) } } : {}),
           abilities: (e.def.abilities ?? []).map((aid) => ABILITY_DEFS[aid]?.key ?? aid),
           cooldowns: cds,
+          ...(e.variant ? { variant: true } : {}),
         });
       } else if (e.def.kind === 'unit') {
         units.push(unitSnapshot(g, e, p));

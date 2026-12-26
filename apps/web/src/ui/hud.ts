@@ -8,6 +8,7 @@ import type { Game } from '@slopwar/engine/game.ts';
 import type { ReplaySession } from '../net/replay.ts';
 import { armorOf, maxHp, maxShields, weaponRangePx } from '@slopwar/engine/stats.ts';
 import { HALF_DAY, TEAM_COLORS, TILE } from '@slopwar/engine/constants.ts';
+import { these } from '../components/seize.ts';
 import { joypad, type Push } from '../components/joypad.ts';
 import { INK, picture } from '../components/picture.ts';
 import { shade } from '../render/noise.ts';
@@ -40,7 +41,7 @@ export interface HudCallbacks {
   /** online chat; undefined in offline games */
   chat?(text: string): void;
   replayInfo?: ReplayHudInfo;
-  /** Plays these units next to their bot; undefined where nobody can */
+  /** While watching: plays these units next to their bot */
   take?(ids: number[]): void;
   /** What kind of game this is, shown on top. */
   badge: HTMLElement | null;
@@ -66,6 +67,8 @@ export class Hud {
   /** Whether fingers play. They get a joypad and thumb buttons, a mouse gets the command card. */
   touch = matchMedia('(pointer: coarse)').matches;
   onDragSquad: ((i: number, e: PointerEvent, drop: boolean) => void) | null = null;
+  /** The place in the world under a finger that is on the minimap. */
+  onMinimap: ((e: PointerEvent) => { x: number; y: number } | null) | null = null;
   g: Game;
   ctl: Controller;
   sprites: SpriteCache;
@@ -182,9 +185,8 @@ export class Hud {
     deck.append(picture('portrait', (c, w, h, t) => this.drawPortrait(c, w, h, t)));
     this.elSel = el('div', 'hud-sel', deck);
     this.takeBtn = el('button', 'mbtn compact take', deck);
-    this.takeBtn.innerHTML = `${iconSvg('variant', 20)}Play these<span>T</span>`;
-    this.takeBtn.dataset.tip = 'Make them variants: you play them, the bot plays the rest';
-    this.takeBtn.addEventListener('click', () => this.take());
+    this.takeBtn.innerHTML = `${iconSvg('seize', 20)}Seize`;
+    this.takeBtn.addEventListener('click', () => this.cb.take?.(this.ctl.takeable().map((e) => e.id)));
 
     this.elCard = el('div', 'hud-card panel none', bottom);
     for (let i = 0; i < 12; i++) {
@@ -200,12 +202,6 @@ export class Hud {
     root.append(pad.el);
     this.push = pad.push;
     this.setTouch(this.touch);
-  }
-
-  /** Asks for the selected units a bot plays. */
-  take(): void {
-    const es = this.ctl.takeable();
-    if (es.length) this.cb.take?.(es.map((e) => e.id));
   }
 
   setTouch(on: boolean): void {
@@ -418,11 +414,11 @@ export class Hud {
       hold: tip,
       // hovering already shows a mouse the tip
       held: (ev) => (ev.pointerType === 'mouse' ? this.press(i) : this.hideTip()),
-      drag: (_, x, y) => {
+      drag: (ev, x, y) => {
         this.hideTip();
         const cb = this.buttons[i];
         if (!cb?.enabled || cb.action.kind !== 'target') return false;
-        ctl.aim(cb.action.mode, x, y);
+        ctl.aim(cb.action.mode, x, y, this.onMinimap?.(ev) ?? null);
         return true;
       },
       drop: (_, x, y) => {
@@ -492,9 +488,9 @@ export class Hud {
     const ctl = this.ctl;
     const g = this.g;
     // whoever watches can look at any card, a player only at those they can use
-    const mine = (es: Entity[]) => (ctl.player < 0 ? es : es.filter((e) => ctl.mine(e)));
-    const all = mine(ctl.selected());
-    const active = mine(ctl.sel.activeEntities(g));
+    const usable = (es: Entity[]) => (ctl.player < 0 ? es : es.filter((e) => ctl.heeds(e)));
+    const all = usable(ctl.selected());
+    const active = usable(ctl.sel.activeEntities(g));
     const owner = ctl.player < 0 ? (active[0]?.owner ?? -1) : ctl.player;
     // thumbs have no Tab key: every type in the selection brings its skills
     const kinds = this.thumbs ? [...new Set(all.map((e) => family(e.def)))].map((f) => all.filter((e) => family(e.def) === f)) : [active];
@@ -747,7 +743,9 @@ export class Hud {
     const ctl = this.ctl;
     const es = ctl.selected();
     const box = this.elSel;
-    this.takeBtn.hidden = !this.cb.take || !ctl.takeable().length;
+    const takeable = this.cb.take ? ctl.takeable() : [];
+    this.takeBtn.hidden = !takeable.length;
+    this.takeBtn.dataset.tip = `Control ${these(takeable)} instead of taking control of the whole army. You will create ${takeable.length > 1 ? '"variants"' : 'a "variant"'} in an alternative timeline.`;
     this.root.classList.toggle('idle', !es.length);
     if (!es.length) {
       box.innerHTML = '';
@@ -826,7 +824,7 @@ export class Hud {
       }
       el('div', 'sel-badges', info);
       el('div', 'sel-stats', info);
-      if (e.def.cargo && ctl.mine(e) && e.cargo.length) {
+      if (e.def.cargo && ctl.heeds(e) && e.cargo.length) {
         // passengers: click one to let it out
         const row = el('div', 'cargo', info);
         for (const id of e.cargo) {

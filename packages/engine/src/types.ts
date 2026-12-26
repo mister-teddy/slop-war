@@ -31,7 +31,7 @@ export type Command =
   | { c: 'load'; ids: number[]; t: number; q?: boolean }
   /** unload everything at (x,y) (in place if omitted), or only unit u right here */
   | { c: 'unload'; ids: number[]; x?: number; y?: number; u?: number; q?: boolean }
-  /** a person next to the seat's bot: these units become variants, theirs alone to command */
+  /** a person next to the seat's bot: these units and buildings become variants, theirs alone to command, as they do on that person's first order */
   | { c: 'take'; ids: number[] }
   | { c: 'surrender' }
   | { c: 'leave' };

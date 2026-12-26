@@ -36,15 +36,15 @@ const matchSide = (s: LedgerSide, end: 'won' | 'lost' | ''): HTMLElement => h('s
 
 const KIND: Record<MatchKind | 'auto', string> = { ranked: 'Ranked', auto: 'Matchmaking', skirmish: 'Skirmish', timeline: 'Alternative timeline' };
 
-const takeoverTip = (who: string, seat: string, sec: number, shared: boolean): string =>
-  `${who} ${shared ? 'played variants of' : 'took over'} ${seat} ${shared ? 'from' : 'at'} ${fmtDur(sec)}${shared ? ' on' : ''}. The original result and Elo stay as they were.`;
+const takeoverTip = (who: string, seat: string, sec: number, shared: boolean, live = false): string =>
+  `${who} ${shared ? 'played variants of' : 'took over'} ${seat} ${shared ? 'from' : 'at'} ${fmtDur(sec)}${shared ? ' on' : ''}. ${live ? 'This creates a new match with its own result in the replay history. ' : ''}The original result and Elo stay as they were.`;
 
 /** Marks a game the player took over, null for any other. */
 export const timelineBadge = ({ timeline, game }: Session, cls: string): HTMLElement | null => {
   const last = timeline?.takeovers.at(-1);
   if (!last) return null;
   const seat = game.players[last.seat]!.name;
-  return h('span', { class: cls, 'data-tip': takeoverTip('You', seat, last.tick / TICK_RATE, !!last.shared) }, icon('tree', 14), KIND.timeline);
+  return h('span', { class: cls, 'data-tip': takeoverTip('You', seat, last.tick / TICK_RATE, !!last.shared, true) }, icon('tree', 14), KIND.timeline);
 };
 
 const RESULT: Record<MatchReport['result'], [icon: IconId, label: string]> = { win: ['crown', 'Win'], loss: ['cancel', 'Loss'], draw: ['swap', 'Draw'] };

@@ -57,6 +57,7 @@ export class Input {
     this.hud = hud;
     this.minimap = minimap;
     hud.onDragSquad = (i, e, drop) => this.dragSquad(i, e, drop);
+    hud.onMinimap = (e) => this.onMinimap(e);
     const on = <K extends keyof HTMLElementEventMap>(t: HTMLElement | Window, ev: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
       t.addEventListener(ev, fn as EventListener, opts);
       this.disposers.push(() => t.removeEventListener(ev, fn as EventListener, opts));
@@ -326,6 +327,10 @@ export class Input {
     return this.minimap.toWorld(e.clientX - r.left, e.clientY - r.top);
   }
 
+  private onMinimap(e: PointerEvent): { x: number; y: number } | null {
+    return document.elementFromPoint(e.clientX, e.clientY) === this.minimap.canvas ? this.far(e) : null;
+  }
+
   private look(e: PointerEvent): void {
     const w = this.far(e);
     this.ctl.r.cam.centerOn(w.x, w.y);
@@ -334,9 +339,8 @@ export class Input {
   /** A control group's button dragged out sends the squad to where the finger lets go. Back on the buttons, it calls it off. */
   private dragSquad(i: number, e: PointerEvent, drop: boolean): void {
     const { ctl, minimap } = this;
-    const under = document.elementFromPoint(e.clientX, e.clientY);
-    const near = under === this.canvas;
-    const to = near ? this.world(e.clientX, e.clientY) : under === minimap.canvas ? this.far(e) : null;
+    const near = document.elementFromPoint(e.clientX, e.clientY) === this.canvas;
+    const to = near ? this.world(e.clientX, e.clientY) : this.onMinimap(e);
     ctl.aimGroup(i, drop ? null : to);
     if (!drop || !to) return;
     ctl.send(i, to.x, to.y, near ? this.pick(e.clientX, e.clientY, true) : undefined);
@@ -347,7 +351,7 @@ export class Input {
 
   private keydown(e: KeyboardEvent): void {
     const tag = (e.target as HTMLElement)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('.overlay')) return;
     const ctl = this.ctl;
     this.keys.add(e.code);
     const k = e.key;
@@ -416,8 +420,7 @@ export class Input {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Match the key's position, not the character it prints, so the grid
     // stays in the same place on every keyboard layout.
-    if (e.code === 'KeyT') this.hud.take();
-    else if (this.hud.pressHotkey(e.code)) e.preventDefault();
+    if (this.hud.pressHotkey(e.code)) e.preventDefault();
   }
 
   /** Per-frame movement: the joypad, arrow keys and edge scrolling. */
@@ -441,6 +444,7 @@ export class Input {
     }
     if (dx || dy) cam.pan(dx, dy);
     this.canvas.classList.toggle('targeting', !!this.ctl.targeting || !!this.ctl.placing);
+    this.minimap.canvas.classList.toggle('targeting', !!this.ctl.targeting);
   }
 
   get shift(): boolean {
