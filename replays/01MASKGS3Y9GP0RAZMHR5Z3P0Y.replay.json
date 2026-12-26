@@ -1,0 +1,104 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-26T18:24:19.744Z",
+  "map": "backyard",
+  "seed": 1101989801,
+  "players": [
+    {
+      "bot": "copper-moth/moth-brood@1",
+      "color": 1,
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/shaman-iron-kodiak@5",
+      "color": 0,
+      "name": "Shaman + Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "team": 1
+    }
+  ],
+  "log": [
+    [
+      213,
+      1,
+      {
+        "c": "take",
+        "ids": [
+          101
+        ]
+      }
+    ],
+    [
+      343,
+      1,
+      {
+        "c": "surrender"
+      }
+    ]
+  ],
+  "ticks": 351,
+  "winners": [
+    0
+  ],
+  "takeovers": [
+    {
+      "seat": 1,
+      "shared": true,
+      "standIns": {},
+      "tick": 213
+    }
+  ],
+  "meta": {
+    "matchId": "01MASKGS3Y9GP0RAZMHR5Z3P0Y",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Shaman + Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1871019574,
+    "turningPointTick": 200,
+    "summary": "Moth Brood won in 0:17. Turning point at 0:17: Shaman + Iron Kodiak lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 344,
+      "time": 17,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 432,
+      "y": 432
+    },
+    {
+      "tick": 344,
+      "time": 17,
+      "kind": "gg",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak was defeated"
+    }
+  ]
+}

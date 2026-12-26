@@ -1,6 +1,51 @@
 {
   "matches": [
     {
+      "id": "01MASKGS3Y9GP0RAZMHR5Z3P0Y",
+      "kind": "timeline",
+      "date": "2026-12-26T18:24:19.744Z",
+      "map": "backyard",
+      "durationSec": 17,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood",
+          "race": "bugs"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/shaman-iron-kodiak@5",
+          "name": "Shaman + Iron Kodiak",
+          "race": "bears",
+          "with": "shang-chi"
+        }
+      ],
+      "winner": 0,
+      "takeoverSec": 10,
+      "summary": "Moth Brood won in 0:17. Turning point at 0:17: Shaman + Iron Kodiak lost a Lodge.",
+      "milestones": [
+        {
+          "tick": 344,
+          "time": 17,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 432,
+          "y": 432
+        },
+        {
+          "tick": 344,
+          "time": 17,
+          "kind": "gg",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak was defeated"
+        }
+      ],
+      "turningPointTick": 200,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MASKGS3Y9GP0RAZMHR5Z3P0Y.replay.json"
+    },
+    {
       "id": "e30fdd1a-9017-495f-ab34-a41cf22b4aa8",
       "kind": "ranked",
       "auto": true,
