@@ -1,0 +1,15 @@
+{
+  "name": "Slop War",
+  "short_name": "Slop War",
+  "description": "A free and open source RTS game you can play in your browser or on your phone, and where you create races, units and bots through a rich MCP system for coding agents.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b0918",
+  "theme_color": "#0b0918",
+  "categories": ["games", "strategy"],
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
