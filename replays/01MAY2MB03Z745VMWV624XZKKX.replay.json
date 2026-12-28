@@ -1,0 +1,312 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2026-12-28T18:25:02.009Z",
+  "map": "tallwood",
+  "seed": 1153439229,
+  "players": [
+    {
+      "bot": "shang-chi/mass-storm@1",
+      "color": 1,
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "team": 0
+    },
+    {
+      "bot": "mister-teddy/commander@8",
+      "color": 0,
+      "name": "Hard",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "team": 1
+    }
+  ],
+  "log": [],
+  "ticks": 15661,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "01MAY2MB03Z745VMWV624XZKKX",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 60,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Hard",
+        "race": "birds",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2885633356,
+    "turningPointTick": 14265,
+    "summary": "Hard won in 13:03. Turning point at 9:15: Mass Storm lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1827,
+      "time": 91,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 880,
+      "y": 784
+    },
+    {
+      "tick": 3422,
+      "time": 171,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 3751,
+      "time": 187,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 720,
+      "y": 752
+    },
+    {
+      "tick": 3761,
+      "time": 188,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 720,
+      "y": 1040
+    },
+    {
+      "tick": 3923,
+      "time": 196,
+      "kind": "tech",
+      "player": 1,
+      "text": "Hard teched to Cannon Store",
+      "x": 3232,
+      "y": 1024
+    },
+    {
+      "tick": 4142,
+      "time": 207,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 4812,
+      "time": 240,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Two-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 5376,
+      "time": 268,
+      "kind": "tech",
+      "player": 1,
+      "text": "Hard teched to Hall of Mirrors",
+      "x": 3376,
+      "y": 624
+    },
+    {
+      "tick": 5859,
+      "time": 292,
+      "kind": "tech",
+      "player": 1,
+      "text": "Hard teched to Trapeze Rig",
+      "x": 3088,
+      "y": 912
+    },
+    {
+      "tick": 6710,
+      "time": 335,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 7598,
+      "time": 379,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 7947,
+      "time": 397,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Hard lost ~745 value",
+      "x": 2494.2878969158996,
+      "y": 1545.1381087674954
+    },
+    {
+      "tick": 8836,
+      "time": 441,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Three-Ring Tent)",
+      "x": 3568,
+      "y": 880
+    },
+    {
+      "tick": 9819,
+      "time": 490,
+      "kind": "tech",
+      "player": 1,
+      "text": "Hard teched to Parade Ring",
+      "x": 3152,
+      "y": 2064
+    },
+    {
+      "tick": 10206,
+      "time": 510,
+      "kind": "expand",
+      "player": 1,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 11005,
+      "time": 550,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~500 value",
+      "x": 1375.6656037256844,
+      "y": 1496.7313176019165
+    },
+    {
+      "tick": 11101,
+      "time": 555,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 11705,
+      "time": 585,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Hard lost ~1300 value",
+      "x": 361.45685245528426,
+      "y": 897.322371462948
+    },
+    {
+      "tick": 12405,
+      "time": 620,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~650 value",
+      "x": 382.34041845008784,
+      "y": 968.2059638023935
+    },
+    {
+      "tick": 12821,
+      "time": 641,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 13105,
+      "time": 655,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~760 value",
+      "x": 361.2362528763251,
+      "y": 897.0525478730169
+    },
+    {
+      "tick": 13536,
+      "time": 676,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 13805,
+      "time": 690,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~960 value",
+      "x": 776.414127393113,
+      "y": 1297.2858537209322
+    },
+    {
+      "tick": 14505,
+      "time": 725,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~2885 value",
+      "x": 727.6957831606491,
+      "y": 2073.64871108741
+    },
+    {
+      "tick": 14827,
+      "time": 741,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 528,
+      "y": 880
+    },
+    {
+      "tick": 15091,
+      "time": 754,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 15205,
+      "time": 760,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~1160 value",
+      "x": 512,
+      "y": 1888
+    },
+    {
+      "tick": 15661,
+      "time": 783,
+      "kind": "gg",
+      "player": 0,
+      "text": "Mass Storm was defeated"
+    }
+  ]
+}

@@ -29,8 +29,8 @@
       "avatar": "bears:iron-kodiak",
       "version": 8,
       "owner": "mister-teddy",
-      "elo": 1304,
-      "wins": 10,
+      "elo": 1315,
+      "wins": 11,
       "losses": 2
     },
     {
@@ -102,9 +102,9 @@
       "race": "fish",
       "version": 1,
       "owner": "shang-chi",
-      "elo": 1184,
+      "elo": 1173,
       "wins": 6,
-      "losses": 8
+      "losses": 9
     },
     {
       "id": "crimson-tide",
