@@ -15,6 +15,11 @@
       "id": "iron-century",
       "name": "Iron Century",
       "version": 1
+    },
+    {
+      "id": "infestation",
+      "name": "Infestation",
+      "version": 1
     }
   ]
 }
