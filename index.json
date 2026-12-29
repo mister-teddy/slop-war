@@ -10,5 +10,11 @@
       "version": 1
     }
   ],
-  "races": []
+  "races": [
+    {
+      "id": "iron-century",
+      "name": "Iron Century",
+      "version": 1
+    }
+  ]
 }
