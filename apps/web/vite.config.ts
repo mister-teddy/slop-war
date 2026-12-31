@@ -155,6 +155,17 @@ export default defineConfig(({ command }) => {
       // the multiplayer server only lets clients with the same simulation code play together
       __SIM_HASH__: JSON.stringify(sim),
     },
+    css: {
+      postcss: {
+        plugins: [{
+          postcssPlugin: 'slop-war-held-mouse',
+          // src/ui/held-mouse.ts draws the cursor itself, and the browser gives :hover and :active to its own mouse alone
+          Once(css) {
+            css.walkRules((r) => { r.selector = r.selector.replace(/:(hover|active)\b/g, ':is(:$1, [data-$1])'); });
+          },
+        }],
+      },
+    },
     optimizeDeps: {
       // QuickJS loads its .wasm via new URL(..., import.meta.url); pre-bundling would break that path.
       exclude: ['quickjs-emscripten', 'quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync'],

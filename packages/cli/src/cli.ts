@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { HOUSE_OWNER, RESEARCH_COST, catalogRef, formatRef, parseRef, userBranch, type Catalog, type RaceDef, type StandaloneUnitDef } from '@slopwar/api';
+import { HOUSE_OWNER, RESEARCH_COST, catalogRef, formatRef, parseRef, raceKey, userBranch, type Catalog, type RaceDef, type StandaloneUnitDef } from '@slopwar/api';
 import {
   checkBotFile,
   checkRaceFile,
@@ -211,7 +211,7 @@ async function seatRace(spec: string | undefined, fallback: string | undefined):
   const s = spec ?? fallback ?? RACE_IDS[0]!;
   if (s.includes('/')) {
     const raceRef = parseRef(s) ? s : await latestRef(s.split('/')[0]!, 'races', s.split('/')[1]!);
-    return { race: parseRef(raceRef)!.id, raceRef };
+    return { race: raceKey(parseRef(raceRef)!), raceRef };
   }
   if (!flag('local')) return seatRace(await latestRef(HOUSE_OWNER, 'races', s), undefined);
   if (!RACES[s]) throw new Error(`Unknown race '${s}'. Races: ${RACE_IDS.join(', ')}`);
@@ -241,9 +241,11 @@ async function resolveSeatSpec(spec: string, idx: number): Promise<BotMatchSeat>
   const full = head.includes('/') ? head : `${HOUSE_OWNER}/${head}`;
   const bot = parseRef(full) ? full : await latestRef(full.split('/')[0]!, 'bots', full.split('/')[1]!);
   const ref = parseRef(bot)!;
-  const entry = (await readCatalog(contentSource(), ref.owner)).bots.find((b) => b.id === ref.id);
-  const r = await seatRace(raceSpec, entry?.race);
-  if (entry?.race && entry.race !== r.race) throw new Error(`Bot '${bot}' only plays ${entry.race}.`);
+  const { bots, races } = await readCatalog(contentSource(), ref.owner);
+  const entry = bots.find((b) => b.id === ref.id);
+  const only = entry?.race && raceKey({ owner: races.some((r) => r.id === entry.race) ? ref.owner : HOUSE_OWNER, id: entry.race });
+  const r = await seatRace(raceSpec, only);
+  if (only && only !== r.race) throw new Error(`Bot '${bot}' only plays ${only}.`);
   const drivers = await prepareNodeSeats(contentSource(), [{ raceRef: r.raceRef, bot }]);
   return { ...base, name: entry?.name ?? ref.id, ...r, raceHash: hashContent(JSON.stringify(RACES[r.race]!.data)), bot, driver: drivers[0]! };
 }

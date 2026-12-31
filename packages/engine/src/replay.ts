@@ -9,7 +9,7 @@ import { TICK_RATE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, RESEARCH_DEFS } from './data/index.ts';
 import { Game, type SeatDrivers } from './game.ts';
 import { loadMap } from './map/maps.ts';
-import type { PlayerSetup } from './player.ts';
+import { raceOf, type PlayerSetup } from './player.ts';
 import type { Command, TickCommand } from './types.ts';
 
 export const REPLAY_VERSION = 2;
@@ -125,7 +125,7 @@ export function sidesOf(q: QueuedMatch): LedgerSide[] {
     handle: bots[i] ? parseRef(bots[i])!.owner : q.by,
     bot: bots[i]!,
     name: p.name,
-    race: p.race,
+    race: raceOf(p),
     ...(last?.shared && last.seat === i ? { with: q.by } : {}),
   }));
 }

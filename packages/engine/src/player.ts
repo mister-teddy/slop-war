@@ -1,3 +1,4 @@
+import { parseRef, raceKey } from '@slopwar/api';
 import type { RaceId } from './data/types.ts';
 import { STARTING_GAS, STARTING_MINERALS } from './constants.ts';
 
@@ -13,6 +14,9 @@ export interface PlayerSetup {
   /** preferred start location index; -1 or undefined = random */
   start?: number;
 }
+
+/** The race a seat plays: a pinned one goes by its ref, as matches queued before races had owners name it by its id alone. */
+export const raceOf = (s: Pick<PlayerSetup, 'race' | 'raceRef'>): RaceId => (s.raceRef ? raceKey(parseRef(s.raceRef)!) : s.race);
 
 /** The side of the creeps, after the last seat: no economy, no bot, and it can't win or lose. */
 export const WILD: PlayerSetup = { name: 'Creeps', race: 'neutral', color: -1, team: -1 };

@@ -71,4 +71,10 @@ export function parseRef(s: string): ContentRef | null {
   return version >= 1 ? { owner: m[1]!, id: m[2]!, version } : null;
 }
 
+/** What the game files a race under: HOUSE_OWNER's by its id, anyone else's by `owner/id`, so two players can use one name. */
+export const raceKey = (r: { owner: string; id: string }): string => (r.owner === HOUSE_OWNER ? r.id : contentKey(r));
+/** The races a bot of `owner` can name by id: its owner's, then HOUSE_OWNER's. */
+export const racesFor = (catalogs: ReadonlyMap<string, Catalog>, owner: string): (RaceCatalogEntry & { owner: string })[] =>
+  [owner, HOUSE_OWNER].flatMap((o) => (catalogs.get(o)?.races ?? []).map((r) => ({ ...r, owner: o })));
+
 export const catalogRef = (owner: string, e: { id: string; version: number }): string => formatRef({ owner, id: e.id, version: e.version });

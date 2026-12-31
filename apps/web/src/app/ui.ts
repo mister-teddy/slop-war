@@ -22,6 +22,29 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
+const filled = matchMedia('(display-mode: fullscreen)');
+let entering = false;
+/** By the game's own button or the browser's. */
+export const fullscreen = (): boolean => entering || !!document.fullscreenElement || filled.matches;
+
+/** Going fullscreen uses up the click, so `first` does what needs one too. */
+export function toggleFullscreen(first?: () => void): void {
+  if (document.fullscreenElement) {
+    void document.exitFullscreen().catch(() => {});
+    return;
+  }
+  entering = true;
+  first?.();
+  const { keyboard } = navigator as Navigator & { keyboard?: { lock(keys: string[]): Promise<void> } };
+  document.documentElement
+    .requestFullscreen({ navigationUI: 'hide' })
+    // Esc cancels an order in a match, so leaving takes a long press
+    .then(() => void keyboard?.lock(['Escape']).catch(() => {}), () => {})
+    .finally(() => (entering = false));
+  const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+  so.lock?.('landscape').catch(() => {});
+}
+
 /** Plays an element's way in, once: what comes in later doesn't. */
 export function enter(el: HTMLElement): void {
   el.inert = false;

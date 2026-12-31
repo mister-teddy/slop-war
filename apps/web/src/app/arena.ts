@@ -5,9 +5,9 @@ import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS } from '@slopwar/engine/map/maps.ts';
 import { parseReplay, type QueuedMatch } from '@slopwar/engine/replay.ts';
-import { START_ELO, byline, contentKey, isHouse, type RaceCatalogEntry } from '@slopwar/api';
+import { START_ELO, byline, contentKey, isHouse } from '@slopwar/api';
 import { queuedReplay, type ArenaBot, type ArenaMatch, type AuthSession } from '../net/arena-api.ts';
-import { pinRaces, userCatalog } from '../net/content.ts';
+import { pinRaces, publishedRaces } from '../net/content.ts';
 import { battlefield, emptyField } from '../components/battlefield.ts';
 import { botAvatar, botTip } from '../components/bot-avatar.ts';
 import { botDesk } from '../components/bot-desk.ts';
@@ -301,7 +301,7 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots', rival
       }
     };
     const myBots = bots.filter((b) => b.owner === s.handle && !isHouse(b.owner, 'bots', b.id));
-    loadMyRaces(s.handle);
+    const myRaces = publishedRaces().filter((r) => r.owner === s.handle && !isHouse(r.owner, 'races', r.id));
 
     return h(
       'div',
@@ -351,8 +351,8 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots', rival
         h(
           'div',
           { class: 'creation-row' },
-          h('span', { class: 'creation-kind', 'data-tip': 'Races' }, icon('race'), h('b', {}, myRaces ? String(myRaces.length) : '…')),
-          myRaces?.length
+          h('span', { class: 'creation-kind', 'data-tip': 'Races' }, icon('race'), h('b', {}, String(myRaces.length))),
+          myRaces.length
             ? h(
                 'div',
                 { class: 'my-bots' },
@@ -360,29 +360,15 @@ export function createArenaScreen(app: App, initialTab: ArenaTab = 'bots', rival
                   h(
                     'button',
                     { type: 'button', class: 'mchip accent my-bot', title: 'Edit', onclick: () => openEditor({ race: r.id }) },
-                    RACES[r.id] ? emblemCanvas(r.id as RaceId, 22) : null,
+                    emblemCanvas(r.key, 22),
                     `${r.name} · v${r.version}`,
                   ),
                 ),
               )
-            : h('span', { class: 'muted small' }, myRaces ? '∅' : loader()),
+            : h('span', { class: 'muted small' }, '∅'),
         ),
       ),
     );
-  };
-
-  let myRaces: RaceCatalogEntry[] | null = null;
-  let racesOf = '';
-  const loadMyRaces = (handle: string) => {
-    if (racesOf === handle) return;
-    racesOf = handle;
-    myRaces = null;
-    userCatalog(handle)
-      .then((c) => (myRaces = c.races.filter((r) => !isHouse(handle, 'races', r.id))))
-      .catch(() => (myRaces = []))
-      .finally(() => {
-        if (racesOf === handle && tab === 'account') render();
-      });
   };
 
   // ------------------------------------------------------------------ main render

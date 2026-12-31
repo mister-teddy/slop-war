@@ -54,8 +54,11 @@ export interface BotModeDeps {
   loadCode: () => Promise<CodeModule>;
   /** A race by id, drafts applied, if it is loaded. */
   raceDef: (id: string) => RaceDef | null;
-  /** Races a bot can play in Test: yours, then every race Skirmish offers. */
+  /** Races a bot can play in Test: yours, then every other that is loaded. */
   testRaces: () => readonly string[];
+  /** The id a race goes by in the Editor, and back. */
+  idHere: (key: string) => string;
+  keyOf: (id: string) => string;
   raceItems: (ids: readonly string[]) => DropItem<string>[];
   /** How many check errors a race of yours has; a match can't load it until they are fixed. */
   raceErrors: (id: string) => number;
@@ -134,7 +137,6 @@ export function createBotMode(d: BotModeDeps) {
   let history: ReplayBrowser | null = null;
   /** The opponent's ref, from the list Skirmish offers. */
   let vs = defaultBotRef() ?? '';
-  let botsFetched = false;
   /** The race your bot plays in Test when it plays any race. */
   let myRace = d.testRaces()[0] ?? '';
   /** The race a race-agnostic opponent plays; MIRROR plays yours. */
@@ -195,7 +197,8 @@ export function createBotMode(d: BotModeDeps) {
   const look = (slot: string): AvatarOf => {
     const m = meta(slot);
     const e = listed(slot);
-    return { race: raceOf(slot), avatar: m?.avatar ?? e?.avatar, color: m?.color ?? e?.color };
+    const race = raceOf(slot);
+    return { race: race && d.keyOf(race), avatar: m?.avatar ?? e?.avatar, color: m?.color ?? e?.color };
   };
   const face = (slot: string, px: number) => botAvatar(app, look(slot), px);
   /** A bot with the race it plays: its own, else `fallback`. */
@@ -207,7 +210,10 @@ export function createBotMode(d: BotModeDeps) {
     return { bot: refFor(slot), race };
   };
   /** An opponent by ref, or by id for an agent naming one. */
-  const opponent = (key: string): PlayableBot | undefined => playableBots().find((b) => b.ref === key) ?? playableBots().find((b) => b.id === key);
+  const opponent = (key: string): PlayableBot | undefined => {
+    const b = playableBots().find((x) => x.ref === key) ?? playableBots().find((x) => x.id === key);
+    return b?.race ? { ...b, race: d.idHere(b.race) } : b;
+  };
 
   /** The map an agent names, or the one picked. */
   const mapOf = (named = testMap): string => {
@@ -469,10 +475,6 @@ export function createBotMode(d: BotModeDeps) {
   };
 
   const testPane = (): HTMLElement => {
-    if (!botsFetched) {
-      botsFetched = true;
-      void app.arena.fetchArena().then(d.rerender);
-    }
     const mine = raceOf(open);
     const opp = opponent(vs);
     const theirs = opp?.race ?? null;

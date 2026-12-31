@@ -6,6 +6,7 @@ import type { PaintColor, Picture } from '@slopwar/api';
 import { RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { drawSprite } from '@slopwar/render';
+import { publishedEmblem } from '../net/content.ts';
 
 const cache = new Map<string, HTMLCanvasElement>();
 
@@ -38,7 +39,7 @@ function clone(src: HTMLCanvasElement, cls: string, px: number): HTMLCanvasEleme
   return c;
 }
 
-/** A race's emblem at `px` CSS pixels: a registered race, a race's own emblem sprite, or `null` for the "any race" badge. */
+/** A race's emblem at `px` CSS pixels: a published race, a race's own emblem sprite, or `null` for the "any race" badge. */
 export function emblemCanvas(race: RaceId | Picture | null, px: number): HTMLCanvasElement {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const size = Math.round(px * dpr);
@@ -67,5 +68,7 @@ export function emblemCanvas(race: RaceId | Picture | null, px: number): HTMLCan
     }
     cache.set(key, src);
   }
-  return clone(src, 'emblem', px);
+  const shown = clone(src, 'emblem', px);
+  if (race && !RACES[race]) void publishedEmblem(race).then((own) => own && shown.replaceWith(emblemCanvas(own, px)));
+  return shown;
 }

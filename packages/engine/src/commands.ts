@@ -1,4 +1,5 @@
 import { TICK_RATE, TILE } from './constants.ts';
+import { unitId } from './data/adapter.ts';
 import { ABILITY_DEFS, DEFS, RACES, RESEARCH_DEFS, staysToBuild } from './data/index.ts';
 import type { Entity, Order } from './entity.ts';
 import type { Game } from './game.ts';
@@ -124,20 +125,46 @@ export const canTake = (e: Entity): boolean => (e.isBuilding || e.def.kind === '
 /** Would `e` follow that person's order? A unit their bot plays does too, and is theirs from then on. */
 export const heeds = (g: Game, pi: number, e: Entity): boolean => obeys(g, pi, e) || (e.owner === pi && canTake(e));
 
-/** Apply a player command. Every client runs this identically (lockstep). */
-export function applyCommand(g: Game, pi: number, cmd: Command): void {
-  applyCommandDetailed(g, pi, cmd);
+/** The ability an order names: by its id, else by its key on a selected unit, else on any of the race for a refusal to name. */
+function abilityIn(g: Game, pi: number, ids: unknown, name: string): string {
+  if (ABILITY_DEFS[name]) return name;
+  const key = name.slice(name.indexOf('#') + 1);
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const e = g.get(id);
+    const found = e?.owner === pi && e.def.abilities?.find((a) => ABILITY_DEFS[a]?.key === key);
+    if (found) return found;
+  }
+  return Object.values(ABILITY_DEFS).find((a) => a.race === g.players[pi]!.race && a.key === key)?.id ?? name;
 }
 
 /**
- * Apply a player command and return a structured `CommandRejection` (`SW8xxx`) if it was
- * rejected, or `null` on success. Identical simulation behavior to `applyCommand`.
+ * The order with full ids. What it makes is always of the seat's own race, whichever race it names: bots
+ * give the key alone, and matches queued before races had owners name theirs by its id.
  */
-export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = false): CommandRejection | null {
-  const p = g.players[pi];
-  if (!p || !cmd || typeof cmd !== 'object') {
-    return rej('SW8001', 'unknown', 'Malformed command object.');
+export function inFull(g: Game, pi: number, cmd: Command): Command {
+  const own = (id: string) => unitId(g.players[pi]!.race, String(id).slice(String(id).lastIndexOf(':') + 1));
+  switch (cmd.c) {
+    case 'build':
+    case 'train':
+    case 'morph':
+      return { ...cmd, d: own(cmd.d) };
+    case 'research':
+      return { ...cmd, r: own(cmd.r) };
+    case 'ability':
+      return { ...cmd, a: abilityIn(g, pi, cmd.ids, String(cmd.a)) };
+    default:
+      return cmd;
   }
+}
+
+/** Apply a player command. Every client runs this identically (lockstep). */
+export function applyCommand(g: Game, pi: number, cmd: Command): void {
+  if (g.players[pi] && cmd && typeof cmd === 'object') applyCommandDetailed(g, pi, inFull(g, pi, cmd));
+}
+
+/** Apply an order `inFull` and return a structured `CommandRejection` (`SW8xxx`) if it was rejected, or `null` on success. */
+export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = false): CommandRejection | null {
+  const p = g.players[pi]!;
   if (cmd.c === 'surrender' || cmd.c === 'leave') {
     if (cmd.c === 'leave') p.left = true;
     g.defeat(pi);
@@ -406,9 +433,9 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = fa
     }
     case 'build': {
       const d = DEFS[cmd.d];
-      if (!d || d.kind !== 'building' || d.race !== p.race) {
+      if (d?.kind !== 'building') {
         const bKeys = Object.values(DEFS).filter((x) => x.kind === 'building' && x.race === p.race).map((x) => x.key);
-        const sug = closestId(cmd.d.includes(':') ? cmd.d.split(':')[1]! : cmd.d, bKeys);
+        const sug = closestId(cmd.d.split(':')[1]!, bKeys);
         return rej(
           'SW8004',
           'build',
@@ -490,9 +517,9 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = fa
     }
     case 'train': {
       const d = DEFS[cmd.d];
-      if (!d || d.kind !== 'unit' || d.trainable === false || d.race !== p.race) {
+      if (d?.kind !== 'unit' || d.trainable === false) {
         const uKeys = Object.values(DEFS).filter((x) => x.kind === 'unit' && x.race === p.race && x.trainable !== false && !x.base).map((x) => x.key);
-        const sug = closestId(cmd.d.includes(':') ? cmd.d.split(':')[1]! : cmd.d, uKeys);
+        const sug = closestId(cmd.d.split(':')[1]!, uKeys);
         return rej(
           'SW8004',
           'train',
@@ -529,9 +556,9 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = fa
     }
     case 'research': {
       const rdef = RESEARCH_DEFS[cmd.r];
-      if (!rdef || rdef.race !== p.race) {
+      if (!rdef) {
         const rKeys = Object.values(RESEARCH_DEFS).filter((x) => x.race === p.race).map((x) => x.key);
-        const sug = closestId(cmd.r.includes(':') ? cmd.r.split(':')[1]! : cmd.r, rKeys);
+        const sug = closestId(cmd.r.split(':')[1]!, rKeys);
         return rej(
           'SW8004',
           'research',
@@ -559,7 +586,7 @@ export function applyCommandDetailed(g: Game, pi: number, cmd: Command, bot = fa
     }
     case 'morph': {
       const d = DEFS[cmd.d];
-      if (!d || d.race !== p.race) {
+      if (!d) {
         return rej('SW8004', 'morph', `'morph ${cmd.d}' rejected: unknown morph target for race '${p.race}'.`);
       }
       const sel = own(cmd.ids);

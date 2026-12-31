@@ -4,7 +4,7 @@ import { ARENA_TABS } from './app/arena.ts';
 import { openMultiplayer as openLiveLobby } from './app/lobby.ts';
 import { saveSettings } from './app/settings.ts';
 import { installTooltips } from './app/tooltip.ts';
-import { consumePendingTakeover, consumeUrlAuthCallbacks } from './net/arena-api.ts';
+import { consumePendingTakeover, consumeUrlAuthCallbacks, loadAuth } from './net/arena-api.ts';
 import { DEFS, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { RaceId } from '@slopwar/engine/data/types.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
@@ -13,10 +13,10 @@ import { LocalSession } from './net/session.ts';
 import { Director } from './render/director.ts';
 import { IS_COPY, STASH_REF, readStash } from './net/builds.ts';
 
-const contentError = await bootContent();
+const authCb = consumeUrlAuthCallbacks();
+const contentError = await bootContent(loadAuth()?.handle);
 const root = document.getElementById('app')!;
 const q = new URLSearchParams(location.search);
-const authCb = consumeUrlAuthCallbacks();
 
 installTooltips();
 const app = new App(root, () => void route());

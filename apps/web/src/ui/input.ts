@@ -8,18 +8,10 @@
 
 import type { Entity } from '@slopwar/engine/entity.ts';
 import type { Controller } from './controller.ts';
+import { capture } from './held-mouse.ts';
 import type { Hud } from './hud.ts';
 import { Pinch } from '../render/camera.ts';
 import type { Minimap } from '../render/minimap.ts';
-
-/** Pointer capture can throw (e.g. for pointers the browser considers inactive); never let it break input. */
-export function capture(el: Element, id: number): void {
-  try {
-    el.setPointerCapture(id);
-  } catch {
-    // ignore
-  }
-}
 
 interface TouchPt {
   id: number;

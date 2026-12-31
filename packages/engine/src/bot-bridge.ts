@@ -38,7 +38,7 @@ import {
   type Vec2,
   type WeaponDataView,
 } from '@slopwar/api';
-import { MAX_IDS, applyCommand, applyCommandDetailed } from './commands.ts';
+import { MAX_IDS, applyCommand, applyCommandDetailed, inFull } from './commands.ts';
 import { K } from '../../check/src/pricing.ts';
 import { MATCH_MINUTES, TICK_RATE, TILE } from './constants.ts';
 import { ABILITY_DEFS, DEFS, PRODUCERS, RACES, RESEARCH_DEFS } from './data/index.ts';
@@ -999,39 +999,6 @@ export function buildBotStepSnapshot(
   };
 }
 
-function resolveDefId(race: string, idOrKey: string): string {
-  if (DEFS[idOrKey]) return idOrKey;
-  const full = `${race}:${idOrKey}`;
-  if (DEFS[full]) return full;
-  return idOrKey;
-}
-
-function resolveResearchId(race: string, idOrKey: string): string {
-  if (RESEARCH_DEFS[idOrKey]) return idOrKey;
-  const full = `${race}:${idOrKey}`;
-  if (RESEARCH_DEFS[full]) return full;
-  return idOrKey;
-}
-
-function resolveAbilityId(g: Game, pi: number, ids: number[], abKeyOrId: string): string {
-  if (ABILITY_DEFS[abKeyOrId]) return abKeyOrId;
-  // Look up matching ability key on one of the selected owned entities first!
-  for (const id of ids) {
-    const e = g.get(id);
-    if (!e || e.owner !== pi) continue;
-    for (const aid of e.def.abilities ?? []) {
-      if (ABILITY_DEFS[aid]?.key === abKeyOrId) return aid;
-    }
-  }
-  // Fallback: find any ability with that key in this race so error message names the ability cleanly
-  const race = g.players[pi]!.race;
-  const prefix = `${race}:`;
-  for (const ab of Object.values(ABILITY_DEFS)) {
-    if (ab.id.startsWith(prefix) && ab.key === abKeyOrId) return ab.id;
-  }
-  return abKeyOrId;
-}
-
 /**
  * Translate tile-space `BotWireCommand`s into lockstep engine `Command`s, enforce fog-of-war
  * target checks, apply them via `applyCommandDetailed`, and return applied commands + `SW8xxx` errors.
@@ -1110,20 +1077,20 @@ export function translateAndApplyBotCommands(
         cmd = {
           c: 'build',
           ids: wc.ids,
-          d: resolveDefId(p.race, wc.d),
+          d: wc.d,
           tx: Math.round(wc.tx),
           ty: Math.round(wc.ty),
           ...(wc.q ? { q: true } : {}),
         };
         break;
       case 'train':
-        cmd = { c: 'train', ids: wc.ids, d: resolveDefId(p.race, wc.d) };
+        cmd = { c: 'train', ids: wc.ids, d: wc.d };
         break;
       case 'research':
-        cmd = { c: 'research', ids: wc.ids, r: resolveResearchId(p.race, wc.r) };
+        cmd = { c: 'research', ids: wc.ids, r: wc.r };
         break;
       case 'morph':
-        cmd = { c: 'morph', ids: wc.ids, d: resolveDefId(p.race, wc.d) };
+        cmd = { c: 'morph', ids: wc.ids, d: wc.d };
         break;
       case 'cancel':
         cmd = { c: 'cancel', id: wc.id, slot: wc.slot };
@@ -1133,11 +1100,10 @@ export function translateAndApplyBotCommands(
         break;
       case 'ability': {
         if (!checkTargetVis(wc.t, `cast ${wc.a}`)) continue;
-        const resolvedAb = resolveAbilityId(g, pi, wc.ids, wc.a);
         cmd = {
           c: 'ability',
           ids: wc.ids,
-          a: resolvedAb,
+          a: wc.a,
           ...(wc.x !== undefined ? { x: wc.x * TILE } : {}),
           ...(wc.y !== undefined ? { y: wc.y * TILE } : {}),
           ...(wc.t !== undefined ? { t: wc.t } : {}),
@@ -1178,6 +1144,7 @@ export function translateAndApplyBotCommands(
     }
 
     p.stats.commands++;
+    cmd = inFull(g, pi, cmd);
     const rejection = applyCommandDetailed(g, pi, cmd, true);
     // a bot that does not know variants may order one every step, which would bury the refusals that matter
     if (rejection && toVariant(cmd)) continue;

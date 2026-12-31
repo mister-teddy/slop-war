@@ -9,11 +9,12 @@ import { ReplaySession } from '../net/replay.ts';
 import { Renderer, reachOf } from '../render/renderer.ts';
 import { Minimap } from '../render/minimap.ts';
 import { Controller, middle, nearest, type Feedback } from '../ui/controller.ts';
+import { HeldMouse } from '../ui/held-mouse.ts';
 import { Hud } from '../ui/hud.ts';
 import { Input } from '../ui/input.ts';
 import { timelineBadge } from '../components/match.ts';
 import { botName } from '../net/content.ts';
-import { h } from './ui.ts';
+import { fullscreen, h } from './ui.ts';
 import type { AudioEngine } from '../audio/audio.ts';
 import { saveSettings, type Settings } from './settings.ts';
 import { supplyError } from '@slopwar/engine/systems/structures.ts';
@@ -52,6 +53,7 @@ export class GameScreen {
   hud: Hud;
   input: Input;
   opts: GameScreenOptions;
+  private mouse = new HeldMouse();
   private raf = 0;
   private last = 0;
   private mmTimer = 0;
@@ -245,6 +247,7 @@ export class GameScreen {
   dispose(): void {
     this.stop();
     this.input.dispose();
+    this.mouse.dispose();
     this.hud.dispose();
     this.session.dispose();
     window.clearInterval(this.bgTimer);
@@ -378,6 +381,7 @@ export class GameScreen {
       this.opts.audio.onEvents(events, g, s.localPlayer, this.renderer.cam);
       this.handleEvents(events);
     }
+    this.holdMouse();
     if (this.slowed) this.lookAtSpot(dt);
     else this.input.update(dt);
     const ctl = this.ctl;
@@ -404,6 +408,11 @@ export class GameScreen {
         this.opts.onEnd({ won, draw: g.winners.length === 0, session: s });
       }
     }
+  }
+
+  /** A fullscreen match keeps the mouse, except for its menus. */
+  holdMouse(): void {
+    this.mouse.hold(fullscreen() && !this.hud.touch && !document.querySelector('.overlay:not(.leaving)'));
   }
 
   private slowSeconds = 0;

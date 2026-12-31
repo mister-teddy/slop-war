@@ -3,7 +3,7 @@
 
 import type { Command } from '@slopwar/engine/types.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { parseRef } from '@slopwar/api';
+import { parseRef, raceKey } from '@slopwar/api';
 import { RACE_IDS } from '@slopwar/engine/data/index.ts';
 import {
   BASE_TURN_MS, DROP_AFTER_MS, MAX_LAG_TURNS, type RoomInfo, type RoomState, type S2C, type Slot, type C2S,
@@ -190,7 +190,7 @@ export class Room {
     const locked = s.kind === 'bot' && !!s.botRace;
     if (!locked && m.race !== undefined) {
       const ref = m.raceRef ? parseRef(m.raceRef) : null;
-      if (m.race === 'random' || (ref ? ref.id === m.race : RACE_IDS.includes(m.race))) {
+      if (m.race === 'random' || (ref ? raceKey(ref) === m.race : RACE_IDS.includes(m.race))) {
         s.race = m.race;
         if (ref) s.raceRef = m.raceRef;
         else delete s.raceRef;

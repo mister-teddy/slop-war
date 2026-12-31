@@ -1,9 +1,9 @@
 // The star map: a button over every place of the space behind it.
 
 import type { App } from './app.ts';
-import { GAME_TITLE, VERSION, toggleFullscreen } from './app.ts';
+import { GAME_TITLE, VERSION } from './app.ts';
 import { openAuthModal } from './auth.ts';
-import { h } from './ui.ts';
+import { h, toggleFullscreen } from './ui.ts';
 import { icon } from '../components/icon.ts';
 import { PLACES, type PlaceId } from '../components/places.ts';
 import { PLACE_IDS, starMap } from '../components/space.ts';

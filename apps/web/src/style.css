@@ -2581,6 +2581,39 @@ canvas.targeting {
   cursor: crosshair !important;
 }
 
+/* The mouse of a fullscreen match: the arrow's tip, or the middle of the cross, is on its spot */
+.mouse-cursor {
+  --tone: #fff;
+  z-index: 3000;
+  will-change: translate;
+
+  svg {
+    display: block;
+    margin: -4px 0 0 -6.7px;
+  }
+
+  i {
+    display: none;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+    background: linear-gradient(var(--gold) 0 0) 50% / 3px 100% no-repeat, linear-gradient(var(--gold) 0 0) 50% / 100% 3px no-repeat;
+    outline: 2px solid var(--ink);
+  }
+
+  body:has(canvas.targeting[data-hover]) > & {
+    svg {
+      display: none;
+    }
+
+    i {
+      display: block;
+    }
+  }
+}
+
 /* It takes the spot an order waits for, like the ground */
 .hud-minimap canvas.targeting {
   border-color: var(--gold);
@@ -4493,22 +4526,26 @@ canvas.targeting {
   }
 }
 
-.ed-cursor {
+.cursor {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 60;
-  display: flex;
-  align-items: start;
   pointer-events: none;
 
   svg {
     width: 32px;
-    fill: var(--agent);
+    fill: var(--tone);
     stroke: var(--ink);
     stroke-width: 2.4;
     stroke-linejoin: round;
   }
+}
+
+.ed-cursor {
+  --tone: var(--agent);
+  display: flex;
+  align-items: start;
 }
 
 .screen:has(.cm-agent-caret) > .ed-cursor.in-code {

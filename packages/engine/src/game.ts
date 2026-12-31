@@ -11,7 +11,7 @@ import type { Cost, EntityDef } from './data/types.ts';
 import { Entity } from './entity.ts';
 import { PathGrid, clearanceFor } from './grid.ts';
 import { F_TREE, type GameMap } from './map/gamemap.ts';
-import { Player, WILD, type PlayerSetup } from './player.ts';
+import { Player, WILD, raceOf, type PlayerSetup } from './player.ts';
 import { Rng } from './rng.ts';
 import { SpatialHash } from './spatial.ts';
 import { dcos, dist, dsin, hash32 } from './math.ts';
@@ -94,7 +94,7 @@ export class Game {
 
   constructor(init: GameInit) {
     this.map = init.map;
-    this.setups = init.players.map((p) => ({ ...p }));
+    this.setups = init.players.map((p) => ({ ...p, race: raceOf(p) }));
     this.seed = init.seed >>> 0;
     this.rng = new Rng(this.seed);
     this.grid = new PathGrid(this.map);
@@ -102,12 +102,12 @@ export class Game {
     const wh = this.map.h * TILE;
     this.uhash = new SpatialHash(ww, wh, 64);
     this.bhash = new SpatialHash(ww, wh, 128);
-    init.players.forEach((s, i) => {
+    this.setups.forEach((s, i) => {
       if (!RACES[s.race]) throw new Error(`Unknown race '${s.race}': register it first (registerRace)`);
       if (s.raceRef && RACES[s.race]!.ref !== s.raceRef) throw new Error(`Seat ${i + 1} plays ${s.raceRef} but ${RACES[s.race]!.ref ?? 'another version'} is registered`);
       if (s.bot && !init.bots[i]) throw new Error(`Seat ${i + 1} has bot ${s.bot} but no driver was started for it`);
     });
-    this.seats = init.players.map((s, i) => new Player(i, s));
+    this.seats = this.setups.map((s, i) => new Player(i, s));
     const teamIds = [...new Set(this.seats.map((p) => p.team))].sort((a, b) => a - b);
     // normalise team ids to 0..n-1
     for (const p of this.seats) p.team = teamIds.indexOf(p.team);
@@ -121,7 +121,7 @@ export class Game {
     this.comb = new Comb(this.map.w, this.map.h);
     this.keepsCorpses = this.seats.some((p) => RACES[p.race]!.raises);
     this.trees = this.map.flags.some((f) => f & F_TREE) ? Uint8Array.from(this.map.flags, (f) => (f & F_TREE ? TREE_HP : 0)) : null;
-    this.setup(init.players);
+    this.setup(this.setups);
     this.bots = this.seats.filter((p) => p.bot).map((p) => new BotSeat(this, p.index, init.bots[p.index]!));
   }
 

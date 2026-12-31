@@ -2,11 +2,11 @@
 // sounds, simulated matchups), the Battle Lab and the controls.
 
 import { raceFx } from '@slopwar/engine/data/adapter.ts';
-import { DEFS, RACES, RACE_IDS, baseRaceIds } from '@slopwar/engine/data/index.ts';
+import { DEFS, RACES, RACE_IDS } from '@slopwar/engine/data/index.ts';
 import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import { computeUnitCounters, type CounterMatrix, type DuelResult } from '@slopwar/engine/duel.ts';
-import { type RaceDef, type UnitDef } from '@slopwar/api';
-import { isOwnRace } from '../net/content.ts';
+import { isHouse, parseRef, type UnitDef } from '@slopwar/api';
+import { showRaces } from '../net/content.ts';
 import type { App } from './app.ts';
 import { duelViewer, openDuel } from './duelview.ts';
 import { renderTechTree } from './techtree.ts';
@@ -51,11 +51,8 @@ export function createManualScreen(
     render();
   };
 
-  const rawById = new Map<string, RaceDef>(baseRaceIds().map((id) => [id, RACES[id]!.data]));
-
   const tierOf = (raceId: RaceId, def: EntityDef): number => {
-    const raw = rawById.get(raceId);
-    const u = raw?.units?.[def.key] as UnitDef | undefined;
+    const u = RACES[raceId]?.data.units[def.key] as UnitDef | undefined;
     if (u?.tier) return u.tier;
     if (!def.requires?.length) return 1;
     return def.requires.length >= 2 ? 3 : 2;
@@ -72,7 +69,8 @@ export function createManualScreen(
     const isB = d.kind === 'building';
 
     const panel = h('aside', { class: 'man-side panel' });
-    const raw = rawById.get(d.race);
+    const raw = RACES[d.race]?.data;
+    const ref = parseRef(RACES[d.race]?.ref ?? '');
     const stage = raw ? entityStage(app, () => (isB ? raw.buildings?.[d.key] : raw.units?.[d.key]), () => raceFx(raw.fx)) : null;
 
     const isCombat = !isB && !d.worker && !!d.weapons?.length && d.race !== 'neutral';
@@ -148,8 +146,8 @@ export function createManualScreen(
           h(
             'div',
             { class: 'row' },
-            !isB && !opts.overlay && isOwnRace(app.arena.session?.handle, d.race)
-              ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: d.race, unit: d.key }); } }, icon('edit', 14))
+            !isB && !opts.overlay && ref && ref.owner === app.arena.session?.handle && !isHouse(ref.owner, 'races', ref.id)
+              ? h('button', { type: 'button', class: 'qbtn', 'data-tip': 'Edit', onclick: () => { app.audio.ui('click'); app.editorScreen({ race: ref.id, unit: d.key }); } }, icon('edit', 14))
               : null,
             h('button', { type: 'button', class: 'qbtn', 'aria-label': 'Close', onclick: () => inspect(null) }, icon('cancel', 14)),
           ),
@@ -296,6 +294,13 @@ export function createManualScreen(
   };
 
   render();
+  const asked = opts.at;
+  if (asked && !RACES[asked])
+    void showRaces([asked]).then(() => {
+      if (disposed || !RACES[asked]) return;
+      curRace = asked;
+      render();
+    }, () => {});
 
   return {
     el: root,

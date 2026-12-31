@@ -2,16 +2,13 @@
 // branch), the house bots, and the browser run of a ranked match the daily job will play.
 
 import { MATCH_MINUTES, TICK_RATE } from '@slopwar/engine/constants.ts';
-import { RACES } from '@slopwar/engine/data/index.ts';
-import { START_ELO, contentKey, formatRef, type BotCatalogEntry, type Rating } from '@slopwar/api';
+import { START_ELO, contentKey, type BotCatalogEntry, type Rating } from '@slopwar/api';
 import { BUILD } from './builds.ts';
-import { accountBots, botInfo, branchNow, ownContent, setPublishedBots, type PlayableBot } from './content.ts';
+import { botInfo, branchNow, playableBots, readLedger, readRatings, refreshCatalog, resolveLedgerUrl, type PlayableBot } from './content.ts';
 import { REPLAY_VERSION, matchSeed, parseReplay, sidesOf, type LedgerMatch, type QueuedMatch, type ReplayFile } from '@slopwar/engine/replay.ts';
 
 const AUTH_KEY = 'slop-war:auth';
 const PENDING_KEY = 'slop-war:pending-takeover';
-
-const DEFAULT_LEDGER = 'https://raw.githubusercontent.com/mister-teddy/slop-war/ledger';
 
 export interface AuthSession {
   token: string;
@@ -131,19 +128,6 @@ export function resolveApiUrl(settingsApiUrl?: string): string {
   return (settingsApiUrl || envUrl || '').trim().replace(/\/+$/, '');
 }
 
-export function resolveLedgerUrl(): string {
-  const envUrl = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_LEDGER_URL ?? '';
-  return (envUrl || DEFAULT_LEDGER).trim().replace(/\/+$/, '');
-}
-
-async function readLedger<T>(file: string): Promise<T | null> {
-  try {
-    const res = await fetch(`${resolveLedgerUrl()}/${file}`, { cache: 'no-cache' });
-    return res.ok ? ((await res.json()) as T) : null;
-  } catch {
-    return null;
-  }
-}
 const readQueued = (id: string): Promise<QueuedMatch | null> => readLedger(`queue/matches/${encodeURIComponent(id)}.json`);
 
 const QUEUE_KEY = 'slopwar.queue';
@@ -356,6 +340,8 @@ export class ArenaClient {
       true,
     );
     this.arena = null;
+    // it is published even when the list can't be read back
+    await refreshCatalog(this.session!.handle).catch(() => {});
     return data.publishCreation;
   }
 
@@ -372,24 +358,16 @@ export class ArenaClient {
     return data.submitMatch;
   }
 
-  /** The ladder and the match history, from the ledger: with your bots before the job rates them, and the matches it has yet to play. */
+  /** The ladder and the match history: every published bot with its rating from the ledger, and the matches the daily job has yet to play. */
   async fetchArena(force = false): Promise<Arena> {
     if (!force && this.arena && Date.now() - this.arena.at < 60_000) return this.arena;
-    const me = this.session?.handle;
-    const [registry, index, queue, own] = await Promise.all([
-      readLedger<{ bots: Rating[] }>('registry.json'),
-      readLedger<{ matches: LedgerMatch[] }>('matches/index.json'),
-      readQueue(),
-      me ? ownContent(me).then((c) => c.bots.map((b) => ({ ...b, owner: me })), () => []) : [],
-    ]);
-    const ladder = new Map((registry?.bots ?? []).map((b) => [contentKey(b), b]));
-    for (const b of [...accountBots(), ...own]) {
-      const { elo = START_ELO, wins = 0, losses = 0 } = ladder.get(contentKey(b)) ?? {};
-      ladder.set(contentKey(b), { ...b, elo, wins, losses });
-    }
-    const bots = [...ladder.values()].filter((b) => !b.race || RACES[b.race]).map((b) => ({ ...b, ref: formatRef(b) }));
+    const [ratings, index, queue] = await Promise.all([readRatings(), readLedger<{ matches: LedgerMatch[] }>('matches/index.json'), readQueue()]);
+    const rated = new Map(ratings.map((b) => [contentKey(b), b]));
+    const bots = playableBots().map((b): ArenaBot => {
+      const { elo = START_ELO, wins = 0, losses = 0 } = rated.get(contentKey(b)) ?? {};
+      return { ...b, elo, wins, losses };
+    });
     bots.sort((a, b) => b.elo - a.elo || a.name.localeCompare(b.name));
-    setPublishedBots(bots);
     const played = index?.matches ?? [];
     const waiting = queue.filter((id) => !played.some((m) => m.id === id)).slice(-MAX_WAITING).reverse().map(async (id): Promise<ArenaMatch | null> => {
       const q = await readQueued(id);

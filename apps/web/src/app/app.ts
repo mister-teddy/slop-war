@@ -3,7 +3,7 @@ import type { EntityDef, RaceId } from '@slopwar/engine/data/types.ts';
 import type { Game } from '@slopwar/engine/game.ts';
 import { MAPS, loadMap } from '@slopwar/engine/map/maps.ts';
 import type { PlayerSetup } from '@slopwar/engine/player.ts';
-import { DRAFT_OWNER, botInfo, botName, defaultBotRef, accountBotRef, playableBots, startGame } from '../net/content.ts';
+import { DRAFT_OWNER, botInfo, botName, defaultBotRef, accountBotRef, newestRef, playableBots, showRaces, startGame } from '../net/content.ts';
 import { HOUSE_OWNER, parseRef } from '@slopwar/api';
 import { LocalSession, type Session } from '../net/session.ts';
 import { ArenaClient, resolveApiUrl } from '../net/arena-api.ts';
@@ -12,7 +12,7 @@ import { AudioEngine } from '../audio/audio.ts';
 import { SpriteCache } from '../render/sprites.ts';
 import { GameScreen, type GameResult } from './gamescreen.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
-import { enter, exit, h } from './ui.ts';
+import { enter, exit, h, toggleFullscreen } from './ui.ts';
 import { icon } from '../components/icon.ts';
 import type { IconId } from '../ui/icons.ts';
 import { openMultiplayer as openLiveLobby } from './lobby.ts';
@@ -106,7 +106,8 @@ export class App {
         this.skirmish.speed = Number(saved.speed) || 1;
         this.skirmish.slots = saved.slots;
         for (const [i, sl] of this.skirmish.slots.entries()) {
-          if (sl.race !== 'random' && !RACES[sl.race]) sl.race = 'random';
+          if (!newestRef(sl.race)) sl.race = 'random';
+          else void showRaces([sl.race]).catch(() => (sl.race = 'random'));
           sl.bot = i === 0 ? null : parseRef(sl.bot ?? '') && parseRef(sl.bot ?? '')!.owner !== HOUSE_OWNER ? sl.bot : accountBotRef(botInfo(sl.bot)?.id ?? '') ?? defaultBotRef();
         }
       }
@@ -240,9 +241,6 @@ export class App {
 
   // ------------------------------------------------------------------ skirmish
 
-  /** Published bots load once, the first time Skirmish opens. */
-  private botsFetched = false;
-
   skirmishMenu(): void {
     const sk = this.skirmish;
     const info = MAPS.find((m) => m.id === sk.map) ?? MAPS[0];
@@ -257,7 +255,7 @@ export class App {
           : select(this, playableBots().map((b) => botOption(this, b, b.ref, s.color)), s.bot ?? '', (v) => {
               s.bot = v;
               const race = botInfo(v)?.race;
-              if (race && RACES[race]) s.race = race as RaceId;
+              if (race) s.race = race;
               rerender();
             }, 'Bot that controls this player'),
         racePicker(this, s.race, (r) => { s.race = r; rerender(); }, { disabled: i > 0 && !!botInfo(s.bot)?.race, create: createRace }),
@@ -274,10 +272,6 @@ export class App {
       rerender();
     };
 
-    if (!this.botsFetched) {
-      this.botsFetched = true;
-      void this.arena.fetchArena().then(() => document.querySelector('.lobby') && rerender());
-    }
     this.show(
       screenShell(
         this,
@@ -506,7 +500,7 @@ export class App {
           item('Resume', 'play', () => {}, 'primary', false),
           isReplay ? item('Take control', 'attack', () => this.requestTakeControl(gs)) : null,
           s.localPlayer >= 0 && !s.online ? replayButton(`slop-war-${s.game.tick}.json`, () => recordingOf(s)) : null,
-          document.fullscreenEnabled ? item('Fullscreen', 'fullscreen', toggleFullscreen, '', false) : null,
+          document.fullscreenEnabled ? item('Fullscreen', 'fullscreen', () => toggleFullscreen(() => gs.holdMouse()), '', false) : null,
           item('Settings', 'settings', () => this.settingsScreen(again)),
           item('Wiki', 'book', () => this.wikiOverlay(undefined, again)),
           s.localPlayer >= 0 ? item('Surrender', 'rally', () => s.issue({ c: 'surrender' }), 'danger', false) : null,
@@ -675,14 +669,5 @@ export class App {
 
   aboutScreen(): void {
     this.show(createCreditsScreen(this), '?credits');
-  }
-}
-
-export function toggleFullscreen(): void {
-  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-  else {
-    void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-    const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-    so.lock?.('landscape').catch(() => {});
   }
 }

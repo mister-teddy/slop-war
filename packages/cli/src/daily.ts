@@ -4,7 +4,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOUSE_OWNER, START_ELO, byline, catalogRef, contentKey, formatRef, parseRef, type BotCatalogEntry, type Catalog, type Rating } from '@slopwar/api';
+import { START_ELO, byline, contentKey, formatRef, parseRef, raceKey, racesFor, type BotCatalogEntry, type Catalog, type Rating } from '@slopwar/api';
 import { MAPS, TICK_RATE, castsOf, disposeDrivers, isForElo, matchSeed, matchWinner, playMatch, sidesOf, type BotSeats, type LedgerMatch, type LedgerSide, type QueuedMatch, type ReplayMilestone, type SeatDrivers } from '@slopwar/engine';
 import { isRated, nextPair, type RatedMatch } from './matchmaker.ts';
 
@@ -111,10 +111,10 @@ export async function playMatches(ledger: string, rawBase: string, catalogs: Rea
   const pick = <T>(list: readonly T[]): T => list[randomInt(list.length)]!;
   /** The race it is made for, its owner's or the house's, else any. */
   const raceOf = (b: Rating): { race: string; raceRef: string } => {
-    const races = [b.owner, HOUSE_OWNER].flatMap((o) => (catalogs.get(o)?.races ?? []).map((r) => ({ race: r.id, raceRef: catalogRef(o, r) })));
-    const own = b.race ? races.find((r) => r.race === b.race) : pick(races);
+    const races = racesFor(catalogs, b.owner);
+    const own = b.race ? races.find((r) => r.id === b.race) : pick(races);
     if (!own) throw new Error(`nobody published the race '${b.race}'`);
-    return own;
+    return { race: raceKey(own), raceRef: formatRef(own) };
   };
   let ready: Rating[] = [];
   for (const b of published) {

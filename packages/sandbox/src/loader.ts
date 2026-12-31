@@ -11,6 +11,7 @@ import {
   formatRef,
   parseRef,
   raceFilePath,
+  raceKey,
   userBranch,
   type Catalog,
   type ContentRef,
@@ -125,26 +126,25 @@ export async function loadBot(c: BotCompiler, src: ContentSource, ref: ContentRe
   return driverFromSource(c, ref, ref.id, source, opts);
 }
 
-/** Check race data and register it with the engine; throws on any check error. */
-export function registerCheckedRace(race: RaceDef, label: string): void {
+/** Check race data and register it with the engine as `key`; throws on any check error. */
+export function registerCheckedRace(race: RaceDef, label: string, key = race.id): ReturnType<typeof installRace> {
   const issues = new Issues();
   checkRaceData(race, issues);
   const errors = issues.list.filter((i) => i.severity === 'error');
   if (errors.length) throw new Error(`${label} fails its checks: ${errors.slice(0, 3).map((i) => `${i.code} ${i.message}`).join('; ')}`);
-  installRace(race);
+  return installRace({ ...race, id: key });
 }
 
 /** Fetches side by side, registers in the order given. */
 export async function loadRaces(src: ContentSource, refs: readonly ContentRef[]): Promise<void> {
-  const missing = (ref: ContentRef) => RACES[ref.id]?.ref !== formatRef(ref);
+  const missing = (ref: ContentRef) => RACES[raceKey(ref)]?.ref !== formatRef(ref);
   const wanted = refs.filter(missing);
   const texts = await Promise.all(wanted.map((ref) => readPinned(src, ref, raceFilePath(ref), 'race')));
   for (const [i, ref] of wanted.entries()) {
     if (!missing(ref)) continue;
     const race = JSON.parse(texts[i]!) as RaceDef;
     if (race.id !== ref.id) throw new Error(`Race ${formatRef(ref)} declares id '${race.id}'.`);
-    registerCheckedRace(race, formatRef(ref));
-    RACES[race.id]!.ref = formatRef(ref);
+    registerCheckedRace(race, formatRef(ref), raceKey(ref)).ref = formatRef(ref);
   }
 }
 

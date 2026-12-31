@@ -6,7 +6,7 @@ import type { Session } from '../net/session.ts';
 import { Pinch, type Camera } from '../render/camera.ts';
 import { Director } from '../render/director.ts';
 import { Renderer, type ViewState } from '../render/renderer.ts';
-import { capture } from '../ui/input.ts';
+import { capture } from '../ui/held-mouse.ts';
 
 const VIEW: ViewState = {
   player: -1,

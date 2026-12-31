@@ -16,7 +16,7 @@ import type { ArtRef, EditorFile, EditorIssue, EditorPrice, EditorState, FieldCh
 import { artSheet } from '../render/art-sheet.ts';
 import { drawIcon } from '../render/sprites.ts';
 import { AgentLink, type AgentStatus } from '../net/agent-link.ts';
-import { ownContent } from '../net/content.ts';
+import { newestRef, ownContent, raceKeyOf } from '../net/content.ts';
 import type { CodeEditor, Span } from './code-editor.ts';
 import type { Typist } from './code-typing.ts';
 import type { App } from './app.ts';
@@ -24,6 +24,7 @@ import { openAuthModal } from './auth.ts';
 import { createBotMode } from './editor-bot.ts';
 import { agentLogo, agentStack } from '../components/agent-logos.ts';
 import { emptyField } from '../components/battlefield.ts';
+import { cursor } from '../components/cursor.ts';
 import { emblemCanvas, emblemSprite } from '../components/emblem.ts';
 import { LOOK, codeBar as codeBarOf, edHead, edRow, edSection, fillSide, freeId, resetItems, setTitle, slugOf, tierBadge } from './editor-shell.ts';
 import { openCreate } from '../components/create-modal.ts';
@@ -309,8 +310,11 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const saveForks = () => localStorage.setItem(FORKS_KEY, JSON.stringify(Object.fromEntries(forks)));
   const races = new Map<string, RaceDef>([...forks].map(([id, f]) => [id, f.race]));
   const raceIds = () => [...races.keys()];
-  /** Races you can fork from: the house races and every race you have. */
-  const forkable = (): RaceDef[] => [...new Map([...baseRaceIds().map((id) => [id, RACES[id]!.data] as const), ...races]).values()];
+  /** In here your own race goes by its plain id, whatever the game files it under. */
+  const idHere = (r: string) => (r.startsWith(`${owner()}/`) ? r.slice(r.indexOf('/') + 1) : r);
+  const keyOf = (id: string): RaceId => raceKeyOf(owner() ?? '', id) ?? id;
+  /** Races you can fork from: every race that is loaded and every race you have. */
+  const forkable = (): RaceDef[] => [...new Map([...baseRaceIds().map((id) => [idHere(id), RACES[id]!.data] as const), ...races]).values()];
   /** Emblem of a race: a fork shows the one of the race it came from. */
   const emblem = (r: string, px: number) => emblemCanvas(races.get(r)?.emblem ?? (RACES[r] ? (r as RaceId) : null), px);
   const raceName = (r: string) => races.get(r)?.name ?? RACES[r]?.name ?? r;
@@ -611,8 +615,8 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const left = h('nav', { class: 'ed-left panel', 'aria-label': 'Units' });
   const main = h('section', { class: 'ed-main panel' });
   const right = h('aside', { class: 'ed-right panel' });
-  const cursor = h('div', { class: 'ed-cursor', html: '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.500 1.500L9 20z"/></svg><span class="ed-cursor-tag"></span>' });
-  root.append(head, h('main', { class: 'page-body ed-body' }, left, main, right), cursor);
+  const pointer = cursor('ed-cursor', h('span', { class: 'ed-cursor-tag' }));
+  root.append(head, h('main', { class: 'page-body ed-body' }, left, main, right), pointer);
 
   /** When each stage element last changed, so it glows. */
   const pulses = new Map<StageKey, number>();
@@ -674,7 +678,7 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   const team = teamPicker(() => renderAll());
   const renderHead = () => {
     const status = link?.status;
-    cursor.hidden = status !== 'paired';
+    pointer.hidden = status !== 'paired';
     const chip =
       link && status === 'paired'
         ? h(
@@ -749,8 +753,8 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   /** The race the Wiki opens on: the one you are working with, or for a fork the race it came from. */
   const wikiRace = (): RaceId => {
-    const r = botMode ? bots.testRace() : forks.get(raceId)?.from ?? raceId;
-    return (RACES[r] ? r : baseRaceIds()[0]!) as RaceId;
+    const r = keyOf(botMode ? bots.testRace() : forks.get(raceId)?.from ?? raceId);
+    return newestRef(r) ? r : baseRaceIds()[0]!;
   };
   const wiki = h('button', { type: 'button', class: 'mbtn compact', onclick: () => { app.audio.ui('click'); app.wikiOverlay(wikiRace()); } });
   const syncWiki = () => wiki.replaceChildren(emblemCanvas(wikiRace(), 16), 'Wiki');
@@ -784,28 +788,28 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
   };
 
   const cursorTo = (x: number, y: number, ms: number) => {
-    cursor.querySelector('.ed-cursor-tag')!.textContent = agentName();
-    cursor.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.2,1)`;
-    cursor.style.transform = `translate(min(${x}px, 100vw - ${cursor.offsetWidth}px), min(${y - 6}px, 100vh - 50px))`;
+    pointer.querySelector('.ed-cursor-tag')!.textContent = agentName();
+    pointer.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.2,1)`;
+    pointer.style.transform = `translate(min(${x}px, 100vw - ${pointer.offsetWidth}px), min(${y - 6}px, 100vh - 50px))`;
   };
   /** It glides into the code as an arrow and is a caret from there on, until it presses something else. */
   const typist: Typist = {
     name: agentName,
     follow: (x, y, ms) => {
       cursorTo(x, y, ms);
-      if (!ms) cursor.classList.add('in-code');
+      if (!ms) pointer.classList.add('in-code');
     },
   };
   /** The agent's cursor glides to `el` and presses it. Returns `el`, for a press that is to count. */
   const moveCursor = async (el: HTMLElement | null, dur = 650): Promise<HTMLElement | null> => {
     if (!el) return null;
     const seen = !document.hidden;
-    cursor.classList.remove('in-code');
+    pointer.classList.remove('in-code');
     const r = el.getBoundingClientRect();
     cursorTo(r.left + Math.min(r.width - 10, 28), r.top + r.height / 2, seen ? dur : 0);
     if (seen) {
       await sleep(dur);
-      cursor.firstElementChild!.animate({ scale: ['1', '0.7', '1'] }, 180);
+      pointer.firstElementChild!.animate({ scale: ['1', '0.7', '1'] }, 180);
       await sleep(90);
     }
     return el;
@@ -983,8 +987,8 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
 
   // ------------------------------------------------------------ left: races + units
 
-  /** Your races, then every race Skirmish offers. */
-  const testRaces = () => [...new Set([...raceIds(), ...baseRaceIds()])];
+  /** Your races, then every other that is loaded. */
+  const testRaces = () => [...new Set([...raceIds(), ...baseRaceIds().map(idHere)])];
 
   const renderLeft = () => {
     const modes = tabs(app, [['races', icon('race', 14), 'Races'], ['bots', icon('bot', 14), 'Bots']], botMode ? 'bots' : 'races', (m) => { botMode = m === 'bots'; renderAll(); });
@@ -1403,6 +1407,8 @@ export function createEditorScreen(app: App, start?: EditorStart): { el: HTMLEle
     loadCode,
     raceDef: (id) => (races.has(id) ? composed(id) : RACES[id]?.data ?? null),
     testRaces,
+    idHere,
+    keyOf,
     raceItems,
     noneYet,
     typist,
