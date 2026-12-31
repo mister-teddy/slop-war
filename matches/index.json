@@ -1,6 +1,211 @@
 {
   "matches": [
     {
+      "id": "01MB68DVBBX36CGBB3SJYSJHV0",
+      "kind": "skirmish",
+      "date": "2026-12-31T18:24:32.806Z",
+      "map": "coral-isles",
+      "durationSec": 728,
+      "players": [
+        {
+          "handle": "shang-chi",
+          "bot": null,
+          "name": "shang-chi",
+          "race": "iron-century"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@8",
+          "name": "Hard",
+          "race": "infestation"
+        }
+      ],
+      "winner": 1,
+      "summary": "Hard won in 12:08. Turning point at 12:08: shang-chi lost a Command Core.",
+      "milestones": [
+        {
+          "tick": 4279,
+          "time": 213,
+          "kind": "expand",
+          "player": 1,
+          "text": "Hard expanded (Breach)",
+          "x": 4176,
+          "y": 3088
+        },
+        {
+          "tick": 4293,
+          "time": 214,
+          "kind": "tech",
+          "player": 1,
+          "text": "Hard teched to Acid Cistern",
+          "x": 4112,
+          "y": 3824
+        },
+        {
+          "tick": 4929,
+          "time": 246,
+          "kind": "tech",
+          "player": 1,
+          "text": "Hard teched to Mutation Lab",
+          "x": 3824,
+          "y": 4144
+        },
+        {
+          "tick": 5585,
+          "time": 279,
+          "kind": "tech",
+          "player": 1,
+          "text": "Hard teched to Gene Splicer",
+          "x": 4240,
+          "y": 3824
+        },
+        {
+          "tick": 6009,
+          "time": 300,
+          "kind": "tech",
+          "player": 0,
+          "text": "shang-chi teched to Systems Lab",
+          "x": 816,
+          "y": 560
+        },
+        {
+          "tick": 7917,
+          "time": 395,
+          "kind": "expand",
+          "player": 1,
+          "text": "Hard expanded (Breach)",
+          "x": 2640,
+          "y": 4176
+        },
+        {
+          "tick": 8072,
+          "time": 403,
+          "kind": "tech",
+          "player": 0,
+          "text": "shang-chi teched to Ace Program",
+          "x": 912,
+          "y": 560
+        },
+        {
+          "tick": 8952,
+          "time": 447,
+          "kind": "expand",
+          "player": 1,
+          "text": "Hard expanded (Breach)",
+          "x": 2672,
+          "y": 2672
+        },
+        {
+          "tick": 9062,
+          "time": 453,
+          "kind": "tech",
+          "player": 0,
+          "text": "shang-chi teched to Heavy Foundry",
+          "x": 848,
+          "y": 432
+        },
+        {
+          "tick": 9493,
+          "time": 474,
+          "kind": "tech",
+          "player": 0,
+          "text": "shang-chi teched to Titan Gantry",
+          "x": 656,
+          "y": 912
+        },
+        {
+          "tick": 10149,
+          "time": 507,
+          "kind": "tech",
+          "player": 0,
+          "text": "shang-chi teched to Launch Deck",
+          "x": 496,
+          "y": 912
+        },
+        {
+          "tick": 10382,
+          "time": 519,
+          "kind": "expand",
+          "player": 1,
+          "text": "Hard expanded (Breach)",
+          "x": 4176,
+          "y": 1968
+        },
+        {
+          "tick": 11055,
+          "time": 552,
+          "kind": "expand",
+          "player": 1,
+          "text": "Hard expanded (Breach)",
+          "x": 1936,
+          "y": 1936
+        },
+        {
+          "tick": 11538,
+          "time": 576,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Hard lost ~580 value",
+          "x": 1017.7958791034913,
+          "y": 1051.6801071179573
+        },
+        {
+          "tick": 12238,
+          "time": 611,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Hard lost ~620 value",
+          "x": 1805.5848833397267,
+          "y": 1771.4690059954767
+        },
+        {
+          "tick": 12486,
+          "time": 624,
+          "kind": "expand",
+          "player": 1,
+          "text": "Hard expanded (Breach)",
+          "x": 3088,
+          "y": 432
+        },
+        {
+          "tick": 13719,
+          "time": 685,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Hard lost ~560 value",
+          "x": 901.267179686423,
+          "y": 874.4272929896543
+        },
+        {
+          "tick": 14419,
+          "time": 720,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: shang-chi lost ~555 value",
+          "x": 672,
+          "y": 704
+        },
+        {
+          "tick": 14571,
+          "time": 728,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "shang-chi lost a Command Core",
+          "x": 528,
+          "y": 528
+        },
+        {
+          "tick": 14571,
+          "time": 728,
+          "kind": "gg",
+          "player": 0,
+          "text": "shang-chi was defeated"
+        }
+      ],
+      "turningPointTick": 14331,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MB68DVBBX36CGBB3SJYSJHV0.replay.json"
+    },
+    {
       "id": "01MAY2MB03Z745VMWV624XZKKX",
       "kind": "ranked",
       "date": "2026-12-28T18:25:02.009Z",
