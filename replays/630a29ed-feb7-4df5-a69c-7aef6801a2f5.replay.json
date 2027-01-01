@@ -1,0 +1,267 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:25:51.277Z",
+  "map": "frozen-ferry",
+  "seed": 2091309515,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Easy",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 14061,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "630a29ed-feb7-4df5-a69c-7aef6801a2f5",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 73,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "birds",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2802581904,
+    "turningPointTick": 11961,
+    "summary": "Easy won in 11:43. Turning point at 10:45: Sky Talon lost a Three-Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 2658,
+      "time": 132,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Cannon Store",
+      "x": 3616,
+      "y": 1376
+    },
+    {
+      "tick": 4020,
+      "time": 201,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Two-Ring Tent)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 4184,
+      "time": 209,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 4840,
+      "time": 242,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 496,
+      "y": 1296
+    },
+    {
+      "tick": 4868,
+      "time": 243,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Hall of Mirrors",
+      "x": 3664,
+      "y": 1232
+    },
+    {
+      "tick": 5324,
+      "time": 266,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Trapeze Rig",
+      "x": 3632,
+      "y": 1808
+    },
+    {
+      "tick": 5478,
+      "time": 273,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 5644,
+      "time": 282,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 656,
+      "y": 1264
+    },
+    {
+      "tick": 7975,
+      "time": 398,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Easy lost ~253 value",
+      "x": 3033.705495142262,
+      "y": 1449.516185020219
+    },
+    {
+      "tick": 10034,
+      "time": 501,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~430 value",
+      "x": 1828.9118408835227,
+      "y": 1639.908601122039
+    },
+    {
+      "tick": 10512,
+      "time": 525,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 10782,
+      "time": 539,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 10801,
+      "time": 540,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~498 value",
+      "x": 1033.4875426022295,
+      "y": 1487.6574971811694
+    },
+    {
+      "tick": 11474,
+      "time": 573,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 144,
+      "y": 1808
+    },
+    {
+      "tick": 11501,
+      "time": 575,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~503 value",
+      "x": 544.8511139742761,
+      "y": 1442.3467767690647
+    },
+    {
+      "tick": 11702,
+      "time": 585,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Ring Tent)",
+      "x": 3440,
+      "y": 2704
+    },
+    {
+      "tick": 12201,
+      "time": 610,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~1348 value",
+      "x": 452.08588370797895,
+      "y": 1603.5921348262414
+    },
+    {
+      "tick": 12901,
+      "time": 645,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Three-Ring Tent",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 13022,
+      "time": 651,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~500 value",
+      "x": 496,
+      "y": 1296
+    },
+    {
+      "tick": 13660,
+      "time": 683,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Three-Ring Tent)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 13901,
+      "time": 695,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Sky Talon lost ~500 value",
+      "x": 1081.7325544401776,
+      "y": 2702.209301268624
+    },
+    {
+      "tick": 13957,
+      "time": 697,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 14061,
+      "time": 703,
+      "kind": "gg",
+      "player": 0,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:35:28.652Z",
+  "map": "skyreef-drift",
+  "seed": 588429045,
+  "players": [
+    {
+      "name": "Easy",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/cadet@8"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "b1f73d03-d521-4fa7-8bf4-6ccf6ab0b2a4",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Easy",
+        "race": "druids",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 168,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 426239235,
+    "turningPointTick": 13169,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1829,
+      "time": 91,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 912,
+      "y": 1712
+    },
+    {
+      "tick": 2547,
+      "time": 127,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Old Hollow)",
+      "x": 4016,
+      "y": 784
+    },
+    {
+      "tick": 3310,
+      "time": 165,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 848,
+      "y": 2800
+    },
+    {
+      "tick": 3467,
+      "time": 173,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 1040,
+      "y": 1936
+    },
+    {
+      "tick": 3770,
+      "time": 188,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 752,
+      "y": 1584
+    },
+    {
+      "tick": 3860,
+      "time": 193,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Moon Hollow)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 4877,
+      "time": 243,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Rune Ring",
+      "x": 3792,
+      "y": 1584
+    },
+    {
+      "tick": 6630,
+      "time": 331,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1616,
+      "y": 1840
+    },
+    {
+      "tick": 8822,
+      "time": 441,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Old Hollow)",
+      "x": 3248,
+      "y": 1744
+    },
+    {
+      "tick": 11812,
+      "time": 590,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Easy lost ~360 value",
+      "x": 1757.8302305116229,
+      "y": 2096.7752007727895
+    },
+    {
+      "tick": 12260,
+      "time": 613,
+      "kind": "expand",
+      "player": 0,
+      "text": "Easy expanded (Star Hollow)",
+      "x": 4304,
+      "y": 1872
+    },
+    {
+      "tick": 13409,
+      "time": 670,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 250.69682363260463,
+      "y": 1776.9554764877741
+    },
+    {
+      "tick": 15055,
+      "time": 752,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 857.690251117194,
+      "y": 1846.7053668178428
+    },
+    {
+      "tick": 15755,
+      "time": 787,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~540 value",
+      "x": 506.36796881539203,
+      "y": 1547.9434269988994
+    },
+    {
+      "tick": 16482,
+      "time": 824,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~490 value",
+      "x": 150.7399911028444,
+      "y": 1979.2799723142955
+    },
+    {
+      "tick": 17497,
+      "time": 874,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~490 value",
+      "x": 38.3,
+      "y": 1782.5667893221787
+    },
+    {
+      "tick": 18197,
+      "time": 909,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~490 value",
+      "x": 392,
+      "y": 1786.9120000000003
+    },
+    {
+      "tick": 19120,
+      "time": 956,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~520 value",
+      "x": 360.0202446924283,
+      "y": 1712.5865197541434
+    },
+    {
+      "tick": 20526,
+      "time": 1026,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~480 value",
+      "x": 451.61490184399037,
+      "y": 1746.756152259428
+    },
+    {
+      "tick": 22425,
+      "time": 1121,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 850.459334579033,
+      "y": 1352.313602653385
+    },
+    {
+      "tick": 23810,
+      "time": 1190,
+      "kind": "tech",
+      "player": 0,
+      "text": "Easy teched to Root Cradle",
+      "x": 4176,
+      "y": 2192
+    }
+  ]
+}

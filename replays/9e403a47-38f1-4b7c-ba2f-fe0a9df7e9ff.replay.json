@@ -1,0 +1,330 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:25:31.105Z",
+  "map": "mistwood",
+  "seed": 702119938,
+  "players": [
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "shang-chi/mass-storm@1"
+    },
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "fern-viper/viper-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "9e403a47-38f1-4b7c-ba2f-fe0a9df7e9ff",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2496468933,
+    "turningPointTick": 13309,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1960,
+      "time": 98,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 3536,
+      "y": 3312
+    },
+    {
+      "tick": 4118,
+      "time": 205,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 4284,
+      "time": 214,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 3216,
+      "y": 3536
+    },
+    {
+      "tick": 4523,
+      "time": 226,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 4673,
+      "time": 233,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 3344,
+      "y": 3696
+    },
+    {
+      "tick": 5178,
+      "time": 258,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 816,
+      "y": 304
+    },
+    {
+      "tick": 7606,
+      "time": 380,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 8723,
+      "time": 436,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 3138.626745266846,
+      "y": 3201.2314273191496
+    },
+    {
+      "tick": 9400,
+      "time": 470,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Deep Hive)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 9936,
+      "time": 496,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 1396.480605013311,
+      "y": 1348.8841749018738
+    },
+    {
+      "tick": 10841,
+      "time": 542,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~435 value",
+      "x": 973.8106497986978,
+      "y": 846.9228993804119
+    },
+    {
+      "tick": 11541,
+      "time": 577,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~880 value",
+      "x": 1430.1190384392555,
+      "y": 1517.1314027094095
+    },
+    {
+      "tick": 12404,
+      "time": 620,
+      "kind": "tech",
+      "player": 1,
+      "text": "Viper Brood teched to Sinkhole",
+      "x": 368,
+      "y": 144
+    },
+    {
+      "tick": 12585,
+      "time": 629,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 3632,
+      "y": 2480
+    },
+    {
+      "tick": 12849,
+      "time": 642,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Storm lost ~550 value",
+      "x": 850.8104583626391,
+      "y": 826.0501638151715
+    },
+    {
+      "tick": 13464,
+      "time": 673,
+      "kind": "tech",
+      "player": 1,
+      "text": "Viper Brood teched to Sting Spire",
+      "x": 752,
+      "y": 112
+    },
+    {
+      "tick": 13549,
+      "time": 677,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~1015 value",
+      "x": 914.2799079239365,
+      "y": 932.0092475124404
+    },
+    {
+      "tick": 14413,
+      "time": 720,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 3984,
+      "y": 3536
+    },
+    {
+      "tick": 16347,
+      "time": 817,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 17073,
+      "time": 853,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~508 value",
+      "x": 1448.64119254537,
+      "y": 1431.3740906749492
+    },
+    {
+      "tick": 19594,
+      "time": 979,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 464,
+      "y": 1616
+    },
+    {
+      "tick": 20121,
+      "time": 1006,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Viper Brood lost ~943 value",
+      "x": 2299.2186579848217,
+      "y": 2282.839871367613
+    },
+    {
+      "tick": 23647,
+      "time": 1182,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23683,
+      "time": 1184,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23719,
+      "time": 1185,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23749,
+      "time": 1187,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23783,
+      "time": 1189,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23815,
+      "time": 1190,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23848,
+      "time": 1192,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 23871,
+      "time": 1193,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1520,
+      "y": 464
+    }
+  ]
+}

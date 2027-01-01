@@ -1,0 +1,78 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:30:22.966Z",
+  "map": "salt-pan",
+  "seed": 865781533,
+  "players": [
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1"
+    },
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "iron-beagle/forge-pack@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "ed24a925-ea5b-4724-a8bd-df5a2e8eaea0",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2530,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1977368102,
+    "turningPointTick": 13200,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 5208,
+      "time": 260,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 6272,
+      "time": 313,
+      "kind": "tech",
+      "player": 0,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 1648,
+      "y": 2064
+    }
+  ]
+}

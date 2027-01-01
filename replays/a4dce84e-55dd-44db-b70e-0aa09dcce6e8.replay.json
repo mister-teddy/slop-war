@@ -1,0 +1,204 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:30:12.015Z",
+  "map": "mistwood",
+  "seed": 533840304,
+  "players": [
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/moth-brood@1"
+    },
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/prism-reef@1"
+    }
+  ],
+  "log": [],
+  "ticks": 10311,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "a4dce84e-55dd-44db-b70e-0aa09dcce6e8",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1571868967,
+    "turningPointTick": 7241,
+    "summary": "Prism Reef won in 8:35. Turning point at 6:14: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2589,
+      "time": 129,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 3177,
+      "time": 158,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 560,
+      "y": 816
+    },
+    {
+      "tick": 3920,
+      "time": 196,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 400
+    },
+    {
+      "tick": 4478,
+      "time": 223,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3408,
+      "y": 3632
+    },
+    {
+      "tick": 4625,
+      "time": 231,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3568,
+      "y": 3248
+    },
+    {
+      "tick": 6020,
+      "time": 301,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 944,
+      "y": 688
+    },
+    {
+      "tick": 6056,
+      "time": 302,
+      "kind": "expand",
+      "player": 0,
+      "text": "Moth Brood expanded (Hive Heart)",
+      "x": 3920,
+      "y": 3280
+    },
+    {
+      "tick": 7382,
+      "time": 369,
+      "kind": "expand",
+      "player": 1,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1520,
+      "y": 464
+    },
+    {
+      "tick": 7481,
+      "time": 374,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3568,
+      "y": 3248
+    },
+    {
+      "tick": 7839,
+      "time": 391,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Prism Reef lost ~368 value",
+      "x": 3413.5203374729404,
+      "y": 3284.6697613101
+    },
+    {
+      "tick": 8419,
+      "time": 420,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3920,
+      "y": 3280
+    },
+    {
+      "tick": 8802,
+      "time": 440,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moth Brood lost ~543 value",
+      "x": 3600,
+      "y": 3440
+    },
+    {
+      "tick": 8969,
+      "time": 448,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3408,
+      "y": 3632
+    },
+    {
+      "tick": 9473,
+      "time": 473,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 9768,
+      "time": 488,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Moth Brood lost ~513 value",
+      "x": 3798.911546243077,
+      "y": 3718.9193947168847
+    },
+    {
+      "tick": 10311,
+      "time": 515,
+      "kind": "gg",
+      "player": 0,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

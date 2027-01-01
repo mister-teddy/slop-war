@@ -1,0 +1,105 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:25:37.250Z",
+  "map": "red-canyon",
+  "seed": 76989062,
+  "players": [
+    {
+      "name": "Forge Pack",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "iron-beagle/forge-pack@1"
+    },
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "fern-viper/viper-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 8321,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "6509f26a-3b00-4915-9947-eae9606a6766",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Forge Pack",
+        "race": "bears",
+        "botId": "iron-beagle/forge-pack@1",
+        "botHash": "b36641781f0bdecc",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2042649232,
+    "turningPointTick": 8072,
+    "summary": "Viper Brood won in 6:56. Turning point at 6:55: Forge Pack lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 4820,
+      "time": 241,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 4912,
+      "y": 1328
+    },
+    {
+      "tick": 4956,
+      "time": 247,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 4976,
+      "y": 784
+    },
+    {
+      "tick": 5095,
+      "time": 254,
+      "kind": "expand",
+      "player": 1,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 4848,
+      "y": 1008
+    },
+    {
+      "tick": 8312,
+      "time": 415,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Forge Pack lost a Lodge",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 8321,
+      "time": 416,
+      "kind": "gg",
+      "player": 0,
+      "text": "Forge Pack was defeated"
+    }
+  ]
+}

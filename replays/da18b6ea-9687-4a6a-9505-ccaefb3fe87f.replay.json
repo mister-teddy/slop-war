@@ -1,0 +1,213 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:30:57.186Z",
+  "map": "salt-pan",
+  "seed": 1967657340,
+  "players": [
+    {
+      "name": "Hard",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/commander@8"
+    },
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/prism-reef@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9231,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "da18b6ea-9687-4a6a-9505-ccaefb3fe87f",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Hard",
+        "race": "birds",
+        "botId": "mister-teddy/commander@8",
+        "botHash": "5abaae3990ac1905",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1879025590,
+    "turningPointTick": 6991,
+    "summary": "Prism Reef won in 7:41. Turning point at 6:50: Hard lost a Two-Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 2393,
+      "time": 119,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 688,
+      "y": 336
+    },
+    {
+      "tick": 2934,
+      "time": 146,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 688,
+      "y": 496
+    },
+    {
+      "tick": 3609,
+      "time": 180,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 560,
+      "y": 656
+    },
+    {
+      "tick": 3650,
+      "time": 182,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Cannon Store",
+      "x": 1568,
+      "y": 1600
+    },
+    {
+      "tick": 3742,
+      "time": 187,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 1904,
+      "y": 880
+    },
+    {
+      "tick": 4516,
+      "time": 225,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Two-Ring Tent)",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 4712,
+      "time": 235,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 656,
+      "y": 176
+    },
+    {
+      "tick": 5105,
+      "time": 255,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Hall of Mirrors",
+      "x": 1552,
+      "y": 2032
+    },
+    {
+      "tick": 5543,
+      "time": 277,
+      "kind": "tech",
+      "player": 0,
+      "text": "Hard teched to Trapeze Rig",
+      "x": 1712,
+      "y": 1552
+    },
+    {
+      "tick": 6531,
+      "time": 326,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Hard lost ~375 value",
+      "x": 1880.2452231713885,
+      "y": 1799.346928017873
+    },
+    {
+      "tick": 7231,
+      "time": 361,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Hard lost ~1400 value",
+      "x": 1695.6746621849488,
+      "y": 1582.7472026024911
+    },
+    {
+      "tick": 7438,
+      "time": 371,
+      "kind": "expand",
+      "player": 0,
+      "text": "Hard expanded (Ring Tent)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 7931,
+      "time": 396,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Hard lost ~850 value",
+      "x": 1919.0470280033107,
+      "y": 1796.240935907431
+    },
+    {
+      "tick": 8216,
+      "time": 410,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Hard lost a Two-Ring Tent",
+      "x": 1936,
+      "y": 1936
+    },
+    {
+      "tick": 9000,
+      "time": 450,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Hard lost a Ring Tent",
+      "x": 1904,
+      "y": 880
+    },
+    {
+      "tick": 9224,
+      "time": 461,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Hard lost a Ring Tent",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 9231,
+      "time": 461,
+      "kind": "gg",
+      "player": 0,
+      "text": "Hard was defeated"
+    }
+  ]
+}

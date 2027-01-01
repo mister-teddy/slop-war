@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:36:09.127Z",
+  "map": "mistwood",
+  "seed": 311814541,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/mass-disruptor@7"
+    }
+  ],
+  "log": [],
+  "ticks": 12421,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "f6d02476-ff7d-42a9-81e9-0a47d1d60de6",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1514543889,
+    "turningPointTick": 8221,
+    "summary": "Crimson Tide won in 10:21. Turning point at 7:03: Mass Planet Oyster lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2352,
+      "time": 117,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 656,
+      "y": 688
+    },
+    {
+      "tick": 2378,
+      "time": 118,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 2425,
+      "time": 121,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 3536,
+      "y": 3312
+    },
+    {
+      "tick": 3629,
+      "time": 181,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 3216,
+      "y": 3536
+    },
+    {
+      "tick": 4826,
+      "time": 241,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 5659,
+      "time": 282,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 3824,
+      "y": 3152
+    },
+    {
+      "tick": 5667,
+      "time": 283,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 3216,
+      "y": 3696
+    },
+    {
+      "tick": 6275,
+      "time": 313,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 912,
+      "y": 272
+    },
+    {
+      "tick": 6845,
+      "time": 342,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 384,
+      "y": 640
+    },
+    {
+      "tick": 7184,
+      "time": 359,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~618 value",
+      "x": 3037.923735130186,
+      "y": 3436.5894528082035
+    },
+    {
+      "tick": 7728,
+      "time": 386,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Planet Oyster teched to Star Forge",
+      "x": 3280,
+      "y": 3920
+    },
+    {
+      "tick": 7884,
+      "time": 394,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~650 value",
+      "x": 3761.658999776673,
+      "y": 3718.3414023188047
+    },
+    {
+      "tick": 8461,
+      "time": 423,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 8842,
+      "time": 442,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~535 value",
+      "x": 3158.1,
+      "y": 3685.3690618964174
+    },
+    {
+      "tick": 10807,
+      "time": 540,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Comet Roost",
+      "x": 400,
+      "y": 944
+    },
+    {
+      "tick": 11710,
+      "time": 585,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~600 value",
+      "x": 2416,
+      "y": 3440
+    },
+    {
+      "tick": 12192,
+      "time": 609,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Planet Oyster lost a Star Reef",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 12410,
+      "time": 620,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Planet Oyster lost ~550 value",
+      "x": 2352,
+      "y": 3696
+    },
+    {
+      "tick": 12421,
+      "time": 621,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Planet Oyster was defeated"
+    }
+  ]
+}

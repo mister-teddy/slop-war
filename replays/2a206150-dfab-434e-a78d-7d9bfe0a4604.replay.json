@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:35:43.256Z",
+  "map": "twin-craters",
+  "seed": 499873724,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Medium",
+      "race": "druids",
+      "raceRef": "mister-teddy/druids@2",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/captain@8"
+    }
+  ],
+  "log": [],
+  "ticks": 13341,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "2a206150-dfab-434e-a78d-7d9bfe0a4604",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Medium",
+        "race": "druids",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1760357798,
+    "turningPointTick": 11888,
+    "summary": "Medium won in 11:07. Turning point at 9:58: Prism Reef lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2598,
+      "time": 129,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 2883,
+      "time": 144,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 3194,
+      "time": 159,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 560,
+      "y": 816
+    },
+    {
+      "tick": 3846,
+      "time": 192,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 400
+    },
+    {
+      "tick": 5040,
+      "time": 252,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Moon Hollow)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 6006,
+      "time": 300,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 240,
+      "y": 752
+    },
+    {
+      "tick": 6115,
+      "time": 305,
+      "kind": "tech",
+      "player": 1,
+      "text": "Medium teched to Rune Ring",
+      "x": 2320,
+      "y": 2864
+    },
+    {
+      "tick": 6126,
+      "time": 306,
+      "kind": "tech",
+      "player": 1,
+      "text": "Medium teched to Root Cradle",
+      "x": 2384,
+      "y": 2192
+    },
+    {
+      "tick": 6984,
+      "time": 349,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Medium lost ~430 value",
+      "x": 2564.801393144383,
+      "y": 2516.9590621788466
+    },
+    {
+      "tick": 7533,
+      "time": 376,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 7536,
+      "time": 376,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 7684,
+      "time": 384,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Medium lost ~338 value",
+      "x": 2209.8355367759286,
+      "y": 2240.8782507028604
+    },
+    {
+      "tick": 10100,
+      "time": 505,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Star Hollow)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 10728,
+      "time": 536,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Medium lost ~305 value",
+      "x": 1073.9520771723028,
+      "y": 884.6356423378526
+    },
+    {
+      "tick": 11428,
+      "time": 571,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~585 value",
+      "x": 459.4507500621744,
+      "y": 650.9362343707118
+    },
+    {
+      "tick": 11976,
+      "time": 598,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 12128,
+      "time": 606,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~1488 value",
+      "x": 1091.27744185013,
+      "y": 596.5130076279236
+    },
+    {
+      "tick": 12377,
+      "time": 618,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 944,
+      "y": 272
+    },
+    {
+      "tick": 12698,
+      "time": 634,
+      "kind": "expand",
+      "player": 1,
+      "text": "Medium expanded (Old Hollow)",
+      "x": 2672,
+      "y": 400
+    },
+    {
+      "tick": 13339,
+      "time": 666,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 13341,
+      "time": 667,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

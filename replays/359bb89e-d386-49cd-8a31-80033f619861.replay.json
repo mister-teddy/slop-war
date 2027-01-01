@@ -1,0 +1,186 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:26:20.628Z",
+  "map": "mistwood",
+  "seed": 227419324,
+  "players": [
+    {
+      "name": "Viper Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "fern-viper/viper-brood@1"
+    },
+    {
+      "name": "Firepip Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/ember-raid@8"
+    }
+  ],
+  "log": [],
+  "ticks": 13861,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "359bb89e-d386-49cd-8a31-80033f619861",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Viper Brood",
+        "race": "bugs",
+        "botId": "fern-viper/viper-brood@1",
+        "botHash": "d089ebf166221306",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Firepip Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/ember-raid@8",
+        "botHash": "5d180903d8fbe660",
+        "faults": 0,
+        "rejectedCommands": 197,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3928497383,
+    "turningPointTick": 10161,
+    "summary": "Viper Brood won in 11:33. Turning point at 8:43: Firepip Hit & Run lost a Open Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4506,
+      "time": 225,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 592,
+      "y": 720
+    },
+    {
+      "tick": 4812,
+      "time": 240,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Open Tulip)",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 5067,
+      "time": 253,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 816,
+      "y": 304
+    },
+    {
+      "tick": 5078,
+      "time": 253,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 6047,
+      "time": 302,
+      "kind": "expand",
+      "player": 0,
+      "text": "Viper Brood expanded (Hive Heart)",
+      "x": 848,
+      "y": 528
+    },
+    {
+      "tick": 9001,
+      "time": 450,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~500 value",
+      "x": 3076.8023842397056,
+      "y": 3495.1995518926456
+    },
+    {
+      "tick": 9038,
+      "time": 451,
+      "kind": "expand",
+      "player": 1,
+      "text": "Firepip Hit & Run expanded (Great Tulip)",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 9701,
+      "time": 485,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~500 value",
+      "x": 3600,
+      "y": 3376
+    },
+    {
+      "tick": 10401,
+      "time": 520,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~950 value",
+      "x": 3168,
+      "y": 3776
+    },
+    {
+      "tick": 10468,
+      "time": 523,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Open Tulip",
+      "x": 3632,
+      "y": 3632
+    },
+    {
+      "tick": 11107,
+      "time": 555,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 2576,
+      "y": 3632
+    },
+    {
+      "tick": 11375,
+      "time": 568,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Firepip Hit & Run lost ~435 value",
+      "x": 1910.005108163526,
+      "y": 3728.823007965294
+    },
+    {
+      "tick": 11545,
+      "time": 577,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Firepip Hit & Run lost a Great Tulip",
+      "x": 1616,
+      "y": 3696
+    },
+    {
+      "tick": 13861,
+      "time": 693,
+      "kind": "gg",
+      "player": 1,
+      "text": "Firepip Hit & Run was defeated"
+    }
+  ]
+}

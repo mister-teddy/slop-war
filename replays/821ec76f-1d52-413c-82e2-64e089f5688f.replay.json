@@ -1,0 +1,159 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:28:49.341Z",
+  "map": "beehive",
+  "seed": 1612751650,
+  "players": [
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/ember-swarm@1"
+    },
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@11"
+    }
+  ],
+  "log": [],
+  "ticks": 12731,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "821ec76f-1d52-413c-82e2-64e089f5688f",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 2613,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2290054227,
+    "turningPointTick": 9028,
+    "summary": "Pipsqueak Hit & Run won in 10:36. Turning point at 7:43: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 4806,
+      "time": 240,
+      "kind": "expand",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 5992,
+      "time": 299,
+      "kind": "expand",
+      "player": 0,
+      "text": "Ember Swarm expanded (Deep Hive)",
+      "x": 528,
+      "y": 464
+    },
+    {
+      "tick": 7032,
+      "time": 351,
+      "kind": "tech",
+      "player": 0,
+      "text": "Ember Swarm teched to Sting Spire",
+      "x": 624,
+      "y": 688
+    },
+    {
+      "tick": 8806,
+      "time": 440,
+      "kind": "expand",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 9268,
+      "time": 463,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 11154,
+      "time": 557,
+      "kind": "expand",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 11491,
+      "time": 574,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Swarm lost ~323 value",
+      "x": 870.5925750618255,
+      "y": 1115.8761273155096
+    },
+    {
+      "tick": 11616,
+      "time": 580,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 3120,
+      "y": 1456
+    },
+    {
+      "tick": 12453,
+      "time": 622,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Ember Swarm lost a Deep Hive",
+      "x": 528,
+      "y": 464
+    },
+    {
+      "tick": 12609,
+      "time": 630,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Ember Swarm lost ~510 value",
+      "x": 413.0633113312706,
+      "y": 298.19363427040673
+    },
+    {
+      "tick": 12731,
+      "time": 636,
+      "kind": "gg",
+      "player": 0,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

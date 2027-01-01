@@ -1,0 +1,249 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:24:17.149Z",
+  "map": "twin-craters",
+  "seed": 1308475134,
+  "players": [
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "amber-wren/sky-talon@3"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 12311,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "1751158c-34e7-4180-85c3-a062b9658be6",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 187,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 284047358,
+    "turningPointTick": 8467,
+    "summary": "Sky Talon won in 10:15. Turning point at 8:50: Mass Storm lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1954,
+      "time": 97,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 2512,
+      "y": 2288
+    },
+    {
+      "tick": 3460,
+      "time": 173,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 4134,
+      "time": 206,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 4308,
+      "time": 215,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 2224,
+      "y": 2416
+    },
+    {
+      "tick": 4431,
+      "time": 221,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 432,
+      "y": 784
+    },
+    {
+      "tick": 4695,
+      "time": 234,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 2256,
+      "y": 2736
+    },
+    {
+      "tick": 4922,
+      "time": 246,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 5230,
+      "time": 261,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 752,
+      "y": 272
+    },
+    {
+      "tick": 7147,
+      "time": 357,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~380 value",
+      "x": 2186.9526656197067,
+      "y": 2109.8169101194003
+    },
+    {
+      "tick": 7262,
+      "time": 363,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 8007,
+      "time": 400,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~530 value",
+      "x": 2959.3818494985994,
+      "y": 2548.455058696732
+    },
+    {
+      "tick": 8707,
+      "time": 435,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1010 value",
+      "x": 2745.6682903476567,
+      "y": 2301.5315079067045
+    },
+    {
+      "tick": 9685,
+      "time": 484,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~560 value",
+      "x": 1343.3994937834045,
+      "y": 2866.0804049732765
+    },
+    {
+      "tick": 10004,
+      "time": 500,
+      "kind": "expand",
+      "player": 0,
+      "text": "Sky Talon expanded (Three-Ring Tent)",
+      "x": 464,
+      "y": 464
+    },
+    {
+      "tick": 10608,
+      "time": 530,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 10764,
+      "time": 538,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~470 value",
+      "x": 2164.7383107702876,
+      "y": 2871.8533425010255
+    },
+    {
+      "tick": 10951,
+      "time": 547,
+      "kind": "tech",
+      "player": 0,
+      "text": "Sky Talon teched to Grand Wheel",
+      "x": 400,
+      "y": 112
+    },
+    {
+      "tick": 11269,
+      "time": 563,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 11464,
+      "time": 573,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~725 value",
+      "x": 2832,
+      "y": 2480
+    },
+    {
+      "tick": 12304,
+      "time": 615,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 2736,
+      "y": 1584
+    },
+    {
+      "tick": 12311,
+      "time": 615,
+      "kind": "gg",
+      "player": 1,
+      "text": "Mass Storm was defeated"
+    }
+  ]
+}

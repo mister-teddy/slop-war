@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:30:37.138Z",
+  "map": "lantern-hollow",
+  "seed": 649961554,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Easy",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/cadet@8"
+    }
+  ],
+  "log": [],
+  "ticks": 12621,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "d6fa5830-1f68-4f8a-bce9-24757d7ffac6",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Easy",
+        "race": "fish",
+        "botId": "mister-teddy/cadet@8",
+        "botHash": "d0c28f4988cde85e",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3375455703,
+    "turningPointTick": 10457,
+    "summary": "Easy won in 10:31. Turning point at 9:08: Prism Reef lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1846,
+      "time": 92,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Moon Gate",
+      "x": 784,
+      "y": 496
+    },
+    {
+      "tick": 2447,
+      "time": 122,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 3216,
+      "y": 2800
+    },
+    {
+      "tick": 3052,
+      "time": 152,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 2928,
+      "y": 2768
+    },
+    {
+      "tick": 3626,
+      "time": 181,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 2896,
+      "y": 3120
+    },
+    {
+      "tick": 4113,
+      "time": 205,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Stardust Clam",
+      "x": 464,
+      "y": 816
+    },
+    {
+      "tick": 4127,
+      "time": 206,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Spiral Archive",
+      "x": 816,
+      "y": 656
+    },
+    {
+      "tick": 7128,
+      "time": 356,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~258 value",
+      "x": 590.0520042827478,
+      "y": 873.9576867429586
+    },
+    {
+      "tick": 7414,
+      "time": 370,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 7422,
+      "time": 371,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Star Reef)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 7812,
+      "time": 390,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 2704,
+      "y": 3344
+    },
+    {
+      "tick": 9997,
+      "time": 499,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~518 value",
+      "x": 1914.9303945888987,
+      "y": 1926.242105631793
+    },
+    {
+      "tick": 10296,
+      "time": 514,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Black Hole",
+      "x": 752,
+      "y": 208
+    },
+    {
+      "tick": 10502,
+      "time": 525,
+      "kind": "expand",
+      "player": 1,
+      "text": "Easy expanded (Star Reef)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 10697,
+      "time": 534,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~1095 value",
+      "x": 2944,
+      "y": 2976
+    },
+    {
+      "tick": 10977,
+      "time": 548,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 1968,
+      "y": 3184
+    },
+    {
+      "tick": 11397,
+      "time": 569,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~1138 value",
+      "x": 3286.2886334546142,
+      "y": 3002.405700104531
+    },
+    {
+      "tick": 11734,
+      "time": 586,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 12576,
+      "time": 628,
+      "kind": "tech",
+      "player": 1,
+      "text": "Easy teched to Comet Roost",
+      "x": 912,
+      "y": 208
+    },
+    {
+      "tick": 12621,
+      "time": 631,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

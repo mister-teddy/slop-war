@@ -1,0 +1,159 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:26:00.507Z",
+  "map": "frozen-ferry",
+  "seed": 476328985,
+  "players": [
+    {
+      "name": "Medium",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/captain@8"
+    },
+    {
+      "name": "Ember Swarm",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/ember-swarm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 11351,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "4de86506-1f7b-473e-9ed7-1c9a29f21925",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Medium",
+        "race": "birds",
+        "botId": "mister-teddy/captain@8",
+        "botHash": "45adaea75ad0f250",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Ember Swarm",
+        "race": "bugs",
+        "botId": "pixel-fox/ember-swarm@1",
+        "botHash": "9e108356a1a30e39",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3799492669,
+    "turningPointTick": 10995,
+    "summary": "Medium won in 9:27. Turning point at 9:21: Ember Swarm lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2680,
+      "time": 134,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Cannon Store",
+      "x": 736,
+      "y": 1440
+    },
+    {
+      "tick": 4180,
+      "time": 209,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Two-Ring Tent)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 4793,
+      "time": 239,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Hall of Mirrors",
+      "x": 880,
+      "y": 1488
+    },
+    {
+      "tick": 5221,
+      "time": 261,
+      "kind": "tech",
+      "player": 0,
+      "text": "Medium teched to Trapeze Rig",
+      "x": 880,
+      "y": 1648
+    },
+    {
+      "tick": 9320,
+      "time": 466,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Three-Ring Tent)",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 9502,
+      "time": 475,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Ring Tent)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 10702,
+      "time": 535,
+      "kind": "expand",
+      "player": 0,
+      "text": "Medium expanded (Ring Tent)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 11085,
+      "time": 554,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Ember Swarm lost ~485 value",
+      "x": 3900.917390286815,
+      "y": 1336.9405297424753
+    },
+    {
+      "tick": 11235,
+      "time": 561,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 11299,
+      "time": 564,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Ember Swarm lost a Hive Heart",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 11351,
+      "time": 567,
+      "kind": "gg",
+      "player": 1,
+      "text": "Ember Swarm was defeated"
+    }
+  ]
+}

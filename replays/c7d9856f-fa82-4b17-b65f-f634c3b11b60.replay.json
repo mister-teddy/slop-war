@@ -1,0 +1,150 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:24:40.241Z",
+  "map": "lantern-hollow",
+  "seed": 1752169988,
+  "players": [
+    {
+      "name": "Timber Blitz",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 1,
+      "team": 0,
+      "bot": "copper-moth/timber-blitz@2"
+    },
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "cobalt-lynx/reef-surge@2"
+    }
+  ],
+  "log": [],
+  "ticks": 11231,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "c7d9856f-fa82-4b17-b65f-f634c3b11b60",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Timber Blitz",
+        "race": "bears",
+        "botId": "copper-moth/timber-blitz@2",
+        "botHash": "719c21dea9f1daee",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 1,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2358907737,
+    "turningPointTick": 10741,
+    "summary": "Reef Surge won in 9:21. Turning point at 9:09: Reef Surge lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 2404,
+      "time": 120,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 3986,
+      "time": 199,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 656,
+      "y": 688
+    },
+    {
+      "tick": 5125,
+      "time": 256,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 752,
+      "y": 272
+    },
+    {
+      "tick": 6962,
+      "time": 348,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 9753,
+      "time": 487,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 240,
+      "y": 752
+    },
+    {
+      "tick": 10658,
+      "time": 532,
+      "kind": "tech",
+      "player": 1,
+      "text": "Reef Surge teched to Watching Polyp",
+      "x": 672,
+      "y": 832
+    },
+    {
+      "tick": 10710,
+      "time": 535,
+      "kind": "expand",
+      "player": 1,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 368,
+      "y": 1712
+    },
+    {
+      "tick": 10981,
+      "time": 549,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Reef Surge lost a Star Reef",
+      "x": 1616,
+      "y": 400
+    },
+    {
+      "tick": 11226,
+      "time": 561,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Timber Blitz lost a Lodge",
+      "x": 3120,
+      "y": 3120
+    },
+    {
+      "tick": 11231,
+      "time": 561,
+      "kind": "gg",
+      "player": 0,
+      "text": "Timber Blitz was defeated"
+    }
+  ]
+}

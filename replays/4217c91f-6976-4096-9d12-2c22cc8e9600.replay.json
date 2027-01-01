@@ -1,0 +1,231 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:34:06.685Z",
+  "map": "salt-pan",
+  "seed": 1103339016,
+  "players": [
+    {
+      "name": "Reef Surge",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "cobalt-lynx/reef-surge@2"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 12721,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "4217c91f-6976-4096-9d12-2c22cc8e9600",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Reef Surge",
+        "race": "fish",
+        "botId": "cobalt-lynx/reef-surge@2",
+        "botHash": "02feed1c733583df",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 4554,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 1883881759,
+    "turningPointTick": 10789,
+    "summary": "Reef Surge won in 10:36. Turning point at 9:17: Moss Vanguard lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 1924,
+      "time": 96,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Stardust Clam",
+      "x": 2032,
+      "y": 1616
+    },
+    {
+      "tick": 2768,
+      "time": 138,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Moon Gate",
+      "x": 1712,
+      "y": 1936
+    },
+    {
+      "tick": 3924,
+      "time": 196,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 5122,
+      "time": 256,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 5130,
+      "time": 256,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1904,
+      "y": 880
+    },
+    {
+      "tick": 5483,
+      "time": 274,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Spiral Archive",
+      "x": 1904,
+      "y": 1456
+    },
+    {
+      "tick": 8250,
+      "time": 412,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Comet Roost",
+      "x": 1584,
+      "y": 1424
+    },
+    {
+      "tick": 8962,
+      "time": 448,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 1936,
+      "y": 368
+    },
+    {
+      "tick": 9208,
+      "time": 460,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 9629,
+      "time": 481,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~520 value",
+      "x": 771.0052108846384,
+      "y": 712.1720461731176
+    },
+    {
+      "tick": 10329,
+      "time": 516,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~670 value",
+      "x": 521.6352079010094,
+      "y": 535.0604442622965
+    },
+    {
+      "tick": 11029,
+      "time": 551,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~1200 value",
+      "x": 274.96792345063915,
+      "y": 1408.5994990734953
+    },
+    {
+      "tick": 11147,
+      "time": 557,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 400,
+      "y": 1424
+    },
+    {
+      "tick": 11682,
+      "time": 584,
+      "kind": "expand",
+      "player": 0,
+      "text": "Reef Surge expanded (Star Reef)",
+      "x": 368,
+      "y": 1936
+    },
+    {
+      "tick": 11783,
+      "time": 589,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~955 value",
+      "x": 765.3489335012773,
+      "y": 651.3993513772265
+    },
+    {
+      "tick": 12220,
+      "time": 611,
+      "kind": "tech",
+      "player": 0,
+      "text": "Reef Surge teched to Black Hole",
+      "x": 2192,
+      "y": 1456
+    },
+    {
+      "tick": 12483,
+      "time": 624,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~753 value",
+      "x": 801.6514072972129,
+      "y": 983.097541008936
+    },
+    {
+      "tick": 12546,
+      "time": 627,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 368,
+      "y": 368
+    },
+    {
+      "tick": 12721,
+      "time": 636,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

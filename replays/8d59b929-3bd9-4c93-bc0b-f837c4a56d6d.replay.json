@@ -1,0 +1,177 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:36:18.715Z",
+  "map": "red-canyon",
+  "seed": 1816976590,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/vine-raid@11"
+    }
+  ],
+  "log": [],
+  "ticks": 9931,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "8d59b929-3bd9-4c93-bc0b-f837c4a56d6d",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2160466349,
+    "turningPointTick": 8446,
+    "summary": "Crimson Tide won in 8:16. Turning point at 7:03: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2039,
+      "time": 101,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 5072,
+      "y": 944
+    },
+    {
+      "tick": 2067,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 4816,
+      "y": 1200
+    },
+    {
+      "tick": 4554,
+      "time": 227,
+      "kind": "expand",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 5362,
+      "time": 268,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 4944,
+      "y": 1488
+    },
+    {
+      "tick": 6484,
+      "time": 324,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~425 value",
+      "x": 997.909243809292,
+      "y": 1650.7431084953323
+    },
+    {
+      "tick": 6709,
+      "time": 335,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 4800,
+      "y": 1056
+    },
+    {
+      "tick": 7184,
+      "time": 359,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~535 value",
+      "x": 355.8406399576843,
+      "y": 1019.5299510151661
+    },
+    {
+      "tick": 7986,
+      "time": 399,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~495 value",
+      "x": 493.91826343839773,
+      "y": 945.4990218567402
+    },
+    {
+      "tick": 8474,
+      "time": 423,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 8487,
+      "time": 424,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 8686,
+      "time": 434,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1185 value",
+      "x": 232.4029606065744,
+      "y": 1176.0000000265445
+    },
+    {
+      "tick": 9475,
+      "time": 473,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~500 value",
+      "x": 176,
+      "y": 1392
+    },
+    {
+      "tick": 9931,
+      "time": 496,
+      "kind": "gg",
+      "player": 1,
+      "text": "Pipsqueak Hit & Run was defeated"
+    }
+  ]
+}

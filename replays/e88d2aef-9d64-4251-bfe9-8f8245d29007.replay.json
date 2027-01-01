@@ -1,0 +1,285 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:36:35.038Z",
+  "map": "beehive",
+  "seed": 186248617,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Shaman + Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    }
+  ],
+  "log": [],
+  "ticks": 16041,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "e88d2aef-9d64-4251-bfe9-8f8245d29007",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Shaman + Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2634559874,
+    "turningPointTick": 7813,
+    "summary": "Crimson Tide won in 13:22. Turning point at 6:42: Shaman + Iron Kodiak lost a Lodge."
+  },
+  "milestones": [
+    {
+      "tick": 1669,
+      "time": 83,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Den",
+      "x": 3024,
+      "y": 2864
+    },
+    {
+      "tick": 2229,
+      "time": 111,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 848,
+      "y": 432
+    },
+    {
+      "tick": 2298,
+      "time": 114,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 720,
+      "y": 688
+    },
+    {
+      "tick": 3185,
+      "time": 159,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Armory",
+      "x": 2864,
+      "y": 2832
+    },
+    {
+      "tick": 3962,
+      "time": 198,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 4392,
+      "time": 219,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Foundry",
+      "x": 2576,
+      "y": 2768
+    },
+    {
+      "tick": 4649,
+      "time": 232,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Observatory",
+      "x": 2672,
+      "y": 3120
+    },
+    {
+      "tick": 6333,
+      "time": 316,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 1008,
+      "y": 688
+    },
+    {
+      "tick": 6984,
+      "time": 349,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 384,
+      "y": 768
+    },
+    {
+      "tick": 7270,
+      "time": 363,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~455 value",
+      "x": 2971.651854571635,
+      "y": 2615.531445227066
+    },
+    {
+      "tick": 7970,
+      "time": 398,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~700 value",
+      "x": 2464.5039973700164,
+      "y": 2520.4757992032296
+    },
+    {
+      "tick": 8053,
+      "time": 402,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 3152,
+      "y": 2320
+    },
+    {
+      "tick": 8579,
+      "time": 428,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 3056,
+      "y": 464
+    },
+    {
+      "tick": 8670,
+      "time": 433,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~448 value",
+      "x": 1869.0373319044452,
+      "y": 1602.8719524103385
+    },
+    {
+      "tick": 9729,
+      "time": 486,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~270 value",
+      "x": 1962.0422643669194,
+      "y": 1740.6899311475215
+    },
+    {
+      "tick": 9998,
+      "time": 499,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 1680,
+      "y": 3216
+    },
+    {
+      "tick": 10429,
+      "time": 521,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~805 value",
+      "x": 2864,
+      "y": 2832
+    },
+    {
+      "tick": 11170,
+      "time": 558,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~520 value",
+      "x": 3024,
+      "y": 2864
+    },
+    {
+      "tick": 11904,
+      "time": 595,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 3056,
+      "y": 3120
+    },
+    {
+      "tick": 12230,
+      "time": 611,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~685 value",
+      "x": 2672,
+      "y": 3120
+    },
+    {
+      "tick": 13089,
+      "time": 654,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 1680,
+      "y": 3216
+    },
+    {
+      "tick": 15279,
+      "time": 763,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 1904,
+      "y": 368
+    },
+    {
+      "tick": 15719,
+      "time": 785,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~670 value",
+      "x": 2736,
+      "y": 432
+    },
+    {
+      "tick": 15954,
+      "time": 797,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak lost a Lodge",
+      "x": 3056,
+      "y": 464
+    },
+    {
+      "tick": 16041,
+      "time": 802,
+      "kind": "gg",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak was defeated"
+    }
+  ]
+}

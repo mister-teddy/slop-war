@@ -1,0 +1,240 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:33:53.364Z",
+  "map": "twin-craters",
+  "seed": 1938868923,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Sky Talon",
+      "race": "birds",
+      "raceRef": "mister-teddy/birds@4",
+      "color": 0,
+      "team": 1,
+      "bot": "amber-wren/sky-talon@3"
+    }
+  ],
+  "log": [],
+  "ticks": 11701,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "7b40fd04-17fa-413f-a0c2-37bf33b75006",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Sky Talon",
+        "race": "birds",
+        "botId": "amber-wren/sky-talon@3",
+        "botHash": "c53616a1ff020699",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 746439520,
+    "turningPointTick": 11255,
+    "summary": "Prism Reef won in 9:45. Turning point at 7:52: Sky Talon lost a Two-Ring Tent."
+  },
+  "milestones": [
+    {
+      "tick": 2645,
+      "time": 132,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 400,
+      "y": 784
+    },
+    {
+      "tick": 3216,
+      "time": 160,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 560,
+      "y": 816
+    },
+    {
+      "tick": 3444,
+      "time": 172,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Two-Ring Tent)",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 3837,
+      "time": 191,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 400
+    },
+    {
+      "tick": 4074,
+      "time": 203,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Hall of Mirrors",
+      "x": 2160,
+      "y": 2544
+    },
+    {
+      "tick": 4456,
+      "time": 222,
+      "kind": "tech",
+      "player": 1,
+      "text": "Sky Talon teched to Trapeze Rig",
+      "x": 2704,
+      "y": 2224
+    },
+    {
+      "tick": 5874,
+      "time": 293,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1488,
+      "y": 336
+    },
+    {
+      "tick": 6305,
+      "time": 315,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 240,
+      "y": 752
+    },
+    {
+      "tick": 6574,
+      "time": 328,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~513 value",
+      "x": 963.8704355991523,
+      "y": 891.2014592926691
+    },
+    {
+      "tick": 6702,
+      "time": 335,
+      "kind": "expand",
+      "player": 1,
+      "text": "Sky Talon expanded (Ring Tent)",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 7911,
+      "time": 395,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~505 value",
+      "x": 2410,
+      "y": 2314
+    },
+    {
+      "tick": 8636,
+      "time": 431,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~423 value",
+      "x": 2215.123881426573,
+      "y": 2572.6668744786843
+    },
+    {
+      "tick": 9336,
+      "time": 466,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~450 value",
+      "x": 2611.940686378468,
+      "y": 2609.4327177290697
+    },
+    {
+      "tick": 9450,
+      "time": 472,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Two-Ring Tent",
+      "x": 2608,
+      "y": 2608
+    },
+    {
+      "tick": 10036,
+      "time": 501,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~650 value",
+      "x": 2419.196356617304,
+      "y": 2784.0785604923763
+    },
+    {
+      "tick": 10794,
+      "time": 539,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 752,
+      "y": 1008
+    },
+    {
+      "tick": 11495,
+      "time": 574,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Sky Talon lost a Ring Tent",
+      "x": 1584,
+      "y": 2736
+    },
+    {
+      "tick": 11546,
+      "time": 577,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 336,
+      "y": 1488
+    },
+    {
+      "tick": 11696,
+      "time": 584,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Sky Talon lost ~500 value",
+      "x": 1808,
+      "y": 2864
+    },
+    {
+      "tick": 11701,
+      "time": 585,
+      "kind": "gg",
+      "player": 1,
+      "text": "Sky Talon was defeated"
+    }
+  ]
+}

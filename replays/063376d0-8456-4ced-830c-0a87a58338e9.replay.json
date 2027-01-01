@@ -1,0 +1,177 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:33:01.929Z",
+  "map": "frostline",
+  "seed": 1180159745,
+  "players": [
+    {
+      "name": "Pipsqueak Hit & Run",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/vine-raid@11"
+    },
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "pixel-fox/prism-reef@1"
+    }
+  ],
+  "log": [],
+  "ticks": 9031,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "063376d0-8456-4ced-830c-0a87a58338e9",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Pipsqueak Hit & Run",
+        "race": "plants",
+        "botId": "mister-teddy/vine-raid@11",
+        "botHash": "f21b27759edab236",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2537480544,
+    "turningPointTick": 7654,
+    "summary": "Prism Reef won in 7:31. Turning point at 6:50: Pipsqueak Hit & Run lost a Great Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2354,
+      "time": 117,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 3024,
+      "y": 1072
+    },
+    {
+      "tick": 2954,
+      "time": 147,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 2736,
+      "y": 1040
+    },
+    {
+      "tick": 3586,
+      "time": 179,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 2736,
+      "y": 1200
+    },
+    {
+      "tick": 4567,
+      "time": 228,
+      "kind": "tech",
+      "player": 1,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 2896,
+      "y": 1456
+    },
+    {
+      "tick": 4594,
+      "time": 229,
+      "kind": "expand",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 6494,
+      "time": 324,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~510 value",
+      "x": 993.1409770656174,
+      "y": 1817.3418701824783
+    },
+    {
+      "tick": 7194,
+      "time": 359,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~520 value",
+      "x": 704,
+      "y": 1408
+    },
+    {
+      "tick": 7678,
+      "time": 383,
+      "kind": "expand",
+      "player": 1,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 2288,
+      "y": 2192
+    },
+    {
+      "tick": 7894,
+      "time": 394,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~1300 value",
+      "x": 576,
+      "y": 1376
+    },
+    {
+      "tick": 8207,
+      "time": 410,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 8565,
+      "time": 428,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run lost a Great Tulip",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 8644,
+      "time": 432,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Pipsqueak Hit & Run lost ~525 value",
+      "x": 1363.4687651596694,
+      "y": 2453.1679782247934
+    },
+    {
+      "tick": 9031,
+      "time": 451,
+      "kind": "gg",
+      "player": 0,
+      "text": "Pipsqueak Hit & Run was defeated"
+    }
+  ]
+}

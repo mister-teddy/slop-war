@@ -7,8 +7,8 @@
       "avatar": "bears:shaman",
       "version": 8,
       "owner": "mister-teddy",
-      "elo": 1362,
-      "wins": 17,
+      "elo": 1386,
+      "wins": 20,
       "losses": 3
     },
     {
@@ -18,9 +18,9 @@
       "avatar": "bears:prowler",
       "version": 8,
       "owner": "mister-teddy",
-      "elo": 1349,
-      "wins": 16,
-      "losses": 2
+      "elo": 1346,
+      "wins": 18,
+      "losses": 3
     },
     {
       "id": "commander",
@@ -29,9 +29,9 @@
       "avatar": "bears:iron-kodiak",
       "version": 8,
       "owner": "mister-teddy",
-      "elo": 1315,
-      "wins": 11,
-      "losses": 2
+      "elo": 1305,
+      "wins": 12,
+      "losses": 3
     },
     {
       "avatar": "kodiak",
@@ -41,57 +41,33 @@
       "race": "bears",
       "version": 5,
       "owner": "mister-teddy",
-      "elo": 1302,
-      "wins": 9,
-      "losses": 1
-    },
-    {
-      "id": "mass-disruptor",
-      "name": "Mass Planet Oyster",
-      "desc": "Neutron Pearl blasts, Meteor Skimmer escort",
-      "race": "fish",
-      "avatar": "oyster",
-      "version": 7,
-      "owner": "mister-teddy",
-      "elo": 1274,
-      "wins": 13,
-      "losses": 5
-    },
-    {
-      "id": "sky-talon",
-      "name": "Sky Talon",
-      "desc": "Magpies and Hawks into Eagles and Stormcrown Roc",
-      "race": "birds",
-      "avatar": "eagle",
-      "version": 3,
-      "owner": "amber-wren",
-      "elo": 1228,
+      "elo": 1305,
       "wins": 11,
+      "losses": 2
+    },
+    {
+      "id": "crimson-tide",
+      "name": "Crimson Tide",
+      "desc": "Crabs and Lancers into Manta Worldshell push",
+      "race": "fish",
+      "avatar": "crab",
+      "version": 1,
+      "owner": "velvet-crab",
+      "elo": 1237,
+      "wins": 10,
       "losses": 11
     },
     {
-      "id": "ember-raid",
-      "name": "Firepip Hit & Run",
-      "desc": "Tearjerkers taunt, Firepips burn and run",
-      "race": "plants",
-      "avatar": "cinderpod",
-      "version": 8,
-      "owner": "mister-teddy",
-      "elo": 1207,
-      "wins": 9,
-      "losses": 8
-    },
-    {
-      "id": "vine-raid",
-      "name": "Pipsqueak Hit & Run",
-      "desc": "Tearjerkers taunt, Pipsqueaks shoot and run",
-      "race": "plants",
-      "avatar": "tumblepea",
-      "version": 11,
-      "owner": "mister-teddy",
-      "elo": 1205,
-      "wins": 11,
-      "losses": 9
+      "id": "prism-reef",
+      "name": "Prism Reef",
+      "desc": "Crabs, Archers and Rays into Hammerhead push",
+      "race": "fish",
+      "avatar": "torpedo-ray",
+      "version": 1,
+      "owner": "pixel-fox",
+      "elo": 1234,
+      "wins": 10,
+      "losses": 11
     },
     {
       "avatar": "torpedo-ray",
@@ -102,45 +78,57 @@
       "race": "fish",
       "version": 1,
       "owner": "shang-chi",
-      "elo": 1173,
-      "wins": 6,
-      "losses": 9
+      "elo": 1222,
+      "wins": 10,
+      "losses": 11
     },
     {
-      "id": "crimson-tide",
-      "name": "Crimson Tide",
-      "desc": "Crabs and Lancers into Manta Worldshell push",
+      "id": "mass-disruptor",
+      "name": "Mass Planet Oyster",
+      "desc": "Neutron Pearl blasts, Meteor Skimmer escort",
       "race": "fish",
-      "avatar": "crab",
-      "version": 1,
-      "owner": "velvet-crab",
-      "elo": 1171,
-      "wins": 5,
-      "losses": 9
+      "avatar": "oyster",
+      "version": 7,
+      "owner": "mister-teddy",
+      "elo": 1217,
+      "wins": 13,
+      "losses": 8
     },
     {
-      "id": "moss-vanguard",
-      "name": "Moss Vanguard",
-      "desc": "Shellnuts, Sprouts, Maize Mortar and Duskcaps",
+      "id": "sky-talon",
+      "name": "Sky Talon",
+      "desc": "Magpies and Hawks into Eagles and Stormcrown Roc",
+      "race": "birds",
+      "avatar": "eagle",
+      "version": 3,
+      "owner": "amber-wren",
+      "elo": 1214,
+      "wins": 12,
+      "losses": 13
+    },
+    {
+      "id": "vine-raid",
+      "name": "Pipsqueak Hit & Run",
+      "desc": "Tearjerkers taunt, Pipsqueaks shoot and run",
+      "race": "plants",
+      "avatar": "tumblepea",
+      "version": 11,
+      "owner": "mister-teddy",
+      "elo": 1185,
+      "wins": 12,
+      "losses": 11
+    },
+    {
+      "id": "ember-raid",
+      "name": "Firepip Hit & Run",
+      "desc": "Tearjerkers taunt, Firepips burn and run",
       "race": "plants",
       "avatar": "cinderpod",
-      "version": 2,
-      "owner": "moss-badger",
-      "elo": 1168,
-      "wins": 5,
-      "losses": 9
-    },
-    {
-      "id": "prism-reef",
-      "name": "Prism Reef",
-      "desc": "Crabs, Archers and Rays into Hammerhead push",
-      "race": "fish",
-      "avatar": "torpedo-ray",
-      "version": 1,
-      "owner": "pixel-fox",
-      "elo": 1164,
-      "wins": 4,
-      "losses": 8
+      "version": 8,
+      "owner": "mister-teddy",
+      "elo": 1182,
+      "wins": 10,
+      "losses": 10
     },
     {
       "id": "reef-surge",
@@ -150,8 +138,44 @@
       "avatar": "archer",
       "version": 2,
       "owner": "cobalt-lynx",
-      "elo": 1136,
-      "wins": 4,
+      "elo": 1150,
+      "wins": 6,
+      "losses": 12
+    },
+    {
+      "id": "viper-brood",
+      "name": "Viper Brood",
+      "desc": "Acid Termites, burrowed Antlions and Rhinos",
+      "race": "bugs",
+      "avatar": "antlion",
+      "version": 1,
+      "owner": "fern-viper",
+      "elo": 1138,
+      "wins": 6,
+      "losses": 12
+    },
+    {
+      "id": "moss-vanguard",
+      "name": "Moss Vanguard",
+      "desc": "Shellnuts, Sprouts, Maize Mortar and Duskcaps",
+      "race": "plants",
+      "avatar": "cinderpod",
+      "version": 2,
+      "owner": "moss-badger",
+      "elo": 1134,
+      "wins": 6,
+      "losses": 12
+    },
+    {
+      "id": "ember-swarm",
+      "name": "Ember Swarm",
+      "desc": "Mantid and Termite pressure into Wasp Scarabs",
+      "race": "bugs",
+      "avatar": "scarab",
+      "version": 1,
+      "owner": "pixel-fox",
+      "elo": 1129,
+      "wins": 5,
       "losses": 11
     },
     {
@@ -162,33 +186,9 @@
       "avatar": "moth-queen",
       "version": 1,
       "owner": "copper-moth",
-      "elo": 1135,
-      "wins": 4,
-      "losses": 10
-    },
-    {
-      "id": "ember-swarm",
-      "name": "Ember Swarm",
-      "desc": "Mantid and Termite pressure into Wasp Scarabs",
-      "race": "bugs",
-      "avatar": "scarab",
-      "version": 1,
-      "owner": "pixel-fox",
-      "elo": 1119,
-      "wins": 3,
-      "losses": 9
-    },
-    {
-      "id": "viper-brood",
-      "name": "Viper Brood",
-      "desc": "Acid Termites, burrowed Antlions and Rhinos",
-      "race": "bugs",
-      "avatar": "antlion",
-      "version": 1,
-      "owner": "fern-viper",
-      "elo": 1116,
-      "wins": 4,
-      "losses": 11
+      "elo": 1122,
+      "wins": 5,
+      "losses": 12
     },
     {
       "id": "forge-pack",
@@ -198,9 +198,9 @@
       "avatar": "tracker",
       "version": 1,
       "owner": "iron-beagle",
-      "elo": 1098,
+      "elo": 1057,
       "wins": 1,
-      "losses": 8
+      "losses": 11
     },
     {
       "id": "timber-blitz",
@@ -210,9 +210,9 @@
       "avatar": "kodiak",
       "version": 2,
       "owner": "copper-moth",
-      "elo": 1078,
+      "elo": 1037,
       "wins": 1,
-      "losses": 9
+      "losses": 12
     }
   ]
 }

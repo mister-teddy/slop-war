@@ -1,0 +1,150 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:29:25.227Z",
+  "map": "frostline",
+  "seed": 221102339,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 8011,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "2db26a7c-2b49-42e7-bb3a-1f858ddafb5b",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 1252,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3471030260,
+    "turningPointTick": 7682,
+    "summary": "Crimson Tide won in 6:40. Turning point at 6:05: Moss Vanguard lost a Open Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2062,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 2768,
+      "y": 1328
+    },
+    {
+      "tick": 2063,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 3024,
+      "y": 1072
+    },
+    {
+      "tick": 3620,
+      "time": 181,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 4558,
+      "time": 227,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 5290,
+      "time": 264,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 2816,
+      "y": 1568
+    },
+    {
+      "tick": 6223,
+      "time": 311,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 382.39469554967826,
+      "y": 1336.1669375497647
+    },
+    {
+      "tick": 7083,
+      "time": 354,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~525 value",
+      "x": 234.40751570880354,
+      "y": 1127.742215352043
+    },
+    {
+      "tick": 7303,
+      "time": 365,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Open Tulip",
+      "x": 400,
+      "y": 1232
+    },
+    {
+      "tick": 7922,
+      "time": 396,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 1232,
+      "y": 2288
+    },
+    {
+      "tick": 8011,
+      "time": 400,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

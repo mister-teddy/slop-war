@@ -1,0 +1,132 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:34:21.271Z",
+  "map": "frozen-ferry",
+  "seed": 2076545091,
+  "players": [
+    {
+      "name": "Crimson Tide",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "velvet-crab/crimson-tide@1"
+    },
+    {
+      "name": "Moth Brood",
+      "race": "bugs",
+      "raceRef": "mister-teddy/bugs@5",
+      "color": 0,
+      "team": 1,
+      "bot": "copper-moth/moth-brood@1"
+    }
+  ],
+  "log": [],
+  "ticks": 8281,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "c62e4053-4c4c-4991-9111-f344a453e695",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Crimson Tide",
+        "race": "fish",
+        "botId": "velvet-crab/crimson-tide@1",
+        "botHash": "71be6ac8fe7bfa30",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moth Brood",
+        "race": "bugs",
+        "botId": "copper-moth/moth-brood@1",
+        "botHash": "b89dd9cd55f60fb5",
+        "faults": 0,
+        "rejectedCommands": 2,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 3700331436,
+    "turningPointTick": 7817,
+    "summary": "Crimson Tide won in 6:54. Turning point at 6:42: Moth Brood lost a Hive Heart."
+  },
+  "milestones": [
+    {
+      "tick": 2076,
+      "time": 103,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Moon Gate",
+      "x": 3792,
+      "y": 1264
+    },
+    {
+      "tick": 2088,
+      "time": 104,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Stardust Clam",
+      "x": 3536,
+      "y": 1520
+    },
+    {
+      "tick": 5321,
+      "time": 266,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Spiral Archive",
+      "x": 3632,
+      "y": 1776
+    },
+    {
+      "tick": 6913,
+      "time": 345,
+      "kind": "tech",
+      "player": 0,
+      "text": "Crimson Tide teched to Watching Polyp",
+      "x": 3520,
+      "y": 1376
+    },
+    {
+      "tick": 7758,
+      "time": 387,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moth Brood lost ~485 value",
+      "x": 615.1476777252025,
+      "y": 1684.6126626396594
+    },
+    {
+      "tick": 8057,
+      "time": 402,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 400,
+      "y": 1552
+    },
+    {
+      "tick": 8140,
+      "time": 407,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moth Brood lost a Hive Heart",
+      "x": 624,
+      "y": 1552
+    },
+    {
+      "tick": 8281,
+      "time": 414,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moth Brood was defeated"
+    }
+  ]
+}

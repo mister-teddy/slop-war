@@ -1,0 +1,294 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:28:35.573Z",
+  "map": "tallwood",
+  "seed": 1248976413,
+  "players": [
+    {
+      "name": "Mass Planet Oyster",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "mister-teddy/mass-disruptor@7"
+    },
+    {
+      "name": "Mass Storm",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 0,
+      "team": 1,
+      "bot": "shang-chi/mass-storm@1"
+    }
+  ],
+  "log": [],
+  "ticks": 24000,
+  "winners": [],
+  "meta": {
+    "matchId": "c51ede3f-b6dc-40a3-9cd5-7278e79baed4",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Mass Planet Oyster",
+        "race": "fish",
+        "botId": "mister-teddy/mass-disruptor@7",
+        "botHash": "cd85943c8ea42d00",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Mass Storm",
+        "race": "fish",
+        "botId": "shang-chi/mass-storm@1",
+        "botHash": "7dccbc813581f516",
+        "faults": 0,
+        "rejectedCommands": 4,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2596053661,
+    "turningPointTick": 16764,
+    "summary": "Draw after 20:00."
+  },
+  "milestones": [
+    {
+      "tick": 1822,
+      "time": 91,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Moon Gate",
+      "x": 3248,
+      "y": 1040
+    },
+    {
+      "tick": 2031,
+      "time": 101,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Moon Gate",
+      "x": 880,
+      "y": 784
+    },
+    {
+      "tick": 3210,
+      "time": 160,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Spiral Archive",
+      "x": 720,
+      "y": 1040
+    },
+    {
+      "tick": 3550,
+      "time": 177,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 3440,
+      "y": 2288
+    },
+    {
+      "tick": 3731,
+      "time": 186,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Stardust Clam",
+      "x": 3408,
+      "y": 1072
+    },
+    {
+      "tick": 3813,
+      "time": 190,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Spiral Archive",
+      "x": 3376,
+      "y": 752
+    },
+    {
+      "tick": 4266,
+      "time": 213,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 656,
+      "y": 2288
+    },
+    {
+      "tick": 5604,
+      "time": 280,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Black Hole",
+      "x": 880,
+      "y": 1104
+    },
+    {
+      "tick": 6163,
+      "time": 308,
+      "kind": "tech",
+      "player": 0,
+      "text": "Mass Planet Oyster teched to Comet Roost",
+      "x": 1008,
+      "y": 944
+    },
+    {
+      "tick": 6934,
+      "time": 346,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 2608,
+      "y": 1520
+    },
+    {
+      "tick": 10646,
+      "time": 532,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 12822,
+      "time": 641,
+      "kind": "expand",
+      "player": 0,
+      "text": "Mass Planet Oyster expanded (Star Reef)",
+      "x": 2064,
+      "y": 496
+    },
+    {
+      "tick": 13995,
+      "time": 699,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 14142,
+      "time": 707,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Mass Storm lost a Star Reef",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 14387,
+      "time": 719,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~500 value",
+      "x": 1578.050082263175,
+      "y": 1447.6688193636685
+    },
+    {
+      "tick": 15604,
+      "time": 780,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~500 value",
+      "x": 543.6834925310378,
+      "y": 2454.288955580398
+    },
+    {
+      "tick": 15792,
+      "time": 789,
+      "kind": "expand",
+      "player": 1,
+      "text": "Mass Storm expanded (Star Reef)",
+      "x": 1488,
+      "y": 1520
+    },
+    {
+      "tick": 16304,
+      "time": 815,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~770 value",
+      "x": 770.3446501781075,
+      "y": 2703.7801440246726
+    },
+    {
+      "tick": 17004,
+      "time": 850,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1100 value",
+      "x": 668.6597334025921,
+      "y": 435.831597463883
+    },
+    {
+      "tick": 17704,
+      "time": 885,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 320.8685757692013,
+      "y": 539.3101211116574
+    },
+    {
+      "tick": 18796,
+      "time": 939,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~300 value",
+      "x": 1902.363928259376,
+      "y": 451.0366708452123
+    },
+    {
+      "tick": 19496,
+      "time": 974,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~880 value",
+      "x": 1706.390535725914,
+      "y": 338.8958830756059
+    },
+    {
+      "tick": 20239,
+      "time": 1011,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~330 value",
+      "x": 1938.1612307692321,
+      "y": 352.2338461538463
+    },
+    {
+      "tick": 21862,
+      "time": 1093,
+      "kind": "tech",
+      "player": 1,
+      "text": "Mass Storm teched to Comet Roost",
+      "x": 3760,
+      "y": 1104
+    },
+    {
+      "tick": 23297,
+      "time": 1164,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Mass Planet Oyster lost ~373 value",
+      "x": 490.2211501601879,
+      "y": 2360.431660213781
+    },
+    {
+      "tick": 23997,
+      "time": 1199,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Mass Storm lost ~1040 value",
+      "x": 1321.5322303333492,
+      "y": 1637.832035925357
+    }
+  ]
+}

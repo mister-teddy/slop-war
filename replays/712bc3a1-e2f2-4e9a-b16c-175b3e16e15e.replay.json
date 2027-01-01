@@ -1,0 +1,330 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:33:42.591Z",
+  "map": "red-canyon",
+  "seed": 949625816,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Shaman + Iron Kodiak",
+      "race": "bears",
+      "raceRef": "mister-teddy/bears@9",
+      "color": 0,
+      "team": 1,
+      "bot": "mister-teddy/shaman-iron-kodiak@5"
+    }
+  ],
+  "log": [],
+  "ticks": 17931,
+  "winners": [
+    1
+  ],
+  "meta": {
+    "matchId": "712bc3a1-e2f2-4e9a-b16c-175b3e16e15e",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Shaman + Iron Kodiak",
+        "race": "bears",
+        "botId": "mister-teddy/shaman-iron-kodiak@5",
+        "botHash": "7c319b4da7892ce6",
+        "faults": 0,
+        "rejectedCommands": 8,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2473422156,
+    "turningPointTick": 16491,
+    "summary": "Shaman + Iron Kodiak won in 14:56. Turning point at 12:59: Prism Reef lost a Star Reef."
+  },
+  "milestones": [
+    {
+      "tick": 1621,
+      "time": 81,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Den",
+      "x": 4944,
+      "y": 1040
+    },
+    {
+      "tick": 2376,
+      "time": 118,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 720,
+      "y": 1072
+    },
+    {
+      "tick": 2934,
+      "time": 146,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 496,
+      "y": 1360
+    },
+    {
+      "tick": 3047,
+      "time": 152,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Armory",
+      "x": 4880,
+      "y": 1328
+    },
+    {
+      "tick": 3582,
+      "time": 179,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 1360
+    },
+    {
+      "tick": 3662,
+      "time": 183,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 4304,
+      "y": 1968
+    },
+    {
+      "tick": 4475,
+      "time": 223,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Observatory",
+      "x": 5040,
+      "y": 1328
+    },
+    {
+      "tick": 4538,
+      "time": 226,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 496,
+      "y": 912
+    },
+    {
+      "tick": 5541,
+      "time": 277,
+      "kind": "tech",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak teched to Foundry",
+      "x": 5008,
+      "y": 1520
+    },
+    {
+      "tick": 6561,
+      "time": 328,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~550 value",
+      "x": 4201.653543717427,
+      "y": 1961.4617139870406
+    },
+    {
+      "tick": 7261,
+      "time": 363,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~385 value",
+      "x": 4800,
+      "y": 1184
+    },
+    {
+      "tick": 7690,
+      "time": 384,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 7814,
+      "time": 390,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 3312,
+      "y": 1904
+    },
+    {
+      "tick": 9099,
+      "time": 454,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~533 value",
+      "x": 2712.74118155924,
+      "y": 1747.8012787050675
+    },
+    {
+      "tick": 10505,
+      "time": 525,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~658 value",
+      "x": 3597.0850857021514,
+      "y": 1473.1644332917228
+    },
+    {
+      "tick": 11306,
+      "time": 565,
+      "kind": "expand",
+      "player": 1,
+      "text": "Shaman + Iron Kodiak expanded (Lodge)",
+      "x": 4208,
+      "y": 912
+    },
+    {
+      "tick": 12447,
+      "time": 622,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 944,
+      "y": 848
+    },
+    {
+      "tick": 12751,
+      "time": 637,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~540 value",
+      "x": 2450.358232857611,
+      "y": 1249.8359383218274
+    },
+    {
+      "tick": 13433,
+      "time": 671,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Star Forge",
+      "x": 688,
+      "y": 752
+    },
+    {
+      "tick": 13445,
+      "time": 672,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 13758,
+      "time": 687,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Shaman + Iron Kodiak lost ~618 value",
+      "x": 2332.730896102422,
+      "y": 1311.7223951183396
+    },
+    {
+      "tick": 14458,
+      "time": 722,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~530 value",
+      "x": 2165.739625489224,
+      "y": 1490.3435564452088
+    },
+    {
+      "tick": 15158,
+      "time": 757,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~555 value",
+      "x": 1821.1976741732637,
+      "y": 1651.1714047607854
+    },
+    {
+      "tick": 15589,
+      "time": 779,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 1328,
+      "y": 1968
+    },
+    {
+      "tick": 16031,
+      "time": 801,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~680 value",
+      "x": 926.392915225032,
+      "y": 1569.753692361729
+    },
+    {
+      "tick": 16654,
+      "time": 832,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 400,
+      "y": 1168
+    },
+    {
+      "tick": 16731,
+      "time": 836,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~2275 value",
+      "x": 264.3277560420029,
+      "y": 1101.552850102336
+    },
+    {
+      "tick": 17722,
+      "time": 886,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~650 value",
+      "x": 1600,
+      "y": 928
+    },
+    {
+      "tick": 17769,
+      "time": 888,
+      "kind": "base_lost",
+      "player": 0,
+      "text": "Prism Reef lost a Star Reef",
+      "x": 1424,
+      "y": 912
+    },
+    {
+      "tick": 17931,
+      "time": 896,
+      "kind": "gg",
+      "player": 0,
+      "text": "Prism Reef was defeated"
+    }
+  ]
+}

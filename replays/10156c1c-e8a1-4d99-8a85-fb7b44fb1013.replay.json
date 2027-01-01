@@ -1,0 +1,240 @@
+{
+  "format": "slop-wars-replay",
+  "version": 2,
+  "gameVersion": "0.2.0",
+  "date": "2027-01-01T07:29:51.392Z",
+  "map": "frozen-ferry",
+  "seed": 651407894,
+  "players": [
+    {
+      "name": "Prism Reef",
+      "race": "fish",
+      "raceRef": "mister-teddy/fish@5",
+      "color": 1,
+      "team": 0,
+      "bot": "pixel-fox/prism-reef@1"
+    },
+    {
+      "name": "Moss Vanguard",
+      "race": "plants",
+      "raceRef": "mister-teddy/plants@7",
+      "color": 0,
+      "team": 1,
+      "bot": "moss-badger/moss-vanguard@2"
+    }
+  ],
+  "log": [],
+  "ticks": 14201,
+  "winners": [
+    0
+  ],
+  "meta": {
+    "matchId": "10156c1c-e8a1-4d99-8a85-fb7b44fb1013",
+    "engineVersion": "0.2.0",
+    "seats": [
+      {
+        "seat": 0,
+        "name": "Prism Reef",
+        "race": "fish",
+        "botId": "pixel-fox/prism-reef@1",
+        "botHash": "2ff595202c583913",
+        "faults": 0,
+        "rejectedCommands": 0,
+        "forfeited": false
+      },
+      {
+        "seat": 1,
+        "name": "Moss Vanguard",
+        "race": "plants",
+        "botId": "moss-badger/moss-vanguard@2",
+        "botHash": "45de290b2ec51653",
+        "faults": 0,
+        "rejectedCommands": 2817,
+        "forfeited": false
+      }
+    ],
+    "stateHash": 2274646534,
+    "turningPointTick": 10467,
+    "summary": "Prism Reef won in 11:50. Turning point at 8:55: Moss Vanguard lost a Royal Tulip."
+  },
+  "milestones": [
+    {
+      "tick": 2301,
+      "time": 115,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Moon Gate",
+      "x": 720,
+      "y": 1456
+    },
+    {
+      "tick": 2832,
+      "time": 141,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Stardust Clam",
+      "x": 496,
+      "y": 1744
+    },
+    {
+      "tick": 3507,
+      "time": 175,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Spiral Archive",
+      "x": 656,
+      "y": 1744
+    },
+    {
+      "tick": 3852,
+      "time": 192,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Open Tulip)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 4458,
+      "time": 222,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Comet Roost",
+      "x": 496,
+      "y": 1296
+    },
+    {
+      "tick": 4658,
+      "time": 232,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Great Tulip)",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 6337,
+      "time": 316,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~493 value",
+      "x": 3414.941146708073,
+      "y": 1762.212768101784
+    },
+    {
+      "tick": 7037,
+      "time": 351,
+      "kind": "battle",
+      "player": 0,
+      "text": "Major clash: Prism Reef lost ~343 value",
+      "x": 3259.7434348330694,
+      "y": 1681.998406617696
+    },
+    {
+      "tick": 7670,
+      "time": 383,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 976,
+      "y": 2672
+    },
+    {
+      "tick": 8867,
+      "time": 443,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 3489.804787797158,
+      "y": 1574.7917300495662
+    },
+    {
+      "tick": 9420,
+      "time": 471,
+      "kind": "expand",
+      "player": 1,
+      "text": "Moss Vanguard expanded (Royal Tulip)",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 9567,
+      "time": 478,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~600 value",
+      "x": 3680,
+      "y": 1312
+    },
+    {
+      "tick": 10267,
+      "time": 513,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~800 value",
+      "x": 4120,
+      "y": 1496
+    },
+    {
+      "tick": 10707,
+      "time": 535,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Royal Tulip",
+      "x": 3952,
+      "y": 1520
+    },
+    {
+      "tick": 10980,
+      "time": 549,
+      "kind": "battle",
+      "player": 1,
+      "text": "Major clash: Moss Vanguard lost ~500 value",
+      "x": 4016,
+      "y": 1296
+    },
+    {
+      "tick": 12189,
+      "time": 609,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Black Hole",
+      "x": 304,
+      "y": 1936
+    },
+    {
+      "tick": 13106,
+      "time": 655,
+      "kind": "expand",
+      "player": 0,
+      "text": "Prism Reef expanded (Star Reef)",
+      "x": 912,
+      "y": 368
+    },
+    {
+      "tick": 13166,
+      "time": 658,
+      "kind": "tech",
+      "player": 0,
+      "text": "Prism Reef teched to Star Forge",
+      "x": 368,
+      "y": 1104
+    },
+    {
+      "tick": 14198,
+      "time": 709,
+      "kind": "base_lost",
+      "player": 1,
+      "text": "Moss Vanguard lost a Great Tulip",
+      "x": 3376,
+      "y": 400
+    },
+    {
+      "tick": 14201,
+      "time": 710,
+      "kind": "gg",
+      "player": 1,
+      "text": "Moss Vanguard was defeated"
+    }
+  ]
+}

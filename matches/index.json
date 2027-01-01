@@ -1,6 +1,5976 @@
 {
   "matches": [
     {
+      "id": "e88d2aef-9d64-4251-bfe9-8f8245d29007",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:36:35.038Z",
+      "map": "beehive",
+      "durationSec": 802,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/shaman-iron-kodiak@5",
+          "name": "Shaman + Iron Kodiak",
+          "race": "bears"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 21,
+      "summary": "Crimson Tide won in 13:22. Turning point at 6:42: Shaman + Iron Kodiak lost a Lodge.",
+      "milestones": [
+        {
+          "tick": 1669,
+          "time": 83,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Den",
+          "x": 3024,
+          "y": 2864
+        },
+        {
+          "tick": 2229,
+          "time": 111,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 848,
+          "y": 432
+        },
+        {
+          "tick": 2298,
+          "time": 114,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 720,
+          "y": 688
+        },
+        {
+          "tick": 3185,
+          "time": 159,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Armory",
+          "x": 2864,
+          "y": 2832
+        },
+        {
+          "tick": 3962,
+          "time": 198,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 3152,
+          "y": 2320
+        },
+        {
+          "tick": 4392,
+          "time": 219,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Foundry",
+          "x": 2576,
+          "y": 2768
+        },
+        {
+          "tick": 4649,
+          "time": 232,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Observatory",
+          "x": 2672,
+          "y": 3120
+        },
+        {
+          "tick": 6333,
+          "time": 316,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 1008,
+          "y": 688
+        },
+        {
+          "tick": 6984,
+          "time": 349,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 384,
+          "y": 768
+        },
+        {
+          "tick": 7270,
+          "time": 363,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~455 value",
+          "x": 2971.651854571635,
+          "y": 2615.531445227066
+        },
+        {
+          "tick": 7970,
+          "time": 398,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~700 value",
+          "x": 2464.5039973700164,
+          "y": 2520.4757992032296
+        },
+        {
+          "tick": 8053,
+          "time": 402,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 3152,
+          "y": 2320
+        },
+        {
+          "tick": 8579,
+          "time": 428,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 3056,
+          "y": 464
+        },
+        {
+          "tick": 8670,
+          "time": 433,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~448 value",
+          "x": 1869.0373319044452,
+          "y": 1602.8719524103385
+        },
+        {
+          "tick": 9729,
+          "time": 486,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~270 value",
+          "x": 1962.0422643669194,
+          "y": 1740.6899311475215
+        },
+        {
+          "tick": 9998,
+          "time": 499,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 1680,
+          "y": 3216
+        },
+        {
+          "tick": 10429,
+          "time": 521,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~805 value",
+          "x": 2864,
+          "y": 2832
+        },
+        {
+          "tick": 11170,
+          "time": 558,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~520 value",
+          "x": 3024,
+          "y": 2864
+        },
+        {
+          "tick": 11904,
+          "time": 595,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 3056,
+          "y": 3120
+        },
+        {
+          "tick": 12230,
+          "time": 611,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~685 value",
+          "x": 2672,
+          "y": 3120
+        },
+        {
+          "tick": 13089,
+          "time": 654,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 1680,
+          "y": 3216
+        },
+        {
+          "tick": 15279,
+          "time": 763,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 1904,
+          "y": 368
+        },
+        {
+          "tick": 15719,
+          "time": 785,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~670 value",
+          "x": 2736,
+          "y": 432
+        },
+        {
+          "tick": 15954,
+          "time": 797,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 3056,
+          "y": 464
+        },
+        {
+          "tick": 16041,
+          "time": 802,
+          "kind": "gg",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak was defeated"
+        }
+      ],
+      "turningPointTick": 7813,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/e88d2aef-9d64-4251-bfe9-8f8245d29007.replay.json"
+    },
+    {
+      "id": "8d59b929-3bd9-4c93-bc0b-f837c4a56d6d",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:36:18.715Z",
+      "map": "red-canyon",
+      "durationSec": 496,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@11",
+          "name": "Pipsqueak Hit & Run",
+          "race": "plants"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Crimson Tide won in 8:16. Turning point at 7:03: Pipsqueak Hit & Run lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 2039,
+          "time": 101,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 5072,
+          "y": 944
+        },
+        {
+          "tick": 2067,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 4816,
+          "y": 1200
+        },
+        {
+          "tick": 4554,
+          "time": 227,
+          "kind": "expand",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+          "x": 1328,
+          "y": 1968
+        },
+        {
+          "tick": 5362,
+          "time": 268,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 4944,
+          "y": 1488
+        },
+        {
+          "tick": 6484,
+          "time": 324,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~425 value",
+          "x": 997.909243809292,
+          "y": 1650.7431084953323
+        },
+        {
+          "tick": 6709,
+          "time": 335,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 4800,
+          "y": 1056
+        },
+        {
+          "tick": 7184,
+          "time": 359,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~535 value",
+          "x": 355.8406399576843,
+          "y": 1019.5299510151661
+        },
+        {
+          "tick": 7986,
+          "time": 399,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~495 value",
+          "x": 493.91826343839773,
+          "y": 945.4990218567402
+        },
+        {
+          "tick": 8474,
+          "time": 423,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run lost a Great Tulip",
+          "x": 1328,
+          "y": 1968
+        },
+        {
+          "tick": 8487,
+          "time": 424,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run lost a Great Tulip",
+          "x": 400,
+          "y": 1168
+        },
+        {
+          "tick": 8686,
+          "time": 434,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~1185 value",
+          "x": 232.4029606065744,
+          "y": 1176.0000000265445
+        },
+        {
+          "tick": 9475,
+          "time": 473,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~500 value",
+          "x": 176,
+          "y": 1392
+        },
+        {
+          "tick": 9931,
+          "time": 496,
+          "kind": "gg",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run was defeated"
+        }
+      ],
+      "turningPointTick": 8446,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/8d59b929-3bd9-4c93-bc0b-f837c4a56d6d.replay.json"
+    },
+    {
+      "id": "f6d02476-ff7d-42a9-81e9-0a47d1d60de6",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:36:09.128Z",
+      "map": "mistwood",
+      "durationSec": 621,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/mass-disruptor@7",
+          "name": "Mass Planet Oyster",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 19,
+      "summary": "Crimson Tide won in 10:21. Turning point at 7:03: Mass Planet Oyster lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2352,
+          "time": 117,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 656,
+          "y": 688
+        },
+        {
+          "tick": 2378,
+          "time": 118,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 400,
+          "y": 784
+        },
+        {
+          "tick": 2425,
+          "time": 121,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Planet Oyster teched to Moon Gate",
+          "x": 3536,
+          "y": 3312
+        },
+        {
+          "tick": 3629,
+          "time": 181,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Planet Oyster teched to Spiral Archive",
+          "x": 3216,
+          "y": 3536
+        },
+        {
+          "tick": 4826,
+          "time": 241,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Planet Oyster expanded (Star Reef)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 5659,
+          "time": 282,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Planet Oyster teched to Comet Roost",
+          "x": 3824,
+          "y": 3152
+        },
+        {
+          "tick": 5667,
+          "time": 283,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Planet Oyster teched to Black Hole",
+          "x": 3216,
+          "y": 3696
+        },
+        {
+          "tick": 6275,
+          "time": 313,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 912,
+          "y": 272
+        },
+        {
+          "tick": 6845,
+          "time": 342,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 384,
+          "y": 640
+        },
+        {
+          "tick": 7184,
+          "time": 359,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Planet Oyster lost ~618 value",
+          "x": 3037.923735130186,
+          "y": 3436.5894528082035
+        },
+        {
+          "tick": 7728,
+          "time": 386,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Planet Oyster teched to Star Forge",
+          "x": 3280,
+          "y": 3920
+        },
+        {
+          "tick": 7884,
+          "time": 394,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Planet Oyster lost ~650 value",
+          "x": 3761.658999776673,
+          "y": 3718.3414023188047
+        },
+        {
+          "tick": 8461,
+          "time": 423,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Planet Oyster lost a Star Reef",
+          "x": 3632,
+          "y": 3632
+        },
+        {
+          "tick": 8842,
+          "time": 442,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Planet Oyster lost ~535 value",
+          "x": 3158.1,
+          "y": 3685.3690618964174
+        },
+        {
+          "tick": 10807,
+          "time": 540,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Comet Roost",
+          "x": 400,
+          "y": 944
+        },
+        {
+          "tick": 11710,
+          "time": 585,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Planet Oyster lost ~600 value",
+          "x": 2416,
+          "y": 3440
+        },
+        {
+          "tick": 12192,
+          "time": 609,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Planet Oyster lost a Star Reef",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 12410,
+          "time": 620,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Planet Oyster lost ~550 value",
+          "x": 2352,
+          "y": 3696
+        },
+        {
+          "tick": 12421,
+          "time": 621,
+          "kind": "gg",
+          "player": 1,
+          "text": "Mass Planet Oyster was defeated"
+        }
+      ],
+      "turningPointTick": 8221,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/f6d02476-ff7d-42a9-81e9-0a47d1d60de6.replay.json"
+    },
+    {
+      "id": "16420b66-c064-452a-ad9a-efa161ea0f09",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:35:56.486Z",
+      "map": "tallwood",
+      "durationSec": 584,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@8",
+          "name": "Hard",
+          "race": "druids"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 12,
+      "summary": "Hard won in 9:44. Turning point at 9:11: Crimson Tide lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2045,
+          "time": 102,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 3408,
+          "y": 656
+        },
+        {
+          "tick": 2048,
+          "time": 102,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 3152,
+          "y": 912
+        },
+        {
+          "tick": 2551,
+          "time": 127,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Old Hollow)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 4412,
+          "time": 220,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Moon Hollow)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 5388,
+          "time": 269,
+          "kind": "tech",
+          "player": 0,
+          "text": "Hard teched to Root Cradle",
+          "x": 688,
+          "y": 592
+        },
+        {
+          "tick": 5417,
+          "time": 270,
+          "kind": "tech",
+          "player": 0,
+          "text": "Hard teched to Rune Ring",
+          "x": 848,
+          "y": 592
+        },
+        {
+          "tick": 5958,
+          "time": 297,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 3120,
+          "y": 1072
+        },
+        {
+          "tick": 5997,
+          "time": 299,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 3424,
+          "y": 1184
+        },
+        {
+          "tick": 6284,
+          "time": 314,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Hard lost ~420 value",
+          "x": 1637.178531427093,
+          "y": 1898.7556665044174
+        },
+        {
+          "tick": 7054,
+          "time": 352,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Old Hollow)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 7313,
+          "time": 365,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~255 value",
+          "x": 854.5313547945207,
+          "y": 1924.1104709539054
+        },
+        {
+          "tick": 8279,
+          "time": 413,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~560 value",
+          "x": 2485.7691653527786,
+          "y": 1906.1627868660546
+        },
+        {
+          "tick": 8980,
+          "time": 449,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Star Hollow)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 9122,
+          "time": 456,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~255 value",
+          "x": 3477.7210232263137,
+          "y": 1406.6854406942616
+        },
+        {
+          "tick": 9949,
+          "time": 497,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~530 value",
+          "x": 3399.5628611799802,
+          "y": 1182.549647374334
+        },
+        {
+          "tick": 10649,
+          "time": 532,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~650 value",
+          "x": 3736,
+          "y": 956.3839999999994
+        },
+        {
+          "tick": 11022,
+          "time": 551,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Crimson Tide lost a Star Reef",
+          "x": 3568,
+          "y": 880
+        },
+        {
+          "tick": 11349,
+          "time": 567,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~585 value",
+          "x": 3404,
+          "y": 732
+        },
+        {
+          "tick": 11681,
+          "time": 584,
+          "kind": "gg",
+          "player": 1,
+          "text": "Crimson Tide was defeated"
+        }
+      ],
+      "turningPointTick": 10782,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/16420b66-c064-452a-ad9a-efa161ea0f09.replay.json"
+    },
+    {
+      "id": "2a206150-dfab-434e-a78d-7d9bfe0a4604",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:35:43.257Z",
+      "map": "twin-craters",
+      "durationSec": 667,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@8",
+          "name": "Medium",
+          "race": "druids"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -10,
+      "summary": "Medium won in 11:07. Turning point at 9:58: Prism Reef lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2598,
+          "time": 129,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 400,
+          "y": 784
+        },
+        {
+          "tick": 2883,
+          "time": 144,
+          "kind": "expand",
+          "player": 1,
+          "text": "Medium expanded (Old Hollow)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 3194,
+          "time": 159,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 560,
+          "y": 816
+        },
+        {
+          "tick": 3846,
+          "time": 192,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 656,
+          "y": 400
+        },
+        {
+          "tick": 5040,
+          "time": 252,
+          "kind": "expand",
+          "player": 1,
+          "text": "Medium expanded (Moon Hollow)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 6006,
+          "time": 300,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 240,
+          "y": 752
+        },
+        {
+          "tick": 6115,
+          "time": 305,
+          "kind": "tech",
+          "player": 1,
+          "text": "Medium teched to Rune Ring",
+          "x": 2320,
+          "y": 2864
+        },
+        {
+          "tick": 6126,
+          "time": 306,
+          "kind": "tech",
+          "player": 1,
+          "text": "Medium teched to Root Cradle",
+          "x": 2384,
+          "y": 2192
+        },
+        {
+          "tick": 6984,
+          "time": 349,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Medium lost ~430 value",
+          "x": 2564.801393144383,
+          "y": 2516.9590621788466
+        },
+        {
+          "tick": 7533,
+          "time": 376,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 7536,
+          "time": 376,
+          "kind": "expand",
+          "player": 1,
+          "text": "Medium expanded (Old Hollow)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 7684,
+          "time": 384,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Medium lost ~338 value",
+          "x": 2209.8355367759286,
+          "y": 2240.8782507028604
+        },
+        {
+          "tick": 10100,
+          "time": 505,
+          "kind": "expand",
+          "player": 1,
+          "text": "Medium expanded (Star Hollow)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 10728,
+          "time": 536,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Medium lost ~305 value",
+          "x": 1073.9520771723028,
+          "y": 884.6356423378526
+        },
+        {
+          "tick": 11428,
+          "time": 571,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~585 value",
+          "x": 459.4507500621744,
+          "y": 650.9362343707118
+        },
+        {
+          "tick": 11976,
+          "time": 598,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 12128,
+          "time": 606,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~1488 value",
+          "x": 1091.27744185013,
+          "y": 596.5130076279236
+        },
+        {
+          "tick": 12377,
+          "time": 618,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Black Hole",
+          "x": 944,
+          "y": 272
+        },
+        {
+          "tick": 12698,
+          "time": 634,
+          "kind": "expand",
+          "player": 1,
+          "text": "Medium expanded (Old Hollow)",
+          "x": 2672,
+          "y": 400
+        },
+        {
+          "tick": 13339,
+          "time": 666,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 13341,
+          "time": 667,
+          "kind": "gg",
+          "player": 0,
+          "text": "Prism Reef was defeated"
+        }
+      ],
+      "turningPointTick": 11888,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/2a206150-dfab-434e-a78d-7d9bfe0a4604.replay.json"
+    },
+    {
+      "id": "b1f73d03-d521-4fa7-8bf4-6ccf6ab0b2a4",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:35:28.652Z",
+      "map": "skyreef-drift",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@8",
+          "name": "Easy",
+          "race": "druids"
+        },
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -23,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 1829,
+          "time": 91,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Moon Gate",
+          "x": 912,
+          "y": 1712
+        },
+        {
+          "tick": 2547,
+          "time": 127,
+          "kind": "expand",
+          "player": 0,
+          "text": "Easy expanded (Old Hollow)",
+          "x": 4016,
+          "y": 784
+        },
+        {
+          "tick": 3310,
+          "time": 165,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 848,
+          "y": 2800
+        },
+        {
+          "tick": 3467,
+          "time": 173,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Stardust Clam",
+          "x": 1040,
+          "y": 1936
+        },
+        {
+          "tick": 3770,
+          "time": 188,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Spiral Archive",
+          "x": 752,
+          "y": 1584
+        },
+        {
+          "tick": 3860,
+          "time": 193,
+          "kind": "expand",
+          "player": 0,
+          "text": "Easy expanded (Moon Hollow)",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 4877,
+          "time": 243,
+          "kind": "tech",
+          "player": 0,
+          "text": "Easy teched to Rune Ring",
+          "x": 3792,
+          "y": 1584
+        },
+        {
+          "tick": 6630,
+          "time": 331,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 1616,
+          "y": 1840
+        },
+        {
+          "tick": 8822,
+          "time": 441,
+          "kind": "expand",
+          "player": 0,
+          "text": "Easy expanded (Old Hollow)",
+          "x": 3248,
+          "y": 1744
+        },
+        {
+          "tick": 11812,
+          "time": 590,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Easy lost ~360 value",
+          "x": 1757.8302305116229,
+          "y": 2096.7752007727895
+        },
+        {
+          "tick": 12260,
+          "time": 613,
+          "kind": "expand",
+          "player": 0,
+          "text": "Easy expanded (Star Hollow)",
+          "x": 4304,
+          "y": 1872
+        },
+        {
+          "tick": 13409,
+          "time": 670,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~550 value",
+          "x": 250.69682363260463,
+          "y": 1776.9554764877741
+        },
+        {
+          "tick": 15055,
+          "time": 752,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~550 value",
+          "x": 857.690251117194,
+          "y": 1846.7053668178428
+        },
+        {
+          "tick": 15755,
+          "time": 787,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~540 value",
+          "x": 506.36796881539203,
+          "y": 1547.9434269988994
+        },
+        {
+          "tick": 16482,
+          "time": 824,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~490 value",
+          "x": 150.7399911028444,
+          "y": 1979.2799723142955
+        },
+        {
+          "tick": 17497,
+          "time": 874,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~490 value",
+          "x": 38.3,
+          "y": 1782.5667893221787
+        },
+        {
+          "tick": 18197,
+          "time": 909,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~490 value",
+          "x": 392,
+          "y": 1786.9120000000003
+        },
+        {
+          "tick": 19120,
+          "time": 956,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~520 value",
+          "x": 360.0202446924283,
+          "y": 1712.5865197541434
+        },
+        {
+          "tick": 20526,
+          "time": 1026,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~480 value",
+          "x": 451.61490184399037,
+          "y": 1746.756152259428
+        },
+        {
+          "tick": 22425,
+          "time": 1121,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~550 value",
+          "x": 850.459334579033,
+          "y": 1352.313602653385
+        },
+        {
+          "tick": 23810,
+          "time": 1190,
+          "kind": "tech",
+          "player": 0,
+          "text": "Easy teched to Root Cradle",
+          "x": 4176,
+          "y": 2192
+        }
+      ],
+      "turningPointTick": 13169,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/b1f73d03-d521-4fa7-8bf4-6ccf6ab0b2a4.replay.json"
+    },
+    {
+      "id": "5cd4da80-d957-40fe-8a4b-9385751bf1e8",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:34:31.224Z",
+      "map": "beehive",
+      "durationSec": 578,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/ember-raid@8",
+          "name": "Firepip Hit & Run",
+          "race": "plants"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack",
+          "race": "bears"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 11,
+      "summary": "Firepip Hit & Run won in 9:38. Turning point at 7:33: Firepip Hit & Run lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 4564,
+          "time": 228,
+          "kind": "expand",
+          "player": 0,
+          "text": "Firepip Hit & Run expanded (Open Tulip)",
+          "x": 3056,
+          "y": 3120
+        },
+        {
+          "tick": 4686,
+          "time": 234,
+          "kind": "expand",
+          "player": 0,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 3152,
+          "y": 2320
+        },
+        {
+          "tick": 8598,
+          "time": 429,
+          "kind": "expand",
+          "player": 0,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 9061,
+          "time": 453,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Firepip Hit & Run lost a Great Tulip",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 11270,
+          "time": 563,
+          "kind": "expand",
+          "player": 0,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 11569,
+          "time": 578,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Forge Pack lost a Lodge",
+          "x": 528,
+          "y": 464
+        },
+        {
+          "tick": 11571,
+          "time": 578,
+          "kind": "gg",
+          "player": 1,
+          "text": "Forge Pack was defeated"
+        }
+      ],
+      "turningPointTick": 8821,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/5cd4da80-d957-40fe-8a4b-9385751bf1e8.replay.json"
+    },
+    {
+      "id": "c62e4053-4c4c-4991-9111-f344a453e695",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:34:21.272Z",
+      "map": "frozen-ferry",
+      "durationSec": 414,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood",
+          "race": "bugs"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 14,
+      "summary": "Crimson Tide won in 6:54. Turning point at 6:42: Moth Brood lost a Hive Heart.",
+      "milestones": [
+        {
+          "tick": 2076,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 3792,
+          "y": 1264
+        },
+        {
+          "tick": 2088,
+          "time": 104,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 3536,
+          "y": 1520
+        },
+        {
+          "tick": 5321,
+          "time": 266,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 3632,
+          "y": 1776
+        },
+        {
+          "tick": 6913,
+          "time": 345,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 3520,
+          "y": 1376
+        },
+        {
+          "tick": 7758,
+          "time": 387,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moth Brood lost ~485 value",
+          "x": 615.1476777252025,
+          "y": 1684.6126626396594
+        },
+        {
+          "tick": 8057,
+          "time": 402,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood lost a Hive Heart",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 8140,
+          "time": 407,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moth Brood lost a Hive Heart",
+          "x": 624,
+          "y": 1552
+        },
+        {
+          "tick": 8281,
+          "time": 414,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moth Brood was defeated"
+        }
+      ],
+      "turningPointTick": 7817,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/c62e4053-4c4c-4991-9111-f344a453e695.replay.json"
+    },
+    {
+      "id": "94f55b32-89d7-4aeb-9e4f-f80cbd10a758",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:34:15.802Z",
+      "map": "beehive",
+      "durationSec": 587,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz",
+          "race": "bears"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard",
+          "race": "plants"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -13,
+      "summary": "Moss Vanguard won in 9:47. Turning point at 9:04: Moss Vanguard lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 3944,
+          "time": 197,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Open Tulip)",
+          "x": 528,
+          "y": 464
+        },
+        {
+          "tick": 4986,
+          "time": 249,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 432,
+          "y": 1264
+        },
+        {
+          "tick": 8844,
+          "time": 442,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Royal Tulip)",
+          "x": 528,
+          "y": 464
+        },
+        {
+          "tick": 10426,
+          "time": 521,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 464,
+          "y": 2128
+        },
+        {
+          "tick": 10894,
+          "time": 544,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 464,
+          "y": 2128
+        },
+        {
+          "tick": 11751,
+          "time": 587,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Timber Blitz lost a Lodge",
+          "x": 3056,
+          "y": 3120
+        },
+        {
+          "tick": 11751,
+          "time": 587,
+          "kind": "gg",
+          "player": 0,
+          "text": "Timber Blitz was defeated"
+        }
+      ],
+      "turningPointTick": 10654,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/94f55b32-89d7-4aeb-9e4f-f80cbd10a758.replay.json"
+    },
+    {
+      "id": "4217c91f-6976-4096-9d12-2c22cc8e9600",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:34:06.685Z",
+      "map": "salt-pan",
+      "durationSec": 636,
+      "players": [
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard",
+          "race": "plants"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Reef Surge won in 10:36. Turning point at 9:17: Moss Vanguard lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 1924,
+          "time": 96,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Stardust Clam",
+          "x": 2032,
+          "y": 1616
+        },
+        {
+          "tick": 2768,
+          "time": 138,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Moon Gate",
+          "x": 1712,
+          "y": 1936
+        },
+        {
+          "tick": 3924,
+          "time": 196,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Open Tulip)",
+          "x": 368,
+          "y": 368
+        },
+        {
+          "tick": 5122,
+          "time": 256,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 5130,
+          "time": 256,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 1904,
+          "y": 880
+        },
+        {
+          "tick": 5483,
+          "time": 274,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Spiral Archive",
+          "x": 1904,
+          "y": 1456
+        },
+        {
+          "tick": 8250,
+          "time": 412,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Comet Roost",
+          "x": 1584,
+          "y": 1424
+        },
+        {
+          "tick": 8962,
+          "time": 448,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 1936,
+          "y": 368
+        },
+        {
+          "tick": 9208,
+          "time": 460,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Royal Tulip)",
+          "x": 368,
+          "y": 368
+        },
+        {
+          "tick": 9629,
+          "time": 481,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~520 value",
+          "x": 771.0052108846384,
+          "y": 712.1720461731176
+        },
+        {
+          "tick": 10329,
+          "time": 516,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~670 value",
+          "x": 521.6352079010094,
+          "y": 535.0604442622965
+        },
+        {
+          "tick": 11029,
+          "time": 551,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~1200 value",
+          "x": 274.96792345063915,
+          "y": 1408.5994990734953
+        },
+        {
+          "tick": 11147,
+          "time": 557,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 11682,
+          "time": 584,
+          "kind": "expand",
+          "player": 0,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 368,
+          "y": 1936
+        },
+        {
+          "tick": 11783,
+          "time": 589,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~955 value",
+          "x": 765.3489335012773,
+          "y": 651.3993513772265
+        },
+        {
+          "tick": 12220,
+          "time": 611,
+          "kind": "tech",
+          "player": 0,
+          "text": "Reef Surge teched to Black Hole",
+          "x": 2192,
+          "y": 1456
+        },
+        {
+          "tick": 12483,
+          "time": 624,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~753 value",
+          "x": 801.6514072972129,
+          "y": 983.097541008936
+        },
+        {
+          "tick": 12546,
+          "time": 627,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Royal Tulip",
+          "x": 368,
+          "y": 368
+        },
+        {
+          "tick": 12721,
+          "time": 636,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moss Vanguard was defeated"
+        }
+      ],
+      "turningPointTick": 10789,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/4217c91f-6976-4096-9d12-2c22cc8e9600.replay.json"
+    },
+    {
+      "id": "7b40fd04-17fa-413f-a0c2-37bf33b75006",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:33:53.365Z",
+      "map": "twin-craters",
+      "durationSec": 585,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Prism Reef won in 9:45. Turning point at 7:52: Sky Talon lost a Two-Ring Tent.",
+      "milestones": [
+        {
+          "tick": 2645,
+          "time": 132,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 400,
+          "y": 784
+        },
+        {
+          "tick": 3216,
+          "time": 160,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 560,
+          "y": 816
+        },
+        {
+          "tick": 3444,
+          "time": 172,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 3837,
+          "time": 191,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 656,
+          "y": 400
+        },
+        {
+          "tick": 4074,
+          "time": 203,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 2160,
+          "y": 2544
+        },
+        {
+          "tick": 4456,
+          "time": 222,
+          "kind": "tech",
+          "player": 1,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 2704,
+          "y": 2224
+        },
+        {
+          "tick": 5874,
+          "time": 293,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 6305,
+          "time": 315,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 240,
+          "y": 752
+        },
+        {
+          "tick": 6574,
+          "time": 328,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Sky Talon lost ~513 value",
+          "x": 963.8704355991523,
+          "y": 891.2014592926691
+        },
+        {
+          "tick": 6702,
+          "time": 335,
+          "kind": "expand",
+          "player": 1,
+          "text": "Sky Talon expanded (Ring Tent)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 7911,
+          "time": 395,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Sky Talon lost ~505 value",
+          "x": 2410,
+          "y": 2314
+        },
+        {
+          "tick": 8636,
+          "time": 431,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Sky Talon lost ~423 value",
+          "x": 2215.123881426573,
+          "y": 2572.6668744786843
+        },
+        {
+          "tick": 9336,
+          "time": 466,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Sky Talon lost ~450 value",
+          "x": 2611.940686378468,
+          "y": 2609.4327177290697
+        },
+        {
+          "tick": 9450,
+          "time": 472,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Sky Talon lost a Two-Ring Tent",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 10036,
+          "time": 501,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Sky Talon lost ~650 value",
+          "x": 2419.196356617304,
+          "y": 2784.0785604923763
+        },
+        {
+          "tick": 10794,
+          "time": 539,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Black Hole",
+          "x": 752,
+          "y": 1008
+        },
+        {
+          "tick": 11495,
+          "time": 574,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Sky Talon lost a Ring Tent",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 11546,
+          "time": 577,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 336,
+          "y": 1488
+        },
+        {
+          "tick": 11696,
+          "time": 584,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Sky Talon lost ~500 value",
+          "x": 1808,
+          "y": 2864
+        },
+        {
+          "tick": 11701,
+          "time": 585,
+          "kind": "gg",
+          "player": 1,
+          "text": "Sky Talon was defeated"
+        }
+      ],
+      "turningPointTick": 11255,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/7b40fd04-17fa-413f-a0c2-37bf33b75006.replay.json"
+    },
+    {
+      "id": "712bc3a1-e2f2-4e9a-b16c-175b3e16e15e",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:33:42.592Z",
+      "map": "red-canyon",
+      "durationSec": 896,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/shaman-iron-kodiak@5",
+          "name": "Shaman + Iron Kodiak",
+          "race": "bears"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -13,
+      "summary": "Shaman + Iron Kodiak won in 14:56. Turning point at 12:59: Prism Reef lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1621,
+          "time": 81,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Den",
+          "x": 4944,
+          "y": 1040
+        },
+        {
+          "tick": 2376,
+          "time": 118,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 720,
+          "y": 1072
+        },
+        {
+          "tick": 2934,
+          "time": 146,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 496,
+          "y": 1360
+        },
+        {
+          "tick": 3047,
+          "time": 152,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Armory",
+          "x": 4880,
+          "y": 1328
+        },
+        {
+          "tick": 3582,
+          "time": 179,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 656,
+          "y": 1360
+        },
+        {
+          "tick": 3662,
+          "time": 183,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 4304,
+          "y": 1968
+        },
+        {
+          "tick": 4475,
+          "time": 223,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Observatory",
+          "x": 5040,
+          "y": 1328
+        },
+        {
+          "tick": 4538,
+          "time": 226,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 496,
+          "y": 912
+        },
+        {
+          "tick": 5541,
+          "time": 277,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Foundry",
+          "x": 5008,
+          "y": 1520
+        },
+        {
+          "tick": 6561,
+          "time": 328,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~550 value",
+          "x": 4201.653543717427,
+          "y": 1961.4617139870406
+        },
+        {
+          "tick": 7261,
+          "time": 363,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~385 value",
+          "x": 4800,
+          "y": 1184
+        },
+        {
+          "tick": 7690,
+          "time": 384,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 1424,
+          "y": 912
+        },
+        {
+          "tick": 7814,
+          "time": 390,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 3312,
+          "y": 1904
+        },
+        {
+          "tick": 9099,
+          "time": 454,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~533 value",
+          "x": 2712.74118155924,
+          "y": 1747.8012787050675
+        },
+        {
+          "tick": 10505,
+          "time": 525,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~658 value",
+          "x": 3597.0850857021514,
+          "y": 1473.1644332917228
+        },
+        {
+          "tick": 11306,
+          "time": 565,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 4208,
+          "y": 912
+        },
+        {
+          "tick": 12447,
+          "time": 622,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Black Hole",
+          "x": 944,
+          "y": 848
+        },
+        {
+          "tick": 12751,
+          "time": 637,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~540 value",
+          "x": 2450.358232857611,
+          "y": 1249.8359383218274
+        },
+        {
+          "tick": 13433,
+          "time": 671,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Star Forge",
+          "x": 688,
+          "y": 752
+        },
+        {
+          "tick": 13445,
+          "time": 672,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 1328,
+          "y": 1968
+        },
+        {
+          "tick": 13758,
+          "time": 687,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~618 value",
+          "x": 2332.730896102422,
+          "y": 1311.7223951183396
+        },
+        {
+          "tick": 14458,
+          "time": 722,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~530 value",
+          "x": 2165.739625489224,
+          "y": 1490.3435564452088
+        },
+        {
+          "tick": 15158,
+          "time": 757,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~555 value",
+          "x": 1821.1976741732637,
+          "y": 1651.1714047607854
+        },
+        {
+          "tick": 15589,
+          "time": 779,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 1328,
+          "y": 1968
+        },
+        {
+          "tick": 16031,
+          "time": 801,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~680 value",
+          "x": 926.392915225032,
+          "y": 1569.753692361729
+        },
+        {
+          "tick": 16654,
+          "time": 832,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 400,
+          "y": 1168
+        },
+        {
+          "tick": 16731,
+          "time": 836,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~2275 value",
+          "x": 264.3277560420029,
+          "y": 1101.552850102336
+        },
+        {
+          "tick": 17722,
+          "time": 886,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~650 value",
+          "x": 1600,
+          "y": 928
+        },
+        {
+          "tick": 17769,
+          "time": 888,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 1424,
+          "y": 912
+        },
+        {
+          "tick": 17931,
+          "time": 896,
+          "kind": "gg",
+          "player": 0,
+          "text": "Prism Reef was defeated"
+        }
+      ],
+      "turningPointTick": 16491,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/712bc3a1-e2f2-4e9a-b16c-175b3e16e15e.replay.json"
+    },
+    {
+      "id": "063376d0-8456-4ced-830c-0a87a58338e9",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:33:01.930Z",
+      "map": "frostline",
+      "durationSec": 451,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@11",
+          "name": "Pipsqueak Hit & Run",
+          "race": "plants"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -16,
+      "summary": "Prism Reef won in 7:31. Turning point at 6:50: Pipsqueak Hit & Run lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 2354,
+          "time": 117,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 3024,
+          "y": 1072
+        },
+        {
+          "tick": 2954,
+          "time": 147,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 2736,
+          "y": 1040
+        },
+        {
+          "tick": 3586,
+          "time": 179,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 2736,
+          "y": 1200
+        },
+        {
+          "tick": 4567,
+          "time": 228,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 2896,
+          "y": 1456
+        },
+        {
+          "tick": 4594,
+          "time": 229,
+          "kind": "expand",
+          "player": 0,
+          "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 6494,
+          "time": 324,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~510 value",
+          "x": 993.1409770656174,
+          "y": 1817.3418701824783
+        },
+        {
+          "tick": 7194,
+          "time": 359,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~520 value",
+          "x": 704,
+          "y": 1408
+        },
+        {
+          "tick": 7678,
+          "time": 383,
+          "kind": "expand",
+          "player": 1,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 2288,
+          "y": 2192
+        },
+        {
+          "tick": 7894,
+          "time": 394,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~1300 value",
+          "x": 576,
+          "y": 1376
+        },
+        {
+          "tick": 8207,
+          "time": 410,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Pipsqueak Hit & Run lost a Great Tulip",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 8565,
+          "time": 428,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Pipsqueak Hit & Run lost a Great Tulip",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 8644,
+          "time": 432,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Pipsqueak Hit & Run lost ~525 value",
+          "x": 1363.4687651596694,
+          "y": 2453.1679782247934
+        },
+        {
+          "tick": 9031,
+          "time": 451,
+          "kind": "gg",
+          "player": 0,
+          "text": "Pipsqueak Hit & Run was defeated"
+        }
+      ],
+      "turningPointTick": 7654,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/063376d0-8456-4ced-830c-0a87a58338e9.replay.json"
+    },
+    {
+      "id": "b0b47d43-043d-4682-a837-ee939baadcb8",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:32:54.456Z",
+      "map": "lantern-hollow",
+      "durationSec": 627,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/mass-disruptor@7",
+          "name": "Mass Planet Oyster",
+          "race": "fish"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -18,
+      "summary": "Prism Reef won in 10:27. Turning point at 7:00: Mass Planet Oyster lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2255,
+          "time": 112,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Moon Gate",
+          "x": 3024,
+          "y": 2800
+        },
+        {
+          "tick": 2429,
+          "time": 121,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 656,
+          "y": 688
+        },
+        {
+          "tick": 3003,
+          "time": 150,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 400,
+          "y": 784
+        },
+        {
+          "tick": 3605,
+          "time": 180,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 656,
+          "y": 400
+        },
+        {
+          "tick": 3924,
+          "time": 196,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Spiral Archive",
+          "x": 2704,
+          "y": 3056
+        },
+        {
+          "tick": 4863,
+          "time": 243,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 944,
+          "y": 272
+        },
+        {
+          "tick": 5398,
+          "time": 269,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Black Hole",
+          "x": 2736,
+          "y": 3216
+        },
+        {
+          "tick": 6542,
+          "time": 327,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Planet Oyster expanded (Star Reef)",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 6977,
+          "time": 348,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Star Forge",
+          "x": 3344,
+          "y": 2800
+        },
+        {
+          "tick": 7153,
+          "time": 357,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Prism Reef lost ~478 value",
+          "x": 2394.0729579762924,
+          "y": 2545.1107069535005
+        },
+        {
+          "tick": 8048,
+          "time": 402,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~500 value",
+          "x": 2880,
+          "y": 2912
+        },
+        {
+          "tick": 8407,
+          "time": 420,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Planet Oyster lost a Star Reef",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 8826,
+          "time": 441,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~500 value",
+          "x": 2601.547258386944,
+          "y": 2717.257811973862
+        },
+        {
+          "tick": 9526,
+          "time": 476,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~600 value",
+          "x": 3074.321268926139,
+          "y": 3235.1293479136275
+        },
+        {
+          "tick": 9870,
+          "time": 493,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Planet Oyster lost a Star Reef",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 10838,
+          "time": 541,
+          "kind": "expand",
+          "player": 1,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 368,
+          "y": 1712
+        },
+        {
+          "tick": 12126,
+          "time": 606,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 368,
+          "y": 1712
+        },
+        {
+          "tick": 12537,
+          "time": 626,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~675 value",
+          "x": 2192,
+          "y": 3248
+        },
+        {
+          "tick": 12541,
+          "time": 627,
+          "kind": "gg",
+          "player": 0,
+          "text": "Mass Planet Oyster was defeated"
+        }
+      ],
+      "turningPointTick": 8167,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/b0b47d43-043d-4682-a837-ee939baadcb8.replay.json"
+    },
+    {
+      "id": "1147cc86-9b34-4ff0-ad7d-ba3b9c3da367",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:32:42.732Z",
+      "map": "tallwood",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/ember-raid@8",
+          "name": "Firepip Hit & Run",
+          "race": "plants"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 1819,
+          "time": 90,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Moon Gate",
+          "x": 3248,
+          "y": 1040
+        },
+        {
+          "tick": 3446,
+          "time": 172,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 3759,
+          "time": 187,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Stardust Clam",
+          "x": 3408,
+          "y": 1072
+        },
+        {
+          "tick": 3794,
+          "time": 189,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Spiral Archive",
+          "x": 3376,
+          "y": 752
+        },
+        {
+          "tick": 4498,
+          "time": 224,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 4588,
+          "time": 229,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Open Tulip)",
+          "x": 528,
+          "y": 880
+        },
+        {
+          "tick": 6518,
+          "time": 325,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 8570,
+          "time": 428,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 10583,
+          "time": 529,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~440 value",
+          "x": 2173.602773193777,
+          "y": 961.4342915696113
+        },
+        {
+          "tick": 11283,
+          "time": 564,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~550 value",
+          "x": 2481.947517824134,
+          "y": 338.037069411733
+        },
+        {
+          "tick": 11326,
+          "time": 566,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 2064,
+          "y": 496
+        },
+        {
+          "tick": 11983,
+          "time": 599,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~600 value",
+          "x": 2501.7784752632892,
+          "y": 369.3117820001906
+        },
+        {
+          "tick": 12985,
+          "time": 649,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~310 value",
+          "x": 2169.881241778094,
+          "y": 263.2229701782429
+        },
+        {
+          "tick": 13352,
+          "time": 667,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2064,
+          "y": 496
+        },
+        {
+          "tick": 13685,
+          "time": 684,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~600 value",
+          "x": 2423.268860019598,
+          "y": 1606.3
+        },
+        {
+          "tick": 13693,
+          "time": 684,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2064,
+          "y": 496
+        },
+        {
+          "tick": 14302,
+          "time": 715,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 14722,
+          "time": 736,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 15507,
+          "time": 775,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 2064,
+          "y": 496
+        },
+        {
+          "tick": 15897,
+          "time": 794,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 17355,
+          "time": 867,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 20356,
+          "time": 1017,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~280 value",
+          "x": 1800.1295613554457,
+          "y": 1420.9903874661004
+        },
+        {
+          "tick": 21056,
+          "time": 1052,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~625 value",
+          "x": 1532.0653786312937,
+          "y": 1844.3082187215814
+        },
+        {
+          "tick": 21819,
+          "time": 1090,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~365 value",
+          "x": 2233.7,
+          "y": 997.7745107355963
+        },
+        {
+          "tick": 22519,
+          "time": 1125,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~660 value",
+          "x": 1504.7224039458265,
+          "y": 592.914215429071
+        },
+        {
+          "tick": 23471,
+          "time": 1173,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~400 value",
+          "x": 2024.4601738683975,
+          "y": 377.89870699594235
+        },
+        {
+          "tick": 23628,
+          "time": 1181,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2608,
+          "y": 1520
+        }
+      ],
+      "turningPointTick": 13112,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/1147cc86-9b34-4ff0-ad7d-ba3b9c3da367.replay.json"
+    },
+    {
+      "id": "da18b6ea-9687-4a6a-9505-ccaefb3fe87f",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:30:57.186Z",
+      "map": "salt-pan",
+      "durationSec": 461,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/commander@8",
+          "name": "Hard",
+          "race": "birds"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -22,
+      "summary": "Prism Reef won in 7:41. Turning point at 6:50: Hard lost a Two-Ring Tent.",
+      "milestones": [
+        {
+          "tick": 2393,
+          "time": 119,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 688,
+          "y": 336
+        },
+        {
+          "tick": 2934,
+          "time": 146,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 688,
+          "y": 496
+        },
+        {
+          "tick": 3609,
+          "time": 180,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 560,
+          "y": 656
+        },
+        {
+          "tick": 3650,
+          "time": 182,
+          "kind": "tech",
+          "player": 0,
+          "text": "Hard teched to Cannon Store",
+          "x": 1568,
+          "y": 1600
+        },
+        {
+          "tick": 3742,
+          "time": 187,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Ring Tent)",
+          "x": 1904,
+          "y": 880
+        },
+        {
+          "tick": 4516,
+          "time": 225,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Two-Ring Tent)",
+          "x": 1936,
+          "y": 1936
+        },
+        {
+          "tick": 4712,
+          "time": 235,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 656,
+          "y": 176
+        },
+        {
+          "tick": 5105,
+          "time": 255,
+          "kind": "tech",
+          "player": 0,
+          "text": "Hard teched to Hall of Mirrors",
+          "x": 1552,
+          "y": 2032
+        },
+        {
+          "tick": 5543,
+          "time": 277,
+          "kind": "tech",
+          "player": 0,
+          "text": "Hard teched to Trapeze Rig",
+          "x": 1712,
+          "y": 1552
+        },
+        {
+          "tick": 6531,
+          "time": 326,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Hard lost ~375 value",
+          "x": 1880.2452231713885,
+          "y": 1799.346928017873
+        },
+        {
+          "tick": 7231,
+          "time": 361,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Hard lost ~1400 value",
+          "x": 1695.6746621849488,
+          "y": 1582.7472026024911
+        },
+        {
+          "tick": 7438,
+          "time": 371,
+          "kind": "expand",
+          "player": 0,
+          "text": "Hard expanded (Ring Tent)",
+          "x": 1936,
+          "y": 368
+        },
+        {
+          "tick": 7931,
+          "time": 396,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Hard lost ~850 value",
+          "x": 1919.0470280033107,
+          "y": 1796.240935907431
+        },
+        {
+          "tick": 8216,
+          "time": 410,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Hard lost a Two-Ring Tent",
+          "x": 1936,
+          "y": 1936
+        },
+        {
+          "tick": 9000,
+          "time": 450,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Hard lost a Ring Tent",
+          "x": 1904,
+          "y": 880
+        },
+        {
+          "tick": 9224,
+          "time": 461,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Hard lost a Ring Tent",
+          "x": 1936,
+          "y": 368
+        },
+        {
+          "tick": 9231,
+          "time": 461,
+          "kind": "gg",
+          "player": 0,
+          "text": "Hard was defeated"
+        }
+      ],
+      "turningPointTick": 6991,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/da18b6ea-9687-4a6a-9505-ccaefb3fe87f.replay.json"
+    },
+    {
+      "id": "29d8d609-67f8-47ef-9ba9-2440e71ce741",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:30:49.939Z",
+      "map": "red-canyon",
+      "durationSec": 535,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@8",
+          "name": "Medium",
+          "race": "glitches"
+        },
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 8,
+      "summary": "Medium won in 8:55. Turning point at 8:32: Crimson Tide lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2032,
+          "time": 101,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 5072,
+          "y": 944
+        },
+        {
+          "tick": 2067,
+          "time": 103,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 4816,
+          "y": 1200
+        },
+        {
+          "tick": 3322,
+          "time": 166,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Home)",
+          "x": 1328,
+          "y": 1968
+        },
+        {
+          "tick": 4680,
+          "time": 234,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Home (2))",
+          "x": 400,
+          "y": 1168
+        },
+        {
+          "tick": 5350,
+          "time": 267,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Spiral Archive",
+          "x": 4944,
+          "y": 1488
+        },
+        {
+          "tick": 6592,
+          "time": 329,
+          "kind": "tech",
+          "player": 1,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 4800,
+          "y": 1056
+        },
+        {
+          "tick": 6593,
+          "time": 329,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Home)",
+          "x": 2320,
+          "y": 1904
+        },
+        {
+          "tick": 7656,
+          "time": 382,
+          "kind": "tech",
+          "player": 0,
+          "text": "Medium teched to New Folder",
+          "x": 240,
+          "y": 784
+        },
+        {
+          "tick": 7885,
+          "time": 394,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Medium lost ~328 value",
+          "x": 3581.411881233389,
+          "y": 1243.8755284591196
+        },
+        {
+          "tick": 8803,
+          "time": 440,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~638 value",
+          "x": 3891.911380305085,
+          "y": 1673.9
+        },
+        {
+          "tick": 8920,
+          "time": 446,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Home (final))",
+          "x": 400,
+          "y": 1168
+        },
+        {
+          "tick": 9503,
+          "time": 475,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~790 value",
+          "x": 4944,
+          "y": 1488
+        },
+        {
+          "tick": 10203,
+          "time": 510,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Crimson Tide lost ~1635 value",
+          "x": 5329.57321887502,
+          "y": 1148.0032316102754
+        },
+        {
+          "tick": 10259,
+          "time": 512,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Crimson Tide lost a Star Reef",
+          "x": 5232,
+          "y": 1168
+        },
+        {
+          "tick": 10711,
+          "time": 535,
+          "kind": "gg",
+          "player": 1,
+          "text": "Crimson Tide was defeated"
+        }
+      ],
+      "turningPointTick": 9963,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/29d8d609-67f8-47ef-9ba9-2440e71ce741.replay.json"
+    },
+    {
+      "id": "d6fa5830-1f68-4f8a-bce9-24757d7ffac6",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:30:37.139Z",
+      "map": "lantern-hollow",
+      "durationSec": 631,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@8",
+          "name": "Easy",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -9,
+      "summary": "Easy won in 10:31. Turning point at 9:08: Prism Reef lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1846,
+          "time": 92,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Moon Gate",
+          "x": 784,
+          "y": 496
+        },
+        {
+          "tick": 2447,
+          "time": 122,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 3216,
+          "y": 2800
+        },
+        {
+          "tick": 3052,
+          "time": 152,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 2928,
+          "y": 2768
+        },
+        {
+          "tick": 3626,
+          "time": 181,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 2896,
+          "y": 3120
+        },
+        {
+          "tick": 4113,
+          "time": 205,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Stardust Clam",
+          "x": 464,
+          "y": 816
+        },
+        {
+          "tick": 4127,
+          "time": 206,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Spiral Archive",
+          "x": 816,
+          "y": 656
+        },
+        {
+          "tick": 7128,
+          "time": 356,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~258 value",
+          "x": 590.0520042827478,
+          "y": 873.9576867429586
+        },
+        {
+          "tick": 7414,
+          "time": 370,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 7422,
+          "time": 371,
+          "kind": "expand",
+          "player": 1,
+          "text": "Easy expanded (Star Reef)",
+          "x": 368,
+          "y": 1712
+        },
+        {
+          "tick": 7812,
+          "time": 390,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 2704,
+          "y": 3344
+        },
+        {
+          "tick": 9997,
+          "time": 499,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~518 value",
+          "x": 1914.9303945888987,
+          "y": 1926.242105631793
+        },
+        {
+          "tick": 10296,
+          "time": 514,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Black Hole",
+          "x": 752,
+          "y": 208
+        },
+        {
+          "tick": 10502,
+          "time": 525,
+          "kind": "expand",
+          "player": 1,
+          "text": "Easy expanded (Star Reef)",
+          "x": 1616,
+          "y": 400
+        },
+        {
+          "tick": 10697,
+          "time": 534,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~1095 value",
+          "x": 2944,
+          "y": 2976
+        },
+        {
+          "tick": 10977,
+          "time": 548,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 1968,
+          "y": 3184
+        },
+        {
+          "tick": 11397,
+          "time": 569,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~1138 value",
+          "x": 3286.2886334546142,
+          "y": 3002.405700104531
+        },
+        {
+          "tick": 11734,
+          "time": 586,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Prism Reef lost a Star Reef",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 12576,
+          "time": 628,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Comet Roost",
+          "x": 912,
+          "y": 208
+        },
+        {
+          "tick": 12621,
+          "time": 631,
+          "kind": "gg",
+          "player": 0,
+          "text": "Prism Reef was defeated"
+        }
+      ],
+      "turningPointTick": 10457,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/d6fa5830-1f68-4f8a-bce9-24757d7ffac6.replay.json"
+    },
+    {
+      "id": "ed24a925-ea5b-4724-a8bd-df5a2e8eaea0",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:30:22.966Z",
+      "map": "salt-pan",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm",
+          "race": "bugs"
+        },
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack",
+          "race": "bears"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 14,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 5208,
+          "time": 260,
+          "kind": "expand",
+          "player": 0,
+          "text": "Ember Swarm expanded (Deep Hive)",
+          "x": 1936,
+          "y": 1936
+        },
+        {
+          "tick": 6272,
+          "time": 313,
+          "kind": "tech",
+          "player": 0,
+          "text": "Ember Swarm teched to Sting Spire",
+          "x": 1648,
+          "y": 2064
+        }
+      ],
+      "turningPointTick": 13200,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/ed24a925-ea5b-4724-a8bd-df5a2e8eaea0.replay.json"
+    },
+    {
+      "id": "a4dce84e-55dd-44db-b70e-0aa09dcce6e8",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:30:12.015Z",
+      "map": "mistwood",
+      "durationSec": 515,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood",
+          "race": "bugs"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -15,
+      "summary": "Prism Reef won in 8:35. Turning point at 6:14: Moth Brood lost a Hive Heart.",
+      "milestones": [
+        {
+          "tick": 2589,
+          "time": 129,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 400,
+          "y": 784
+        },
+        {
+          "tick": 3177,
+          "time": 158,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 560,
+          "y": 816
+        },
+        {
+          "tick": 3920,
+          "time": 196,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 656,
+          "y": 400
+        },
+        {
+          "tick": 4478,
+          "time": 223,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood expanded (Hive Heart)",
+          "x": 3408,
+          "y": 3632
+        },
+        {
+          "tick": 4625,
+          "time": 231,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood expanded (Hive Heart)",
+          "x": 3568,
+          "y": 3248
+        },
+        {
+          "tick": 6020,
+          "time": 301,
+          "kind": "tech",
+          "player": 1,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 944,
+          "y": 688
+        },
+        {
+          "tick": 6056,
+          "time": 302,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood expanded (Hive Heart)",
+          "x": 3920,
+          "y": 3280
+        },
+        {
+          "tick": 7382,
+          "time": 369,
+          "kind": "expand",
+          "player": 1,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 7481,
+          "time": 374,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood lost a Hive Heart",
+          "x": 3568,
+          "y": 3248
+        },
+        {
+          "tick": 7839,
+          "time": 391,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Prism Reef lost ~368 value",
+          "x": 3413.5203374729404,
+          "y": 3284.6697613101
+        },
+        {
+          "tick": 8419,
+          "time": 420,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood lost a Hive Heart",
+          "x": 3920,
+          "y": 3280
+        },
+        {
+          "tick": 8802,
+          "time": 440,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moth Brood lost ~543 value",
+          "x": 3600,
+          "y": 3440
+        },
+        {
+          "tick": 8969,
+          "time": 448,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood lost a Hive Heart",
+          "x": 3408,
+          "y": 3632
+        },
+        {
+          "tick": 9473,
+          "time": 473,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Moth Brood lost a Hive Heart",
+          "x": 3632,
+          "y": 3632
+        },
+        {
+          "tick": 9768,
+          "time": 488,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Moth Brood lost ~513 value",
+          "x": 3798.911546243077,
+          "y": 3718.9193947168847
+        },
+        {
+          "tick": 10311,
+          "time": 515,
+          "kind": "gg",
+          "player": 0,
+          "text": "Moth Brood was defeated"
+        }
+      ],
+      "turningPointTick": 7241,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/a4dce84e-55dd-44db-b70e-0aa09dcce6e8.replay.json"
+    },
+    {
+      "id": "39818fe6-1296-41f8-82bc-0ea29a306ac9",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:30:00.993Z",
+      "map": "red-idol-pass",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz",
+          "race": "bears"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm",
+          "race": "bugs"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -14,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 23036,
+          "time": 1151,
+          "kind": "expand",
+          "player": 1,
+          "text": "Ember Swarm expanded (Deep Hive)",
+          "x": 400,
+          "y": 1424
+        },
+        {
+          "tick": 23989,
+          "time": 1199,
+          "kind": "tech",
+          "player": 1,
+          "text": "Ember Swarm teched to Sting Spire",
+          "x": 208,
+          "y": 1360
+        }
+      ],
+      "turningPointTick": 13200,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/39818fe6-1296-41f8-82bc-0ea29a306ac9.replay.json"
+    },
+    {
+      "id": "10156c1c-e8a1-4d99-8a85-fb7b44fb1013",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:29:51.392Z",
+      "map": "frozen-ferry",
+      "durationSec": 710,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/prism-reef@1",
+          "name": "Prism Reef",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard",
+          "race": "plants"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 15,
+      "summary": "Prism Reef won in 11:50. Turning point at 8:55: Moss Vanguard lost a Royal Tulip.",
+      "milestones": [
+        {
+          "tick": 2301,
+          "time": 115,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Moon Gate",
+          "x": 720,
+          "y": 1456
+        },
+        {
+          "tick": 2832,
+          "time": 141,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Stardust Clam",
+          "x": 496,
+          "y": 1744
+        },
+        {
+          "tick": 3507,
+          "time": 175,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Spiral Archive",
+          "x": 656,
+          "y": 1744
+        },
+        {
+          "tick": 3852,
+          "time": 192,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Open Tulip)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 4458,
+          "time": 222,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Comet Roost",
+          "x": 496,
+          "y": 1296
+        },
+        {
+          "tick": 4658,
+          "time": 232,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 3376,
+          "y": 400
+        },
+        {
+          "tick": 6337,
+          "time": 316,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~493 value",
+          "x": 3414.941146708073,
+          "y": 1762.212768101784
+        },
+        {
+          "tick": 7037,
+          "time": 351,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Prism Reef lost ~343 value",
+          "x": 3259.7434348330694,
+          "y": 1681.998406617696
+        },
+        {
+          "tick": 7670,
+          "time": 383,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 8867,
+          "time": 443,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~500 value",
+          "x": 3489.804787797158,
+          "y": 1574.7917300495662
+        },
+        {
+          "tick": 9420,
+          "time": 471,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Royal Tulip)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 9567,
+          "time": 478,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~600 value",
+          "x": 3680,
+          "y": 1312
+        },
+        {
+          "tick": 10267,
+          "time": 513,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~800 value",
+          "x": 4120,
+          "y": 1496
+        },
+        {
+          "tick": 10707,
+          "time": 535,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Royal Tulip",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 10980,
+          "time": 549,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~500 value",
+          "x": 4016,
+          "y": 1296
+        },
+        {
+          "tick": 12189,
+          "time": 609,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Black Hole",
+          "x": 304,
+          "y": 1936
+        },
+        {
+          "tick": 13106,
+          "time": 655,
+          "kind": "expand",
+          "player": 0,
+          "text": "Prism Reef expanded (Star Reef)",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 13166,
+          "time": 658,
+          "kind": "tech",
+          "player": 0,
+          "text": "Prism Reef teched to Star Forge",
+          "x": 368,
+          "y": 1104
+        },
+        {
+          "tick": 14198,
+          "time": 709,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 3376,
+          "y": 400
+        },
+        {
+          "tick": 14201,
+          "time": 710,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moss Vanguard was defeated"
+        }
+      ],
+      "turningPointTick": 10467,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/10156c1c-e8a1-4d99-8a85-fb7b44fb1013.replay.json"
+    },
+    {
+      "id": "2db26a7c-2b49-42e7-bb3a-1f858ddafb5b",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:29:25.227Z",
+      "map": "frostline",
+      "durationSec": 400,
+      "players": [
+        {
+          "handle": "velvet-crab",
+          "bot": "velvet-crab/crimson-tide@1",
+          "name": "Crimson Tide",
+          "race": "fish"
+        },
+        {
+          "handle": "moss-badger",
+          "bot": "moss-badger/moss-vanguard@2",
+          "name": "Moss Vanguard",
+          "race": "plants"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Crimson Tide won in 6:40. Turning point at 6:05: Moss Vanguard lost a Open Tulip.",
+      "milestones": [
+        {
+          "tick": 2062,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Stardust Clam",
+          "x": 2768,
+          "y": 1328
+        },
+        {
+          "tick": 2063,
+          "time": 103,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Moon Gate",
+          "x": 3024,
+          "y": 1072
+        },
+        {
+          "tick": 3620,
+          "time": 181,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Open Tulip)",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 4558,
+          "time": 227,
+          "kind": "expand",
+          "player": 1,
+          "text": "Moss Vanguard expanded (Great Tulip)",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 5290,
+          "time": 264,
+          "kind": "tech",
+          "player": 0,
+          "text": "Crimson Tide teched to Watching Polyp",
+          "x": 2816,
+          "y": 1568
+        },
+        {
+          "tick": 6223,
+          "time": 311,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~500 value",
+          "x": 382.39469554967826,
+          "y": 1336.1669375497647
+        },
+        {
+          "tick": 7083,
+          "time": 354,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Moss Vanguard lost ~525 value",
+          "x": 234.40751570880354,
+          "y": 1127.742215352043
+        },
+        {
+          "tick": 7303,
+          "time": 365,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Open Tulip",
+          "x": 400,
+          "y": 1232
+        },
+        {
+          "tick": 7922,
+          "time": 396,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Moss Vanguard lost a Great Tulip",
+          "x": 1232,
+          "y": 2288
+        },
+        {
+          "tick": 8011,
+          "time": 400,
+          "kind": "gg",
+          "player": 1,
+          "text": "Moss Vanguard was defeated"
+        }
+      ],
+      "turningPointTick": 7682,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/2db26a7c-2b49-42e7-bb3a-1f858ddafb5b.replay.json"
+    },
+    {
+      "id": "8a07f46f-de54-4b30-81c4-0581b634f894",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:29:19.067Z",
+      "map": "lantern-hollow",
+      "durationSec": 834,
+      "players": [
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/shaman-iron-kodiak@5",
+          "name": "Shaman + Iron Kodiak",
+          "race": "bears"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -11,
+      "summary": "Shaman + Iron Kodiak won in 13:54. Turning point at 8:47: Shaman + Iron Kodiak lost a Lodge.",
+      "milestones": [
+        {
+          "tick": 1662,
+          "time": 83,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Den",
+          "x": 528,
+          "y": 688
+        },
+        {
+          "tick": 1954,
+          "time": 97,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Moon Gate",
+          "x": 3024,
+          "y": 2800
+        },
+        {
+          "tick": 3209,
+          "time": 160,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Armory",
+          "x": 784,
+          "y": 432
+        },
+        {
+          "tick": 3434,
+          "time": 171,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Spiral Archive",
+          "x": 2896,
+          "y": 2800
+        },
+        {
+          "tick": 4179,
+          "time": 208,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Foundry",
+          "x": 336,
+          "y": 784
+        },
+        {
+          "tick": 4311,
+          "time": 215,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Stardust Clam",
+          "x": 2768,
+          "y": 2896
+        },
+        {
+          "tick": 4701,
+          "time": 235,
+          "kind": "tech",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak teched to Observatory",
+          "x": 816,
+          "y": 592
+        },
+        {
+          "tick": 7618,
+          "time": 380,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 1616,
+          "y": 400
+        },
+        {
+          "tick": 9006,
+          "time": 450,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 368,
+          "y": 1712
+        },
+        {
+          "tick": 10552,
+          "time": 527,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 2960,
+          "y": 432
+        },
+        {
+          "tick": 10931,
+          "time": 546,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~550 value",
+          "x": 1043.9873892515595,
+          "y": 1610.3125187292069
+        },
+        {
+          "tick": 11873,
+          "time": 593,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~370 value",
+          "x": 1771.0579851248667,
+          "y": 237.6558098714593
+        },
+        {
+          "tick": 12783,
+          "time": 639,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~490 value",
+          "x": 2682.504780233551,
+          "y": 1919.2925033218544
+        },
+        {
+          "tick": 12962,
+          "time": 648,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak lost a Lodge",
+          "x": 2960,
+          "y": 432
+        },
+        {
+          "tick": 14077,
+          "time": 703,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~380 value",
+          "x": 3176.5825265417097,
+          "y": 408.3071779618711
+        },
+        {
+          "tick": 14166,
+          "time": 708,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Comet Roost",
+          "x": 3408,
+          "y": 2608
+        },
+        {
+          "tick": 14280,
+          "time": 714,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 3216,
+          "y": 1872
+        },
+        {
+          "tick": 15015,
+          "time": 750,
+          "kind": "expand",
+          "player": 1,
+          "text": "Shaman + Iron Kodiak expanded (Lodge)",
+          "x": 2960,
+          "y": 432
+        },
+        {
+          "tick": 15318,
+          "time": 765,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Shaman + Iron Kodiak lost ~440 value",
+          "x": 2706.73590881894,
+          "y": 2694.3603800112405
+        },
+        {
+          "tick": 16018,
+          "time": 800,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~2515 value",
+          "x": 3424,
+          "y": 2752
+        },
+        {
+          "tick": 16077,
+          "time": 803,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 16681,
+          "time": 834,
+          "kind": "gg",
+          "player": 0,
+          "text": "Mass Storm was defeated"
+        }
+      ],
+      "turningPointTick": 15778,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/8a07f46f-de54-4b30-81c4-0581b634f894.replay.json"
+    },
+    {
+      "id": "821ec76f-1d52-413c-82e2-64e089f5688f",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:28:49.341Z",
+      "map": "beehive",
+      "durationSec": 636,
+      "players": [
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm",
+          "race": "bugs"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/vine-raid@11",
+          "name": "Pipsqueak Hit & Run",
+          "race": "plants"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -12,
+      "summary": "Pipsqueak Hit & Run won in 10:36. Turning point at 7:43: Pipsqueak Hit & Run lost a Great Tulip.",
+      "milestones": [
+        {
+          "tick": 4806,
+          "time": 240,
+          "kind": "expand",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+          "x": 3152,
+          "y": 2320
+        },
+        {
+          "tick": 5992,
+          "time": 299,
+          "kind": "expand",
+          "player": 0,
+          "text": "Ember Swarm expanded (Deep Hive)",
+          "x": 528,
+          "y": 464
+        },
+        {
+          "tick": 7032,
+          "time": 351,
+          "kind": "tech",
+          "player": 0,
+          "text": "Ember Swarm teched to Sting Spire",
+          "x": 624,
+          "y": 688
+        },
+        {
+          "tick": 8806,
+          "time": 440,
+          "kind": "expand",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 9268,
+          "time": 463,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run lost a Great Tulip",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 11154,
+          "time": 557,
+          "kind": "expand",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run expanded (Great Tulip)",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 11491,
+          "time": 574,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Ember Swarm lost ~323 value",
+          "x": 870.5925750618255,
+          "y": 1115.8761273155096
+        },
+        {
+          "tick": 11616,
+          "time": 580,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Pipsqueak Hit & Run lost a Great Tulip",
+          "x": 3120,
+          "y": 1456
+        },
+        {
+          "tick": 12453,
+          "time": 622,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Ember Swarm lost a Deep Hive",
+          "x": 528,
+          "y": 464
+        },
+        {
+          "tick": 12609,
+          "time": 630,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Ember Swarm lost ~510 value",
+          "x": 413.0633113312706,
+          "y": 298.19363427040673
+        },
+        {
+          "tick": 12731,
+          "time": 636,
+          "kind": "gg",
+          "player": 0,
+          "text": "Ember Swarm was defeated"
+        }
+      ],
+      "turningPointTick": 9028,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/821ec76f-1d52-413c-82e2-64e089f5688f.replay.json"
+    },
+    {
+      "id": "c51ede3f-b6dc-40a3-9cd5-7278e79baed4",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:28:35.573Z",
+      "map": "tallwood",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/mass-disruptor@7",
+          "name": "Mass Planet Oyster",
+          "race": "fish"
+        },
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -20,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 1822,
+          "time": 91,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Moon Gate",
+          "x": 3248,
+          "y": 1040
+        },
+        {
+          "tick": 2031,
+          "time": 101,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Moon Gate",
+          "x": 880,
+          "y": 784
+        },
+        {
+          "tick": 3210,
+          "time": 160,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Spiral Archive",
+          "x": 720,
+          "y": 1040
+        },
+        {
+          "tick": 3550,
+          "time": 177,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 3440,
+          "y": 2288
+        },
+        {
+          "tick": 3731,
+          "time": 186,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Stardust Clam",
+          "x": 3408,
+          "y": 1072
+        },
+        {
+          "tick": 3813,
+          "time": 190,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Spiral Archive",
+          "x": 3376,
+          "y": 752
+        },
+        {
+          "tick": 4266,
+          "time": 213,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Planet Oyster expanded (Star Reef)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 5604,
+          "time": 280,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Black Hole",
+          "x": 880,
+          "y": 1104
+        },
+        {
+          "tick": 6163,
+          "time": 308,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Planet Oyster teched to Comet Roost",
+          "x": 1008,
+          "y": 944
+        },
+        {
+          "tick": 6934,
+          "time": 346,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 2608,
+          "y": 1520
+        },
+        {
+          "tick": 10646,
+          "time": 532,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 12822,
+          "time": 641,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Planet Oyster expanded (Star Reef)",
+          "x": 2064,
+          "y": 496
+        },
+        {
+          "tick": 13995,
+          "time": 699,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 14142,
+          "time": 707,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 14387,
+          "time": 719,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~500 value",
+          "x": 1578.050082263175,
+          "y": 1447.6688193636685
+        },
+        {
+          "tick": 15604,
+          "time": 780,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~500 value",
+          "x": 543.6834925310378,
+          "y": 2454.288955580398
+        },
+        {
+          "tick": 15792,
+          "time": 789,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 16304,
+          "time": 815,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~770 value",
+          "x": 770.3446501781075,
+          "y": 2703.7801440246726
+        },
+        {
+          "tick": 17004,
+          "time": 850,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~1100 value",
+          "x": 668.6597334025921,
+          "y": 435.831597463883
+        },
+        {
+          "tick": 17704,
+          "time": 885,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~330 value",
+          "x": 320.8685757692013,
+          "y": 539.3101211116574
+        },
+        {
+          "tick": 18796,
+          "time": 939,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~300 value",
+          "x": 1902.363928259376,
+          "y": 451.0366708452123
+        },
+        {
+          "tick": 19496,
+          "time": 974,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~880 value",
+          "x": 1706.390535725914,
+          "y": 338.8958830756059
+        },
+        {
+          "tick": 20239,
+          "time": 1011,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~330 value",
+          "x": 1938.1612307692321,
+          "y": 352.2338461538463
+        },
+        {
+          "tick": 21862,
+          "time": 1093,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Comet Roost",
+          "x": 3760,
+          "y": 1104
+        },
+        {
+          "tick": 23297,
+          "time": 1164,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Planet Oyster lost ~373 value",
+          "x": 490.2211501601879,
+          "y": 2360.431660213781
+        },
+        {
+          "tick": 23997,
+          "time": 1199,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~1040 value",
+          "x": 1321.5322303333492,
+          "y": 1637.832035925357
+        }
+      ],
+      "turningPointTick": 16764,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/c51ede3f-b6dc-40a3-9cd5-7278e79baed4.replay.json"
+    },
+    {
+      "id": "359bb89e-d386-49cd-8a31-80033f619861",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:26:20.629Z",
+      "map": "mistwood",
+      "durationSec": 693,
+      "players": [
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood",
+          "race": "bugs"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/ember-raid@8",
+          "name": "Firepip Hit & Run",
+          "race": "plants"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 20,
+      "summary": "Viper Brood won in 11:33. Turning point at 8:43: Firepip Hit & Run lost a Open Tulip.",
+      "milestones": [
+        {
+          "tick": 4506,
+          "time": 225,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 592,
+          "y": 720
+        },
+        {
+          "tick": 4812,
+          "time": 240,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Open Tulip)",
+          "x": 3632,
+          "y": 3632
+        },
+        {
+          "tick": 5067,
+          "time": 253,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 816,
+          "y": 304
+        },
+        {
+          "tick": 5078,
+          "time": 253,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 6047,
+          "time": 302,
+          "kind": "expand",
+          "player": 0,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 848,
+          "y": 528
+        },
+        {
+          "tick": 9001,
+          "time": 450,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~500 value",
+          "x": 3076.8023842397056,
+          "y": 3495.1995518926456
+        },
+        {
+          "tick": 9038,
+          "time": 451,
+          "kind": "expand",
+          "player": 1,
+          "text": "Firepip Hit & Run expanded (Great Tulip)",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 9701,
+          "time": 485,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~500 value",
+          "x": 3600,
+          "y": 3376
+        },
+        {
+          "tick": 10401,
+          "time": 520,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~950 value",
+          "x": 3168,
+          "y": 3776
+        },
+        {
+          "tick": 10468,
+          "time": 523,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Firepip Hit & Run lost a Open Tulip",
+          "x": 3632,
+          "y": 3632
+        },
+        {
+          "tick": 11107,
+          "time": 555,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Firepip Hit & Run lost a Great Tulip",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 11375,
+          "time": 568,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Firepip Hit & Run lost ~435 value",
+          "x": 1910.005108163526,
+          "y": 3728.823007965294
+        },
+        {
+          "tick": 11545,
+          "time": 577,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Firepip Hit & Run lost a Great Tulip",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 13861,
+          "time": 693,
+          "kind": "gg",
+          "player": 1,
+          "text": "Firepip Hit & Run was defeated"
+        }
+      ],
+      "turningPointTick": 10161,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/359bb89e-d386-49cd-8a31-80033f619861.replay.json"
+    },
+    {
+      "id": "4de86506-1f7b-473e-9ed7-1c9a29f21925",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:26:00.507Z",
+      "map": "frozen-ferry",
+      "durationSec": 567,
+      "players": [
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/captain@8",
+          "name": "Medium",
+          "race": "birds"
+        },
+        {
+          "handle": "pixel-fox",
+          "bot": "pixel-fox/ember-swarm@1",
+          "name": "Ember Swarm",
+          "race": "bugs"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 6,
+      "summary": "Medium won in 9:27. Turning point at 9:21: Ember Swarm lost a Hive Heart.",
+      "milestones": [
+        {
+          "tick": 2680,
+          "time": 134,
+          "kind": "tech",
+          "player": 0,
+          "text": "Medium teched to Cannon Store",
+          "x": 736,
+          "y": 1440
+        },
+        {
+          "tick": 4180,
+          "time": 209,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Two-Ring Tent)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 4793,
+          "time": 239,
+          "kind": "tech",
+          "player": 0,
+          "text": "Medium teched to Hall of Mirrors",
+          "x": 880,
+          "y": 1488
+        },
+        {
+          "tick": 5221,
+          "time": 261,
+          "kind": "tech",
+          "player": 0,
+          "text": "Medium teched to Trapeze Rig",
+          "x": 880,
+          "y": 1648
+        },
+        {
+          "tick": 9320,
+          "time": 466,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Three-Ring Tent)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 9502,
+          "time": 475,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Ring Tent)",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 10702,
+          "time": 535,
+          "kind": "expand",
+          "player": 0,
+          "text": "Medium expanded (Ring Tent)",
+          "x": 912,
+          "y": 368
+        },
+        {
+          "tick": 11085,
+          "time": 554,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Ember Swarm lost ~485 value",
+          "x": 3900.917390286815,
+          "y": 1336.9405297424753
+        },
+        {
+          "tick": 11235,
+          "time": 561,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm lost a Hive Heart",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 11299,
+          "time": 564,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Ember Swarm lost a Hive Heart",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 11351,
+          "time": 567,
+          "kind": "gg",
+          "player": 1,
+          "text": "Ember Swarm was defeated"
+        }
+      ],
+      "turningPointTick": 10995,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/4de86506-1f7b-473e-9ed7-1c9a29f21925.replay.json"
+    },
+    {
+      "id": "630a29ed-feb7-4df5-a69c-7aef6801a2f5",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:25:51.277Z",
+      "map": "frozen-ferry",
+      "durationSec": 703,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "mister-teddy",
+          "bot": "mister-teddy/cadet@8",
+          "name": "Easy",
+          "race": "birds"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -11,
+      "summary": "Easy won in 11:43. Turning point at 10:45: Sky Talon lost a Three-Ring Tent.",
+      "milestones": [
+        {
+          "tick": 2658,
+          "time": 132,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Cannon Store",
+          "x": 3616,
+          "y": 1376
+        },
+        {
+          "tick": 4020,
+          "time": 201,
+          "kind": "expand",
+          "player": 1,
+          "text": "Easy expanded (Two-Ring Tent)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 4184,
+          "time": 209,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 4840,
+          "time": 242,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 496,
+          "y": 1296
+        },
+        {
+          "tick": 4868,
+          "time": 243,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Hall of Mirrors",
+          "x": 3664,
+          "y": 1232
+        },
+        {
+          "tick": 5324,
+          "time": 266,
+          "kind": "tech",
+          "player": 1,
+          "text": "Easy teched to Trapeze Rig",
+          "x": 3632,
+          "y": 1808
+        },
+        {
+          "tick": 5478,
+          "time": 273,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Ring Tent)",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 5644,
+          "time": 282,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 656,
+          "y": 1264
+        },
+        {
+          "tick": 7975,
+          "time": 398,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Easy lost ~253 value",
+          "x": 3033.705495142262,
+          "y": 1449.516185020219
+        },
+        {
+          "tick": 10034,
+          "time": 501,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~430 value",
+          "x": 1828.9118408835227,
+          "y": 1639.908601122039
+        },
+        {
+          "tick": 10512,
+          "time": 525,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Three-Ring Tent)",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 10782,
+          "time": 539,
+          "kind": "expand",
+          "player": 1,
+          "text": "Easy expanded (Ring Tent)",
+          "x": 3376,
+          "y": 400
+        },
+        {
+          "tick": 10801,
+          "time": 540,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~498 value",
+          "x": 1033.4875426022295,
+          "y": 1487.6574971811694
+        },
+        {
+          "tick": 11474,
+          "time": 573,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Grand Wheel",
+          "x": 144,
+          "y": 1808
+        },
+        {
+          "tick": 11501,
+          "time": 575,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~503 value",
+          "x": 544.8511139742761,
+          "y": 1442.3467767690647
+        },
+        {
+          "tick": 11702,
+          "time": 585,
+          "kind": "expand",
+          "player": 1,
+          "text": "Easy expanded (Ring Tent)",
+          "x": 3440,
+          "y": 2704
+        },
+        {
+          "tick": 12201,
+          "time": 610,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~1348 value",
+          "x": 452.08588370797895,
+          "y": 1603.5921348262414
+        },
+        {
+          "tick": 12901,
+          "time": 645,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon lost a Three-Ring Tent",
+          "x": 400,
+          "y": 1552
+        },
+        {
+          "tick": 13022,
+          "time": 651,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~500 value",
+          "x": 496,
+          "y": 1296
+        },
+        {
+          "tick": 13660,
+          "time": 683,
+          "kind": "expand",
+          "player": 1,
+          "text": "Easy expanded (Three-Ring Tent)",
+          "x": 3952,
+          "y": 1520
+        },
+        {
+          "tick": 13901,
+          "time": 695,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Sky Talon lost ~500 value",
+          "x": 1081.7325544401776,
+          "y": 2702.209301268624
+        },
+        {
+          "tick": 13957,
+          "time": 697,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Sky Talon lost a Ring Tent",
+          "x": 976,
+          "y": 2672
+        },
+        {
+          "tick": 14061,
+          "time": 703,
+          "kind": "gg",
+          "player": 0,
+          "text": "Sky Talon was defeated"
+        }
+      ],
+      "turningPointTick": 11961,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/630a29ed-feb7-4df5-a69c-7aef6801a2f5.replay.json"
+    },
+    {
+      "id": "6509f26a-3b00-4915-9947-eae9606a6766",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:25:37.250Z",
+      "map": "red-canyon",
+      "durationSec": 416,
+      "players": [
+        {
+          "handle": "iron-beagle",
+          "bot": "iron-beagle/forge-pack@1",
+          "name": "Forge Pack",
+          "race": "bears"
+        },
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood",
+          "race": "bugs"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -16,
+      "summary": "Viper Brood won in 6:56. Turning point at 6:55: Forge Pack lost a Lodge.",
+      "milestones": [
+        {
+          "tick": 4820,
+          "time": 241,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 4912,
+          "y": 1328
+        },
+        {
+          "tick": 4956,
+          "time": 247,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 4976,
+          "y": 784
+        },
+        {
+          "tick": 5095,
+          "time": 254,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 4848,
+          "y": 1008
+        },
+        {
+          "tick": 8312,
+          "time": 415,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Forge Pack lost a Lodge",
+          "x": 400,
+          "y": 1168
+        },
+        {
+          "tick": 8321,
+          "time": 416,
+          "kind": "gg",
+          "player": 0,
+          "text": "Forge Pack was defeated"
+        }
+      ],
+      "turningPointTick": 8072,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/6509f26a-3b00-4915-9947-eae9606a6766.replay.json"
+    },
+    {
+      "id": "9e403a47-38f1-4b7c-ba2f-fe0a9df7e9ff",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:25:31.106Z",
+      "map": "mistwood",
+      "durationSec": 1200,
+      "players": [
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        },
+        {
+          "handle": "fern-viper",
+          "bot": "fern-viper/viper-brood@1",
+          "name": "Viper Brood",
+          "race": "bugs"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 14,
+      "summary": "Draw after 20:00.",
+      "milestones": [
+        {
+          "tick": 1960,
+          "time": 98,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Moon Gate",
+          "x": 3536,
+          "y": 3312
+        },
+        {
+          "tick": 4118,
+          "time": 205,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 2576,
+          "y": 3632
+        },
+        {
+          "tick": 4284,
+          "time": 214,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Spiral Archive",
+          "x": 3216,
+          "y": 3536
+        },
+        {
+          "tick": 4523,
+          "time": 226,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 592,
+          "y": 720
+        },
+        {
+          "tick": 4673,
+          "time": 233,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Stardust Clam",
+          "x": 3344,
+          "y": 3696
+        },
+        {
+          "tick": 5178,
+          "time": 258,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Hive Heart)",
+          "x": 816,
+          "y": 304
+        },
+        {
+          "tick": 7606,
+          "time": 380,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 1616,
+          "y": 3696
+        },
+        {
+          "tick": 8723,
+          "time": 436,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Viper Brood lost ~508 value",
+          "x": 3138.626745266846,
+          "y": 3201.2314273191496
+        },
+        {
+          "tick": 9400,
+          "time": 470,
+          "kind": "expand",
+          "player": 1,
+          "text": "Viper Brood expanded (Deep Hive)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 9936,
+          "time": 496,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Viper Brood lost ~508 value",
+          "x": 1396.480605013311,
+          "y": 1348.8841749018738
+        },
+        {
+          "tick": 10841,
+          "time": 542,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Viper Brood lost ~435 value",
+          "x": 973.8106497986978,
+          "y": 846.9228993804119
+        },
+        {
+          "tick": 11541,
+          "time": 577,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~880 value",
+          "x": 1430.1190384392555,
+          "y": 1517.1314027094095
+        },
+        {
+          "tick": 12404,
+          "time": 620,
+          "kind": "tech",
+          "player": 1,
+          "text": "Viper Brood teched to Sinkhole",
+          "x": 368,
+          "y": 144
+        },
+        {
+          "tick": 12585,
+          "time": 629,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 3632,
+          "y": 2480
+        },
+        {
+          "tick": 12849,
+          "time": 642,
+          "kind": "battle",
+          "player": 0,
+          "text": "Major clash: Mass Storm lost ~550 value",
+          "x": 850.8104583626391,
+          "y": 826.0501638151715
+        },
+        {
+          "tick": 13464,
+          "time": 673,
+          "kind": "tech",
+          "player": 1,
+          "text": "Viper Brood teched to Sting Spire",
+          "x": 752,
+          "y": 112
+        },
+        {
+          "tick": 13549,
+          "time": 677,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Viper Brood lost ~1015 value",
+          "x": 914.2799079239365,
+          "y": 932.0092475124404
+        },
+        {
+          "tick": 14413,
+          "time": 720,
+          "kind": "tech",
+          "player": 0,
+          "text": "Mass Storm teched to Comet Roost",
+          "x": 3984,
+          "y": 3536
+        },
+        {
+          "tick": 16347,
+          "time": 817,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 17073,
+          "time": 853,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Viper Brood lost ~508 value",
+          "x": 1448.64119254537,
+          "y": 1431.3740906749492
+        },
+        {
+          "tick": 19594,
+          "time": 979,
+          "kind": "expand",
+          "player": 0,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 464,
+          "y": 1616
+        },
+        {
+          "tick": 20121,
+          "time": 1006,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Viper Brood lost ~943 value",
+          "x": 2299.2186579848217,
+          "y": 2282.839871367613
+        },
+        {
+          "tick": 23647,
+          "time": 1182,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23683,
+          "time": 1184,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23719,
+          "time": 1185,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23749,
+          "time": 1187,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23783,
+          "time": 1189,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23815,
+          "time": 1190,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23848,
+          "time": 1192,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        },
+        {
+          "tick": 23871,
+          "time": 1193,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1520,
+          "y": 464
+        }
+      ],
+      "turningPointTick": 13309,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/9e403a47-38f1-4b7c-ba2f-fe0a9df7e9ff.replay.json"
+    },
+    {
+      "id": "c7d9856f-fa82-4b17-b65f-f634c3b11b60",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:24:40.241Z",
+      "map": "lantern-hollow",
+      "durationSec": 561,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/timber-blitz@2",
+          "name": "Timber Blitz",
+          "race": "bears"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge",
+          "race": "fish"
+        }
+      ],
+      "winner": 1,
+      "eloDelta": -14,
+      "summary": "Reef Surge won in 9:21. Turning point at 9:09: Reef Surge lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 2404,
+          "time": 120,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Moon Gate",
+          "x": 400,
+          "y": 784
+        },
+        {
+          "tick": 3986,
+          "time": 199,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Stardust Clam",
+          "x": 656,
+          "y": 688
+        },
+        {
+          "tick": 5125,
+          "time": 256,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Spiral Archive",
+          "x": 752,
+          "y": 272
+        },
+        {
+          "tick": 6962,
+          "time": 348,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 1616,
+          "y": 400
+        },
+        {
+          "tick": 9753,
+          "time": 487,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Comet Roost",
+          "x": 240,
+          "y": 752
+        },
+        {
+          "tick": 10658,
+          "time": 532,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Watching Polyp",
+          "x": 672,
+          "y": 832
+        },
+        {
+          "tick": 10710,
+          "time": 535,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 368,
+          "y": 1712
+        },
+        {
+          "tick": 10981,
+          "time": 549,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 1616,
+          "y": 400
+        },
+        {
+          "tick": 11226,
+          "time": 561,
+          "kind": "base_lost",
+          "player": 0,
+          "text": "Timber Blitz lost a Lodge",
+          "x": 3120,
+          "y": 3120
+        },
+        {
+          "tick": 11231,
+          "time": 561,
+          "kind": "gg",
+          "player": 0,
+          "text": "Timber Blitz was defeated"
+        }
+      ],
+      "turningPointTick": 10741,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/c7d9856f-fa82-4b17-b65f-f634c3b11b60.replay.json"
+    },
+    {
+      "id": "113357f8-8087-4cbb-b0bf-45e89b5e15e0",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:24:33.102Z",
+      "map": "tallwood",
+      "durationSec": 650,
+      "players": [
+        {
+          "handle": "copper-moth",
+          "bot": "copper-moth/moth-brood@1",
+          "name": "Moth Brood",
+          "race": "bugs"
+        },
+        {
+          "handle": "cobalt-lynx",
+          "bot": "cobalt-lynx/reef-surge@2",
+          "name": "Reef Surge",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 16,
+      "summary": "Moth Brood won in 10:50. Turning point at 9:20: Reef Surge lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1585,
+          "time": 79,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Stardust Clam",
+          "x": 848,
+          "y": 656
+        },
+        {
+          "tick": 2379,
+          "time": 118,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Moon Gate",
+          "x": 848,
+          "y": 816
+        },
+        {
+          "tick": 4787,
+          "time": 239,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood expanded (Hive Heart)",
+          "x": 3344,
+          "y": 880
+        },
+        {
+          "tick": 4898,
+          "time": 244,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood expanded (Hive Heart)",
+          "x": 3248,
+          "y": 1104
+        },
+        {
+          "tick": 5004,
+          "time": 250,
+          "kind": "expand",
+          "player": 0,
+          "text": "Moth Brood expanded (Hive Heart)",
+          "x": 3312,
+          "y": 496
+        },
+        {
+          "tick": 5006,
+          "time": 250,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 6007,
+          "time": 300,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Spiral Archive",
+          "x": 976,
+          "y": 976
+        },
+        {
+          "tick": 8642,
+          "time": 432,
+          "kind": "expand",
+          "player": 1,
+          "text": "Reef Surge expanded (Star Reef)",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 9295,
+          "time": 464,
+          "kind": "tech",
+          "player": 1,
+          "text": "Reef Surge teched to Comet Roost",
+          "x": 848,
+          "y": 496
+        },
+        {
+          "tick": 9376,
+          "time": 468,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Reef Surge lost ~598 value",
+          "x": 3490.3633256770954,
+          "y": 1633.6830409051056
+        },
+        {
+          "tick": 10422,
+          "time": 521,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Reef Surge lost ~830 value",
+          "x": 688,
+          "y": 1360
+        },
+        {
+          "tick": 11122,
+          "time": 556,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Reef Surge lost ~1215 value",
+          "x": 407.56618757784884,
+          "y": 907.4602874532909
+        },
+        {
+          "tick": 11205,
+          "time": 560,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 528,
+          "y": 880
+        },
+        {
+          "tick": 11822,
+          "time": 591,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Reef Surge lost ~650 value",
+          "x": 848,
+          "y": 656
+        },
+        {
+          "tick": 12446,
+          "time": 622,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 656,
+          "y": 2288
+        },
+        {
+          "tick": 12522,
+          "time": 626,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Reef Surge lost ~775 value",
+          "x": 806.9309932340605,
+          "y": 2304.64291846519
+        },
+        {
+          "tick": 12957,
+          "time": 647,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Reef Surge lost a Star Reef",
+          "x": 1488,
+          "y": 1520
+        },
+        {
+          "tick": 13001,
+          "time": 650,
+          "kind": "gg",
+          "player": 1,
+          "text": "Reef Surge was defeated"
+        }
+      ],
+      "turningPointTick": 10882,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/113357f8-8087-4cbb-b0bf-45e89b5e15e0.replay.json"
+    },
+    {
+      "id": "1751158c-34e7-4180-85c3-a062b9658be6",
+      "kind": "ranked",
+      "auto": true,
+      "date": "2027-01-01T07:24:17.149Z",
+      "map": "twin-craters",
+      "durationSec": 615,
+      "players": [
+        {
+          "handle": "amber-wren",
+          "bot": "amber-wren/sky-talon@3",
+          "name": "Sky Talon",
+          "race": "birds"
+        },
+        {
+          "handle": "shang-chi",
+          "bot": "shang-chi/mass-storm@1",
+          "name": "Mass Storm",
+          "race": "fish"
+        }
+      ],
+      "winner": 0,
+      "eloDelta": 13,
+      "summary": "Sky Talon won in 10:15. Turning point at 8:50: Mass Storm lost a Star Reef.",
+      "milestones": [
+        {
+          "tick": 1954,
+          "time": 97,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Moon Gate",
+          "x": 2512,
+          "y": 2288
+        },
+        {
+          "tick": 3460,
+          "time": 173,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Two-Ring Tent)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 4134,
+          "time": 206,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 4308,
+          "time": 215,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Spiral Archive",
+          "x": 2224,
+          "y": 2416
+        },
+        {
+          "tick": 4431,
+          "time": 221,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Hall of Mirrors",
+          "x": 432,
+          "y": 784
+        },
+        {
+          "tick": 4695,
+          "time": 234,
+          "kind": "tech",
+          "player": 1,
+          "text": "Mass Storm teched to Stardust Clam",
+          "x": 2256,
+          "y": 2736
+        },
+        {
+          "tick": 4922,
+          "time": 246,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Ring Tent)",
+          "x": 1488,
+          "y": 336
+        },
+        {
+          "tick": 5230,
+          "time": 261,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Trapeze Rig",
+          "x": 752,
+          "y": 272
+        },
+        {
+          "tick": 7147,
+          "time": 357,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~380 value",
+          "x": 2186.9526656197067,
+          "y": 2109.8169101194003
+        },
+        {
+          "tick": 7262,
+          "time": 363,
+          "kind": "expand",
+          "player": 1,
+          "text": "Mass Storm expanded (Star Reef)",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 8007,
+          "time": 400,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~530 value",
+          "x": 2959.3818494985994,
+          "y": 2548.455058696732
+        },
+        {
+          "tick": 8707,
+          "time": 435,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~1010 value",
+          "x": 2745.6682903476567,
+          "y": 2301.5315079067045
+        },
+        {
+          "tick": 9685,
+          "time": 484,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~560 value",
+          "x": 1343.3994937834045,
+          "y": 2866.0804049732765
+        },
+        {
+          "tick": 10004,
+          "time": 500,
+          "kind": "expand",
+          "player": 0,
+          "text": "Sky Talon expanded (Three-Ring Tent)",
+          "x": 464,
+          "y": 464
+        },
+        {
+          "tick": 10608,
+          "time": 530,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 1584,
+          "y": 2736
+        },
+        {
+          "tick": 10764,
+          "time": 538,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~470 value",
+          "x": 2164.7383107702876,
+          "y": 2871.8533425010255
+        },
+        {
+          "tick": 10951,
+          "time": 547,
+          "kind": "tech",
+          "player": 0,
+          "text": "Sky Talon teched to Grand Wheel",
+          "x": 400,
+          "y": 112
+        },
+        {
+          "tick": 11269,
+          "time": 563,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2608,
+          "y": 2608
+        },
+        {
+          "tick": 11464,
+          "time": 573,
+          "kind": "battle",
+          "player": 1,
+          "text": "Major clash: Mass Storm lost ~725 value",
+          "x": 2832,
+          "y": 2480
+        },
+        {
+          "tick": 12304,
+          "time": 615,
+          "kind": "base_lost",
+          "player": 1,
+          "text": "Mass Storm lost a Star Reef",
+          "x": 2736,
+          "y": 1584
+        },
+        {
+          "tick": 12311,
+          "time": 615,
+          "kind": "gg",
+          "player": 1,
+          "text": "Mass Storm was defeated"
+        }
+      ],
+      "turningPointTick": 8467,
+      "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/1751158c-34e7-4180-85c3-a062b9658be6.replay.json"
+    },
+    {
       "id": "01MB68DVBBX36CGBB3SJYSJHV0",
       "kind": "skirmish",
       "date": "2026-12-31T18:24:32.806Z",
@@ -26938,5 +32908,5 @@
       "replayUrl": "https://raw.githubusercontent.com/mister-teddy/slop-war/ledger/replays/01MAGCMY3S4G4QB2PWDRJQRS4Y.replay.json"
     }
   ],
-  "mailed": "2026-12-28T18:25:06.917Z"
+  "mailed": "2027-01-01T07:36:35.039Z"
 }
